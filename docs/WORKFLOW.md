@@ -4,24 +4,24 @@
 
 ## 1. Vòng đời một tính năng (Feature lifecycle)
 
-> **Rút gọn từ 2026-07-10** (chủ đích người dùng, ưu tiên tốc độ implement hơn độ kỹ của QA). Bản đầy đủ cũ (re-verify sạch từ đầu, tấn công bảo mật/race condition mỗi lần, PM bắt buộc) đã dùng cho Phase 0-1 — xem lịch sử trong `PLAN.md`/`LESSONS-LEARNED.md`. **Ngoại lệ:** Module Player (Phase 1, đang dở lúc đổi quy tắc) hoàn tất nốt theo quy trình cũ; quy tắc dưới đây áp dụng từ tính năng tiếp theo trở đi.
+> **Rút gọn lần 2 từ 2026-07-10** (chủ đích người dùng, ưu tiên tốc độ tối đa). Lần rút gọn đầu (cùng ngày) vẫn giữ `qe-qa` smoke test bắt buộc — nay bỏ luôn bước đó. Bản đầy đủ cũ (re-verify sạch từ đầu, tấn công bảo mật/race condition mỗi lần, PM bắt buộc, QA smoke bắt buộc) đã dùng cho Phase 0-1 — xem lịch sử trong `PLAN.md`/`LESSONS-LEARNED.md`. **Ngoại lệ đã áp dụng:** Module Player (Phase 1) đã hoàn tất theo quy trình cũ trước khi đổi quy tắc — không hồi tố.
 
 ```
-[DESIGN ngắn] → [DEV + test cơ bản] → [QA smoke nhanh] → RELEASE
-      │                 │                    │
-   chốt spec          qe-dev               qe-qa
-   vào DESIGN         (sonnet)             (sonnet)
+[DESIGN ngắn] → [DEV + test cơ bản + tự chạy thử] → RELEASE
+      │                       │
+   chốt spec               qe-dev
+   vào DESIGN              (sonnet)
 ```
 
 1. **DESIGN**: Ghi spec ngắn gọn (không cần đầy đủ mọi chi tiết) vào `docs/DESIGN.md` / `docs/design/*` trước khi code.
-2. **DEV**: `qe-dev` implement + test **cơ bản** — `typecheck + lint` PASS, unit test cho logic chính (không cần phủ hết edge-case/boundary), tự chạy thử nhanh 1 lần thay vì lặp lại toàn bộ kịch bản.
-3. **QA**: `qe-qa` **smoke test nhanh** — đi qua luồng chính (happy path) 1 lần, không re-verify sạch từ đầu (`rm -rf node_modules && npm ci`), không lặp lại tấn công bảo mật/race condition mỗi lần. Vẫn phải test kỹ (kể cả tấn công thật) khi: sửa trực tiếp vùng auth/bảo mật, ghi dữ liệu đồng thời (race condition), hoặc Docker runtime — vì đây là 3 lớp đã từng có bug thật che giấu bởi test hời hợt (xem `LESSONS-LEARNED.md`).
-4. Chỉ **RELEASE** khi QA PASS. Main tự đối chiếu nhanh với yêu cầu gốc (`initial-document.md`), không cần cổng PM riêng. Ghi lesson vào `docs/lessons/LESSONS-LEARNED.md` nếu có bug đáng nhớ.
+2. **DEV**: `qe-dev` implement + test **cơ bản** — `typecheck + lint` PASS, unit test cho logic chính (không cần phủ hết edge-case/boundary), **tự chạy thử luồng chính 1 lần** (không có QA riêng nữa nên dev tự chịu trách nhiệm xác nhận happy path chạy thật, không chỉ tin unit test mock).
+3. Không còn cổng `qe-qa`/`qe-pm` bắt buộc trong lifecycle mặc định. Main tự đối chiếu nhanh với yêu cầu gốc (`initial-document.md`) trước khi coi là RELEASE/DONE. Ghi lesson vào `docs/lessons/LESSONS-LEARNED.md` nếu có bug đáng nhớ.
+4. **Vẫn phải tự chạy thật (không chỉ tin mock), bất kể bỏ QA**, cho 3 lớp rủi ro đã từng có bug thật che giấu bởi test hời hợt (xem `LESSONS-LEARNED.md`): auth/bảo mật, ghi dữ liệu đồng thời (race condition), Docker runtime.
 5. **Commit git ngay khi checkpoint/tính năng xong** — không gộp nhiều việc mới commit một lần.
 
 > Vai trò senior engineer (main): điều phối, review kiến trúc, tự đánh giá & quyết định approve cuối cùng, đảm bảo bám sát yêu cầu. Không tự ý giả định — confirm với người dùng khi có quyết định lớn/mơ hồ.
 >
-> Agent `qe-pm` vẫn còn trong `.claude/agents/` (không xoá) — dùng tuỳ chọn cho milestone lớn cần nghiệm thu độc lập kỹ hơn, nhưng KHÔNG bắt buộc trong lifecycle mặc định.
+> Agent `qe-qa`/`qe-pm` vẫn còn trong `.claude/agents/` (không xoá) — dùng tuỳ chọn khi nghi ngờ có lỗi nghiêm trọng hoặc cho milestone lớn cần kiểm thử/nghiệm thu độc lập kỹ hơn, nhưng KHÔNG bắt buộc trong lifecycle mặc định.
 
 ## 2. Chiến lược Model & Agent (tối ưu chi phí)
 
@@ -31,7 +31,7 @@ Nguyên tắc: **chỉ dùng model mạnh khi cần**.
 |---|---|---|
 | Điều phối, kiến trúc, quyết định release lớn (bao gồm nghiệm thu theo yêu cầu gốc) | Opus (main) | Chỉ khi phán đoán phức tạp |
 | Implement feature + unit test (`qe-dev`) | Sonnet | Mặc định cho coding |
-| QA kiểm thử (`qe-qa`) | Sonnet | |
+| QA kiểm thử (`qe-qa`) | Sonnet | Không bắt buộc — chỉ dùng tuỳ chọn khi nghi ngờ có lỗi nghiêm trọng |
 | PM nghiệm thu (`qe-pm`) | Sonnet | Không bắt buộc — chỉ dùng tuỳ chọn cho milestone lớn |
 | Soạn nội dung (`qe-content`) | Sonnet | |
 | Việc lặp cơ học (codegen, seed, format) | Script/Haiku | Ưu tiên **script hoá**, xem §3 |
@@ -52,7 +52,7 @@ Việc lặp lại không cần suy nghĩ → viết script trong `scripts/`, kh
 
 ## 5. Định nghĩa "Done" (Definition of Done)
 
-Một tính năng DONE khi: spec ngắn có trong DESIGN · typecheck/lint/unit cơ bản PASS · QA smoke PASS · main đã đối chiếu nhanh yêu cầu gốc & approve · lesson đã ghi (nếu có) · PLAN.md đã cập nhật · **đã commit git**.
+Một tính năng DONE khi: spec ngắn có trong DESIGN · typecheck/lint/unit cơ bản PASS · dev đã tự chạy thử luồng chính thật · main đã đối chiếu nhanh yêu cầu gốc & approve · lesson đã ghi (nếu có) · PLAN.md đã cập nhật · **đã commit git**.
 
 ## 6. Docker & Deploy
 

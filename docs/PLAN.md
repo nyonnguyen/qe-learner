@@ -53,22 +53,23 @@
 
 ## Phase 2 — Nội dung Hành tinh 1 (P1a) `[~]`
 - [x] Activity components P1a: reading, quiz-mcq, flashcard, quiz-match, order-dnd, ep-partition, bva-boundary (+ graders + unit/component test) — đã làm xong trong Phase 1 "Module Player" (xem nhật ký 2026-07-08/2026-07-10), không cần làm lại.
-- [ ] Nội dung Level 1.1 (5 module) — `qe-content` soạn, kiểm chuẩn ISTQB
-- [ ] Nội dung Level 1.2 core (1.2.1 EP, 1.2.2 BVA, 1.2.5 use case)
-- [ ] **Gates DEV→QA→PM**
+- [x] Activity `pyramid-builder` + `case-study` (đôn sớm từ P1b, xác nhận với người dùng 2026-07-10 để Level 1.1 module 1.1.4/1.1.5 đúng format thiết kế game gốc) — grader + component + registry + test cơ bản xong 2026-07-10 (`docs/DESIGN.md` §16). Không cần chờ Phase 3.
+- [ ] Nội dung Level 1.1 (5 module, dùng cả 9 loại activity đã có) — `qe-content` soạn, kiểm chuẩn ISTQB
+- [ ] Nội dung Level 1.2 core (1.2.1 EP, 1.2.2 BVA, 1.2.5 use case — dùng `reading`+`quiz-mcq`, xác nhận 2026-07-10)
+- [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc, xem `WORKFLOW.md` cập nhật 2026-07-10)
 
-## Phase 3 — Hoàn thiện Hành tinh 1 (P1b) + Checkpoint `[ ]`
-- [ ] Activity P1b: decision-table, state-diagram, pyramid-builder, case-study, testcase-writer, bug-report
+## Phase 3 — Hoàn thiện Hành tinh 1 (P1b còn lại) + Checkpoint `[ ]`
+- [ ] Activity P1b còn lại: decision-table, state-diagram, testcase-writer, bug-report (`pyramid-builder`/`case-study` đã làm xong ở Phase 2, xem trên)
 - [ ] Nội dung 1.2.3, 1.2.4 + toàn bộ Level 1.3 (5 module)
 - [ ] Checkpoint engine + Foundation Alert pop-up (killer feature)
 - [ ] Badge Hành tinh 1 ("Tân binh QA", "Người lập kế hoạch", "Thợ săn bug")
-- [ ] **Gates DEV→QA→PM**
+- [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc)
 
 ## Phase 4 — AI thật `[ ]`
 - [ ] AI abstraction đa provider (Claude/Gemini/OpenAI) + fallback NullProvider
 - [ ] Rubric grader cho testcase-writer, bug-report
 - [ ] roleplay-ai (dev ảo) + AI Mentor personality (nền tảng)
-- [ ] **Gates DEV→QA→PM**
+- [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc)
 
 ## Phase 5 — Nghiệm thu & Release v0.1 `[ ]`
 - [ ] `qe-pm` review toàn bộ Hành tinh 1 feature-by-feature theo yêu cầu gốc (`initial-document.md`)
@@ -82,6 +83,12 @@
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-10** (qe-dev, theo vòng đời rút gọn lần 2 — không qua `qe-qa`/`qe-pm`): **`pyramid-builder` + `case-study` implement xong** (`docs/DESIGN.md` §16). Xác nhận với người dùng: đôn 2 loại activity P1b này lên sớm (thay vì lùi Level 1.1 module 1.1.4/1.1.5 sang Phase 3), vì `initial-document.md` §4 đặc tả đúng format "Game xây kim tự tháp"/"Case study" cho 2 module đó; 1.2.5 (use case testing) xác nhận dùng `reading`+`quiz-mcq` có sẵn, không cần loại mới.
+  - `src/lib/grading/pyramid-builder.ts` (mirror `ep-partition`: answer `{assignments:{itemId,tierId}[]}`, % đúng `correctTierId`) + `case-study.ts` (mirror `bva-boundary`: answer `{classifications:{issueId,markedConflict}[]}`, % đúng `isConflict`). Đăng ký vào `gradeActivity` (bỏ khỏi danh sách "throw — P1b chưa có grader").
+  - `src/components/activities/pyramid-builder.tsx` (mỗi item 1 `<select>` liệt kê tiers — mirror `EpPartitionActivity`, đúng §13.3 không drag-only; thêm dải hình kim tự tháp thuần trang trí `aria-hidden`) + `case-study.tsx` (hiện `scenario` như `reading`, rồi radiogroup `fieldset`/`legend` per issue — mirror `BvaBoundaryActivity`). Đăng ký vào `ActivityRenderer`.
+  - Test cơ bản (đúng mức độ quy tắc rút gọn — không cần phủ hết edge-case nhưng vẫn có boundary): 2 file grader test (5 test/loại: đúng hết/sai hết/1 phần/rỗng/malformed) + 2 file component test (render + tương tác bàn phím + emit đúng answer) + 1 test dispatch mới trong `activity-renderer.test.tsx` + mở rộng `qa-attack-malformed.test.ts` (2 fixture activity mới vào vòng lặp 18 payload ác ý có sẵn). Tổng **372/372 unit+component test PASS**. `npm run typecheck`/`lint`/`build` đều PASS thật (`npm run check` xanh hết).
+  - **Chưa tự chạy thử qua UI thật** (không có content fixture nào dùng 2 loại này để lái qua Module Player thật) — sẽ được exercise thật ngay khi `qe-content` soạn nội dung Level 1.1 dùng chúng (bước tiếp theo). Nếu phát hiện vấn đề tích hợp lúc đó, sửa ngay tại chỗ.
+  - Files: `src/lib/grading/{pyramid-builder,case-study}.ts` (+ `index.ts`), `src/components/activities/{pyramid-builder,case-study}.tsx` (+ `activity-renderer.tsx`), test tương ứng, `docs/DESIGN.md` §16, `docs/PLAN.md`.
 - **2026-07-10** (main, phiên riêng — theo yêu cầu tường minh của người dùng, KHÁC với sự cố sửa lén 2026-07-08): Rút gọn vòng đời tính năng để tăng tốc implement — chi tiết đầy đủ ở `docs/WORKFLOW.md` §1 (đã sửa) và `CLAUDE.md`. Tóm tắt: DESIGN ngắn → `qe-dev` test cơ bản (không cần phủ hết edge-case) → `qe-qa` smoke test nhanh (không re-verify sạch từ đầu, không tấn công bảo mật/race condition mỗi lần — chỉ khi sửa trực tiếp vùng auth/ghi-đồng-thời/Docker runtime) → release, không cổng PM bắt buộc. Áp dụng từ tính năng **tiếp theo** (Phase 2 nội dung) — cụm Module Player/XP bar/badge/hồ sơ ở mục ngay dưới đây đã hoàn tất bằng quy trình đầy đủ cũ (bắt đầu trước khi có thay đổi này), đúng ngoại lệ đã thống nhất, không cần làm lại. Lưu ý phát hiện trong lúc thực hiện thay đổi này: có 2 phiên Claude Code khác (không phải phiên này) đang chạy song song cùng lúc trên project này (đây chính là tác giả của các mục nhật ký 2026-07-10 khác bên dưới) — người dùng xác nhận đây không phải sự cố, chấp nhận rủi ro ghi đè, không cần dừng chúng lại. Đồng thời: khởi tạo git thật (trước đó dự án 100% chưa có commit nào dù đã 6 ngày, gây khó điều tra cho lesson package.json 07-07 và PLAN.md sửa lén 07-08) — commit đầu tiên chụp lại toàn bộ state hiện tại, từ nay commit ngay mỗi khi xong 1 checkpoint/tính năng thay vì gộp nhiều việc.
 - **2026-07-10** (Main, tự đối chiếu & approve — cổng `qe-pm` không còn bắt buộc theo CLAUDE.md cập nhật cùng ngày, theo chủ đích người dùng ưu tiên tốc độ): **Phase 1 "Khung game" — APPROVE, coi như hoàn tất 100%.** Đối chiếu nhanh 2 mục còn lại (Module Player + 7 activity/grading engine, XP bar/badge/hồ sơ) với `initial-document.md` §7 (bảng XP: xem bài học +20, quiz đúng +30 — khớp XP trong fixture `fxb-2-1`), §7.1 (bảng huy hiệu theo hành tinh — cơ chế badge định danh bằng `BadgeDefinition{id,name,icon,description}` đã tổng quát hoá đúng tinh thần, nội dung huy hiệu thật của Hành tinh 1 ("Tân binh QA"...) sẽ do `qe-content` gắn khi soạn nội dung thật Phase 2/3, không phải việc của cụm kỹ thuật này), §9 killer feature #2 Foundation Alert (đã verify e2e màn khoá module có lý do rõ ràng) — không có must-fix. Đã có QA độc lập đầy đủ (không rút gọn, đúng ngoại lệ CLAUDE.md vì 2 mục này đang dở từ trước khi quy trình rút gọn có hiệu lực) nên không cần lặp lại kiểm thử. Ghi nhận 1 điểm cần theo dõi sang Phase 5 (đã có sẵn trong roadmap Phase 5): thay `getContentGraph()` fixture bằng loader nội dung thật trước khi release. Không phát hiện gì mới ngoài các điểm QA đã ghi ở mục dưới.
 - **2026-07-10** (qe-qa, resume phiên bị gián đoạn): **Module Player + 7 activity + grading engine + XP bar/badge/hồ sơ — QA PASS.** Bàn giao `qe-pm`.

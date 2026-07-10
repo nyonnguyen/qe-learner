@@ -367,3 +367,24 @@ Bổ sung §6.3/§9 — hạng mục còn lại của Phase 1 "Khung game" (PLAN
 - Unit: `computeXpLevelProgress` (pure, boundary 0/999/1000/1999 XP...), badge-definition fallback lookup.
 - Component: `XpBar` render đúng số/progress, `/profile` badge grid (earned tô màu vs. locked mờ), `GameNav` vẫn giữ nguyên hành vi cũ (test cũ không được vỡ).
 - e2e: mở rộng kịch bản module-player hiện có — sau khi hoàn thành module có `badgeId` fixture, vào `/profile` xác nhận badge đó hiện "đã đạt" (không còn mờ).
+
+## 16. `pyramid-builder` + `case-study` — 2 loại activity P1b được đôn lên sớm (thiết kế, 2026-07-10)
+
+Xác nhận với người dùng 2026-07-10: Level 1.1 module 1.1.4 (Testing Pyramid) và 1.1.5 (Critical Thinking) cần đúng format game đã đặc tả trong `initial-document.md` §4 ("Game xây kim tự tháp" / "Case study: phát hiện mâu thuẫn") — thay vì lùi 2 module này sang Phase 3, build luôn 2 loại activity này ngay (schema Zod đã có sẵn khung tối giản từ Phase 0, xem `src/schemas/content.ts` `PyramidBuilderActivitySchema`/`CaseStudyActivitySchema` — chỉ còn thiếu grader + component + đăng ký registry). Theo đúng vòng đời rút gọn lần 2 (`WORKFLOW.md` §1): DESIGN ngắn (mục này) → `qe-dev` implement + test cơ bản → tự chạy thử → release, không qua `qe-qa`/`qe-pm`.
+
+### 16.1 `pyramid-builder`
+Mirror gần như nguyên vẹn pattern `ep-partition` (§13.2) — chỉ đổi tên field cho khớp ngữ nghĩa "tầng kim tự tháp" thay vì "phân vùng":
+- Schema (đã có): `tiers: {id,label}[]` (≥2, thứ tự khai báo = thứ tự hiển thị đáy→đỉnh), `items: {id,label,correctTierId}[]` (≥1).
+- Answer: `{ assignments: Array<{ itemId: string; tierId: string }> }`.
+- Luật chấm: % `itemId` được gán đúng `correctTierId`, `item` thiếu trong `assignments` = chưa gán = tính sai (giống hệt logic `ep-partition`).
+- Component: mỗi `item` có 1 `<select>` liệt kê mọi `tiers[]` (đường tương tác chính, khớp §13.3 — không bắt buộc kéo-thả). Có thể hiển thị thêm 1 dải hình kim tự tháp thuần trang trí (CSS, không tương tác) phía trên để gợi hình trực quan tầng nào rộng/hẹp — không ảnh hưởng chấm điểm.
+
+### 16.2 `case-study`
+Mirror gần như nguyên vẹn pattern `bva-boundary` (§13.2), thêm bước đọc kịch bản trước (giống `reading`):
+- Schema (đã có): `scenario: MdxRef` (kịch bản/case study), `issues: {id,text,isConflict:boolean}[]` (≥1 — mỗi câu là 1 phát biểu/yêu cầu trong kịch bản, có thể là mâu thuẫn thật hoặc không).
+- Answer: `{ classifications: Array<{ issueId: string; markedConflict: boolean }> }`.
+- Luật chấm: % `issue` được phân loại đúng `isConflict` — giống hệt logic `bva-boundary` (phân loại từng phát biểu là mâu thuẫn/không, KHÔNG phải chọn phát biểu để "báo cáo").
+- Component: hiển thị `scenario` (giống khối MDX của `reading`) rồi 1 `fieldset`/radiogroup 2 lựa chọn ("Mâu thuẫn" / "Không mâu thuẫn") cho mỗi `issue` — tái dùng nguyên mẫu radio-native của `BvaBoundaryActivity` (roving-tabindex miễn phí từ browser, đã qua axe scan trước đó).
+
+### 16.3 Registry
+Cả 2 loại: bỏ khỏi danh sách "throw — P1b/Phase 3-4 scope" trong `gradeActivity` (`src/lib/grading/index.ts`) + thêm case thật; đăng ký component vào `ActivityRenderer` (`src/components/activities/activity-renderer.tsx`). Test cơ bản (không cần phủ hết edge-case theo quy tắc rút gọn): mỗi grader ≥1 test đúng-hết/sai-hết/1-phần/malformed-input; mỗi component ≥1 test render + tương tác bàn phím + emit đúng answer shape.

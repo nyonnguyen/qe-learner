@@ -29,6 +29,17 @@ const quizActivity: Activity = {
   ],
 };
 
+const pyramidActivity: Activity = {
+  id: "p1",
+  type: "pyramid-builder",
+  title: "[fixture] Pyramid",
+  xp: 30,
+  prompt: "[fixture] prompt",
+  grading: { mode: "rule", passingScore: 70 },
+  tiers: [{ id: "unit", label: "Unit" }, { id: "e2e", label: "E2E" }],
+  items: [{ id: "i1", label: "Unit test", correctTierId: "unit" }],
+};
+
 const unsupportedActivity: Activity = {
   id: "d1",
   type: "decision-table",
@@ -56,6 +67,11 @@ describe("ActivityRenderer (registry dispatch)", () => {
     await user.click(screen.getByRole("button", { name: "Nộp bài" }));
 
     expect(onSubmit).toHaveBeenCalledWith({ selectedOptionIds: ["c"] });
+  });
+
+  it("dispatches `pyramid-builder` to PyramidBuilderActivity", () => {
+    render(<ActivityRenderer activity={pyramidActivity} onSubmit={vi.fn()} />);
+    expect(screen.getByRole("combobox", { name: /Unit test/ })).toBeInTheDocument();
   });
 
   it("renders a visible (not silent) placeholder for an activity type with no component yet (P1b)", () => {

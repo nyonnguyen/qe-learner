@@ -13,9 +13,10 @@ Dự án: **WebApp game hóa đào tạo Quality Engineering** ("vừa chơi v�
 ## Quy tắc cứng (OVERRIDE mặc định)
 - **Không giả định** — confirm với người dùng ở quyết định lớn/mơ hồ. Tự đánh giá & approve từng tính năng như một senior engineer.
 - **Mọi design phải được document** vào `docs/DESIGN.md` trước khi implement (có thể ngắn gọn — không cần đầy đủ như Phase 0/1).
-- **Vòng đời tính năng (rút gọn từ 2026-07-10, chủ đích của người dùng, ưu tiên tốc độ)**: DESIGN (ngắn) → `qe-dev` (implement + test **cơ bản**: typecheck/lint/unit smoke, không cần phủ hết edge-case) → `qe-qa` (**smoke test nhanh** qua luồng chính, KHÔNG re-verify sạch từ đầu, KHÔNG cần tấn công bảo mật sâu mỗi lần — chỉ làm kỹ hơn khi nghi ngờ có lỗi nghiêm trọng) → release. Không còn cổng `qe-pm` bắt buộc. Main tự đối chiếu nhanh với yêu cầu gốc & approve.
-  - Ngoại lệ: **Module Player** (đang dở, PLAN.md Phase 1) hoàn tất nốt theo quy trình cũ (đầy đủ QA độc lập) trước khi coi xong — quy tắc rút gọn áp dụng từ tính năng **tiếp theo**.
+- **Vòng đời tính năng (rút gọn lần 2 từ 2026-07-10, chủ đích của người dùng, ưu tiên tốc độ tối đa)**: DESIGN (ngắn) → `qe-dev` (implement + test **cơ bản**: typecheck/lint/unit smoke + tự chạy thử luồng chính, không cần phủ hết edge-case) → release. **Không còn cổng `qe-qa` lẫn `qe-pm` bắt buộc trong lifecycle mặc định.** Main tự đối chiếu nhanh với yêu cầu gốc & approve.
+  - Ngoại lệ đã áp dụng: **Module Player** (Phase 1) đã hoàn tất theo quy trình cũ (đầy đủ QA độc lập) trước khi đổi quy tắc — không hồi tố.
   - Vẫn phải tự chạy thật (không chỉ tin mock) cho các lớp rủi ro cao đã từng gặp bug thật: auth/bảo mật, race condition ghi dữ liệu, Docker runtime — nhưng không cần lặp lại toàn bộ kịch bản tấn công mỗi lần, chỉ khi sửa trực tiếp vùng đó.
+  - Agent `qe-qa`/`qe-pm` vẫn giữ trong `.claude/agents/`, dùng tuỳ chọn khi nghi ngờ có lỗi nghiêm trọng hoặc cho milestone lớn.
 - **Tối ưu model**: dùng Sonnet cho dev/qa/pm/content; Opus chỉ khi phán đoán phức tạp; script hoá việc lặp.
 - **Tracking**: cập nhật `docs/PLAN.md` sau mỗi mục xong; ghi `LESSONS-LEARNED.md` khi gặp bug.
 - **Git**: repo đã init. Commit khi hoàn tất mỗi checkpoint/tính năng (không chờ tích luỹ nhiều việc mới commit) — để có thể blame/revert khi có sự cố (xem lesson `package.json` sai version 2026-07-07 và PLAN.md bị sửa lén 2026-07-08, cả 2 đều khó điều tra vì lúc đó chưa có git history).

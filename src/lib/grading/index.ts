@@ -7,6 +7,8 @@ import { gradeQuizMatch } from "./quiz-match";
 import { gradeOrderDnd } from "./order-dnd";
 import { gradeEpPartition } from "./ep-partition";
 import { gradeBvaBoundary } from "./bva-boundary";
+import { gradePyramidBuilder } from "./pyramid-builder";
+import { gradeCaseStudy } from "./case-study";
 import type { GradeResult } from "./types";
 
 export type { GradeResult } from "./types";
@@ -17,6 +19,8 @@ export * from "./quiz-match";
 export * from "./order-dnd";
 export * from "./ep-partition";
 export * from "./bva-boundary";
+export * from "./pyramid-builder";
+export * from "./case-study";
 
 // ---------------------------------------------------------------------------
 // Auto-grader — rule-based dispatch (docs/DESIGN.md §6.4/§13.1).
@@ -31,12 +35,13 @@ export * from "./bva-boundary";
 // decision log, 2026-07-08: contract kept unchanged, security trade-off
 // accepted and confirmed with the user).
 //
-// P1b types (decision-table, state-diagram, pyramid-builder, case-study,
-// testcase-writer, bug-report, roleplay-ai) have no grader yet (Phase 3/4
-// scope per docs/PLAN.md) — calling gradeActivity for one of them throws
-// rather than silently mis-grading. Adding a new activity type = add 1 entry
-// to the union (schema) + 1 grader file + 1 case here + 1 component +
-// registry entry in ActivityRenderer.
+// Remaining P1b types (decision-table, state-diagram, testcase-writer,
+// bug-report, roleplay-ai) have no grader yet (Phase 3/4 scope per
+// docs/PLAN.md) — calling gradeActivity for one of them throws rather than
+// silently mis-grading. `pyramid-builder`/`case-study` were promoted early
+// (docs/DESIGN.md §16, 2026-07-10 — needed for Level 1.1 content). Adding a
+// new activity type = add 1 entry to the union (schema) + 1 grader file + 1
+// case here + 1 component + registry entry in ActivityRenderer.
 // ---------------------------------------------------------------------------
 export function gradeActivity(activity: Activity, answer: unknown): GradeResult {
   switch (activity.type) {
@@ -54,10 +59,12 @@ export function gradeActivity(activity: Activity, answer: unknown): GradeResult 
       return gradeEpPartition(activity, answer);
     case "bva-boundary":
       return gradeBvaBoundary(activity, answer);
+    case "pyramid-builder":
+      return gradePyramidBuilder(activity, answer);
+    case "case-study":
+      return gradeCaseStudy(activity, answer);
     case "decision-table":
     case "state-diagram":
-    case "pyramid-builder":
-    case "case-study":
     case "testcase-writer":
     case "bug-report":
     case "roleplay-ai":

@@ -12,6 +12,8 @@ const activities: Activity[] = [
   { id: "o1", type: "order-dnd", title: "o", ...base, items: [{ id: "i1", label: "I1" }, { id: "i2", label: "I2" }] },
   { id: "e1", type: "ep-partition", title: "e", ...base, domainDescription: "d", partitions: [{ id: "pt1", label: "Valid", valid: true }], values: [{ id: "v1", value: "V1", partitionId: "pt1" }] },
   { id: "b1", type: "bva-boundary", title: "b", ...base, fieldLabel: "Age", min: 18, max: 60, boundaryPoints: [{ id: "bp1", label: "min", value: 18, valid: true }] },
+  { id: "p1", type: "pyramid-builder", title: "p", ...base, tiers: [{ id: "t1", label: "T1" }, { id: "t2", label: "T2" }], items: [{ id: "i1", label: "I1", correctTierId: "t1" }] },
+  { id: "cs1", type: "case-study", title: "cs", ...base, scenario: { source: "inline", value: "x" }, issues: [{ id: "s1", text: "S1", isConflict: true }] },
 ];
 
 const evilPayloads: unknown[] = [

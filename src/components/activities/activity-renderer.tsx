@@ -8,6 +8,8 @@ import { QuizMatchActivity } from "./quiz-match";
 import { OrderDndActivity } from "./order-dnd";
 import { EpPartitionActivity } from "./ep-partition";
 import { BvaBoundaryActivity } from "./bva-boundary";
+import { PyramidBuilderActivity } from "./pyramid-builder";
+import { CaseStudyActivity } from "./case-study";
 
 export interface ActivityRendererProps {
   activity: Activity;
@@ -36,6 +38,10 @@ export function ActivityRenderer({ activity, onSubmit }: ActivityRendererProps) 
       return <EpPartitionActivity activity={activity} onSubmit={onSubmit} />;
     case "bva-boundary":
       return <BvaBoundaryActivity activity={activity} onSubmit={onSubmit} />;
+    case "pyramid-builder":
+      return <PyramidBuilderActivity activity={activity} onSubmit={onSubmit} />;
+    case "case-study":
+      return <CaseStudyActivity activity={activity} onSubmit={onSubmit} />;
     default:
       // P1b types (decision-table, state-diagram, ...) have no component yet
       // (Phase 3/4 scope, docs/PLAN.md) — render a visible placeholder
