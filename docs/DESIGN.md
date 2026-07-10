@@ -388,3 +388,34 @@ Mirror gần như nguyên vẹn pattern `bva-boundary` (§13.2), thêm bước �
 
 ### 16.3 Registry
 Cả 2 loại: bỏ khỏi danh sách "throw — P1b/Phase 3-4 scope" trong `gradeActivity` (`src/lib/grading/index.ts`) + thêm case thật; đăng ký component vào `ActivityRenderer` (`src/components/activities/activity-renderer.tsx`). Test cơ bản (không cần phủ hết edge-case theo quy tắc rút gọn): mỗi grader ≥1 test đúng-hết/sai-hết/1-phần/malformed-input; mỗi component ≥1 test render + tương tác bàn phím + emit đúng answer shape.
+
+## 17. Content loader thật — nối `getContentGraph()` vào `src/content/planets/` (thiết kế, 2026-07-10)
+
+Xác nhận với người dùng 2026-07-10: nối loader thật NGAY (không chờ Phase 5) để nội dung Level 1.1/1.2 sắp soạn xem/chạy thử được thật trong app, thay vì chỉ validate schema suông.
+
+### 17.1 Quy ước file trên đĩa (đã có sẵn từ Phase 0 qua `scripts/new-module.mjs`, nay mới thật sự dùng)
+```
+src/content/planets/<planet-slug>/planet.json                          -> PlanetMetaSchema
+src/content/planets/<planet-slug>/level-<level-id>/level.json          -> LevelMetaSchema
+src/content/planets/<planet-slug>/level-<level-id>/module-<id>.json    -> ModuleSchema (đầy đủ, có activities[])
+src/content/badges.json (tuỳ chọn, phẳng)                              -> BadgeDefinitionSchema[]
+```
+`PlanetMetaSchema`/`LevelMetaSchema` (`src/schemas/content.ts`) = `PlanetSchema`/`LevelSchema` bỏ field `levels`/`modules` (dùng `.omit()`) — file trên đĩa chỉ chứa metadata riêng, KHÔNG lồng nested array (khác với fixture `dev-content-graph.ts`, vốn là 1 object Planet đầy đủ viết tay cho test).
+
+### 17.2 Loader (`src/lib/content/loader.ts`)
+`loadContentGraphFromDir(rootDir)`: đọc từng thư mục con = 1 planet → `planet.json` + mọi thư mục `level-*` bên trong (mỗi thư mục = 1 level: `level.json` + mọi file `module-*.json`) → ghép thành `Planet[]` lồng nhau đúng shape cũ, sort theo `order` ở mọi cấp. **Fail loud**: file tồn tại nhưng sai schema → `throw` ngay (đây là content do người soạn, không phải input user — lỗi phải bắt ngay, không được âm thầm rơi về fixture). Thư mục gốc không tồn tại/rỗng → trả `[]` (trạng thái bình thường "chưa soạn gì"), KHÔNG throw. `loadBadgeDefinitionsFromFile` tương tự cho `badges.json` (file không tồn tại → `[]`, badge metadata vốn optional theo §15.2).
+
+### 17.3 Test seam — vì sao không phá bộ e2e/route test cũ
+Nhiều test (e2e `map-and-planet.spec.ts`/`module-player.spec.ts`/`qa-module-player-*.spec.ts`, route test `state.test.ts`/`activity-run.test.ts`) khoá cứng vào ID/shape của fixture (`fxa-1-1`, `fxb-1-1`...) ở **order 1/2** — đúng vị trí Hành tinh 1 thật sẽ chiếm khi có nội dung. Giải pháp seam (đã xác nhận với người dùng, phương án "viết lại test", nhưng chọn cách tối giản nhất đạt cùng hiệu quả — 1 biến môi trường thay vì sửa từng file test):
+- `CONTENT_SOURCE=fixture` ép `getContentGraph()`/`getBadgeDefinitions()` luôn trả fixture, bất kể đĩa có gì.
+- Set global cho **toàn bộ** test run: `vitest.setup.ts` (`process.env.CONTENT_SOURCE = "fixture"`) cho unit/component/route test; `scripts/e2e-serve.sh` (`export CONTENT_SOURCE=fixture`) cho server standalone Playwright dùng.
+- Ngoài 2 chỗ đó (dev server thật, production thật): `getContentGraph()` ưu tiên nội dung thật trên đĩa; fallback fixture CHỈ khi `src/content/planets/` chưa có planet nào (chưa soạn gì) — không phải cơ chế "trộn" 2 nguồn theo từng planet.
+
+### 17.4 Bug phát hiện + fix trong lúc tự chạy thử (không chỉ tin `next build` cũ)
+`getContentGraph()` giờ import `node:fs` (qua loader) — **2 trang vốn "use client" lại gọi thẳng `getContentGraph()` trong component** (`src/app/(game)/map/page.tsx`, `src/app/(game)/planet/[slug]/planet-page-client.tsx`), việc trước đây vô hại (fixture chỉ là data JS thuần) nay làm `next build` (Turbopack) FAIL thật ("the chunking context does not support external modules: node:fs") vì cố bundle `node:fs` cho client. Fix: tách theo đúng pattern đã có ở `planet/[slug]` — `page.tsx` (server, có sẵn) giờ tự gọi `getContentGraph()`, truyền `planet`/`planets` xuống client component qua props (dữ liệu thuần, serializable). `map/page.tsx` đổi thành server component gọi `getContentGraph()` rồi giao phần hook/query cho `map-page-client.tsx` mới (tách ra, y hệt cấu trúc `planet-page-client.tsx`). `module/[id]/page.tsx` vốn đã là server component nên không cần sửa. Phát hiện lỗi này qua `npm run build` thật (không chỉ `typecheck`/`test` — cả 2 đều xanh trước khi build lộ ra lỗi bundler) — đúng tinh thần lesson "build thành công không chứng minh gì về runtime/bundling" áp dụng ngược lại: typecheck xanh cũng không chứng minh gì về client/server bundle boundary của Next.js.
+
+### 17.5 Verify thật đã chạy (không chỉ tin mock)
+- `npm run check` (typecheck/lint/test) + `npm run build` PASS sau fix trên.
+- 7 test loader mới (`src/lib/content/__tests__/loader.test.ts`, dùng thư mục tạm `mkdtempSync` + `node:fs` thật, không mock): ghép planet/level/module đúng, sort theo `order`, thư mục gốc không tồn tại → `[]`, module/badges sai schema → throw đúng thông báo.
+- `npm run test:e2e -- --workers=1`: **15/15 PASS** sau khi tách server/client — xác nhận seam `CONTENT_SOURCE=fixture` hoạt động đúng qua `scripts/e2e-serve.sh`.
+- Chạy tay server standalone thật với `CONTENT_SOURCE` KHÔNG set (đúng môi trường prod/dev thật) khi `src/content/planets/` **chưa tồn tại** (đúng trạng thái hiện tại, chưa soạn gì): dev-login CSRF thật → chọn track → `GET /map` trả **200**, HTML chứa đúng nhãn "[FIXTURE]"/`planet-fixture-alpha` — xác nhận fallback fixture hoạt động đúng khi chưa có nội dung thật, KHÔNG crash. Dọn user test khỏi Postgres thật sau khi verify.

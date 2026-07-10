@@ -288,6 +288,19 @@ export const PlanetSchema = z.object({
 });
 export type Planet = z.infer<typeof PlanetSchema>;
 
+/**
+ * Per-file content convention (docs/DESIGN.md §17): `planet.json`/`level.json`
+ * on disk carry only their OWN metadata — `levels[]`/`modules[]` live in
+ * sibling files/directories (see `scripts/new-module.mjs`) and get stitched
+ * together by the loader (`src/lib/content/loader.ts`). These "meta" schemas
+ * validate exactly those on-disk files (the full `PlanetSchema`/`LevelSchema`
+ * would wrongly require the nested arrays to already be present inline).
+ */
+export const PlanetMetaSchema = PlanetSchema.omit({ levels: true });
+export type PlanetMeta = z.infer<typeof PlanetMetaSchema>;
+export const LevelMetaSchema = LevelSchema.omit({ modules: true });
+export type LevelMeta = z.infer<typeof LevelMetaSchema>;
+
 // ---------------------------------------------------------------------------
 // Badge metadata (§15.2 DESIGN.md, 2026-07-09) — `Module.badgeId`/`Planet.badge`
 // above are only opaque string ids (matched against `UserBadge.badgeId` in the

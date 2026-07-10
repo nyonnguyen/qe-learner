@@ -10,6 +10,11 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+# Test seam (docs/DESIGN.md §17): e2e suite hardcodes fixture ids
+# (`fxa-1-1`, `fxb-1-1`, ...) — force the fixture regardless of what real
+# content exists on disk in `src/content/planets/` at the time e2e runs.
+export CONTENT_SOURCE=fixture
+
 npm run build
 
 rm -rf .next/standalone/public .next/standalone/.next/static

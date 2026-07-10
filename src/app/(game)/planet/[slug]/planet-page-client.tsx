@@ -3,15 +3,21 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { getContentGraph } from "@/lib/content";
+import type { Planet } from "@/schemas/content";
 import { useProgressState } from "@/lib/api/progress-state";
 import { ModuleListItem } from "@/components/game/module-list-item";
 import { getPlanetAccentVar } from "@/components/game/planet-theme";
 
-export function PlanetPageClient({ slug }: { slug: string }) {
+export interface PlanetPageClientProps {
+  slug: string;
+  /** Looked up server-side (`page.tsx`) — `getContentGraph()` touches
+   * `node:fs` (docs/DESIGN.md §17) and must never be called from a "use
+   * client" component (breaks the client bundle). */
+  planet: Planet | null;
+}
+
+export function PlanetPageClient({ slug, planet }: PlanetPageClientProps) {
   const { data, isLoading, isError, error } = useProgressState();
-  const planets = getContentGraph();
-  const planet = planets.find((p) => p.slug === slug);
 
   if (!planet) {
     return (

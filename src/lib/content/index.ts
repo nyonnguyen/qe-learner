@@ -1,34 +1,44 @@
+import path from "node:path";
+
 import type { BadgeDefinition, ContentModule, Level, Planet } from "@/schemas/content";
 import { devFixtureBadgeDefinitions, devFixtureContentGraph } from "@/content/__fixtures__/dev-content-graph";
+import { loadBadgeDefinitionsFromFile, loadContentGraphFromDir } from "./loader";
+
+const CONTENT_ROOT = path.join(process.cwd(), "src", "content", "planets");
+const BADGES_FILE = path.join(process.cwd(), "src", "content", "badges.json");
 
 // ---------------------------------------------------------------------------
 // Content graph accessor used by the progress API (`src/app/api/progress`).
 //
-// ASSUMPTION (flagged for PM/QA — not explicit in the Phase 1 task scope):
-// `src/content/planets/` has no real curriculum content yet (Phase 2/3 work,
-// see docs/PLAN.md). There is no file-based loader/validator wired up yet
-// either (that's part of authoring real content). Until then, this function
-// returns the dev/test fixture graph (`src/content/__fixtures__/dev-content-graph.ts`)
-// so the Phase 1 game engine + progress API are functional and testable
-// end-to-end. Swap the body of `getContentGraph` for a real loader (read +
-// `PlanetSchema`-validate files under `src/content/planets`) in Phase 2 — call
-// sites only depend on the `Planet[]` return type, not on where it comes from.
+// Real content loader wired in 2026-07-10 (docs/DESIGN.md §17). Test seam:
+// `CONTENT_SOURCE=fixture` forces the dev/test fixture regardless of what's
+// on disk — set globally for `vitest` (`vitest.setup.ts`) and for the e2e
+// standalone server (`scripts/e2e-serve.sh`), so the existing test suite
+// (hardcoded to fixture ids like `fxa-1-1`/`fxb-1-1`) stays decoupled from
+// real content as it's authored. Outside that seam: real content (once
+// authored) takes priority; falls back to the fixture only while
+// `src/content/planets/` has no planet subdirectories yet (nothing authored).
+// A malformed real content file still throws (see `loader.ts`) — that's a
+// bug to catch immediately, not something to paper over with the fixture.
 // ---------------------------------------------------------------------------
 
 export function getContentGraph(): Planet[] {
-  return devFixtureContentGraph;
+  if (process.env.CONTENT_SOURCE === "fixture") return devFixtureContentGraph;
+  const real = loadContentGraphFromDir(CONTENT_ROOT);
+  return real.length > 0 ? real : devFixtureContentGraph;
 }
 
 /**
  * Flat badge metadata catalog (§15.2 DESIGN.md) — separate from
  * `getContentGraph()` on purpose: `Planet[]` shape/callers (map, planet,
  * progress API) are already relied upon in several places and unrelated to
- * badge display metadata. Returns the dev/test fixture for the same reason
- * `getContentGraph()` does (no real content authored yet); swap alongside it
- * when a real content loader lands in Phase 2.
+ * badge display metadata. Same test seam / real-content-first policy as
+ * `getContentGraph()` (docs/DESIGN.md §17).
  */
 export function getBadgeDefinitions(): BadgeDefinition[] {
-  return devFixtureBadgeDefinitions;
+  if (process.env.CONTENT_SOURCE === "fixture") return devFixtureBadgeDefinitions;
+  const real = loadBadgeDefinitionsFromFile(BADGES_FILE);
+  return real.length > 0 ? real : devFixtureBadgeDefinitions;
 }
 
 export interface ModuleLocation {

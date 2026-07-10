@@ -17,9 +17,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  LevelSchema,
+  BadgeDefinitionSchema,
+  LevelMetaSchema,
   ModuleSchema,
-  PlanetSchema,
+  PlanetMetaSchema,
 } from "../src/schemas/content.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,8 +46,14 @@ async function findJsonFiles(dir) {
 
 function schemaFor(filePath) {
   const base = path.basename(filePath);
-  if (base === "planet.json") return { name: "Planet", schema: PlanetSchema };
-  if (base === "level.json") return { name: "Level", schema: LevelSchema };
+  // "planet.json"/"level.json" carry only their own metadata on disk —
+  // `levels[]`/`modules[]` live in sibling files/dirs, stitched together at
+  // runtime by src/lib/content/loader.ts (docs/DESIGN.md §17). Validate
+  // against the *Meta schemas (no nested arrays required), not the full
+  // PlanetSchema/LevelSchema.
+  if (base === "planet.json") return { name: "PlanetMeta", schema: PlanetMetaSchema };
+  if (base === "level.json") return { name: "LevelMeta", schema: LevelMetaSchema };
+  if (base === "badges.json") return { name: "BadgeDefinition[]", schema: BadgeDefinitionSchema.array() };
   return { name: "Module", schema: ModuleSchema };
 }
 
