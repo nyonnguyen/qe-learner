@@ -1,0 +1,41 @@
+{
+  "id": "1.3.3",
+  "order": 3,
+  "title": "Bug Lifecycle (Vòng đời của một Bug)",
+  "track": "both",
+  "objective": [
+    "Nêu được các trạng thái chính trong vòng đời của một bug (defect lifecycle): New, Assigned, Fixed, Verified, Closed và Reopened.",
+    "Xây dựng đúng các chuyển tiếp hợp lệ giữa các trạng thái bug, bao gồm cả luồng chính (bug được fix và đóng thành công) và nhánh thực tế khi bug tái diễn sau khi đã verify."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Bug Lifecycle là gì?\n\nMột bug (defect) không tự nhiên biến mất sau khi được báo cáo — nó đi qua một **vòng đời (lifecycle)** gồm nhiều trạng thái, được quản lý qua công cụ như Jira/TestRail/Xray (Module 1.3.2), cho tới khi được đóng chính thức. Hiểu rõ vòng đời này giúp QE biết **ai đang chịu trách nhiệm ở bước nào** và **bước tiếp theo cần làm gì**.\n\nCác trạng thái phổ biến:\n\n- **New:** bug vừa được QE phát hiện và báo cáo (Module 1.3.4), chưa ai xử lý.\n- **Assigned:** bug đã được gán cho một developer cụ thể để điều tra và sửa.\n- **Fixed:** developer đã sửa code và cho rằng bug đã được giải quyết, chờ QE xác nhận lại.\n- **Verified:** QE đã kiểm tra lại theo đúng các bước tái hiện ban đầu và xác nhận bug **thực sự đã hết**.\n- **Closed:** bug được đóng chính thức — vòng đời kết thúc thành công.\n- **Reopened:** một trạng thái quan trọng trong thực tế — nếu sau khi đã Verified, bug **tái diễn** (vd do regression ở một bản build sau, hoặc fix chưa triệt để mọi trường hợp), QE mở lại bug và gán về lại cho dev để sửa tiếp, thay vì tạo bug report hoàn toàn mới.\n\n## Nhánh thực tế: bug tái diễn sau khi verify\n\nLuồng \"đẹp\" (happy path) là New → Assigned → Fixed → Verified → Closed. Nhưng thực tế phần mềm luôn có regression: một bug tưởng đã fix xong và verify xong, có thể **xuất hiện trở lại** ở một bản build sau (do code khác vô tình phá lại fix, hoặc fix ban đầu chỉ giải quyết một phần trường hợp). Khi đó, QE chuyển bug từ **Verified sang Reopened**, rồi từ **Reopened gán lại cho dev (Assigned)** để xử lý tiếp — vòng đời lặp lại từ đó cho tới khi thực sự ổn định và được Closed.\n\nMột QE giỏi không chỉ biết \"đường thẳng\" của vòng đời mà còn phải biết các nhánh thực tế này để phản ứng đúng quy trình khi bug quay lại, thay vì báo cáo lại từ đầu như một bug hoàn toàn mới."
+  },
+  "xp": 30,
+  "activities": [
+    {
+      "id": "1.3.3-a1",
+      "type": "state-diagram",
+      "title": "Mô phỏng luồng bug: từ New đến Closed",
+      "xp": 30,
+      "prompt": "Dựa vào mô tả vòng đời bug ở phần lý thuyết, hãy xây dựng đầy đủ các chuyển tiếp hợp lệ — bao gồm cả luồng chính (New → Assigned → Fixed → Verified → Closed) và nhánh thực tế khi bug tái diễn sau khi đã verify.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "states": [
+        { "id": "new", "label": "New (Mới báo cáo)" },
+        { "id": "assigned", "label": "Assigned (Đã gán cho dev)" },
+        { "id": "fixed", "label": "Fixed (Dev đã sửa)" },
+        { "id": "verified", "label": "Verified (QE đã xác nhận hết bug)" },
+        { "id": "closed", "label": "Closed (Đã đóng)" },
+        { "id": "reopened", "label": "Reopened (Mở lại — bug tái diễn)" }
+      ],
+      "correctTransitions": [
+        { "from": "new", "to": "assigned", "label": "Gán bug cho dev điều tra" },
+        { "from": "assigned", "to": "fixed", "label": "Dev sửa xong, chờ QE xác nhận" },
+        { "from": "fixed", "to": "verified", "label": "QE test lại — bug đã hết" },
+        { "from": "verified", "to": "closed", "label": "Đóng bug chính thức" },
+        { "from": "verified", "to": "reopened", "label": "Bug tái diễn ở build sau" },
+        { "from": "reopened", "to": "assigned", "label": "Gán lại cho dev xử lý tiếp" }
+      ]
+    }
+  ]
+}

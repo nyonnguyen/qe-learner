@@ -1,0 +1,70 @@
+{
+  "id": "1.3.2",
+  "order": 2,
+  "title": "Quản lý Test Suite (TestRail, Xray)",
+  "track": "both",
+  "objective": [
+    "Phân biệt đúng 3 khái niệm dễ nhầm lẫn trong quản lý test: Test Suite, Test Plan và Test Run.",
+    "Biết cách tổ chức test case thành các test suite hợp lý theo tính năng/module, và hiểu vai trò của công cụ quản lý test (TestRail, Xray) trong việc theo dõi tiến độ và kết quả kiểm thử."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ test case đơn lẻ đến quản lý cả một bộ test\n\nMột dự án thực tế có thể có hàng trăm, hàng nghìn test case (Module 1.3.1). Nếu chỉ lưu chúng rời rạc trong một file phẳng, việc theo dõi \"cái nào đã chạy\", \"cái nào đang fail\", \"tính năng X có bao nhiêu test\" sẽ trở thành ác mộng. Đây là lý do cần các khái niệm **quản lý test** và **công cụ quản lý test case (Test Case Management Tool)** như **TestRail** hoặc **Xray** (plugin quản lý test tích hợp trong Jira).\n\n## 3 khái niệm dễ nhầm: Test Suite vs Test Plan vs Test Run\n\n- **Test Suite (bộ test case):** một **tập hợp các test case được nhóm lại theo tiêu chí logic** — thường theo tính năng, module, hoặc loại kiểm thử (vd \"Test Suite - Đăng nhập\", \"Test Suite - Thanh toán\"). Test Suite là đơn vị **tổ chức/lưu trữ**, không gắn với một lần chạy cụ thể nào.\n- **Test Plan (kế hoạch kiểm thử):** theo ISTQB, là **tài liệu mô tả phạm vi, cách tiếp cận, nguồn lực và lịch trình** của các hoạt động kiểm thử dự kiến — trả lời câu hỏi \"chúng ta SẼ test cái gì, bằng cách nào, ai làm, khi nào xong\". Test Plan thường tham chiếu tới nhiều Test Suite sẽ được thực thi trong phạm vi của nó (vd \"Test Plan - Release 2.0\" gồm Test Suite Đăng nhập + Test Suite Thanh toán).\n- **Test Run (lượt thực thi):** một **lần thực thi cụ thể** của (một phần) test suite tại một thời điểm, nhắm vào một build/phiên bản cụ thể, ghi lại kết quả Pass/Fail/Blocked của từng test case trong lượt đó. Cùng một Test Suite có thể có nhiều Test Run khác nhau qua các đợt regression, mỗi run cho kết quả riêng để so sánh theo thời gian.\n\nTóm gọn theo quan hệ bao hàm: **Test Plan** định nghĩa phạm vi và cách làm → tham chiếu tới **Test Suite** (test case nào sẽ chạy) → mỗi lần thực thi thật sự tạo ra một **Test Run** (kết quả cụ thể tại một thời điểm).\n\n## Vai trò của công cụ quản lý test (TestRail, Xray)\n\nCác công cụ như **TestRail** (độc lập) hay **Xray** (tích hợp Jira) giúp:\n- Tổ chức test case theo cây thư mục/suite theo tính năng, dễ tìm và bảo trì.\n- Tạo Test Plan/Test Run, gán người thực thi, theo dõi tiến độ (bao nhiêu % đã chạy, tỷ lệ pass/fail) theo thời gian thực.\n- Liên kết test case với requirement (traceability — biết requirement nào đã được test, tính năng nào còn thiếu test) và với bug report (Module 1.3.4) khi test case fail.\n\nViệc tổ chức test suite hợp lý (theo tính năng, không lẫn lộn) là nền tảng để một team QE mở rộng mà không rối loạn khi số lượng test case tăng lên theo thời gian."
+  },
+  "xp": 50,
+  "activities": [
+    {
+      "id": "1.3.2-a1",
+      "type": "reading",
+      "title": "Test Suite, Test Plan, Test Run là gì?",
+      "xp": 20,
+      "prompt": "Đọc kỹ phần lý thuyết ở trên (đã hiển thị cho module này) — hoạt động này xác nhận bạn đã nắm được 3 khái niệm cốt lõi trước khi làm quiz phân biệt tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Ghi nhớ nhanh\n\n| Khái niệm | Trả lời câu hỏi | Ví dụ |\n|---|---|---|\n| **Test Suite** | Nhóm test case nào đi cùng nhau? | \"Test Suite - Đăng nhập\" gồm 15 test case về login |\n| **Test Plan** | Sẽ test cái gì, bằng cách nào, khi nào? | \"Test Plan - Release 2.0\" mô tả phạm vi, lịch, người phụ trách |\n| **Test Run** | Lần chạy CỤ THỂ này kết quả ra sao? | \"Run #12 - build 2.0.3, ngày 10/07\" — 13/15 pass, 2 fail |\n\nMột **Test Plan** có thể tham chiếu nhiều **Test Suite**; mỗi lần thực thi (thật) một suite tạo ra một **Test Run** mới với kết quả riêng — dùng để so sánh giữa các đợt regression."
+      }
+    },
+    {
+      "id": "1.3.2-a2",
+      "type": "quiz-mcq",
+      "title": "Phân biệt Test Suite, Test Plan, Test Run",
+      "xp": 30,
+      "prompt": "Đội QE chuẩn bị release phiên bản 2.0. Trưởng nhóm nói: \"Tạo một Test Plan cho Release 2.0, tham chiếu Test Suite Đăng nhập và Test Suite Thanh toán; sau đó chạy Run #1 trên bản build staging.\" Hãy chọn phát biểu ĐÚNG về vai trò của từng khái niệm trong tình huống này.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Test Plan mô tả phạm vi và cách tiếp cận kiểm thử cho Release 2.0 — nó tham chiếu tới các Test Suite sẽ được thực thi trong phạm vi đó.",
+          "correct": true,
+          "explanation": "Đúng — đây đúng định nghĩa Test Plan theo ISTQB: tài liệu mô tả phạm vi/cách tiếp cận, tham chiếu tới các test suite liên quan."
+        },
+        {
+          "id": "opt-2",
+          "text": "Test Suite Đăng nhập và Test Suite Thanh toán là hai tập hợp test case được nhóm theo tính năng, độc lập với việc chúng có được chạy hay chưa.",
+          "correct": true,
+          "explanation": "Đúng — Test Suite là đơn vị tổ chức/lưu trữ test case theo tiêu chí logic, không gắn với một lần chạy cụ thể."
+        },
+        {
+          "id": "opt-3",
+          "text": "Run #1 là một lần thực thi cụ thể (nhắm vào bản build staging), ghi lại kết quả Pass/Fail của từng test case trong lượt chạy đó.",
+          "correct": true,
+          "explanation": "Đúng — Test Run luôn gắn với MỘT lần thực thi cụ thể tại một thời điểm, nhắm vào một build cụ thể, có kết quả riêng."
+        },
+        {
+          "id": "opt-4",
+          "text": "Test Suite và Test Run là cùng một khái niệm, chỉ khác tên gọi tuỳ công cụ (TestRail gọi Suite, Xray gọi Run).",
+          "correct": false,
+          "explanation": "Sai — đây là 2 khái niệm khác nhau về BẢN CHẤT (tổ chức test case vs. một lần thực thi có kết quả), không phải khác biệt do công cụ."
+        },
+        {
+          "id": "opt-5",
+          "text": "Nếu chạy lại đúng Test Suite Đăng nhập ở tuần sau trên bản build mới, đó vẫn là Run #1 vì cùng một suite.",
+          "correct": false,
+          "explanation": "Sai — mỗi lần thực thi thật sự tạo ra một Test Run MỚI (vd Run #2) dù cùng suite, để có thể so sánh kết quả pass/fail giữa các đợt theo thời gian."
+        }
+      ]
+    }
+  ]
+}

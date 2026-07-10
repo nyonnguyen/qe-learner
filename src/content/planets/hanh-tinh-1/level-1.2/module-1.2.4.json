@@ -1,0 +1,40 @@
+{
+  "id": "1.2.4",
+  "order": 4,
+  "title": "Đồ thị chuyển trạng thái (State Transition Testing)",
+  "track": "both",
+  "objective": [
+    "Giải thích được State Transition Testing phù hợp khi hệ thống có hành vi phụ thuộc vào TRẠNG THÁI hiện tại và LỊCH SỬ các sự kiện trước đó, không chỉ input hiện tại.",
+    "Xây dựng đúng các chuyển tiếp (transition) hợp lệ giữa các trạng thái cho một hệ thống cụ thể, bao gồm cả luồng chính và một nhánh lỗi thực tế."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## State Transition Testing là gì?\n\n**Kiểm thử chuyển trạng thái (State Transition Testing)** là kỹ thuật thiết kế test black-box của ISTQB, dùng cho các hệ thống mà hành vi phụ thuộc vào **trạng thái (state) hiện tại**, không chỉ input đơn thuần — cùng một hành động có thể dẫn tới kết quả khác nhau tuỳ hệ thống đang ở trạng thái nào.\n\nMô hình gồm:\n- **State (trạng thái):** một tình huống/giai đoạn cụ thể mà hệ thống đang ở đó.\n- **Transition (chuyển tiếp):** việc chuyển từ một trạng thái sang trạng thái khác, thường được kích hoạt bởi một **sự kiện** (event/hành động của người dùng hoặc hệ thống).\n- **Invalid transition:** một cặp chuyển tiếp KHÔNG được phép xảy ra theo đặc tả — hệ thống phải từ chối/không cho phép, đây cũng là loại test case quan trọng cần nghĩ tới (không chỉ test transition hợp lệ).\n\nBộ test tối thiểu cho kỹ thuật này cần bao phủ: (1) mọi trạng thái đã được ghé qua ít nhất 1 lần, và (2) mọi transition hợp lệ đã được thực hiện ít nhất 1 lần — đây gọi là **0-switch coverage** (mức bao phủ cơ bản nhất, ISTQB Foundation không yêu cầu sâu hơn N-switch).\n\n## Ví dụ: Máy ATM rút tiền\n\nLuồng chính của một máy ATM khi rút tiền:\n1. **Idle** (chờ) → khách đưa thẻ vào → **CardInserted** (đã đưa thẻ).\n2. **CardInserted** → khách nhập đúng mã PIN → **PinEntered** (PIN hợp lệ).\n3. **PinEntered** → khách chọn số tiền và xác nhận → **Dispensing** (đang nhả tiền).\n4. **Dispensing** → tiền đã nhả xong, máy trả thẻ → **CardEjected** (đã trả thẻ).\n5. **CardEjected** → khách rút thẻ ra khỏi khe → quay lại **Idle**.\n\nNhưng thực tế còn có **nhánh lỗi**: nếu ở trạng thái CardInserted, khách nhập SAI mã PIN, hệ thống không tiến tới PinEntered mà **quay lại chính CardInserted** để khách thử lại (thường giới hạn số lần thử, tương tự khoá tài khoản ở Module 1.2.5). Một bộ test đầy đủ phải bao gồm cả nhánh lỗi này, không chỉ happy path."
+  },
+  "xp": 30,
+  "activities": [
+    {
+      "id": "1.2.4-a1",
+      "type": "state-diagram",
+      "title": "Vẽ luồng trạng thái: Máy ATM rút tiền",
+      "xp": 30,
+      "prompt": "Dựa vào mô tả luồng rút tiền của máy ATM ở phần lý thuyết, hãy xây dựng đầy đủ các chuyển tiếp (transition) hợp lệ giữa các trạng thái — bao gồm cả luồng chính lẫn nhánh lỗi khi nhập sai PIN.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "states": [
+        { "id": "idle", "label": "Idle (Chờ khách)" },
+        { "id": "card-inserted", "label": "CardInserted (Đã đưa thẻ)" },
+        { "id": "pin-entered", "label": "PinEntered (PIN hợp lệ)" },
+        { "id": "dispensing", "label": "Dispensing (Đang nhả tiền)" },
+        { "id": "card-ejected", "label": "CardEjected (Đã trả thẻ)" }
+      ],
+      "correctTransitions": [
+        { "from": "idle", "to": "card-inserted", "label": "Đưa thẻ vào máy" },
+        { "from": "card-inserted", "to": "pin-entered", "label": "Nhập đúng mã PIN" },
+        { "from": "card-inserted", "to": "card-inserted", "label": "Nhập sai mã PIN — thử lại" },
+        { "from": "pin-entered", "to": "dispensing", "label": "Chọn số tiền & xác nhận rút" },
+        { "from": "dispensing", "to": "card-ejected", "label": "Nhả tiền xong, trả thẻ" },
+        { "from": "card-ejected", "to": "idle", "label": "Rút thẻ khỏi khe" }
+      ]
+    }
+  ]
+}

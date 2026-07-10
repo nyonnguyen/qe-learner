@@ -1,0 +1,33 @@
+{
+  "id": "1.2.3",
+  "order": 3,
+  "title": "Bảng quyết định (Decision Table)",
+  "track": "both",
+  "objective": [
+    "Giải thích được khi nào nên dùng Decision Table thay vì EP/BVA — khi hành vi hệ thống phụ thuộc vào SỰ KẾT HỢP của nhiều điều kiện logic.",
+    "Xây dựng đúng bảng quyết định: liệt kê điều kiện, hành động, và điền đúng hành động tương ứng cho từng tổ hợp điều kiện (rule)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Bảng quyết định (Decision Table) là gì?\n\nEP (1.2.1) và BVA (1.2.2) rất mạnh khi mỗi input được xét **độc lập**. Nhưng thực tế nhiều nghiệp vụ ra quyết định dựa trên **sự kết hợp của nhiều điều kiện cùng lúc** — ví dụ chính sách giảm giá phụ thuộc đồng thời vào hạng thành viên VÀ giá trị đơn hàng. Đây là lúc **Decision Table** (bảng quyết định) — kỹ thuật thiết kế test black-box của ISTQB — phát huy tác dụng.\n\nMột bảng quyết định gồm:\n- **Conditions (điều kiện):** các yếu tố đầu vào, mỗi điều kiện có giá trị đúng/sai (hoặc một tập giá trị rời rạc).\n- **Actions (hành động):** kết quả/hành vi hệ thống thực hiện.\n- **Rules (luật):** mỗi cột/hàng trong bảng là một **tổ hợp cụ thể** của các điều kiện, ánh xạ tới (các) hành động tương ứng.\n\nVới `n` điều kiện nhị phân, về lý thuyết có tối đa `2^n` tổ hợp (\"full decision table\"). Trong thực hành, ta có thể **thu gọn** (collapsed table) — chỉ giữ lại các tổ hợp có ý nghĩa nghiệp vụ khác biệt, miễn là mỗi luật quan trọng đều có ít nhất một test case tương ứng.\n\n## Ví dụ: Chính sách ưu đãi khi mua hàng\n\nGiả sử một sàn thương mại điện tử có 2 điều kiện: khách có phải VIP không, và đơn hàng có trên 500.000đ không. Chính sách:\n- VIP **và** đơn > 500k → được **miễn phí ship** VÀ **giảm giá 10%**.\n- VIP nhưng đơn ≤ 500k → chỉ được **miễn phí ship** (ưu đãi riêng cho VIP, không cần đơn lớn).\n- Không VIP nhưng đơn > 500k → chỉ được **giảm giá 10%** (ưu đãi theo giá trị đơn, không phân biệt hạng thành viên).\n- Không VIP và đơn ≤ 500k → không có ưu đãi nào.\n\nMỗi dòng trên chính là một **rule** trong bảng quyết định — test case tương ứng sẽ tạo đơn hàng theo đúng tổ hợp điều kiện đó và kiểm tra đúng (các) hành động được kích hoạt."
+  },
+  "xp": 30,
+  "activities": [
+    {
+      "id": "1.2.3-a1",
+      "type": "decision-table",
+      "title": "Xây bảng quyết định: Ưu đãi mua hàng",
+      "xp": 30,
+      "prompt": "Dưới đây là các điều kiện của chính sách ưu đãi khi mua hàng, đã cho sẵn tổ hợp điều kiện của từng rule. Hãy điền đúng hành động (action) nào được kích hoạt cho mỗi rule.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "conditions": ["Là khách VIP?", "Đơn hàng > 500.000đ?"],
+      "actions": ["Miễn phí ship", "Giảm giá 10%"],
+      "rules": [
+        { "id": "rule-1", "conditionValues": [true, true], "actionValues": [true, true] },
+        { "id": "rule-2", "conditionValues": [true, false], "actionValues": [true, false] },
+        { "id": "rule-3", "conditionValues": [false, true], "actionValues": [false, true] },
+        { "id": "rule-4", "conditionValues": [false, false], "actionValues": [false, false] }
+      ]
+    }
+  ]
+}

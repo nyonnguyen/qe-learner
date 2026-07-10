@@ -10,5 +10,11 @@
     "name": "Người lập kế hoạch",
     "icon": "🗺️",
     "description": "Hoàn thành Level 1.2 — thành thạo các kỹ thuật thiết kế test case nền tảng: EP, BVA và Use Case Testing."
+  },
+  {
+    "id": "tho-san-bug",
+    "name": "Thợ săn bug",
+    "icon": "🐛",
+    "description": "Hoàn thành Level 1.3 — viết test case chuẩn, quản lý test suite và bug report chuyên nghiệp từ New tới Closed."
   }
 ]
