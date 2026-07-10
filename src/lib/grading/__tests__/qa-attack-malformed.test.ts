@@ -18,6 +18,7 @@ const activities: Activity[] = [
   { id: "sd1", type: "state-diagram", title: "sd", ...base, states: [{ id: "s1", label: "S1" }, { id: "s2", label: "S2" }], correctTransitions: [{ from: "s1", to: "s2" }] },
   { id: "tw1", type: "testcase-writer", title: "tw", ...base, template: ["Title", "Steps"] },
   { id: "br1", type: "bug-report", title: "br", ...base, requiredFields: ["Title", "Steps"] },
+  { id: "rp1", type: "roleplay-ai", title: "rp", ...base, persona: "P", scenario: "S", goals: ["G"] },
 ];
 
 const evilPayloads: unknown[] = [

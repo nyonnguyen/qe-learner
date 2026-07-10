@@ -216,7 +216,7 @@ export function ModulePlayerClient({ module, planetSlug }: ModulePlayerClientPro
       >
         <h2 className="mb-3 font-heading text-lg font-semibold">{currentActivity.title}</h2>
         {phase === "answering" ? (
-          <ActivityRenderer activity={currentActivity} onSubmit={handleSubmit} />
+          <ActivityRenderer activity={currentActivity} moduleId={module.id} onSubmit={handleSubmit} />
         ) : (
           <FeedbackPanel
             result={currentResult}

@@ -40,28 +40,28 @@ const pyramidActivity: Activity = {
   items: [{ id: "i1", label: "Unit test", correctTierId: "unit" }],
 };
 
-const unsupportedActivity: Activity = {
-  id: "rp1",
-  type: "roleplay-ai",
-  title: "[fixture] Roleplay",
+// Every real activity type has a component now (docs/DESIGN.md §22) — the
+// only way to exercise the defensive placeholder branch is a synthetic value
+// outside the union, simulating malformed/future content.
+const unsupportedActivity = {
+  id: "future1",
+  type: "some-future-activity-type",
+  title: "[fixture] Future",
   xp: 30,
   prompt: "[fixture] prompt",
   grading: { mode: "rule", passingScore: 70 },
-  persona: "[fixture] persona",
-  scenario: "[fixture] scenario",
-  goals: ["[fixture] goal"],
-};
+} as unknown as Activity;
 
 describe("ActivityRenderer (registry dispatch)", () => {
   it("dispatches `reading` to ReadingActivity", () => {
-    render(<ActivityRenderer activity={readingActivity} onSubmit={vi.fn()} />);
+    render(<ActivityRenderer activity={readingActivity} moduleId="m1" onSubmit={vi.fn()} />);
     expect(screen.getByText("[fixture] body text")).toBeInTheDocument();
   });
 
   it("dispatches `quiz-mcq` to QuizMcqActivity and forwards onSubmit", async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();
-    render(<ActivityRenderer activity={quizActivity} onSubmit={onSubmit} />);
+    render(<ActivityRenderer activity={quizActivity} moduleId="m1" onSubmit={onSubmit} />);
 
     await user.click(screen.getByRole("radio", { name: "Correct" }));
     await user.click(screen.getByRole("button", { name: "Nộp bài" }));
@@ -70,12 +70,28 @@ describe("ActivityRenderer (registry dispatch)", () => {
   });
 
   it("dispatches `pyramid-builder` to PyramidBuilderActivity", () => {
-    render(<ActivityRenderer activity={pyramidActivity} onSubmit={vi.fn()} />);
+    render(<ActivityRenderer activity={pyramidActivity} moduleId="m1" onSubmit={vi.fn()} />);
     expect(screen.getByRole("combobox", { name: /Unit test/ })).toBeInTheDocument();
   });
 
-  it("renders a visible (not silent) placeholder for an activity type with no component yet (Phase 4: roleplay-ai)", () => {
-    render(<ActivityRenderer activity={unsupportedActivity} onSubmit={vi.fn()} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("roleplay-ai");
+  it("renders a visible (not silent) placeholder for a type outside the known union — malformed/future content", () => {
+    render(<ActivityRenderer activity={unsupportedActivity} moduleId="m1" onSubmit={vi.fn()} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("some-future-activity-type");
+  });
+
+  it("dispatches `roleplay-ai` to RoleplayAiActivity, forwarding moduleId", () => {
+    const roleplayActivity: Activity = {
+      id: "rp1",
+      type: "roleplay-ai",
+      title: "[fixture] Roleplay",
+      xp: 30,
+      prompt: "[fixture] prompt",
+      grading: { mode: "rule", passingScore: 70 },
+      persona: "[fixture] persona",
+      scenario: "[fixture] scenario",
+      goals: ["[fixture] goal"],
+    };
+    render(<ActivityRenderer activity={roleplayActivity} moduleId="m-real" onSubmit={vi.fn()} />);
+    expect(screen.getByText(/\[fixture\] persona/)).toBeInTheDocument();
   });
 });

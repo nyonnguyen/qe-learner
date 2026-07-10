@@ -4,8 +4,8 @@
 > Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (đã qua DEV→QA→PM khi là tính năng) · `[!]` blocked.
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
-**Cập nhật lần cuối:** 2026-07-10
-**Phase hiện tại:** Phase 3 — Hoàn thiện Hành tinh 1 (P1b) + Checkpoint
+**Cập nhật lần cuối:** 2026-07-11
+**Phase hiện tại:** Phase 5 — Nghiệm thu tổng Hành tinh 1 + release v0.1
 
 ---
 
@@ -16,9 +16,9 @@
 | **0** | Governance + scaffold + CI/CD skeleton | `[x]` xong (PM APPROVE 2026-07-04) |
 | **1** | Khung game: auth, onboarding track, bản đồ hành tinh, XP/badge engine, module player | `[x]` xong (2026-07-10) |
 | **2** | Nội dung + activity Hành tinh 1 (P1a: Level 1.1 + 1.2 core) | `[x]` xong (2026-07-10) |
-| **3** | Hoàn thiện Hành tinh 1 (P1b: 1.2 nâng cao + Level 1.3) + Checkpoint | `[ ]` |
-| **4** | AI abstraction thật + rubric grading + roleplay-ai | `[ ]` |
-| **5** | Nghiệm thu tổng Hành tinh 1 (PM) + release v0.1 (Docker + deploy) | `[ ]` |
+| **3** | Hoàn thiện Hành tinh 1 (P1b: 1.2 nâng cao + Level 1.3) + Checkpoint | `[x]` xong (2026-07-11) |
+| **4** | AI abstraction thật + rubric grading + roleplay-ai | `[x]` xong (2026-07-11) |
+| **5** | Nghiệm thu tổng Hành tinh 1 (PM) + release v0.1 (Docker + deploy) | `[~]` đang làm |
 | **6+** | Hành tinh 2 (8 skill AI) → 3 → ... theo roadmap tài liệu | `[ ]` |
 
 ---
@@ -59,18 +59,18 @@
 - [x] Nội dung Level 1.2 core (1.2.1 EP, 1.2.2 BVA, 1.2.5 use case — dùng `reading`+`quiz-mcq`) — `qe-content` soạn xong 2026-07-10, main đối chiếu PASS.
 - [x] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc) — **APPROVE 2026-07-10** (xem nhật ký). **Phase 2 coi như hoàn tất.**
 
-## Phase 3 — Hoàn thiện Hành tinh 1 (P1b còn lại) + Checkpoint `[~]`
-- [x] Activity P1b còn lại: `decision-table`, `state-diagram`, `testcase-writer`, `bug-report` — grader + component + registry + test xong 2026-07-10 (`docs/DESIGN.md` §18). `testcase-writer`/`bug-report` dùng grader TẠM rule-based (structural-completeness only) — CHƯA phải chấm chất lượng thật, sẽ thay bằng rubric-AI ở Phase 4 (đã ghi rõ, không giấu). Chỉ còn `roleplay-ai` chưa có component/grader (đúng phạm vi Phase 4 — cần AI abstraction layer thật cho hội thoại sống, không phải 1 câu trả lời).
-- [ ] Nội dung 1.2.3, 1.2.4 + toàn bộ Level 1.3 (5 module)
+## Phase 3 — Hoàn thiện Hành tinh 1 (P1b còn lại) + Checkpoint `[x]`
+- [x] Activity P1b còn lại: `decision-table`, `state-diagram`, `testcase-writer`, `bug-report`, `roleplay-ai` — TẤT CẢ 14 loại activity trong `ActivitySchema` giờ có grader + component thật (`roleplay-ai` hoàn tất ở Phase 4, xem dưới, ngay khi AI abstraction sẵn sàng).
+- [x] Nội dung 1.2.3, 1.2.4 + toàn bộ Level 1.3 (5 module) — xong 2026-07-11. Level 1.2 đủ 5 module (1.2.1-1.2.5), Level 1.3 đủ 5 module (1.3.1-1.3.5, kể cả roleplay-ai). `validate-content.mjs`: 20/20 file OK.
 - [x] Checkpoint engine + Foundation Alert pop-up (killer feature) — xong 2026-07-10/11 (`docs/DESIGN.md` §19): `CheckpointQuizSchema`, `gradeCheckpointQuiz` (chấm server-side), `POST /api/checkpoint/[checkpointId]`, trang `/checkpoint/[checkpointId]`, link thật từ Foundation Alert. Verify thật qua browser thật: fail→retry→pass→CheckpointResult đúng trong Postgres. Phát hiện+fix 1 bug a11y thật lúc verify (container `aria-disabled` chặn cả link hợp lệ bên trong). Chưa có checkpoint thật nào gắn vào module (đúng chủ đích — chờ Hành Tinh 2 có nội dung, Phase 6+); hạ tầng đã sẵn sàng.
-- [ ] Badge Hành tinh 1 ("Tân binh QA", "Người lập kế hoạch", "Thợ săn bug")
-- [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc)
+- [x] Badge Hành tinh 1 ("Tân binh QA", "Người lập kế hoạch", "Thợ săn bug") — cả 3 badge đã định nghĩa (`src/content/badges.json`) + gắn đúng module cuối mỗi level + **verify thật qua browser thật với AI thật**: 1 user hoàn thành toàn bộ 15 module (1.1.1→1.3.5) nhận đủ cả 3 badge, XP=5090, đúng công thức.
+- [x] Gate: main tự đối chiếu nhanh với yêu cầu gốc — **APPROVE 2026-07-11** (xem nhật ký). **Phase 3 hoàn tất.**
 
-## Phase 4 — AI thật `[~]`
+## Phase 4 — AI thật `[x]`
 - [x] AI abstraction đa provider (Claude/Gemini/OpenAI) + fallback NullProvider — xong 2026-07-11 (`docs/DESIGN.md` §20). `getAiProvider()` + `completeJson()` (structured output, Zod-validated, retry 1 lần). Verify thật với `ANTHROPIC_API_KEY` thật có sẵn trong môi trường — không chỉ mock. Gemini/OpenAI chỉ test đơn vị (mock client), chưa có key thật để gọi live.
 - [x] Rubric grader cho testcase-writer, bug-report — xong 2026-07-11 (`docs/DESIGN.md` §21). Phát hiện + giải quyết xung đột kiến trúc: rubric-AI KHÔNG thể chấm client-side như mọi activity khác (lộ API key) → endpoint mới `POST /api/grade/rubric-ai` (server chấm, client tin kết quả — vẫn giữ nguyên contract `activity-run` cũ). Verify thật với Claude thật: bài tốt 88/100 PASS, bài yếu 5/100 FAIL, AI còn bắt đúng lỗi nhầm Severity/Priority trong bug-report dù không được yêu cầu riêng. Nội dung thật `1.3.1`/`1.3.4` đã chuyển sang `grading.mode:"rubric-ai"`.
-- [ ] roleplay-ai (dev ảo) + AI Mentor personality (nền tảng)
-- [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc)
+- [x] roleplay-ai (dev ảo) + AI Mentor personality (nền tảng) — xong 2026-07-11 (`docs/DESIGN.md` §22). Chấm điểm hoàn toàn KHÔNG cần AI (pure, completion-based — mirror `reading`), CHỈ phần hội thoại cần AI (`POST /api/roleplay/chat`, server tra `persona`/`scenario`/`goals` từ content — không tin client để tránh prompt injection đổi vai). AI Mentor "nền tảng": field `persona` per-activity đã đủ để driving system prompt thật; UI chọn mentor toàn cục do người dùng chọn là lớp SAU, dời sang Phase 6+ (quyết định phạm vi của main, ghi rõ không giấu). Verify thật qua browser thật với Claude thật: hội thoại 1 lượt (dev ảo phản hồi đúng persona "cộc, đang bận"), kết thúc → module hoàn thành → nhận đủ badge `tho-san-bug` (module cuối Level 1.3 giờ là 1.3.5, đã chuyển badgeId từ 1.3.4 sang đúng module cuối).
+- [x] Gate: main tự đối chiếu nhanh với yêu cầu gốc — **APPROVE 2026-07-11** (xem nhật ký). **Phase 4 hoàn tất.**
 
 ## Phase 5 — Nghiệm thu & Release v0.1 `[ ]`
 - [ ] `qe-pm` review toàn bộ Hành tinh 1 feature-by-feature theo yêu cầu gốc (`initial-document.md`)
@@ -84,6 +84,11 @@
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-11** (Main, tự đối chiếu & approve — Phase 3 + Phase 4 hoàn tất): **APPROVE cả 2 Phase.** Đối chiếu `initial-document.md` §3.1 (6 hành tinh), §3.2 (Checkpoint), §4 Level 1.2/1.3 (đủ 10/10 module), §7/§7.1 (bảng XP + huy hiệu Hành tinh 1), §9 killer feature #2 (Foundation Alert) + #3 (AI Mentor persona — nền tảng đã có, UI chọn mentor toàn cục dời Phase 6+, xem lý do trong mục Phase 4 ở trên) với implementation thật. Không có must-fix. Cả 2 Phase đã tự verify kỹ bằng browser thật + AI thật (không chỉ mock) theo đúng tinh thần lightweight workflow "dev tự chạy thử luồng chính" — main không lặp lại toàn bộ, chỉ đối chiếu tổng thể với yêu cầu gốc. 1 nice-to-have ghi nhận cho Phase 6+: UI chọn AI Mentor persona toàn cục (chưa làm, đã nêu rõ lý do).
+- **2026-07-11** (qe-dev, tự động tiếp tục): **`roleplay-ai` implement xong — hoàn tất TOÀN BỘ 14 loại activity + Phase 3/4** (`docs/DESIGN.md` §22). Chấm điểm hoàn toàn pure/đồng bộ (completion-based, mirror `reading` — không cần AI để CHẤM, chỉ hội thoại cần AI). `POST /api/roleplay/chat` (server-only, tự tra persona/scenario/goals từ content, không tin client — tránh prompt injection đổi vai). Cập nhật 2 test cũ dùng `roleplay-ai` làm ví dụ "chưa implement" (nay đã implement) → đổi sang dùng type tổng hợp ngoài union thật để test nhánh fallback (không còn ví dụ "loại có thật nhưng chưa làm" nào nữa vì đã làm hết 14/14). Nội dung: module `1.3.5` mới (đóng vai trình bày bug với "dev ảo" hơi cộc do bận deadline) + chuyển `badgeId:"tho-san-bug"` từ `1.3.4` sang `1.3.5` (đúng module cuối Level 1.3 theo `order`). AI Mentor "nền tảng": field `persona` per-activity đã driving system prompt thật — quyết định KHÔNG làm UI chọn mentor toàn cục ở Phase 4 (dời Phase 6+, ghi rõ lý do trong DESIGN.md §22.4).
+  - Test: 4 test grader + 5 test route (401/404/400/reply-thật/NullProvider-fallback) + 3 test component (render persona/scenario/goals, gửi tin nhắn+kết thúc, lỗi mạng). Tổng **561/561 unit+component PASS** (từ 530). `npm run check`/`build` PASS.
+  - **Verify thật qua browser thật với Claude thật (không chỉ mock)**: fast-forward 19 activity trước đó → `/module/1.3.5` → gửi tin nhắn thật trình bày bug → nhận phản hồi AI thật ĐÚNG PERSONA ("Ơ khoan đã, anh đang code dở... không có log console luôn vậy, chắc do máy em bị gì đó chứ gì?" — đúng tính cách "cộc, hoài nghi do đang bận deadline" đã mô tả) → "Kết thúc hội thoại" → chấm `passed=true` → module COMPLETED → nhận đủ badge `tho-san-bug`. Kiểm tra Postgres thật: user hoàn thành **toàn bộ 15 module Hành Tinh 1** (1.1.1→1.3.5) nhận đủ **3 badge** (`tan-binh-qa`, `nguoi-lap-ke-hoach`, `tho-san-bug`), `xp=5090`. Dọn user test sau khi verify.
+  - Files: `src/lib/grading/roleplay-ai.ts` (+ `index.ts` + test), `src/components/activities/roleplay-ai.tsx` (+ `activity-renderer.tsx` — thêm prop `moduleId` xuyên suốt + test), `src/app/api/roleplay/chat/route.ts` (+ test), `src/content/planets/hanh-tinh-1/level-1.3/module-1.3.{4,5}.json`, `docs/DESIGN.md` §22, `docs/PLAN.md`.
 - **2026-07-11** (qe-content, soạn nội dung 1.2.3/1.2.4/Level 1.3): 6 module thật mới (`docs/PLAN.md` Phase 3) — Decision Table (ưu đãi mua hàng), State Transition (ATM), Test Case structure, Test Suite management (reading+quiz-mcq), Bug Lifecycle (state machine 6 trạng thái kể cả Reopened), Bug Report chuyên nghiệp (+ badge `tho-san-bug`). 1.3.5 (roleplay-ai) cố ý bỏ qua — chờ Phase 4. `validate-content.mjs`: 19/19 file OK. Main tự đối chiếu nội dung — chính xác ISTQB, không có must-fix.
 - **2026-07-11** (qe-dev, tự động tiếp tục): **AI Abstraction Layer thật + Rubric-AI grading cho testcase-writer/bug-report** (`docs/DESIGN.md` §20/§21) — xem chi tiết đầy đủ trong DESIGN.md, tóm tắt: `getAiProvider()`/`completeJson()` + 4 provider (Claude/Gemini/OpenAI/Null), endpoint mới `POST /api/grade/rubric-ai` (chấm SERVER-SIDE vì API key AI không được lộ client — khác hẳn pattern "chấm client" của mọi activity khác), verify THẬT với `ANTHROPIC_API_KEY` có sẵn trong môi trường dev (không chỉ mock): bài tốt 88/100 PASS, bài yếu 5/100 FAIL, AI bắt đúng cả lỗi nhầm Severity/Priority không được yêu cầu riêng. Test: 21 test AI layer + 5 test `gradeWithRubricAi` + 6 test route rubric-ai. Tổng **530/530 unit+component PASS**. Phát hiện+fix 1 bug môi trường test thật (Anthropic/OpenAI SDK từ chối chạy dưới jsdom) bằng migrate `vitest.config.ts` sang `test.projects` (không dùng `dangerouslyAllowBrowser` — giữ đúng cơ chế bảo vệ key).
 - **2026-07-11** (qe-dev, tự động tiếp tục): **Checkpoint engine + Foundation Alert — killer feature hoàn tất** (`docs/DESIGN.md` §19).

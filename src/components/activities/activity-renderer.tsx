@@ -14,9 +14,13 @@ import { DecisionTableActivity } from "./decision-table";
 import { StateDiagramActivity } from "./state-diagram";
 import { TestcaseWriterActivity } from "./testcase-writer";
 import { BugReportActivity } from "./bug-report";
+import { RoleplayAiActivity } from "./roleplay-ai";
 
 export interface ActivityRendererProps {
   activity: Activity;
+  /** Only consumed by `roleplay-ai` (needs it to call `/api/roleplay/chat`,
+   * docs/DESIGN.md §22.2) — every other activity type ignores it. */
+  moduleId: string;
   onSubmit: (answer: unknown) => void;
 }
 
@@ -26,7 +30,7 @@ export interface ActivityRendererProps {
  * (src/schemas/content.ts). Adding a new activity type = add 1 entry here +
  * 1 component + 1 grader.
  */
-export function ActivityRenderer({ activity, onSubmit }: ActivityRendererProps) {
+export function ActivityRenderer({ activity, moduleId, onSubmit }: ActivityRendererProps) {
   switch (activity.type) {
     case "reading":
       return <ReadingActivity activity={activity} onSubmit={onSubmit} />;
@@ -54,18 +58,22 @@ export function ActivityRenderer({ activity, onSubmit }: ActivityRendererProps) 
       return <TestcaseWriterActivity activity={activity} onSubmit={onSubmit} />;
     case "bug-report":
       return <BugReportActivity activity={activity} onSubmit={onSubmit} />;
-    default:
-      // Only `roleplay-ai` has no component yet (Phase 4 — needs the AI
-      // abstraction layer for a live conversation, not a one-shot answer).
-      // Render a visible placeholder instead of crashing, so malformed/
-      // future content fails loudly but gracefully in the UI.
+    case "roleplay-ai":
+      return <RoleplayAiActivity activity={activity} moduleId={moduleId} onSubmit={onSubmit} />;
+    default: {
+      // Every real activity type is handled above — this only renders for a
+      // type outside the known union (malformed/future content), instead of
+      // crashing. `activity` is typed `never` here (exhaustive switch), so
+      // read `.type` through an `unknown` cast purely for the display string.
+      const unknownType = (activity as unknown as { type: string }).type;
       return (
         <div
           role="alert"
           className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
         >
-          Loại hoạt động &quot;{activity.type}&quot; chưa được hỗ trợ (Phase 4).
+          Loại hoạt động &quot;{unknownType}&quot; chưa được hỗ trợ (Phase 4).
         </div>
       );
+    }
   }
 }

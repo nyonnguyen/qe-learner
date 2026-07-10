@@ -27,17 +27,18 @@ const quizActivity: Activity = {
   ],
 };
 
-const unimplementedActivity: Activity = {
-  id: "rp1",
-  type: "roleplay-ai",
-  title: "[fixture] Roleplay",
+// Every real activity type has a grader now (docs/DESIGN.md §22) — the only
+// way to exercise the defensive "unhandled type" branch is a synthetic value
+// outside the union (simulating malformed/future content this build doesn't
+// know about yet), not a real currently-unimplemented type.
+const unknownFutureActivity = {
+  id: "future1",
+  type: "some-future-activity-type",
+  title: "[fixture] Future",
   xp: 30,
   prompt: "[fixture] prompt",
   grading: { mode: "rule", passingScore: 70 },
-  persona: "[fixture] persona",
-  scenario: "[fixture] scenario",
-  goals: ["[fixture] goal"],
-};
+} as unknown as Activity;
 
 describe("gradeActivity (dispatcher)", () => {
   it("dispatches to the reading grader", () => {
@@ -54,7 +55,7 @@ describe("gradeActivity (dispatcher)", () => {
     expect(result.passed).toBe(true);
   });
 
-  it("throws (does not silently mis-grade) for an activity type with no grader yet (roleplay-ai, Phase 4)", () => {
-    expect(() => gradeActivity(unimplementedActivity, {})).toThrow(/no grader implemented/);
+  it("throws (does not silently mis-grade) for a type outside the known union — malformed/future content", () => {
+    expect(() => gradeActivity(unknownFutureActivity, {})).toThrow(/unhandled activity type/);
   });
 });
