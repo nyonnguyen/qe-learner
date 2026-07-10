@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://qe:qe@localhost:5432/qe_learner?schema=public
+  AUTH_SECRET: ci-test-secret-not-for-production
+  ENABLE_DEV_LOGIN: "1"
+
+jobs:
+  check:
+    name: Typecheck + Lint + Unit
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qe
+          POSTGRES_PASSWORD: qe
+          POSTGRES_DB: qe_learner
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qe -d qe_learner"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prisma generate + migrate
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+
+      - name: Validate curriculum content
+        run: npm run validate:content
+
+      - name: Typecheck + Lint + Unit tests
+        run: npm run check
+
+  build-and-e2e:
+    name: Build + E2E
+    runs-on: ubuntu-latest
+    needs: check
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qe
+          POSTGRES_PASSWORD: qe
+          POSTGRES_DB: qe_learner
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qe -d qe_learner"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prisma generate + migrate
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Build (standalone)
+        run: npm run build
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  docker-build:
+    name: Docker build smoke test
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: qe-learner:ci-smoke

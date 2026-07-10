@@ -1,0 +1,327 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import { motion, useReducedMotion } from "framer-motion";
+import { CheckCircle2, PartyPopper } from "lucide-react";
+
+import type { ContentModule } from "@/schemas/content";
+import type { ModuleNavStatus } from "@/lib/game";
+import { gradeActivity, type GradeResult } from "@/lib/grading";
+import { ActivityRenderer } from "@/components/activities/activity-renderer";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export interface ModulePlayerClientProps {
+  module: ContentModule;
+  planetSlug: string;
+}
+
+interface ActivityRunRecord {
+  attempted: boolean;
+  lastResult?: GradeResult;
+}
+
+type Phase = "answering" | "feedback" | "summary";
+
+interface ActivityRunResponse {
+  xp: number;
+  xpAwarded: number;
+  moduleStatus: Record<string, ModuleNavStatus>;
+  badges: string[];
+  newlyEarnedBadges: string[];
+}
+
+/**
+ * Module Player (§13.4 DESIGN.md) — sequences `module.activities[]` one at a
+ * time. Each activity: render via `ActivityRenderer` -> user submits ->
+ * `gradeActivity()` runs CLIENT-SIDE for instant feedback -> the result is
+ * POSTed to `POST /api/progress/activity-run` (contract unchanged — server
+ * does not re-grade, §14 decision log) -> feedback panel shown with
+ * "Làm lại" (retry — unlimited, §6.1) / "Tiếp tục" (advance; never
+ * auto-skips an already-passed activity, per spec). After the last activity,
+ * shows a summary screen (session XP total, newly-earned badges, confetti
+ * gated on `prefers-reduced-motion`).
+ */
+export function ModulePlayerClient({ module, planetSlug }: ModulePlayerClientProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const queryClient = useQueryClient();
+  const activities = module.activities;
+
+  const [index, setIndex] = useState(0);
+  const [attemptCounters, setAttemptCounters] = useState<Record<string, number>>({});
+  const [records, setRecords] = useState<Record<string, ActivityRunRecord>>({});
+  const [phase, setPhase] = useState<Phase>("answering");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [sessionXp, setSessionXp] = useState(0);
+  const [sessionBadges, setSessionBadges] = useState<string[]>([]);
+  const [lastModuleStatus, setLastModuleStatus] = useState<ModuleNavStatus | undefined>();
+
+  const currentActivity = activities[index];
+  const attemptedCount = Object.values(records).filter((r) => r.attempted).length;
+
+  async function handleSubmit(answer: unknown) {
+    if (submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const grade = gradeActivity(currentActivity, answer);
+
+      const response = await fetch("/api/progress/activity-run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          moduleId: module.id,
+          activityId: currentActivity.id,
+          score: grade.score,
+          passed: grade.passed,
+          payload: answer,
+          feedback: grade.feedback,
+        }),
+      });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(
+          typeof body?.error === "string" ? body.error : `Lỗi khi nộp bài (HTTP ${response.status})`
+        );
+      }
+
+      const body = (await response.json()) as ActivityRunResponse;
+
+      setRecords((prev) => ({
+        ...prev,
+        [currentActivity.id]: { attempted: true, lastResult: grade },
+      }));
+      setSessionXp((prev) => prev + body.xpAwarded);
+      setSessionBadges((prev) => Array.from(new Set([...prev, ...body.newlyEarnedBadges])));
+      setLastModuleStatus(body.moduleStatus[module.id]);
+
+      // The map/planet pages read `GET /api/progress/state` through the same
+      // `QueryClient` instance (shared across the whole (game) route group by
+      // `GameLayout`, which stays mounted across client-side navigations).
+      // Without invalidating here, navigating back after this submit would
+      // show STALE module/XP status for up to `staleTime` (10s) — a real bug,
+      // not just a test artifact. Invalidate (not refetch here — nobody's
+      // looking at that query on this page) so the next mount of map/planet
+      // refetches fresh data instead of serving the cached pre-submit state.
+      queryClient.invalidateQueries({ queryKey: ["progress-state"] });
+      setPhase("feedback");
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Lỗi không xác định.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleRetry() {
+    setAttemptCounters((prev) => ({
+      ...prev,
+      [currentActivity.id]: (prev[currentActivity.id] ?? 0) + 1,
+    }));
+    setPhase("answering");
+  }
+
+  function handleContinue() {
+    if (index + 1 < activities.length) {
+      setIndex((prev) => prev + 1);
+      setPhase("answering");
+    } else {
+      setPhase("summary");
+    }
+  }
+
+  if (phase === "summary") {
+    return (
+      <SummaryScreen
+        planetSlug={planetSlug}
+        sessionXp={sessionXp}
+        sessionBadges={sessionBadges}
+        moduleCompleted={lastModuleStatus === "COMPLETED"}
+        shouldReduceMotion={Boolean(shouldReduceMotion)}
+      />
+    );
+  }
+
+  const currentResult = records[currentActivity.id]?.lastResult;
+  const progressPercent = activities.length === 0 ? 0 : Math.round((attemptedCount / activities.length) * 100);
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      <Link
+        href={`/planet/${planetSlug}`}
+        className="w-fit text-sm text-muted-foreground hover:text-foreground"
+      >
+        ← {module.title}
+      </Link>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between text-sm text-muted-foreground">
+          <span>
+            Hoạt động {index + 1}/{activities.length}
+          </span>
+          <span>
+            {attemptedCount}/{activities.length} đã nộp
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-valuenow={attemptedCount}
+          aria-valuemin={0}
+          aria-valuemax={activities.length}
+          aria-label="Tiến độ module"
+          className="h-2 w-full overflow-hidden rounded-full bg-muted"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-all"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      </div>
+
+      <div
+        key={`${currentActivity.id}-${attemptCounters[currentActivity.id] ?? 0}`}
+        className="rounded-2xl border border-border bg-card p-5"
+      >
+        <h2 className="mb-3 font-heading text-lg font-semibold">{currentActivity.title}</h2>
+        {phase === "answering" ? (
+          <ActivityRenderer activity={currentActivity} onSubmit={handleSubmit} />
+        ) : (
+          <FeedbackPanel
+            result={currentResult}
+            onRetry={handleRetry}
+            onContinue={handleContinue}
+            isLast={index + 1 >= activities.length}
+          />
+        )}
+      </div>
+
+      {submitError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {submitError}
+        </p>
+      ) : null}
+      {submitting ? (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          Đang chấm bài…
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function FeedbackPanel({
+  result,
+  onRetry,
+  onContinue,
+  isLast,
+}: {
+  result?: GradeResult;
+  onRetry: () => void;
+  onContinue: () => void;
+  isLast: boolean;
+}) {
+  if (!result) return null;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p
+        role="status"
+        className={cn(
+          "flex items-center gap-2 rounded-xl p-3 text-sm font-medium",
+          result.passed
+            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+            : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+        )}
+      >
+        {result.passed ? <CheckCircle2 className="size-4 shrink-0" aria-hidden /> : null}
+        {result.passed ? `Đúng! Điểm: ${result.score}/100.` : `Chưa đạt. Điểm: ${result.score}/100.`}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" onClick={onRetry}>
+          Làm lại
+        </Button>
+        <Button type="button" onClick={onContinue}>
+          {isLast ? "Xem tổng kết" : "Tiếp tục"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function SummaryScreen({
+  planetSlug,
+  sessionXp,
+  sessionBadges,
+  moduleCompleted,
+  shouldReduceMotion,
+}: {
+  planetSlug: string;
+  sessionXp: number;
+  sessionBadges: string[];
+  moduleCompleted: boolean;
+  shouldReduceMotion: boolean;
+}) {
+  const showConfetti = moduleCompleted && !shouldReduceMotion;
+
+  return (
+    <div
+      data-testid="module-summary"
+      className="mx-auto flex max-w-xl flex-col items-center gap-6 py-8 text-center"
+    >
+      {showConfetti ? <Confetti /> : null}
+      <PartyPopper className="size-12 text-primary" aria-hidden />
+      <h1 className="font-heading text-2xl font-semibold">
+        {moduleCompleted ? "Hoàn thành module!" : "Đã nộp xong toàn bộ hoạt động"}
+      </h1>
+      <p className="text-lg">
+        <span className="font-semibold text-primary">+{sessionXp} XP</span> trong phiên này.
+      </p>
+      {sessionBadges.length > 0 ? (
+        <p className="text-sm text-muted-foreground">Huy hiệu mới: {sessionBadges.join(", ")}</p>
+      ) : null}
+      {moduleCompleted && shouldReduceMotion ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          🎉 Chúc mừng bạn đã hoàn thành module này!
+        </p>
+      ) : null}
+      <Link href={`/planet/${planetSlug}`} className={cn(buttonVariants({ variant: "default" }))}>
+        Tiếp tục
+      </Link>
+    </div>
+  );
+}
+
+function Confetti() {
+  const pieces = Array.from({ length: 24 }, (_, i) => i);
+  const colors = [
+    "var(--planet-accent-1)",
+    "var(--planet-accent-2)",
+    "var(--planet-accent-3)",
+    "var(--planet-accent-4)",
+    "var(--planet-accent-5)",
+    "var(--planet-accent-6)",
+  ];
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+      {pieces.map((i) => {
+        const left = (i * 37) % 100;
+        const delay = (i % 6) * 0.08;
+        const color = colors[i % colors.length];
+        return (
+          <motion.span
+            key={i}
+            initial={{ y: -20, opacity: 0, rotate: 0 }}
+            animate={{ y: "100vh", opacity: [0, 1, 1, 0], rotate: 360 }}
+            transition={{ duration: 2.2, delay, ease: "easeIn" }}
+            className="absolute top-0 size-2 rounded-sm"
+            style={{ left: `${left}%`, background: color }}
+          />
+        );
+      })}
+    </div>
+  );
+}

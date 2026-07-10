@@ -1,0 +1,104 @@
+"use client";
+
+import Link from "next/link";
+import type { CSSProperties } from "react";
+
+import { getContentGraph } from "@/lib/content";
+import { useProgressState } from "@/lib/api/progress-state";
+import { ModuleListItem } from "@/components/game/module-list-item";
+import { getPlanetAccentVar } from "@/components/game/planet-theme";
+
+export function PlanetPageClient({ slug }: { slug: string }) {
+  const { data, isLoading, isError, error } = useProgressState();
+  const planets = getContentGraph();
+  const planet = planets.find((p) => p.slug === slug);
+
+  if (!planet) {
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <h1 className="font-heading text-2xl font-semibold">Không tìm thấy hành tinh</h1>
+        <p className="text-muted-foreground">
+          Hành tinh &quot;{slug}&quot; không tồn tại hoặc chưa có nội dung.
+        </p>
+        <Link href="/map" className="text-primary underline underline-offset-4">
+          ← Về bản đồ hành tinh
+        </Link>
+      </div>
+    );
+  }
+
+  // §6.5: a planet with zero levels has no content authored yet (COMING_SOON)
+  // — even if someone navigates here directly by URL, it must not render a
+  // (nonexistent) level/module list.
+  if (planet.levels.length === 0) {
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
+        <h1 className="font-heading text-2xl font-semibold">{planet.title}</h1>
+        <p className="text-muted-foreground">Hành tinh này chưa có nội dung — Sắp ra mắt.</p>
+        <Link href="/map" className="text-primary underline underline-offset-4">
+          ← Về bản đồ hành tinh
+        </Link>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <p className="text-muted-foreground" aria-busy="true">
+        Đang tải tiến độ…
+      </p>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <p role="alert" className="text-destructive">
+        Không tải được tiến độ: {error instanceof Error ? error.message : "lỗi không xác định"}
+      </p>
+    );
+  }
+
+  const accent = getPlanetAccentVar(planet.theme, planet.order);
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <Link href="/map" className="w-fit text-sm text-muted-foreground hover:text-foreground">
+        ← Bản đồ hành tinh
+      </Link>
+      <header className="flex flex-col gap-2">
+        <span className="h-1.5 w-16 rounded-full" style={{ background: accent } as CSSProperties} />
+        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">{planet.title}</h1>
+        <p className="text-muted-foreground">{planet.subtitle}</p>
+      </header>
+
+      {[...planet.levels]
+        .sort((a, b) => a.order - b.order)
+        .map((level) => (
+          <section key={level.id} className="flex flex-col gap-3">
+            <div>
+              <h2 className="font-heading text-lg font-semibold">{level.title}</h2>
+              <p className="text-sm text-muted-foreground">{level.objective}</p>
+            </div>
+            <div className="flex flex-col gap-2">
+              {[...level.modules]
+                .sort((a, b) => a.order - b.order)
+                .map((mod) => {
+                  const status = data.moduleStatus[mod.id] ?? "LOCKED";
+                  const checkpointGated = Boolean(mod.checkpointId) && data.checkpoints[mod.checkpointId as string] !== true;
+                  return (
+                    <ModuleListItem
+                      key={mod.id}
+                      id={mod.id}
+                      order={mod.order}
+                      title={mod.title}
+                      status={status}
+                      checkpointGated={checkpointGated}
+                    />
+                  );
+                })}
+            </div>
+          </section>
+        ))}
+    </div>
+  );
+}

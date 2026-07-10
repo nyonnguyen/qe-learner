@@ -1,0 +1,157 @@
+// QE-Learner Prisma schema
+// Nguồn sự thật: docs/DESIGN.md §4
+// Nội dung curriculum (planet/level/module/activity) KHÔNG lưu ở đây —
+// đó là static content trong src/content. DB chỉ lưu người dùng & tiến độ.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Người dùng & Auth (Auth.js chuẩn — https://authjs.dev/reference/adapter/prisma)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  track         Track? // A hoặc B, chọn khi onboarding
+  xp            Int       @default(0)
+  createdAt     DateTime  @default(now())
+
+  accounts     Account[]
+  sessions     Session[]
+  progress     ModuleProgress[]
+  activityRuns ActivityRun[]
+  badges       UserBadge[]
+  checkpoints  CheckpointResult[]
+}
+
+enum Track {
+  A
+  B
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ---------------------------------------------------------------------------
+// Tiến độ theo module (moduleId trỏ tới content static, vd "1.2.1")
+// ---------------------------------------------------------------------------
+
+model ModuleProgress {
+  id          String         @id @default(cuid())
+  userId      String
+  moduleId    String // vd "1.2.1"
+  status      ProgressStatus @default(LOCKED)
+  xpEarned    Int            @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moduleId])
+  @@index([userId])
+}
+
+enum ProgressStatus {
+  LOCKED
+  AVAILABLE
+  IN_PROGRESS
+  COMPLETED
+}
+
+// ---------------------------------------------------------------------------
+// Kết quả từng activity (quiz/exercise) — để chấm, retry, lưu bài nộp
+// ---------------------------------------------------------------------------
+
+model ActivityRun {
+  id         String   @id @default(cuid())
+  userId     String
+  moduleId   String
+  activityId String
+  attempt    Int      @default(1)
+  score      Int // 0..100
+  passed     Boolean
+  payload    Json // câu trả lời của user
+  feedback   Json? // kết quả chấm (rule/AI)
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, moduleId])
+  // Defense-in-depth against the 2026-07-05 concurrent-submission race (see
+  // docs/lessons/LESSONS-LEARNED.md): the write path also takes a Postgres
+  // advisory xact lock keyed on userId so concurrent requests from the same
+  // user serialize, but this DB-level constraint guarantees that even if that
+  // in-app locking is ever bypassed/buggy, two concurrent transactions can
+  // NEVER both commit the same (userId, moduleId, activityId, attempt) —
+  // the loser gets a unique-violation instead of a silent duplicate attempt.
+  @@unique([userId, moduleId, activityId, attempt])
+}
+
+// ---------------------------------------------------------------------------
+// Huy hiệu
+// ---------------------------------------------------------------------------
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   String
+  badgeId  String // trỏ content
+  earnedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+}
+
+// ---------------------------------------------------------------------------
+// Checkpoint nền tảng (cổng khóa Track A)
+// ---------------------------------------------------------------------------
+
+model CheckpointResult {
+  id           String   @id @default(cuid())
+  userId       String
+  checkpointId String
+  passed       Boolean
+  score        Int
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, checkpointId])
+}

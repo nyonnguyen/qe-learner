@@ -1,0 +1,46 @@
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { TrackPicker } from "@/components/game/track-picker";
+
+// Cài đặt — điểm chạm tối thiểu để đổi Track A/B bất kỳ lúc nào (docs/DESIGN.md
+// §6.2, xác nhận 2026-07-04: track KHÔNG khoá nội dung, đổi tự do). Đây là
+// trang settings tối giản cho Phase 1 — chưa cần đầy đủ hồ sơ/badge/profile
+// (nằm ngoài phạm vi task này).
+export default async function SettingsPage() {
+  const session = await auth();
+  const userId = session?.user?.id;
+
+  // Middleware đã bảo vệ route này (xem middleware.ts matcher); defensive
+  // fallback nếu vì lý do gì đó chạy tới đây mà không có session.
+  if (!userId) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <p className="text-muted-foreground">Bạn cần đăng nhập để xem trang này.</p>
+      </div>
+    );
+  }
+
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { track: true, name: true, email: true },
+  });
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-8">
+      <header>
+        <h1 className="font-heading text-2xl font-semibold">Cài đặt</h1>
+        <p className="text-muted-foreground">{user.name ?? user.email}</p>
+      </header>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="font-heading text-lg font-semibold">Track học tập</h2>
+          <p className="text-sm text-muted-foreground">
+            Chỉ là gợi ý thứ tự hiển thị lộ trình — đổi tự do bất kỳ lúc nào, không ảnh hưởng module đã mở khoá.
+          </p>
+        </div>
+        <TrackPicker mode="settings" initialTrack={user.track} />
+      </section>
+    </div>
+  );
+}

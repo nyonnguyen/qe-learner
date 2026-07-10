@@ -1,0 +1,369 @@
+# 🏗️ DESIGN — QE-Learner (Master Technical Design)
+
+> Nguồn sự thật kỹ thuật của dự án. Mọi implement phải bám tài liệu này. Cập nhật tại đây **trước** khi code khi có thay đổi kiến trúc.
+> Yêu cầu gốc: `initial-document.md`. Phân tích nội dung tham khảo: `docs/reference-analysis/QE-AI-analysis.md`.
+
+**Trạng thái:** v0.1 (2026-07-04) — bao phủ nền tảng + Hành tinh 1 (lát cắt đầu). Các hành tinh sau sẽ bổ sung dần.
+
+---
+
+## 1. Tầm nhìn & phạm vi
+
+WebApp "vừa chơi vừa học" đào tạo Quality Engineering theo bản đồ **6 Hành tinh / 18 Level / ~90 module** + 3 DLC. Hai luồng song song: **Track A (AI-Powered)** và **Track B (Foundation)**, nối bằng cơ chế **Checkpoint** (không qua nền tảng thì bị khóa module AI).
+
+**Lát cắt đầu (Phase 1):** Landing hấp dẫn → chọn Track → bản đồ hành tinh → **Hành tinh 1 (Foundation) đầy đủ 3 level, 15 module** → XP/Badge/tiến độ → Auth (Google/GitHub). Đây là 1 hành trình học trọn vẹn, chứng minh mọi cơ chế cốt lõi.
+
+---
+
+## 2. Tech stack (đã chốt)
+
+| Tầng | Công nghệ | Ghi chú |
+|---|---|---|
+| Framework | **Next.js 15** (App Router, RSC) + **TypeScript strict** | Full-stack, 1 deployable |
+| UI | **TailwindCSS v4** + **shadcn/ui** (Radix) + **Framer Motion** | Design system + hiệu ứng game |
+| Bản đồ game | **SVG + Framer Motion** (không Phaser) | Bắt mắt mà nhẹ, dễ maintain |
+| State (client) | **Zustand** + TanStack Query | Progress/session state |
+| Backend | **Next.js Route Handlers** + **Server Actions** | Không tách service |
+| ORM/DB | **Prisma** + **PostgreSQL 16** | Local: Postgres qua Docker chỉ-DB hoặc native |
+| Auth | **Auth.js (NextAuth v5)** — Google + GitHub OAuth + Dev Credentials | Xem §8 |
+| Validation | **Zod** (dùng chung FE/BE + validate nội dung) | Nguồn sự thật schema |
+| AI | **Abstraction đa provider** (Claude/Gemini/OpenAI) + fallback rule-based | Xem §7 |
+| Test | **Vitest** (unit) + **Testing Library** (component) + **Playwright** (E2E) | |
+| Lint/format | **ESLint** + **Prettier** + **TypeScript** | `npm run check` gộp |
+| Package manager | **npm** | Có sẵn trong môi trường |
+| Deploy | **Docker** (multi-stage) + docker-compose | Chỉ cho release, không local dev |
+
+**Node:** v23 (dev). Docker image dùng Node 22 LTS.
+
+---
+
+## 3. Cấu trúc thư mục
+
+```
+qe-learner/
+├── src/
+│   ├── app/                      # Next.js App Router
+│   │   ├── (marketing)/          # Landing, about (public)
+│   │   ├── (game)/               # Trải nghiệm học (auth)
+│   │   │   ├── map/              # Bản đồ hành tinh
+│   │   │   ├── planet/[slug]/    # Trang 1 hành tinh (levels)
+│   │   │   └── module/[id]/      # Player 1 module (chuỗi activity)
+│   │   ├── api/                  # Route handlers (progress, grade, ai)
+│   │   └── auth/                 # Trang đăng nhập
+│   ├── components/
+│   │   ├── ui/                   # shadcn primitives
+│   │   ├── game/                 # Map, PlanetNode, XPBar, BadgeCard...
+│   │   └── activities/           # 1 component / loại activity (§5.3)
+│   ├── lib/
+│   │   ├── ai/                   # Abstraction đa provider (§7)
+│   │   ├── grading/              # Auto-grader rule-based + rubric (§6.4)
+│   │   ├── game/                 # XP/badge/unlock engine (§6)
+│   │   ├── db/                   # Prisma client
+│   │   └── auth/                 # Auth.js config
+│   ├── content/                  # Nội dung curriculum (data, §5)
+│   │   └── planets/planet-1/...  # module JSON/MDX theo schema
+│   └── schemas/                  # Zod schemas (content, api)
+├── prisma/schema.prisma
+├── tests/e2e/                    # Playwright
+├── scripts/                      # Tự động hoá (§WORKFLOW.md)
+├── docs/                         # DESIGN, PLAN, WORKFLOW, lessons, analysis
+├── .github/workflows/            # CI + release
+└── Dockerfile, docker-compose.yml
+```
+
+---
+
+## 4. Mô hình dữ liệu (Prisma)
+
+Nội dung curriculum (planet/level/module/activity) là **static content trong `src/content`** (versioned, dễ review) — DB chỉ lưu **người dùng & tiến độ**. Điều này giúp content do `qe-content` tạo được review qua PR, và giảm tải DB.
+
+```prisma
+// Người dùng & Auth (Auth.js chuẩn)
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String?  @unique
+  image         String?
+  track         Track?   // A hoặc B, chọn khi onboarding
+  xp            Int      @default(0)
+  createdAt     DateTime @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  progress      ModuleProgress[]
+  activityRuns  ActivityRun[]
+  badges        UserBadge[]
+  checkpoints   CheckpointResult[]
+}
+enum Track { A B }
+
+model Account { /* Auth.js standard */ }
+model Session { /* Auth.js standard */ }
+model VerificationToken { /* Auth.js standard */ }
+
+// Tiến độ theo module (moduleId trỏ tới content static)
+model ModuleProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  moduleId    String            // vd "1.2.1"
+  status      ProgressStatus @default(LOCKED)
+  xpEarned    Int      @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, moduleId])
+  @@index([userId])
+}
+enum ProgressStatus { LOCKED AVAILABLE IN_PROGRESS COMPLETED }
+
+// Kết quả từng activity (quiz/exercise) — để chấm, retry, lưu bài nộp
+model ActivityRun {
+  id          String   @id @default(cuid())
+  userId      String
+  moduleId    String
+  activityId  String
+  attempt     Int      @default(1)
+  score       Int                  // 0..100
+  passed      Boolean
+  payload     Json                 // câu trả lời của user
+  feedback    Json?                // kết quả chấm (rule/AI)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, moduleId])
+}
+
+// Huy hiệu
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeId   String              // trỏ content
+  earnedAt  DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, badgeId])
+}
+
+// Checkpoint nền tảng (cổng khóa Track A)
+model CheckpointResult {
+  id           String   @id @default(cuid())
+  userId       String
+  checkpointId String
+  passed       Boolean
+  score        Int
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, checkpointId])
+}
+```
+
+---
+
+## 5. Mô hình nội dung (Content model)
+
+### 5.1 Phân cấp
+`Planet → Level → Module → Activity[]`. Mỗi Module theo tinh thần **MODULE-TEMPLATE 6 phần** của repo gốc (mục tiêu → vì sao/khi nào → lý thuyết ngắn → hands-on → checklist → capstone), nhưng render thành **chuỗi activity tương tác** thay vì văn bản tuyến tính.
+
+### 5.2 Zod schema (rút gọn — chi tiết trong `src/schemas/content.ts`)
+```ts
+Planet   { id, slug, order, title, subtitle, theme, badge, levels: Level[] }
+Level    { id, order, title, objective, modules: Module[] }
+Module   { id, order, title, track: 'A'|'B'|'both',
+           objective: string[],           // "Sau bài này tôi có thể..."
+           whenAI?: string,                // phần 2 template (Track A)
+           theory: MdxRef,                 // lý thuyết ngắn
+           activities: Activity[],
+           checkpointId?: string,          // nếu là module AI cần gate
+           xp: number, badgeId?: string }
+Activity = discriminated union theo `type` (§5.3), mỗi cái có:
+           { id, type, title, xp, prompt, ...payload, grading }
+```
+
+### 5.3 Các loại Activity (Phase 1 → Hành tinh 1)
+Ưu tiên **P1a** (làm trước để có hành trình chạy được) → **P1b** (bổ sung sau trong Hành tinh 1).
+
+| type | Mô tả | Module dùng | Ưu tiên |
+|---|---|---|---|
+| `reading` | Micro-lesson MDX (story/lý thuyết) có hiệu ứng | 1.1.1, mọi theory | P1a |
+| `quiz-mcq` | Trắc nghiệm 1/nhiều đáp án + giải thích | 1.1.3, khắp nơi | P1a |
+| `flashcard` | Lật thẻ học nguyên tắc | 1.1.3 | P1a |
+| `quiz-match` | Ghép đôi (nguyên tắc ↔ định nghĩa) | 1.1.3 | P1a |
+| `order-dnd` | Kéo-thả sắp thứ tự (timeline SDLC, bug lifecycle) | 1.1.2, 1.3.3 | P1a |
+| `ep-partition` | Cho domain → phân vùng tương đương (chọn/nhóm giá trị) | 1.2.1 | P1a |
+| `bva-boundary` | Tìm giá trị biên (nhập/chọn min-1,min,max,max+1) | 1.2.2 | P1a |
+| `decision-table` | Điền bảng quyết định (điều kiện→hành động) | 1.2.3 | P1b |
+| `state-diagram` | Nối trạng thái/chuyển tiếp (ATM) | 1.2.4 | P1b |
+| `pyramid-builder` | Kéo phân bổ test vào tầng kim tự tháp | 1.1.4 | P1b |
+| `case-study` | Đọc requirement → chọn/đánh dấu mâu thuẫn | 1.1.5, 1.2.5 | P1b |
+| `testcase-writer` | Viết test case theo template → chấm rubric | 1.3.1, 1.2.5 | P1b |
+| `bug-report` | Điền bug report theo cấu trúc chuẩn → chấm | 1.3.4 | P1b |
+| `roleplay-ai` | Đối thoại với "dev ảo" (AI) trình bày bug | 1.3.5 | P1b (cần AI) |
+
+> Nguyên tắc: mỗi activity là 1 component độc lập nhận `payload` + emit `answer`; engine chấm tách rời (§6.4). Thêm loại mới = thêm 1 entry union + 1 component + 1 grader.
+
+---
+
+## 6. Cơ chế Game (Game engine — `src/lib/game`)
+
+### 6.1 XP (theo bảng mục 7 tài liệu gốc)
+Xem bài học +20 (tối đa 5 lần) · quiz đúng +30 · nộp thực hành +50..150 · hoàn thành module +100 · hoàn thành Level +1000 + huy hiệu · Capstone +2000.
+
+**Chính sách retry (xác nhận 2026-07-04)**: mọi activity cho làm lại không giới hạn (khuyến khích ôn tập), nhưng XP chỉ cộng cho **lần đầu tiên đạt pass** — idempotent theo: activity đó chưa từng có `ActivityRun.passed=true` trước đó cho `(userId, moduleId, activityId)`. Mỗi lần thử (kể cả sau khi đã pass) vẫn tạo `ActivityRun` mới (`attempt` tăng dần) để tracking/ôn tập, nhưng không cộng thêm `User.xp`/`ModuleProgress.xpEarned`.
+
+### 6.2 Mở khóa (unlock) & Checkpoint
+- Module `AVAILABLE` khi module trước trong level `COMPLETED` (module đầu level mở khi level mở; level mở khi level trước xong).
+- **Track A/B không khoá nội dung** (xác nhận 2026-07-04) — `User.track` chỉ là gợi ý thứ tự hiển thị/đề xuất lộ trình học, đổi tự do trong Settings bất kỳ lúc nào, không ảnh hưởng `ProgressStatus`.
+- **Checkpoint**: module có `checkpointId` (thường là module Track A / Hành tinh 2 trở đi) chỉ chuyển `AVAILABLE`→cho làm khi `CheckpointResult.passed = true`. Nếu chưa → hiện **Foundation Alert** (pop-up) buộc làm quiz nền tảng / học bù module tương ứng. Đây là killer feature "không bị AI dắt mũi" — cơ chế khoá nội dung DUY NHẤT, độc lập với track đã chọn.
+- Engine mở khóa là **pure function** `computeUnlockState(userProgress, contentGraph)` → dễ unit test.
+
+### 6.5 Bản đồ hành tinh (6 node hiển thị từ đầu)
+Bản đồ luôn render đủ 6 node hành tinh (đúng tinh thần lộ trình lớn của tài liệu gốc), kể cả khi hành tinh đó chưa có nội dung thật. Hành tinh chưa có content (Hành tinh 2-6 ở Phase 1) hiển thị ở trạng thái `COMING_SOON`: mờ/xám, nhãn "Sắp ra mắt", không điều hướng được khi click. Trạng thái hành tinh suy ra từ việc `content/planets/<slug>` có tồn tại + có level nào không, không cần thêm cột DB riêng.
+
+### 6.3 Badge
+Badge định nghĩa trong content (điều kiện: hoàn thành level/planet/đặc biệt). `evaluateBadges(state)` chạy sau mỗi lần cập nhật tiến độ → cấp `UserBadge` mới (idempotent).
+
+### 6.4 Auto-grader (`src/lib/grading`)
+Mỗi activity có field `grading`:
+- **rule-based** (mặc định, không cần AI): so đáp án (mcq/match/order/ep/bva/decision-table/state), tính score 0..100, sinh feedback + giải thích. **Là fallback bắt buộc.**
+- **rubric-AI** (cho `testcase-writer`, `bug-report`, `roleplay-ai`): gọi AI abstraction chấm theo rubric có cấu trúc; nếu không có API key → fallback checklist tự đánh giá (theo mô hình AI-pre-grading của repo gốc) + heuristic (độ dài, có đủ mục bắt buộc...).
+
+---
+
+## 7. AI Abstraction Layer (`src/lib/ai`)
+
+```ts
+interface AIProvider {
+  id: 'claude' | 'gemini' | 'openai'
+  complete(req: { system?: string; messages: Msg[]; json?: ZodSchema }): Promise<Result>
+}
+```
+- Chọn provider theo ENV (`AI_PROVIDER`, `ANTHROPIC_API_KEY`/`GEMINI_API_KEY`/`OPENAI_API_KEY`). Model là **config** (`*_MODEL` env), không hard-code (bài học từ `building-test-tools-with-api`).
+- Mặc định Claude (`claude-sonnet-5` cho chấm, có thể cấu hình). Có timeout, retry backoff, đọc token usage, validate output bằng Zod.
+- **Fallback**: nếu không có key nào → `NullProvider` trả về kết quả rule-based/heuristic + thông báo "AI mentor offline". App **luôn chạy được miễn phí** — quan trọng cho mã nguồn mở.
+- Không log key; input người dùng được nhắc "không dán dữ liệu thật/PII" (bài học repo gốc).
+
+---
+
+## 8. Auth (`src/lib/auth`)
+- **Auth.js (NextAuth v5)** với **Google** + **GitHub** OAuth (yêu cầu người dùng chốt).
+- **Dev fallback**: Credentials provider "Dev login" chỉ bật khi `NODE_ENV !== 'production'` (hoặc `ENABLE_DEV_LOGIN=1`) → contributor clone repo chạy thử **không cần đăng ký OAuth app**. Ghi rõ trong README.
+- **Hardening dev-login (2026-07-04, sau QA độc lập — xem lesson "ENABLE_DEV_LOGIN mặc định '1' ... = cửa hậu chiếm tài khoản"):**
+  - `.env.example` mặc định `ENABLE_DEV_LOGIN=""` (tắt/opt-in) — KHÔNG bao giờ ship "bật sẵn" trong file mẫu, vì Next.js standalone copy `.env` build-time vào `.next/standalone/.env` và load lúc runtime (mọi deployment tái dùng `.env` mẫu sẽ vô tình bật cửa hậu).
+  - Nếu `NODE_ENV === 'production'` mà dev-login vẫn được bật (`ENABLE_DEV_LOGIN=1`), `src/lib/auth/index.ts` log 1 banner cảnh báo bảo mật to (`console.error`, không thể bỏ sót trong log khởi động) — không chặn boot (một số demo/staging có kiểm soát cố tình cần dev-login), chỉ đảm bảo không ai deploy nhầm mà không biết.
+  - `authorize()` (tách thành `authorizeDevLogin` trong `src/lib/auth/dev-login.ts` để unit test trực tiếp, không cần dựng NextAuth) **không còn `upsert` vô điều kiện**: trước khi tạo/đăng nhập, kiểm tra user đã tồn tại theo email — nếu user đó **đã có ít nhất 1 OAuth `Account` liên kết** (Google/GitHub thật), TỪ CHỐI (`return null`) thay vì đăng nhập vào tài khoản thật đó. Dev-login chỉ được tạo/tái dùng tài khoản throwaway chưa từng liên kết OAuth — không thể "chiếm" tài khoản thật bằng cách gõ đúng email.
+- **Session strategy: JWT (không phải "database")** — quyết định điều chỉnh 2026-07-04. Auth.js v5 không hỗ trợ session strategy "database" khi có Credentials provider trong danh sách (bắt buộc "jwt" toàn app). Vì Dev-login (Credentials) là yêu cầu cứng (§WORKFLOW — chạy được không cần OAuth), chấp nhận JWT session; PrismaAdapter vẫn dùng để persist User/Account (OAuth linking, liên kết nhiều provider), nhưng bảng `Session` không được ghi. Xem lesson tương ứng trong `LESSONS-LEARNED.md`.
+- `trustHost: true` trong config Auth.js — cần thiết để tránh lỗi `UntrustedHost` khi self-host/Docker trên port không chuẩn.
+- Middleware bảo vệ nhóm route `(game)`.
+- Onboarding lần đầu: chọn Track A/B (lưu `User.track`).
+
+### ⚠️ Lưu ý triển khai: `output: 'standalone'` + middleware
+`next start` chạy cùng `output: 'standalone'` khiến middleware **âm thầm không chạy** (route được bảo vệ trả 200 thay vì redirect). Khi cần chạy server ở chế độ standalone (E2E, kiểm thử thủ công, production-like), phải: build → copy `public/` + `.next/static/` vào `.next/standalone/` → chạy `node .next/standalone/server.js` (xem `scripts/e2e-serve.sh`). Không dùng `next start` để kiểm thử hành vi middleware khi `output: 'standalone'` đang bật.
+
+---
+
+## 9. Design system & UX (định hướng "bắt mắt, cuốn hút")
+- **Chủ đề vũ trụ/hành tinh**: nền gradient tối + sao, mỗi hành tinh 1 tông màu (accent theme). Bản đồ = các node hành tinh nối bằng đường quỹ đạo; hover/enter có hiệu ứng Framer Motion (parallax, glow).
+- **Phản hồi tức thì & tưởng thưởng**: animation cộng XP, confetti khi hoàn thành, badge "bay vào" bộ sưu tập, thanh XP + streak.
+- **Accessibility là tiêu chí** (đây là app dạy QE): keyboard nav đầy đủ, focus ring, `prefers-reduced-motion` tôn trọng, contrast AA, semantic HTML. QA sẽ chấm a11y.
+- Responsive mobile-first. Dark mode mặc định (theme vũ trụ), có light mode.
+- Tôn trọng `prefers-reduced-motion`: tắt hiệu ứng nặng.
+
+---
+
+## 10. Chiến lược kiểm thử (bám WORKFLOW.md)
+- **Unit (Vitest)**: game engine (unlock/xp/badge — pure functions), graders, AI abstraction (mock provider), zod schemas, content validation.
+- **Component (Testing Library)**: mỗi activity component (render + tương tác + emit answer đúng).
+- **E2E (Playwright)**: luồng chính — đăng nhập dev → chọn track → vào map → làm 1 module đủ activity → nhận XP/badge → checkpoint khóa/mở. Chạy fail-then-pass theo triết lý repo gốc.
+- **Content tests**: `scripts/validate-content.mjs` validate mọi module theo Zod trong CI.
+- Cổng: `qe-dev` (unit) → `qe-qa` (độc lập + e2e + a11y) → main tự đối chiếu yêu cầu gốc & approve (xem WORKFLOW.md §1 — không còn cổng `qe-pm` bắt buộc).
+
+---
+
+## 11. Docker, CI/CD, Release
+- **Local — app**: mặc định khuyến khích chạy native (`npm run dev`) để có dev loop nhanh nhất. Nhưng nếu môi trường host xung đột (vd Node host khác version image, thiếu build tool cho native deps), có stage `dev` trong `Dockerfile` + service `app` trong `docker-compose.yml` để chạy app hoàn toàn trong container (hot-reload qua bind mount, `node_modules`/`​.next` dùng named volume riêng để không bị đè bởi bind mount từ host — quan trọng vì Prisma engine binary phụ thuộc platform). Dùng: `docker compose up app` (tự kéo theo `db`).
+- **Local — db**: Postgres qua `docker compose up -d db` (chỉ DB) hoặc Postgres native. `.env.example` cung cấp sẵn.
+- **CI (`.github/workflows/ci.yml`)**: mọi PR/push → install → `npm run check` (typecheck+lint+unit) → build → Playwright e2e (Postgres service) → validate-content. Chặn merge nếu đỏ.
+- **Release (`.github/workflows/release.yml`)**: tag `v*` → build Docker multi-stage (stage `runner`) → push GHCR → (tùy chọn) deploy. Semantic version.
+- **Dockerfile**: stage `dev` (local dev tiện dụng, xem trên) + multi-stage production (deps → build → runner Node 22 slim, `output: 'standalone'`), chạy migrate lúc khởi động.
+
+---
+
+## 12. Nguồn nội dung Hành tinh 1
+Repo gốc **chủ yếu phục vụ Hành tinh 2** (8 skill AI). Hành tinh 1 (classical QE) **phần lớn là NEW** — `qe-content` soạn theo chuẩn ISTQB, tái sử dụng các bảng dùng chung được (7 coverage dimensions, risk matrix, bug report template, test-case format — xem analysis §8 Q1–Q11). Mọi nội dung QE phải chính xác chuẩn ngành, có đáp án + giải thích.
+
+---
+
+## 13. Module Player & Activity Components P1a (thiết kế chi tiết, 2026-07-08)
+
+Bổ sung §5.3/§6.4 — chốt trước khi implement (Module Player gộp cùng đợt với 7 activity component P1a, theo quyết định người dùng 2026-07-08: làm chung 1 đợt thay vì tách Phase 1/Phase 2).
+
+### 13.1 Grading engine (`src/lib/grading`)
+- `gradeActivity(activity: Activity, answer: unknown): { score: number; passed: boolean; feedback: unknown }` — hàm dispatch **pure**, chọn grader theo `activity.type` (registry, giống pattern `ActivitySchema` discriminated union). Mỗi loại 1 file riêng (`reading.ts`, `quiz-mcq.ts`, ...), dễ unit test độc lập.
+- **Chạy Ở CLIENT** (Module Player gọi `gradeActivity` ngay khi user submit, để hiển thị feedback tức thì) rồi gửi `score`/`passed` đã tính lên `POST /api/progress/activity-run` — **giữ nguyên contract API hiện có** (xác nhận với người dùng 2026-07-08: KHÔNG chuyển chấm điểm sang server ở lần này, chấp nhận rủi ro client có thể tự gửi request giả; cân nhắc lại nếu sau này cần chống gian lận chặt hơn).
+- `passed = score >= activity.grading.passingScore` (mặc định 70) cho mọi loại — trừ `reading`/`flashcard` (không có "điểm sai", coi là hoàn thành thì luôn `score=100, passed=true`).
+
+### 13.2 Answer shape + luật chấm mỗi loại (P1a)
+| type | Answer (client gửi vào `gradeActivity`) | Luật chấm |
+|---|---|---|
+| `reading` | `{ acknowledged: true }` (user cuộn hết/bấm "Đã đọc xong") | Luôn `score=100, passed=true` |
+| `quiz-mcq` | `{ selectedOptionIds: string[] }` | So khớp **chính xác tập hợp** `options[].id` có `correct=true`; đúng hết → 100, sai/thiếu → 0 |
+| `flashcard` | `{ viewedCardIds: string[] }` | `passed = true` khi đã lật xem đủ **mọi** `cards[].id` (không có "sai") |
+| `quiz-match` | `{ matches: Array<{ leftId: string; rightId: string }> }` | % cặp đúng (`leftId` khớp đúng `rightId` của cùng `pairs[]` entry) trên tổng số `pairs.length` |
+| `order-dnd` | `{ orderedIds: string[] }` | % vị trí đúng so với thứ tự khai báo trong `items[]` (đã ghi rõ trong schema: thứ tự đúng = thứ tự khai báo) |
+| `ep-partition` | `{ assignments: Array<{ valueId: string; partitionId: string }> }` | % `valueId` được gán đúng `partitionId` theo `values[].partitionId` |
+| `bva-boundary` | `{ classifications: Array<{ pointId: string; markedValid: boolean }> }` | % điểm được phân loại đúng `valid` so với `boundaryPoints[].valid` (bài tập là phân loại từng giá trị biên hợp lệ/không hợp lệ, KHÔNG phải chọn điểm để test) |
+
+Mọi luật "%" dùng `Math.round(correctCount / totalCount * 100)`, so với `passingScore` để ra `passed`.
+
+### 13.3 Yêu cầu Accessibility bắt buộc cho activity component (§9 áp dụng cụ thể)
+- **Không được có tương tác chỉ-bằng-chuột/drag-only.** `order-dnd`, `quiz-match`, `ep-partition` phải có đường tương tác thay thế vận hành đầy đủ bằng bàn phím (vd: chọn phần tử bằng `Tab`/`Enter` rồi dùng nút "▲/▼ di chuyển" cho `order-dnd`; `<select>`/radiogroup gán cặp cho `quiz-match`/`ep-partition` thay vì chỉ kéo-thả giữa 2 cột). Có thể **có thêm** drag-and-drop bằng chuột như một cách tương tác bổ sung, nhưng không được là cách DUY NHẤT.
+- Mọi activity phải có `focus-visible` ring, label/`aria-*` đúng ngữ nghĩa, và test bằng axe (như QA đã làm ở cụm UI trước) không có violation `wcag2a`/`wcag2aa`.
+
+### 13.4 Module Player (`src/app/(game)/module/[id]/page.tsx` + client component)
+- **Server**: `page.tsx` lấy session (đã có middleware bảo vệ `(game)`), load `ModuleProgress`+`CheckpointResult` của user, `computeUnlockState` — nếu module không thuộc `{AVAILABLE, IN_PROGRESS, COMPLETED}` → hiển thị màn "bị khoá" (không phải 403 cứng như API, đây là trang UI) kèm lý do (Foundation Alert nếu do checkpoint) và link quay lại trang Planet. Nếu module không tồn tại → `notFound()`.
+- **Client** (`ModulePlayerClient`): state máy tuần tự qua `module.activities[]` — index hiện tại, map kết quả đã nộp. Mỗi activity render qua `ActivityRenderer` (registry dispatch theo `type`, giống `gradeActivity`) nhận `activity` + `onSubmit(answer)`.
+- Luồng 1 activity: user tương tác → submit → `gradeActivity()` (client) → hiển thị feedback (đúng/sai + giải thích nếu có) → đồng thời `POST /api/progress/activity-run` (giữ nguyên contract, gửi kèm `payload: answer`, `feedback`) → cập nhật XP hiển thị theo response → nút "Tiếp tục" sang activity kế (activity đã pass trước đó khi quay lại module vẫn cho làm lại theo đúng chính sách retry §6.1, không tự động skip).
+- Thanh tiến độ: `activity đã qua / tổng số activity` (tính "đã qua" = đã từng nộp, không nhất thiết phải pass — tương tự cách "attempt" hoạt động, để không chặn user muốn xem hết rồi quay lại).
+- Màn tổng kết (sau activity cuối): tổng XP nhận được **trong phiên chơi này** (cộng dồn `xpAwarded` từng response — sẽ là 0 với activity đã pass từ trước, đúng idempotent), badge mới nhận (`newlyEarnedBadges` từ response cuối), hiệu ứng **confetti** khi mọi activity của module đã `passed` (module chuyển `COMPLETED`) — tôn trọng `prefers-reduced-motion` (tắt hẳn animation confetti, chỉ hiện thông báo tĩnh chúc mừng nếu user bật reduced-motion, theo đúng §9). Không cần thêm dependency nặng — hiệu ứng đơn giản bằng Framer Motion (đã có sẵn trong stack) là đủ, không bắt buộc cài `canvas-confetti`.
+- Link "Tiếp tục" ở màn tổng kết quay lại trang Planet chứa module đó.
+
+### 13.5 Content fixture
+`src/content/__fixtures__/dev-content-graph.ts` hiện chỉ có `quiz-mcq` fixture (`fixtureQuizActivity`). Cần bổ sung fixture cho đủ 7 loại P1a (ít nhất 1 module fixture mới chứa cả 7 loại, để Module Player + mọi activity component có dữ liệu thật để chạy/test/e2e) — không phải nội dung QE thật (đó là việc của `qe-content`, Phase 2), chỉ là dữ liệu giả lập đúng schema.
+
+---
+
+## 14. Nhật ký quyết định (Decision log)
+- 2026-07-08 (xác nhận với người dùng): Module Player + toàn bộ 7 activity component P1a làm **chung 1 đợt** (không tách Module Player khung-rỗng sang riêng, không gộp thêm P1b) — xem §13 chi tiết thiết kế. Giữ nguyên contract `POST /api/progress/activity-run` (client tự chấm bằng `gradeActivity()` rồi gửi `score`/`passed` lên, server KHÔNG chấm lại) — chấp nhận đánh đổi bảo mật để không phá vỡ API đã qua gate DEV→QA→PM trước đó; cân nhắc lại nếu sau này cần chống gian lận XP chặt hơn.
+- 2026-07-07: Thêm stage `dev` (Dockerfile) + service `app` (docker-compose.yml) cho local dev — trải nghiệm chạy app native gặp nhiều xung đột/thiếu dependency trên máy host. `npm run dev` native vẫn là lựa chọn mặc định khi môi trường ổn định; container `app` là phương án dự phòng, không thay production Dockerfile.
+- 2026-07-04: Chốt Next.js full-stack + Postgres; AI đa provider + fallback; auth OAuth ngay + dev-login fallback; lát cắt đầu = Hành tinh 1 đầy đủ; bản đồ SVG (không Phaser); content static trong repo (không DB).
+- 2026-07-04 (Phase 1 UX, xác nhận với người dùng):
+  - **Bản đồ**: hiện đủ 6 node hành tinh ngay từ đầu (đúng tinh thần lộ trình lớn trong tài liệu gốc). Hành tinh 2-6 hiển thị mờ/khoá với nhãn "Sắp ra mắt", không bấm vào được cho tới khi có nội dung thật (Phase 6+).
+  - **Track A/B**: chỉ là "gợi ý thứ tự hiển thị lộ trình" (`User.track`), KHÔNG khoá nội dung theo track. Đổi được tự do trong Settings bất kỳ lúc nào. Cơ chế khoá nội dung DUY NHẤT là Checkpoint (§6.2) + thứ tự hoàn thành module/level.
+  - **Retry activity**: không giới hạn số lần làm lại (khuyến khích ôn tập). XP/badge chỉ cộng cho **lần đầu tiên activity đạt pass** (idempotent theo `ActivityRun` đầu tiên có `passed=true` cho `(userId, moduleId, activityId)`); các lần thử sau vẫn lưu `ActivityRun` (attempt tăng dần) để tracking nhưng không cộng thêm XP.
+
+---
+
+## 15. XP bar, Badge collection, Hồ sơ người dùng (thiết kế, 2026-07-09)
+
+Bổ sung §6.3/§9 — hạng mục còn lại của Phase 1 "Khung game" (PLAN.md), chưa có spec chi tiết trước đây.
+
+### 15.1 Phạm vi
+Đọc dữ liệu đã có sẵn từ `GET /api/progress/state` (`xp`, `track`, `moduleStatus`, `badges`, `checkpoints`) — **không cần API đọc mới**. Chỉ thêm UI + 1 phần mở rộng nhỏ cho content schema (badge metadata, §15.2).
+
+### 15.2 Badge metadata (bổ sung content schema)
+`Module.badgeId`/`Planet.badge` hiện chỉ là chuỗi ID, không có tên/icon để hiển thị (khớp bảng huy hiệu §7.1 tài liệu gốc — "🏅 Tân binh QA", "🤖 AI Orchestrator"...). Thêm:
+- `BadgeDefinitionSchema` (`src/schemas/content.ts`): `{ id: string; name: string; icon: string /* emoji */; description: string }`.
+- `getContentGraph()`/content module export thêm `badges: BadgeDefinition[]` (danh sách phẳng, không phân cấp theo planet) — fixture dev thêm vài definition mẫu khớp `badgeId` đang dùng trong `dev-content-graph.ts`.
+- Badge id không có definition (chưa author) → fallback hiển thị (tên = id, icon mặc định 🏅) — **không throw**, vì content Phase 2/3 sẽ bổ sung dần.
+
+### 15.3 XP bar
+- Thay dòng text "xp · track" hiện tại (`src/app/(game)/map/page.tsx`) bằng component `XpBar` (`src/components/game/xp-bar.tsx`) đặt trong `GameNav` — hiển thị nhất quán ở mọi trang trong `(game)`, không chỉ `/map`.
+- "Cấp" hiển thị là suy diễn thuần UI, **không phải khái niệm mới trong data model**: `level = Math.floor(xp / 1000) + 1`, progress bar = `(xp % 1000) / 1000` tới mốc 1000 XP kế tiếp (khớp `LEVEL_COMPLETION_XP=1000` đã có trong `lib/game/xp.ts`). Hàm derive thuần (`computeXpLevelProgress(xp)`), unit test riêng.
+- Không đổi `GameNav` layout hiện có (nav links, ThemeToggle, đăng xuất) — chèn `XpBar` giữa logo và nav links.
+
+### 15.4 Hồ sơ người dùng (gộp badge collection)
+- Trang mới `/profile` (`src/app/(game)/profile/page.tsx`, server component, cùng pattern bảo vệ route như `/settings`) + thêm link "Hồ sơ" vào `GameNav` (icon `User` từ lucide-react).
+- Nội dung: tên/email (từ session), track hiện tại, tổng XP + `XpBar`, lưới toàn bộ badge (dùng `badges: BadgeDefinition[]` làm nguồn danh sách đầy đủ): badge đã có trong `UserBadge` hiện đủ màu + icon; badge chưa có hiện mờ/xám (đúng tinh thần "chưa sẵn sàng" đã dùng cho node COMING_SOON §6.5) — **không** cần ẩn hoàn toàn (để tạo động lực "sưu tập").
+- Không tách riêng trang `/badges` — gộp vào `/profile` để giảm số route mới, đúng tinh thần "hồ sơ người dùng" đã ghi trong PLAN.md Phase 1.
+
+### 15.5 Test
+- Unit: `computeXpLevelProgress` (pure, boundary 0/999/1000/1999 XP...), badge-definition fallback lookup.
+- Component: `XpBar` render đúng số/progress, `/profile` badge grid (earned tô màu vs. locked mờ), `GameNav` vẫn giữ nguyên hành vi cũ (test cũ không được vỡ).
+- e2e: mở rộng kịch bản module-player hiện có — sau khi hoàn thành module có `badgeId` fixture, vào `/profile` xác nhận badge đó hiện "đã đạt" (không còn mờ).

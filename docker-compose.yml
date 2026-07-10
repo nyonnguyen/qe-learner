@@ -1,0 +1,47 @@
+# Local dev: `db` (Postgres) luôn dùng Docker. `app` là container tiện dụng khi
+# môi trường native (Node/npm trên máy host) xung đột hoặc thiếu dependency —
+# `docker compose up app` (hot-reload). Vẫn có thể chạy app native qua `npm run dev`
+# nếu môi trường host ổn định — xem docs/DESIGN.md §11.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qe
+      POSTGRES_PASSWORD: qe
+      POSTGRES_DB: qe_learner
+    ports:
+      - "5432:5432"
+    volumes:
+      - qe_learner_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qe -d qe_learner"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      # Override host-facing DATABASE_URL từ .env — trong network compose, Postgres
+      # ở hostname "db", không phải "localhost".
+      DATABASE_URL: postgresql://qe:qe@db:5432/qe_learner?schema=public
+    volumes:
+      - .:/app
+      - app_node_modules:/app/node_modules
+      - app_next:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  qe_learner_db_data:
+  app_node_modules:
+  app_next:
