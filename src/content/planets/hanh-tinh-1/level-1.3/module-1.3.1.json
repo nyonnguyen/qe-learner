@@ -19,7 +19,16 @@
       "title": "Viết test case: Chức năng đăng nhập",
       "xp": 30,
       "prompt": "Hãy viết một test case hoàn chỉnh cho trường hợp: người dùng đăng nhập với email và mật khẩu ĐÚNG (happy path). Điền đầy đủ 4 mục theo đúng cấu trúc chuẩn — càng cụ thể, càng dễ được đồng đội thực thi lại chính xác.",
-      "grading": { "mode": "rule", "passingScore": 70 },
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Có đủ 4 mục: ID, Tiêu đề, Các bước thực hiện, Kết quả mong đợi", "weight": 0.2 },
+          { "criterion": "Các bước thực hiện cụ thể, có thứ tự rõ ràng, dùng dữ liệu thật (không mơ hồ)", "weight": 0.4 },
+          { "criterion": "Kết quả mong đợi cụ thể, kiểm chứng được (không viết chung chung kiểu 'hệ thống hoạt động tốt')", "weight": 0.3 },
+          { "criterion": "Đúng phạm vi: happy path đăng nhập với email/mật khẩu ĐÚNG", "weight": 0.1 }
+        ]
+      },
       "template": ["ID", "Tiêu đề", "Các bước thực hiện", "Kết quả mong đợi"]
     }
   ]

@@ -6,12 +6,39 @@ import { useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, PartyPopper } from "lucide-react";
 
-import type { ContentModule } from "@/schemas/content";
+import type { Activity, ContentModule } from "@/schemas/content";
 import type { ModuleNavStatus } from "@/lib/game";
 import { gradeActivity, type GradeResult } from "@/lib/grading";
 import { ActivityRenderer } from "@/components/activities/activity-renderer";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+/**
+ * `grading.mode === "rubric-ai"` (only `testcase-writer`/`bug-report` can be
+ * authored this way) needs a real AI provider call — that requires API keys
+ * that must never reach the client bundle, so it can't run via the local
+ * synchronous `gradeActivity()` like every other activity type. Instead it
+ * calls `POST /api/grade/rubric-ai` (server-only, docs/DESIGN.md §21), which
+ * itself falls back to the same rule-based structural check when no AI
+ * provider is configured — this function is the ONLY branch point, every
+ * other activity type's behavior is completely unchanged.
+ */
+async function gradeCurrentActivity(activity: Activity, moduleId: string, answer: unknown): Promise<GradeResult> {
+  if (activity.grading.mode !== "rubric-ai") {
+    return gradeActivity(activity, answer);
+  }
+
+  const values = typeof answer === "object" && answer !== null && "values" in answer ? (answer as { values: string[] }).values : [];
+  const response = await fetch("/api/grade/rubric-ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ moduleId, activityId: activity.id, values }),
+  });
+  if (!response.ok) {
+    throw new Error(`Lỗi khi chấm bài (HTTP ${response.status})`);
+  }
+  return (await response.json()) as GradeResult;
+}
 
 export interface ModulePlayerClientProps {
   module: ContentModule;
@@ -36,10 +63,12 @@ interface ActivityRunResponse {
 /**
  * Module Player (§13.4 DESIGN.md) — sequences `module.activities[]` one at a
  * time. Each activity: render via `ActivityRenderer` -> user submits ->
- * `gradeActivity()` runs CLIENT-SIDE for instant feedback -> the result is
+ * `gradeCurrentActivity()` grades it (CLIENT-SIDE `gradeActivity()` for
+ * instant feedback on every type except `rubric-ai`, which needs a
+ * server round-trip — see its comment, §21 DESIGN.md) -> the result is
  * POSTed to `POST /api/progress/activity-run` (contract unchanged — server
- * does not re-grade, §14 decision log) -> feedback panel shown with
- * "Làm lại" (retry — unlimited, §6.1) / "Tiếp tục" (advance; never
+ * does not re-grade the SCORE itself, §14 decision log) -> feedback panel
+ * shown with "Làm lại" (retry — unlimited, §6.1) / "Tiếp tục" (advance; never
  * auto-skips an already-passed activity, per spec). After the last activity,
  * shows a summary screen (session XP total, newly-earned badges, confetti
  * gated on `prefers-reduced-motion`).
@@ -67,7 +96,7 @@ export function ModulePlayerClient({ module, planetSlug }: ModulePlayerClientPro
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const grade = gradeActivity(currentActivity, answer);
+      const grade = await gradeCurrentActivity(currentActivity, module.id, answer);
 
       const response = await fetch("/api/progress/activity-run", {
         method: "POST",

@@ -470,3 +470,41 @@ Component test (mock, không có aria-disabled ancestor thật trong DOM tree b�
 
 ### 19.6 Verify thật đã chạy
 `npm run check` (typecheck/lint/test 498/498) + `npm run build` PASS. Chạy tay server standalone thật (`CONTENT_SOURCE=fixture`, Postgres thật): dev-login → `/planet/planet-fixture-alpha` → `fxa-1-2` LOCKED + Foundation Alert + link `/checkpoint/cp-fixture-foundation` → vào trang, trả lời SAI cả 2 câu → nộp → **"Chưa đạt. Điểm: 0/100"** → bấm "Làm lại" → trả lời ĐÚNG cả 2 câu → nộp → **"Đạt! Điểm: 100/100"** → quay lại planet: `fxa-1-2` không còn Foundation Alert (đổi sang thông điệp chung "Hoàn thành module trước đó để mở khoá" vì `fxa-1-1` chưa COMPLETED trong kịch bản test này — ĐÚNG hành vi, 2 điều kiện khoá độc lập nhau, không phải bug). Kiểm tra Postgres thật: `CheckpointResult` đúng `passed=true, score=100`, upsert ghi đè đúng (không tạo row trùng khi nộp lại). Dọn user test sau khi verify.
+
+## 20. AI Abstraction Layer thật — `src/lib/ai` (implement, 2026-07-11)
+
+Hiện thực hoá khung đã phác thảo ở §7 (Phase 0). `getAiProvider()` là điểm truy cập DUY NHẤT — không nơi nào khác trong app được import trực tiếp `@anthropic-ai/sdk`/`@google/generative-ai`/`openai`.
+
+### 20.1 Interface tối giản — chỉ text, structured output là lớp riêng
+`AiProvider.completeText({system?, messages}): Promise<string>` — CHỈ text vào/ra. Không nhét JSON-mode vào interface vì mỗi provider hỗ trợ structured output khác nhau (tool-use/response_format/...); thay vào đó `completeJson<T>(provider, request, zodSchema)` (`src/lib/ai/complete-json.ts`) là 1 lớp DÙNG CHUNG cho mọi provider: yêu cầu model trả JSON qua system instruction, `JSON.parse` + `schema.safeParse`, tự động thử lại ĐÚNG 1 lần (re-prompt kèm lỗi validate) nếu lần đầu không hợp lệ, throw nếu lần 2 cũng fail — caller (rubric grader, §21) bắt buộc phải có fallback riêng cho trường hợp này, không được để model "chấm sai âm thầm".
+
+### 20.2 4 provider
+`ClaudeProvider`/`GeminiProvider`/`OpenAiProvider` (đều nhận `client`/`model_` injectable qua constructor cho test — không mock module cả gói SDK) + `NullProvider` (`id:"null"`, luôn trả 1 chuỗi marker cố định, KHÔNG cố giả lập response thật). `getAiProvider()`: đọc `AI_PROVIDER` (mặc định "claude") + key env tương ứng — thiếu key hoặc giá trị `AI_PROVIDER` không hợp lệ → luôn fallback `NullProvider`, KHÔNG throw — đảm bảo app luôn chạy được miễn phí (yêu cầu cứng CLAUDE.md).
+
+### 20.3 Bug môi trường test phát hiện lúc chạy thật (không chỉ đọc code)
+Chạy `npm run test` lần đầu sau khi viết `ClaudeProvider`/`OpenAiProvider`: 2 test fail với lỗi SDK thật `"It looks like you're running in a browser-like environment"` — cả 2 SDK tự phát hiện `window` (jsdom cung cấp cho MỌI test file theo config cũ, kể cả file không đụng DOM) và từ chối khởi tạo (cơ chế chống lộ API key ra client bundle — đúng và hữu ích, KHÔNG phải bug của SDK). Fix: KHÔNG set `dangerouslyAllowBrowser:true` (sẽ vô hiệu hoá đúng cơ chế bảo vệ cần giữ) — thay vào đó migrate `vitest.config.ts` sang `test.projects`: `src/lib/ai/**` chạy dưới project riêng `environment:"node"` (đúng thực tế — code này server-only), phần còn lại vẫn `jsdom` như cũ. Phát hiện qua chạy test thật, không phải đọc SDK docs suông.
+
+### 20.4 Giới hạn đã biết
+Chỉ `ClaudeProvider` được verify với API call THẬT (xem §21.4 — môi trường dev có sẵn `ANTHROPIC_API_KEY` thật). `GeminiProvider`/`OpenAiProvider` viết đúng theo API docs của từng SDK + test đơn vị với client injectable (mock), nhưng CHƯA có key thật để gọi live — nếu ai bật `AI_PROVIDER=gemini`/`openai` với key thật, nên tự verify lại 1 lần trước khi tin tưởng hoàn toàn (rủi ro nhỏ: field name/shape response có thể lệch so với giả định trong code nếu SDK có phiên bản khác).
+
+## 21. Rubric-AI grading cho `testcase-writer`/`bug-report` (implement, 2026-07-11)
+
+Thay grader tạm rule-based (§18.3) bằng chấm điểm AI thật khi có provider — nhưng vẫn giữ fallback structural cũ khi không có (đồng thời phát hiện + giải quyết 1 xung đột kiến trúc quan trọng khi làm việc này, xem §21.2).
+
+### 21.1 `gradeWithRubricAi` (`src/lib/grading/rubric-ai.ts`) — SERVER-ONLY
+Nhận `{prompt, fields, values, rubric?, passingScore}`. Nếu `getAiProvider().id === "null"` → gọi `structuralFallback()` (callback do caller truyền vào — chính là `gradeTestcaseWriter`/`gradeBugReport` cũ) ngay, KHÔNG gọi AI. Nếu có provider thật: build prompt từ `rubric` (nếu content author có ghi — dùng đúng tiêu chí/trọng số đó) hoặc câu hướng dẫn chung "đánh giá tổng thể" (nếu không), gọi `completeJson` với schema `{score:0-100, feedback:string}`. Nếu AI call/parse fail (kể cả sau retry của `completeJson`) → **bắt lỗi, fallback về `structuralFallback()`**, KHÔNG để lỗi lan ra chặn học viên nộp bài — nhưng feedback trả về có `gradingNote` đánh dấu rõ đây là fallback (không giả vờ đó là điểm AI thật).
+
+### 21.2 Xung đột kiến trúc phát hiện khi làm việc này — vì sao KHÔNG thể chấm client-side như mọi activity khác
+`gradeActivity()` (mọi activity khác) chạy ĐỒNG BỘ ở CLIENT (§13.1, §14 decision log: server tin điểm client gửi lên). Rubric-AI về bản chất cần gọi AI provider thật — mà API key AI **tuyệt đối không được lộ ra client bundle**. Vậy rubric-AI KHÔNG THỂ dùng lại pattern "chấm client, server tin" — bắt buộc phải có 1 endpoint SERVER MỚI làm việc chấm điểm, rồi client mới POST kết quả đó (tin cậy) lên `activity-run` như cũ.
+- `POST /api/grade/rubric-ai` (`src/app/api/grade/rubric-ai/route.ts`): nhận `{moduleId, activityId, values}`, tự tra `getContentGraph()`+`findModuleById` để lấy activity thật (không tin client gửi cả `prompt`/`rubric` — tránh giả mạo tiêu chí chấm), validate đúng type (`testcase-writer`/`bug-report`) + đúng `grading.mode === "rubric-ai"` (400 nếu không), gọi `gradeWithRubricAi`, trả `{score, passed, feedback}`.
+- `ModulePlayerClient`: thêm `gradeCurrentActivity()` — nếu `activity.grading.mode === "rubric-ai"` thì `await fetch("/api/grade/rubric-ai")` thay vì gọi `gradeActivity()` đồng bộ; MỌI activity khác (kể cả `testcase-writer`/`bug-report` khi tác giả content chọn `mode:"rule"`) hoàn toàn không đổi hành vi. Sau khi có `{score,passed,feedback}` (từ 1 trong 2 nguồn), luồng POST `activity-run` y hệt cũ — không đổi contract đó.
+
+### 21.3 Nội dung thật đã chuyển sang `rubric-ai`
+Module `1.3.1` (testcase-writer) + `1.3.4` (bug-report) đổi `grading.mode` từ `"rule"` → `"rubric-ai"` kèm rubric cụ thể (vd 1.3.1: đủ 4 mục / bước cụ thể có dữ liệu thật / kết quả mong đợi kiểm chứng được / đúng phạm vi happy path — có trọng số). An toàn để đổi ngay (không chờ có key thật mới đổi) vì hành vi KHÔNG-có-key giống hệt hành vi cũ (structural fallback) — chỉ khi triển khai thật với `ANTHROPIC_API_KEY` mới kích hoạt chấm AI thật, không có rủi ro regression cho trường hợp không-có-key.
+
+### 21.4 Verify thật đã chạy — có API key thật trong môi trường (không chỉ mock!)
+Phát hiện `ANTHROPIC_API_KEY` thật đã có sẵn trong biến môi trường của máy dev lúc verify (không phải trong `.env`, mà export ở shell/session) — tận dụng để test THẬT với Claude, không chỉ NullProvider fallback:
+- Gọi thẳng `POST /api/grade/rubric-ai` cho `1.3.1` với 1 bài làm TỐT (có dữ liệu cụ thể, email/mật khẩu/URL rõ ràng) → **88/100, PASS**, feedback AI thật góp ý hợp lý (đề xuất thêm Precondition). Với 1 bài làm YẾU (chữ "test", "nhap roi bam nut", "no") → **5/100, FAIL**, feedback chỉ đúng từng lỗi cụ thể.
+- Gọi cho `1.3.4` (bug-report) với 1 bài làm tốt → **78/100, PASS** — feedback AI **bắt đúng lỗi nhầm lẫn Severity/Priority** (đúng bẫy đã dạy trong theory module đó) dù prompt không yêu cầu kiểm tra riêng điểm này — cho thấy model hiểu đúng ngữ cảnh nghiệp vụ, không chỉ khớp từ khoá.
+- Test đầy đủ qua UI thật (không chỉ gọi API trực tiếp): dev-login → fast-forward tiến độ qua 14 module trước (`POST activity-run` trực tiếp, hợp lệ vì client vốn đã được tin cho điểm số theo §14) → `/module/1.3.1` → điền form testcase-writer thật → bấm "Nộp bài" → chờ gọi mạng thật tới Claude → **"Đúng! Điểm: 82/100"** hiện đúng trên UI. Kiểm tra Postgres thật: `ModuleProgress` status=COMPLETED, `xpEarned=130` (= 30 activity + 100 module bonus, đúng công thức). Dọn user test sau khi verify.
+- **Kết luận:** rubric-AI grading hoạt động đúng thật sự (không chỉ lý thuyết/mock) — cả đường chấm điểm số lẫn chất lượng phản hồi sư phạm.

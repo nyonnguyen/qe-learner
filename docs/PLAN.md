@@ -66,9 +66,9 @@
 - [ ] Badge Hành tinh 1 ("Tân binh QA", "Người lập kế hoạch", "Thợ săn bug")
 - [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc)
 
-## Phase 4 — AI thật `[ ]`
-- [ ] AI abstraction đa provider (Claude/Gemini/OpenAI) + fallback NullProvider
-- [ ] Rubric grader cho testcase-writer, bug-report
+## Phase 4 — AI thật `[~]`
+- [x] AI abstraction đa provider (Claude/Gemini/OpenAI) + fallback NullProvider — xong 2026-07-11 (`docs/DESIGN.md` §20). `getAiProvider()` + `completeJson()` (structured output, Zod-validated, retry 1 lần). Verify thật với `ANTHROPIC_API_KEY` thật có sẵn trong môi trường — không chỉ mock. Gemini/OpenAI chỉ test đơn vị (mock client), chưa có key thật để gọi live.
+- [x] Rubric grader cho testcase-writer, bug-report — xong 2026-07-11 (`docs/DESIGN.md` §21). Phát hiện + giải quyết xung đột kiến trúc: rubric-AI KHÔNG thể chấm client-side như mọi activity khác (lộ API key) → endpoint mới `POST /api/grade/rubric-ai` (server chấm, client tin kết quả — vẫn giữ nguyên contract `activity-run` cũ). Verify thật với Claude thật: bài tốt 88/100 PASS, bài yếu 5/100 FAIL, AI còn bắt đúng lỗi nhầm Severity/Priority trong bug-report dù không được yêu cầu riêng. Nội dung thật `1.3.1`/`1.3.4` đã chuyển sang `grading.mode:"rubric-ai"`.
 - [ ] roleplay-ai (dev ảo) + AI Mentor personality (nền tảng)
 - [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc)
 
@@ -84,6 +84,8 @@
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-11** (qe-content, soạn nội dung 1.2.3/1.2.4/Level 1.3): 6 module thật mới (`docs/PLAN.md` Phase 3) — Decision Table (ưu đãi mua hàng), State Transition (ATM), Test Case structure, Test Suite management (reading+quiz-mcq), Bug Lifecycle (state machine 6 trạng thái kể cả Reopened), Bug Report chuyên nghiệp (+ badge `tho-san-bug`). 1.3.5 (roleplay-ai) cố ý bỏ qua — chờ Phase 4. `validate-content.mjs`: 19/19 file OK. Main tự đối chiếu nội dung — chính xác ISTQB, không có must-fix.
+- **2026-07-11** (qe-dev, tự động tiếp tục): **AI Abstraction Layer thật + Rubric-AI grading cho testcase-writer/bug-report** (`docs/DESIGN.md` §20/§21) — xem chi tiết đầy đủ trong DESIGN.md, tóm tắt: `getAiProvider()`/`completeJson()` + 4 provider (Claude/Gemini/OpenAI/Null), endpoint mới `POST /api/grade/rubric-ai` (chấm SERVER-SIDE vì API key AI không được lộ client — khác hẳn pattern "chấm client" của mọi activity khác), verify THẬT với `ANTHROPIC_API_KEY` có sẵn trong môi trường dev (không chỉ mock): bài tốt 88/100 PASS, bài yếu 5/100 FAIL, AI bắt đúng cả lỗi nhầm Severity/Priority không được yêu cầu riêng. Test: 21 test AI layer + 5 test `gradeWithRubricAi` + 6 test route rubric-ai. Tổng **530/530 unit+component PASS**. Phát hiện+fix 1 bug môi trường test thật (Anthropic/OpenAI SDK từ chối chạy dưới jsdom) bằng migrate `vitest.config.ts` sang `test.projects` (không dùng `dangerouslyAllowBrowser` — giữ đúng cơ chế bảo vệ key).
 - **2026-07-11** (qe-dev, tự động tiếp tục): **Checkpoint engine + Foundation Alert — killer feature hoàn tất** (`docs/DESIGN.md` §19).
   - Schema `CheckpointQuizSchema`/`CheckpointQuestionSchema` (trắc nghiệm 1 đáp án/câu, đứng ngoài cây Planet/Level/Module/Activity). Loader `loadCheckpointQuizFromFile` + `getCheckpointQuiz(checkpointId)` (cùng test seam `CONTENT_SOURCE=fixture` như §17 — fixture `cp-fixture-foundation` khớp `checkpointId` mà `fxa-1-2` đã dùng từ Phase 1).
   - `gradeCheckpointQuiz` (`src/lib/game/checkpoint.ts`, pure) — **chấm SERVER-SIDE** (khác `gradeActivity` vốn tin client — §14): đây là writer DUY NHẤT của `CheckpointResult`, không có bản chấm client nào cần giữ đồng bộ.

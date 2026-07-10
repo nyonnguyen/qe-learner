@@ -20,7 +20,16 @@
       "title": "Viết bug report: Nút Checkout không phản hồi",
       "xp": 30,
       "prompt": "Trong lúc kiểm thử trang giỏ hàng, bạn phát hiện: khi bấm nút \"Checkout\" (sau khi đã thêm sản phẩm vào giỏ), nút sáng lên khi hover nhưng bấm vào KHÔNG có phản hồi gì — trang không chuyển hướng, không hiện lỗi, console log cũng không báo gì bất thường. Hãy viết một bug report đầy đủ cho lỗi này.",
-      "grading": { "mode": "rule", "passingScore": 70 },
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Tiêu đề cụ thể, nêu rõ chức năng + hiện tượng (không chung chung)", "weight": 0.15 },
+          { "criterion": "Bước tái hiện cụ thể, đúng thứ tự, đủ chi tiết để tái hiện lại độc lập", "weight": 0.3 },
+          { "criterion": "Kết quả mong đợi và Kết quả thực tế được viết tách bạch, rõ ràng, khớp với hiện tượng mô tả trong đề bài", "weight": 0.35 },
+          { "criterion": "Mức độ nghiêm trọng hợp lý dựa trên TÁC ĐỘNG kỹ thuật/nghiệp vụ (không nhầm lẫn Severity với Priority)", "weight": 0.2 }
+        ]
+      },
       "requiredFields": ["Tiêu đề", "Bước tái hiện", "Kết quả mong đợi", "Kết quả thực tế", "Mức độ nghiêm trọng"]
     }
   ]
