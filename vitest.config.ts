@@ -9,11 +9,34 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
     exclude: ["tests/e2e/**", "node_modules/**"],
+    // The Anthropic/OpenAI SDKs (src/lib/ai/providers) refuse to instantiate
+    // under a browser-like global (jsdom provides `window`) as an
+    // API-key-safety guard — real behavior we want to keep, not paper over
+    // with `dangerouslyAllowBrowser`. These modules are server-only (Node
+    // runtime) in the real app, so their tests run under a separate "node"
+    // project instead of the default jsdom one, matching reality.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["src/lib/ai/**/*.{test,spec}.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "jsdom",
+          environment: "jsdom",
+          include: ["src/**/*.{test,spec}.{ts,tsx}"],
+          exclude: ["tests/e2e/**", "node_modules/**", "src/lib/ai/**"],
+        },
+      },
+    ],
   },
   resolve: {
     alias: {
