@@ -1,0 +1,41 @@
+{
+  "id": "1.1.4",
+  "order": 4,
+  "title": "Testing Pyramid – Phân bổ test hợp lý",
+  "track": "both",
+  "objective": [
+    "Giải thích được 3 tầng của Testing Pyramid (Unit, Integration, E2E/UI) và tỉ lệ hợp lý giữa chúng.",
+    "Phân loại đúng một hoạt động test cụ thể vào đúng tầng phù hợp trong kim tự tháp."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Testing Pyramid là gì?\n\n**Testing Pyramid** (kim tự tháp kiểm thử) là mô hình mô tả cách phân bổ hợp lý số lượng test theo từng tầng, dựa trên chi phí, tốc độ và phạm vi của mỗi loại test:\n\n- **Tầng đáy — Unit test:** kiểm thử một đơn vị code nhỏ nhất (1 hàm/1 class) một cách cô lập. Chạy cực nhanh (mili-giây), rẻ để viết và bảo trì. Nên chiếm số lượng **nhiều nhất**.\n- **Tầng giữa — Integration test:** kiểm thử sự tương tác giữa nhiều thành phần (vd service gọi database, API gọi service khác). Chậm hơn unit test, chi phí bảo trì cao hơn. Số lượng **vừa phải**.\n- **Tầng đỉnh — E2E/UI test:** kiểm thử toàn bộ luồng nghiệp vụ từ đầu đến cuối qua giao diện thật, gần nhất với trải nghiệm người dùng thật. Chạy chậm nhất, dễ \"flaky\" (không ổn định) và tốn chi phí bảo trì cao nhất. Nên chiếm số lượng **ít nhất**.\n\n## Vì sao hình kim tự tháp — không phải hình chiếc phễu ngược?\n\nNếu một đội chỉ dựa chủ yếu vào test E2E (đáy rộng ở trên, đỉnh nhọn ở dưới — gọi là **\"Ice-cream cone\" anti-pattern**), bộ test sẽ chạy rất chậm, dễ flaky, và mỗi lần fail rất khó xác định lỗi nằm ở đâu vì phạm vi kiểm thử quá rộng. Ngược lại, đầu tư nhiều vào unit test giúp phát hiện lỗi nhanh, chính xác vị trí, chi phí bảo trì thấp — nhưng vẫn cần một lượng vừa đủ integration/E2E test để đảm bảo các thành phần thực sự ăn khớp với nhau khi chạy chung."
+  },
+  "xp": 30,
+  "activities": [
+    {
+      "id": "1.1.4-a1",
+      "type": "pyramid-builder",
+      "title": "Xây kim tự tháp kiểm thử",
+      "xp": 30,
+      "prompt": "Kéo-thả (hoặc dùng danh sách chọn) để phân bổ mỗi hoạt động test dưới đây vào đúng tầng của Testing Pyramid.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "tiers": [
+        { "id": "tier-unit", "label": "Unit (đáy — nhiều nhất, nhanh & rẻ)" },
+        { "id": "tier-integration", "label": "Integration (giữa — vừa phải)" },
+        { "id": "tier-e2e", "label": "E2E / UI (đỉnh — ít nhất, chậm & tốn kém)" }
+      ],
+      "items": [
+        { "id": "item-1", "label": "Unit test hàm tính tổng giỏ hàng (cộng giá × số lượng từng sản phẩm)", "correctTierId": "tier-unit" },
+        { "id": "item-2", "label": "Unit test hàm kiểm tra định dạng email hợp lệ", "correctTierId": "tier-unit" },
+        { "id": "item-3", "label": "Unit test hàm tính thuế VAT theo từng khu vực", "correctTierId": "tier-unit" },
+        { "id": "item-4", "label": "Test tích hợp giữa service Đơn hàng và service Kho hàng khi trừ tồn kho", "correctTierId": "tier-integration" },
+        { "id": "item-5", "label": "Test tích hợp API thanh toán với cổng ngân hàng giả lập (sandbox)", "correctTierId": "tier-integration" },
+        { "id": "item-6", "label": "Test tích hợp giữa backend và service gửi email xác nhận đơn hàng", "correctTierId": "tier-integration" },
+        { "id": "item-7", "label": "Test luồng checkout đầy đủ (thêm giỏ hàng → thanh toán → nhận email xác nhận) trên trình duyệt thật", "correctTierId": "tier-e2e" },
+        { "id": "item-8", "label": "Test luồng đăng ký tài khoản từ đầu đến cuối trên giao diện thật", "correctTierId": "tier-e2e" },
+        { "id": "item-9", "label": "Test đăng nhập bằng Google SSO trên ứng dụng thật, xác nhận chuyển hướng đúng trang", "correctTierId": "tier-e2e" }
+      ]
+    }
+  ]
+}

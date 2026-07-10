@@ -1,0 +1,77 @@
+{
+  "id": "1.2.5",
+  "order": 3,
+  "title": "Kiểm thử dựa trên ca sử dụng (Use Case Testing)",
+  "track": "both",
+  "objective": [
+    "Đọc hiểu cấu trúc một use case chuẩn: actor, precondition, main flow, alternative flow, postcondition.",
+    "Suy ra được các test case hợp lý (bao gồm cả luồng chính và luồng thay thế) từ một use case cụ thể, và nhận diện được test case bịa đặt (invented behavior) không có căn cứ trong use case."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Use Case Testing là gì?\n\n**Use Case Testing** là kỹ thuật thiết kế test dựa trên các **ca sử dụng (use case)** — mô tả cách một actor (người dùng/hệ thống khác) tương tác với hệ thống để đạt một mục tiêu cụ thể. Một use case chuẩn gồm:\n\n- **Actor:** ai/cái gì tương tác với hệ thống.\n- **Precondition:** điều kiện phải đúng trước khi use case bắt đầu.\n- **Main flow (basic flow):** luồng \"happy path\" — chuỗi bước xảy ra khi mọi thứ diễn ra suôn sẻ.\n- **Alternative flow:** các nhánh rẽ khi có điều kiện khác xảy ra (lỗi, lựa chọn khác, ngoại lệ).\n- **Postcondition:** trạng thái hệ thống sau khi use case hoàn tất thành công.\n\nMỗi luồng (main flow và từng alternative flow) là nguồn gốc cho ít nhất một test case. Đây là kỹ thuật giúp đảm bảo test case không chỉ tập trung vào happy path mà còn bao phủ đúng các tình huống ngoại lệ **đã được đặc tả rõ ràng**.\n\n## Bẫy cần tránh: suy diễn (invented behavior)\n\nKhi viết test case từ use case, một lỗi phổ biến là **suy diễn thêm hành vi không có trong đặc tả** — ví dụ tự thêm quy tắc bảo mật, tự đoán hệ thống sẽ gửi email dù use case không hề đề cập. Test case chỉ nên bám sát những gì use case **đã nêu rõ**; bất kỳ điều gì ngoài phạm vi đó cần được xác nhận lại với người viết requirement, không được tự ý đưa vào bộ test."
+  },
+  "xp": 50,
+  "badgeId": "nguoi-lap-ke-hoach",
+  "activities": [
+    {
+      "id": "1.2.5-a1",
+      "type": "reading",
+      "title": "Use Case mẫu: Đăng nhập hệ thống",
+      "xp": 20,
+      "prompt": "Đọc kỹ use case dưới đây, bạn sẽ dùng nó để suy ra test case ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## UC-01: Đăng nhập hệ thống\n\n**Actor:** Người dùng đã đăng ký tài khoản.\n\n**Precondition:** Người dùng đã có tài khoản hợp lệ và hiện chưa đăng nhập.\n\n### Main flow (luồng chính)\n1. Người dùng truy cập trang đăng nhập.\n2. Hệ thống hiển thị form nhập email/username và mật khẩu.\n3. Người dùng nhập email và mật khẩu hợp lệ, bấm \"Đăng nhập\".\n4. Hệ thống xác thực thông tin đăng nhập.\n5. Hệ thống chuyển hướng người dùng tới trang Dashboard và hiển thị thông báo chào mừng.\n\n### Alternative flow (luồng thay thế)\n- **A1 — Sai mật khẩu:** Tại bước 4, nếu mật khẩu không đúng, hệ thống hiển thị thông báo lỗi \"Email hoặc mật khẩu không đúng\" và cho phép người dùng nhập lại (tối đa 5 lần liên tiếp).\n- **A2 — Tài khoản bị khoá:** Nếu người dùng nhập sai mật khẩu đủ 5 lần liên tiếp, hệ thống khoá tài khoản trong 15 phút và hiển thị thông báo tương ứng.\n- **A3 — Quên mật khẩu:** Tại bước 3, người dùng có thể bấm liên kết \"Quên mật khẩu\" để chuyển sang luồng đặt lại mật khẩu (nằm ngoài phạm vi use case này).\n\n**Postcondition:** Người dùng đăng nhập thành công và có một phiên làm việc (session) hợp lệ."
+      }
+    },
+    {
+      "id": "1.2.5-a2",
+      "type": "quiz-mcq",
+      "title": "Suy ra test case từ Use Case Đăng nhập",
+      "xp": 30,
+      "prompt": "Dựa vào use case UC-01 vừa đọc, chọn TẤT CẢ test case suy ra hợp lý và có căn cứ trực tiếp trong use case (có thể có nhiều đáp án đúng).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Đăng nhập với email và mật khẩu đúng → hệ thống chuyển tới trang Dashboard và hiển thị thông báo chào mừng.",
+          "correct": true,
+          "explanation": "Đúng — đây chính là main flow (bước 3-5) của use case."
+        },
+        {
+          "id": "opt-2",
+          "text": "Đăng nhập với mật khẩu sai → hệ thống hiển thị thông báo \"Email hoặc mật khẩu không đúng\".",
+          "correct": true,
+          "explanation": "Đúng — đây là alternative flow A1 được mô tả rõ trong use case."
+        },
+        {
+          "id": "opt-3",
+          "text": "Nhập sai mật khẩu 5 lần liên tiếp → tài khoản bị khoá trong 15 phút.",
+          "correct": true,
+          "explanation": "Đúng — đây là alternative flow A2, một trường hợp biên quan trọng cần test."
+        },
+        {
+          "id": "opt-4",
+          "text": "Bấm \"Quên mật khẩu\" → hệ thống lập tức gửi email đặt lại mật khẩu.",
+          "correct": false,
+          "explanation": "Sai — use case A3 chỉ nói \"chuyển sang luồng đặt lại mật khẩu (nằm ngoài phạm vi use case này)\", KHÔNG mô tả chi tiết việc gửi email. Đây là hành vi suy diễn (invented behavior) thuộc một use case khác."
+        },
+        {
+          "id": "opt-5",
+          "text": "Đăng nhập thành công lần đầu → hệ thống tự động bật xác thực 2 yếu tố (2FA) cho tài khoản.",
+          "correct": false,
+          "explanation": "Sai — use case không hề đề cập đến 2FA. Đây là hành vi bịa đặt thêm, không có căn cứ trong đặc tả."
+        },
+        {
+          "id": "opt-6",
+          "text": "Nhập sai mật khẩu lần thứ 3 (chưa đủ 5 lần) → hệ thống vẫn cho phép nhập lại, tài khoản chưa bị khoá.",
+          "correct": true,
+          "explanation": "Đúng — đây là một biến thể hợp lý của A1, kiểm tra đúng ranh giới \"chưa đủ 5 lần thì chưa khoá\", khác với A2 (đã đủ 5 lần)."
+        }
+      ]
+    }
+  ]
+}

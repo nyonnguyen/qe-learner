@@ -1,0 +1,14 @@
+[
+  {
+    "id": "tan-binh-qa",
+    "name": "Tân binh QA",
+    "icon": "🏅",
+    "description": "Hoàn thành Level 1.1 — nắm vững tư duy chất lượng, SDLC, 7 nguyên tắc kiểm thử, Testing Pyramid và tư duy phản biện."
+  },
+  {
+    "id": "nguoi-lap-ke-hoach",
+    "name": "Người lập kế hoạch",
+    "icon": "🗺️",
+    "description": "Hoàn thành Level 1.2 — thành thạo các kỹ thuật thiết kế test case nền tảng: EP, BVA và Use Case Testing."
+  }
+]

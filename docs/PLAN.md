@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-10
-**Phase hiện tại:** Phase 2 — Nội dung Hành tinh 1 (P1a)
+**Phase hiện tại:** Phase 3 — Hoàn thiện Hành tinh 1 (P1b) + Checkpoint
 
 ---
 
@@ -15,7 +15,7 @@
 |---|---|---|
 | **0** | Governance + scaffold + CI/CD skeleton | `[x]` xong (PM APPROVE 2026-07-04) |
 | **1** | Khung game: auth, onboarding track, bản đồ hành tinh, XP/badge engine, module player | `[x]` xong (2026-07-10) |
-| **2** | Nội dung + activity Hành tinh 1 (P1a: Level 1.1 + 1.2 core) | `[~]` đang làm |
+| **2** | Nội dung + activity Hành tinh 1 (P1a: Level 1.1 + 1.2 core) | `[x]` xong (2026-07-10) |
 | **3** | Hoàn thiện Hành tinh 1 (P1b: 1.2 nâng cao + Level 1.3) + Checkpoint | `[ ]` |
 | **4** | AI abstraction thật + rubric grading + roleplay-ai | `[ ]` |
 | **5** | Nghiệm thu tổng Hành tinh 1 (PM) + release v0.1 (Docker + deploy) | `[ ]` |
@@ -55,9 +55,9 @@
 - [x] Activity components P1a: reading, quiz-mcq, flashcard, quiz-match, order-dnd, ep-partition, bva-boundary (+ graders + unit/component test) — đã làm xong trong Phase 1 "Module Player" (xem nhật ký 2026-07-08/2026-07-10), không cần làm lại.
 - [x] Activity `pyramid-builder` + `case-study` (đôn sớm từ P1b, xác nhận với người dùng 2026-07-10 để Level 1.1 module 1.1.4/1.1.5 đúng format thiết kế game gốc) — grader + component + registry + test cơ bản xong 2026-07-10 (`docs/DESIGN.md` §16). Không cần chờ Phase 3.
 - [x] Content loader thật nối vào `getContentGraph()` (xác nhận với người dùng 2026-07-10 — nối ngay thay vì chờ Phase 5) — `src/lib/content/loader.ts` đọc `src/content/planets/**` thật, test seam `CONTENT_SOURCE=fixture` giữ nguyên bộ e2e/route test cũ (`docs/DESIGN.md` §17). Phát hiện + fix 1 bug thật lúc verify (`map`/`planet` client component gọi thẳng `getContentGraph()` làm `next build` fail — đã tách server/client đúng pattern). Từ nay `qe-content` soạn file JSON vào `src/content/planets/<slug>/...` sẽ HIỆN THẬT trong app ngay (không cần đợi Phase 5).
-- [ ] Nội dung Level 1.1 (5 module, dùng cả 9 loại activity đã có) — `qe-content` soạn, kiểm chuẩn ISTQB
-- [ ] Nội dung Level 1.2 core (1.2.1 EP, 1.2.2 BVA, 1.2.5 use case — dùng `reading`+`quiz-mcq`, xác nhận 2026-07-10)
-- [ ] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc, xem `WORKFLOW.md` cập nhật 2026-07-10)
+- [x] Nội dung Level 1.1 (5 module, dùng cả 9 loại activity đã có) — `qe-content` soạn xong 2026-07-10, main đối chiếu ISTQB PASS (xem nhật ký).
+- [x] Nội dung Level 1.2 core (1.2.1 EP, 1.2.2 BVA, 1.2.5 use case — dùng `reading`+`quiz-mcq`) — `qe-content` soạn xong 2026-07-10, main đối chiếu PASS.
+- [x] Gate: main tự đối chiếu nhanh với yêu cầu gốc (không còn cổng QA/PM bắt buộc) — **APPROVE 2026-07-10** (xem nhật ký). **Phase 2 coi như hoàn tất.**
 
 ## Phase 3 — Hoàn thiện Hành tinh 1 (P1b còn lại) + Checkpoint `[ ]`
 - [ ] Activity P1b còn lại: decision-table, state-diagram, testcase-writer, bug-report (`pyramid-builder`/`case-study` đã làm xong ở Phase 2, xem trên)
@@ -84,6 +84,12 @@
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-10** (qe-content, soạn nội dung; main tự đối chiếu & approve — Phase 2 hoàn tất): **Nội dung thật Level 1.1 (5 module) + Level 1.2 core (1.2.1/1.2.2/1.2.5) — 12 file JSON**, đúng quy ước `docs/DESIGN.md` §17 (`src/content/planets/hanh-tinh-1/planet.json` + `level-1.1/`, `level-1.2/` + `src/content/badges.json`). Dùng đủ 9 loại activity: 1.1.1 (`reading`+2×`quiz-mcq` — lịch sử QA), 1.1.2 (`reading`+`order-dnd` — 6 giai đoạn SDLC), 1.1.3 (`flashcard` 7 thẻ + `quiz-match` 7 cặp — 7 nguyên tắc ISTQB), 1.1.4 (`pyramid-builder` 3 tầng/9 item — ngữ cảnh e-commerce nhất quán), 1.1.5 (`case-study` 8 issue, badge `tan-binh-qa`), 1.2.1 (`ep-partition` domain tuổi 18-60), 1.2.2 (`bva-boundary` cùng domain, nhất quán mạch bài), 1.2.5 (`reading` UC-01 Đăng nhập + `quiz-mcq multiple:true` 6 lựa chọn, badge `nguoi-lap-ke-hoach`).
+  - **Verify thật (main, thay cổng QA/PM đã bỏ)**: `node scripts/validate-content.mjs` → **12/12 file OK** (schema PlanetMeta/LevelMeta/Module/BadgeDefinition[]). `npm run check` (typecheck/lint/test 379/379) + `npm run build` PASS — content thật không phá test seam (`CONTENT_SOURCE=fixture` vẫn cô lập unit/e2e test khỏi nội dung mới, đúng thiết kế §17).
+  - **Tự chạy thử luồng chính thật qua UI** (không chỉ tin schema hợp lệ): build standalone server, `CONTENT_SOURCE` KHÔNG set (đúng môi trường thật) → dev-login CSRF thật → chọn track → `/map` hiện đúng "Hành Tinh 1 — Kiến Trúc Nền Tảng" (không còn nhãn "[FIXTURE]") → `/planet/hanh-tinh-1` hiện đủ 8 module đúng tên, unlock state đúng (chỉ `1.1.1` AVAILABLE, 7 module còn lại LOCKED — engine xử lý đúng `order` thật) → chơi live qua UI thật module `1.1.1` (Playwright script tạm, đã xoá sau khi dùng): tick đọc xong `reading` → 20 XP, chọn đúng đáp án `quiz-mcq` #1 ("QA tập trung vào quy trình...") → **100/100**, chọn đúng đáp án #2 (Shift-Left) → **100/100**, module chuyển "Hoàn thành module!". Xác nhận pipeline content-thật → grading → XP → completion hoạt động đúng đầu-cuối.
+  - **Đọc lại toàn bộ nội dung ISTQB** (main tự đối chiếu, thay vai trò QA/PM): 1.1.4 pyramid-builder — 3 tầng + 9 item phân loại đúng (unit/integration/e2e), nhất quán ngữ cảnh e-commerce. 1.1.5 case-study — kịch bản "chính sách đổi trả hàng" có 1 mâu thuẫn tinh vi thật (mốc "kể từ ngày giao hàng" ở user story vs "kể từ ngày đặt hàng" ở yêu cầu chi tiết #1) + 2 mâu thuẫn rõ hơn (sản phẩm đã dùng vẫn đổi được, mua-1-tặng-1 hoàn cả quà) — thiết kế tốt, không hiển nhiên. 1.2.1/1.2.2 dùng chung domain "tuổi đăng ký 18-60", điểm biên (17/18/19/59/60/61) đúng chuẩn BVA ISTQB. 1.2.5 use case UC-01 đăng nhập đầy đủ actor/precondition/main+alternative flow/postcondition; quiz-mcq multiple phân biệt đúng test case hợp lệ (main flow, A1, A2, biến thể "chưa đủ 5 lần") vs "invented behavior" (tự suy diễn gửi email, tự suy diễn bật 2FA — đúng bẫy ISTQB "không suy diễn ngoài đặc tả"). Không phát hiện lỗi thuật ngữ/nội dung sai ISTQB.
+  - Dọn sạch user test (`content-verify-*@qe-learner.local`) khỏi Postgres thật + script Playwright tạm sau khi verify xong.
+  - **Verdict: APPROVE — Phase 2 hoàn tất.** Không có must-fix. Files: `src/content/planets/hanh-tinh-1/**`, `src/content/badges.json`.
 - **2026-07-10** (qe-dev, theo vòng đời rút gọn lần 2 — không qua `qe-qa`/`qe-pm`): **Content loader thật nối vào `getContentGraph()`** (`docs/DESIGN.md` §17). Xác nhận với người dùng: nối ngay (không chờ Phase 5) để nội dung Level 1.1/1.2 sắp soạn xem/chạy thử được thật trong app; xử lý va chạm với bộ test khoá cứng fixture bằng test seam (biến môi trường `CONTENT_SOURCE=fixture`) thay vì sửa từng file test — đạt cùng mục tiêu "seam riêng" người dùng đã chọn với ít file phải sửa hơn.
   - `src/schemas/content.ts`: thêm `PlanetMetaSchema`/`LevelMetaSchema` (`.omit()` field `levels`/`modules`) cho đúng shape file `planet.json`/`level.json` trên đĩa (khác fixture — 1 object Planet đầy đủ viết tay).
   - `src/lib/content/loader.ts` (mới): `loadContentGraphFromDir` đọc `src/content/planets/<slug>/planet.json` + `level-*/level.json` + `level-*/module-*.json`, ghép thành `Planet[]` sort theo `order` mọi cấp; `loadBadgeDefinitionsFromFile` cho `src/content/badges.json`. Fail loud (throw) khi file tồn tại nhưng sai schema; trả `[]` khi thư mục gốc chưa tồn tại (chưa soạn gì — không phải lỗi).

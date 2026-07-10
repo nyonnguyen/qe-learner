@@ -1,0 +1,45 @@
+{
+  "id": "1.1.2",
+  "order": 2,
+  "title": "Vòng đời phát triển phần mềm (SDLC) & Vai trò QE",
+  "track": "both",
+  "objective": [
+    "Liệt kê đúng thứ tự các giai đoạn của một vòng đời phát triển phần mềm (SDLC) tổng quát.",
+    "Xác định được QE tham gia và đóng góp gì ở từng giai đoạn — không chỉ ở giai đoạn \"Testing\"."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## SDLC là gì?\n\n**Software Development Life Cycle (SDLC)** là chuỗi các giai đoạn mà một sản phẩm phần mềm trải qua, từ lúc hình thành ý tưởng đến khi vận hành và bảo trì. Có nhiều mô hình SDLC (Waterfall, V-model, Agile/Scrum...), nhưng dù mô hình nào, các giai đoạn cốt lõi vẫn xoay quanh: **Yêu cầu → Thiết kế → Phát triển → Kiểm thử → Triển khai → Bảo trì**.\n\n## QE không chỉ sống ở giai đoạn \"Testing\"\n\nMột hiểu lầm phổ biến: QE (Quality Engineer) chỉ xuất hiện ở giai đoạn \"Testing\". Thực tế, theo đúng tinh thần Shift-Left (Module 1.1.1), QE có vai trò xuyên suốt **mọi** giai đoạn:\n\n| Giai đoạn SDLC | Vai trò QE |\n|---|---|\n| Yêu cầu (Requirements) | Review requirement, đặt câu hỏi làm rõ, phát hiện mâu thuẫn/thiếu sót sớm |\n| Thiết kế (Design) | Thiết kế test case/test scenario dựa trên đặc tả, đánh giá testability |\n| Phát triển (Implementation) | Viết/hỗ trợ unit & integration test cùng dev, pair-testing |\n| Kiểm thử (Testing) | Thực thi test, khám phá lỗi, báo cáo bug |\n| Triển khai (Deployment) | Smoke test, User Acceptance Test (UAT), giám sát sau khi lên production |\n| Bảo trì (Maintenance) | Regression test khi có thay đổi/hotfix, theo dõi chất lượng lâu dài |\n\nĐây chính là mô hình V-model quen thuộc trong ISTQB Foundation: mỗi giai đoạn phát triển (bên trái chữ V) có một giai đoạn kiểm thử tương ứng (bên phải chữ V) được chuẩn bị song song, không phải đợi đến cuối."
+  },
+  "xp": 50,
+  "activities": [
+    {
+      "id": "1.1.2-a1",
+      "type": "reading",
+      "title": "Giới thiệu: Một vòng đời, sáu chặng",
+      "xp": 20,
+      "prompt": "Đọc phần giới thiệu rồi bấm Tiếp tục.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Trước khi sắp xếp lại 6 chặng đường\n\nHãy tưởng tượng bạn đang xây một ngôi nhà. Bạn không thể vừa xây móng vừa trang trí nội thất cùng lúc — mỗi việc có một thứ tự hợp lý. Phát triển phần mềm cũng vậy: dù chạy theo Agile (nhiều vòng lặp ngắn) hay Waterfall (một chuỗi tuần tự dài), bên trong MỖI chu kỳ vẫn tuân theo một trật tự logic từ \"hiểu bài toán\" đến \"vận hành và bảo trì\".\n\nỞ bài tập kéo-thả tiếp theo, bạn sẽ sắp xếp lại đúng thứ tự 6 giai đoạn của một SDLC tổng quát — và ghi nhớ: QE (Quality Engineer) không đứng ngoài lề chờ đến giai đoạn Kiểm thử, mà đồng hành cùng đội dự án xuyên suốt cả 6 chặng."
+      }
+    },
+    {
+      "id": "1.1.2-a2",
+      "type": "order-dnd",
+      "title": "Sắp xếp đúng thứ tự SDLC",
+      "xp": 30,
+      "prompt": "Kéo-thả (hoặc dùng bàn phím) để sắp xếp các giai đoạn SDLC theo đúng thứ tự thực tế diễn ra, kèm vai trò QE ở mỗi giai đoạn.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "items": [
+        { "id": "step-requirements", "label": "Yêu cầu (Requirements Analysis) — QE review requirement, đặt câu hỏi làm rõ, viết test plan sơ bộ" },
+        { "id": "step-design", "label": "Thiết kế (Design) — QE thiết kế test case/scenario dựa trên đặc tả, đánh giá testability" },
+        { "id": "step-implementation", "label": "Phát triển (Implementation/Coding) — QE hỗ trợ unit/integration test cùng dev" },
+        { "id": "step-testing", "label": "Kiểm thử (Testing) — QE thực thi test, khám phá và báo cáo lỗi" },
+        { "id": "step-deployment", "label": "Triển khai (Deployment) — QE thực hiện smoke test/UAT trước và sau khi lên production" },
+        { "id": "step-maintenance", "label": "Bảo trì (Maintenance) — QE chạy regression test mỗi khi có thay đổi/hotfix" }
+      ]
+    }
+  ]
+}

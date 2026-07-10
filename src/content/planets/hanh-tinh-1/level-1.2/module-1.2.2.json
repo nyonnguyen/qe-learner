@@ -1,0 +1,36 @@
+{
+  "id": "1.2.2",
+  "order": 2,
+  "title": "Phân tích giá trị biên (Boundary Value Analysis)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao lỗi thường xảy ra nhiều nhất ở các giá trị biên (boundary) của một phân vùng.",
+    "Xác định đúng và phân loại đúng tính hợp lệ của các điểm biên (min-1, min, max, max+1...) cho một domain cụ thể."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Phân tích giá trị biên (Boundary Value Analysis – BVA) là gì?\n\nBVA là kỹ thuật thiết kế test bổ sung trực tiếp cho Equivalence Partitioning (Module 1.2.1). Quan sát thực tế cho thấy: lỗi lập trình thường xảy ra nhiều nhất **tại đường ranh giới** giữa các phân vùng (điển hình là lỗi off-by-one — dùng `<` thay vì `<=`) hơn là ở giữa vùng giá trị.\n\nVì vậy, thay vì chỉ chọn 1 giá trị đại diện an toàn ở giữa mỗi phân vùng (như EP), BVA tập trung test **ngay tại và sát cạnh** ranh giới của mỗi phân vùng:\n\n- **min − 1**: giá trị ngay dưới biên dưới (kỳ vọng không hợp lệ).\n- **min**: giá trị biên dưới (kỳ vọng hợp lệ).\n- **min + 1**: giá trị ngay trên biên dưới (kỳ vọng hợp lệ) — thường dùng trong biến thể BVA mở rộng (3-value).\n- **max − 1**: giá trị ngay dưới biên trên (kỳ vọng hợp lệ).\n- **max**: giá trị biên trên (kỳ vọng hợp lệ).\n- **max + 1**: giá trị ngay trên biên trên (kỳ vọng không hợp lệ).\n\n**Ví dụ:** với trường tuổi hợp lệ 18-60, các điểm biên cần test là 17 (không hợp lệ), 18 (hợp lệ), 19 (hợp lệ), 59 (hợp lệ), 60 (hợp lệ), 61 (không hợp lệ) — 6 test case nhỏ gọn nhưng bắt được chính xác vị trí dễ xảy ra lỗi off-by-one nhất."
+  },
+  "xp": 30,
+  "activities": [
+    {
+      "id": "1.2.2-a1",
+      "type": "bva-boundary",
+      "title": "Giá trị biên: Trường nhập tuổi",
+      "xp": 30,
+      "prompt": "Với cùng trường nhập tuổi hợp lệ 18-60, hãy phân loại từng điểm biên dưới đây là hợp lệ hay không hợp lệ.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "fieldLabel": "Tuổi đăng ký tài khoản",
+      "min": 18,
+      "max": 60,
+      "boundaryPoints": [
+        { "id": "point-min-minus-1", "label": "17 (min − 1)", "value": 17, "valid": false },
+        { "id": "point-min", "label": "18 (min)", "value": 18, "valid": true },
+        { "id": "point-min-plus-1", "label": "19 (min + 1)", "value": 19, "valid": true },
+        { "id": "point-max-minus-1", "label": "59 (max − 1)", "value": 59, "valid": true },
+        { "id": "point-max", "label": "60 (max)", "value": 60, "valid": true },
+        { "id": "point-max-plus-1", "label": "61 (max + 1)", "value": 61, "valid": false }
+      ]
+    }
+  ]
+}

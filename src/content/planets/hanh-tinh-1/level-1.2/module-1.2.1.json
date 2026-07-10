@@ -1,0 +1,40 @@
+{
+  "id": "1.2.1",
+  "order": 1,
+  "title": "Phân vùng tương đương (Equivalence Partitioning)",
+  "track": "both",
+  "objective": [
+    "Giải thích được khái niệm Phân vùng tương đương (Equivalence Partitioning - EP) và lý do nó giải quyết được vấn đề \"kiểm thử toàn bộ là bất khả thi\".",
+    "Chia đúng một domain input thành các phân vùng hợp lệ/không hợp lệ và gán đúng giá trị đại diện vào từng phân vùng."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Phân vùng tương đương (Equivalence Partitioning – EP) là gì?\n\nEP là kỹ thuật thiết kế test **black-box** kinh điển của ISTQB, giải quyết trực tiếp nguyên tắc \"Kiểm thử toàn bộ là bất khả thi\" (Module 1.1.3): thay vì test MỌI giá trị có thể của một input, ta chia miền giá trị (domain) thành các **phân vùng tương đương (equivalence partition/class)** — trong đó mọi giá trị thuộc cùng một phân vùng được kỳ vọng xử lý **theo cùng một cách** bởi hệ thống.\n\nNguyên tắc cốt lõi: nếu một giá trị đại diện trong phân vùng cho kết quả đúng/sai, thì mọi giá trị khác trong cùng phân vùng đó cũng sẽ cho kết quả tương tự — vì vậy **chỉ cần test 1 giá trị đại diện cho mỗi phân vùng** thay vì test hết.\n\n## Phân vùng hợp lệ và không hợp lệ\n\nMột domain thường được chia thành:\n- **Phân vùng hợp lệ (valid partition):** các giá trị hệ thống chấp nhận và xử lý bình thường.\n- **Phân vùng không hợp lệ (invalid partition):** các giá trị hệ thống phải từ chối/báo lỗi. Thường có **nhiều hơn một** phân vùng không hợp lệ (vd \"dưới ngưỡng tối thiểu\" và \"trên ngưỡng tối đa\" là hai phân vùng không hợp lệ khác nhau).\n\n**Ví dụ:** trường nhập tuổi hợp lệ 18-60 có 3 phân vùng: Không hợp lệ (< 18), Hợp lệ (18-60), Không hợp lệ (> 60). Bạn chỉ cần chọn 1 giá trị đại diện mỗi phân vùng (vd 10, 35, 70) để có bộ test tối giản mà vẫn bao phủ đủ các trường hợp xử lý khác nhau."
+  },
+  "xp": 30,
+  "activities": [
+    {
+      "id": "1.2.1-a1",
+      "type": "ep-partition",
+      "title": "Phân vùng tương đương: Trường nhập tuổi",
+      "xp": 30,
+      "prompt": "Cho domain dưới đây, hãy gán mỗi giá trị vào đúng phân vùng tương đương của nó.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "domainDescription": "Trường nhập tuổi để đăng ký tài khoản: hệ thống chỉ chấp nhận số nguyên từ 18 đến 60 (18 là tuổi trưởng thành tối thiểu, 60 là giới hạn theo chính sách của công ty).",
+      "partitions": [
+        { "id": "p-invalid-low", "label": "Không hợp lệ — Dưới ngưỡng (< 18)", "valid": false },
+        { "id": "p-valid", "label": "Hợp lệ (18 – 60)", "valid": true },
+        { "id": "p-invalid-high", "label": "Không hợp lệ — Trên ngưỡng (> 60)", "valid": false }
+      ],
+      "values": [
+        { "id": "val-1", "value": "5", "partitionId": "p-invalid-low" },
+        { "id": "val-2", "value": "17", "partitionId": "p-invalid-low" },
+        { "id": "val-3", "value": "18", "partitionId": "p-valid" },
+        { "id": "val-4", "value": "35", "partitionId": "p-valid" },
+        { "id": "val-5", "value": "60", "partitionId": "p-valid" },
+        { "id": "val-6", "value": "61", "partitionId": "p-invalid-high" },
+        { "id": "val-7", "value": "150", "partitionId": "p-invalid-high" }
+      ]
+    }
+  ]
+}

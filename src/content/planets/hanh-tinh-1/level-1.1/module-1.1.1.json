@@ -1,0 +1,100 @@
+{
+  "id": "1.1.1",
+  "order": 1,
+  "title": "Chất lượng là gì? (Quality vs. Testing, Shift-Left)",
+  "track": "both",
+  "objective": [
+    "Phân biệt được Chất lượng (Quality), Kiểm thử (Testing), Đảm bảo chất lượng (QA) và Kiểm soát chất lượng (QC).",
+    "Giải thích được vì sao \"không lỗi\" không đồng nghĩa với \"chất lượng cao\".",
+    "Hiểu khái niệm Shift-Left và lý do kiểm thử càng sớm càng tốt trong vòng đời phát triển phần mềm."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Chất lượng là gì?\n\nTheo ISO 9000 (nền tảng thuật ngữ ISTQB dùng), **chất lượng** là \"mức độ mà một tập hợp các đặc tính vốn có đáp ứng yêu cầu\" — yêu cầu ở đây gồm cả yêu cầu **tường minh** (ghi rõ trong tài liệu) lẫn **ngầm định** (người dùng mặc nhiên mong đợi, dù không ai viết ra). Một phần mềm chạy đúng mọi dòng spec nhưng chậm đến mức không ai dùng nổi vẫn là phần mềm **kém chất lượng** — vì đã bỏ sót yêu cầu ngầm định về hiệu năng.\n\n## Testing vs. QA vs. QC\n\nBa khái niệm hay bị dùng lẫn lộn:\n\n- **Testing (Kiểm thử):** hành động thực thi phần mềm để tìm lỗi, kiểm tra xem sản phẩm có đáp ứng yêu cầu không. Đây là một *hoạt động* cụ thể.\n- **Quality Control (QC — Kiểm soát chất lượng):** tập hợp các hoạt động tập trung vào **sản phẩm**, phát hiện lỗi trước khi đến tay người dùng. Testing là hoạt động cốt lõi của QC.\n- **Quality Assurance (QA — Đảm bảo chất lượng):** tập trung vào **quy trình**, nhằm *ngăn ngừa* lỗi xảy ra ngay từ đầu (review requirement, chuẩn hoá quy trình code review, coding convention...).\n\nNói ngắn gọn: **QA hướng tới phòng bệnh, QC/Testing hướng tới phát hiện bệnh.** Một đội QE giỏi làm cả hai — không chỉ ngồi cuối pipeline bắt lỗi.\n\n## Shift-Left — Kiểm thử càng sớm càng tốt\n\n\"Shift-Left\" nghĩa là dịch chuyển các hoạt động kiểm thử **sang trái** trên trục thời gian của dự án — bắt đầu từ giai đoạn requirement/design, thay vì đợi đến khi code xong mới test. Lý do: một lỗi phát hiện lúc review tài liệu yêu cầu chỉ tốn vài phút sửa; lỗi tương tự phát hiện sau khi đã release có thể tốn hàng giờ hotfix, ảnh hưởng uy tín và mất niềm tin khách hàng. Đây chính là nguyên tắc ISTQB \"Early testing saves time and money\" mà bạn sẽ gặp lại ở Module 1.1.3."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "1.1.1-a1",
+      "type": "reading",
+      "title": "Lịch sử ngành QA: Từ \"bắt lỗi cuối cùng\" đến \"phòng lỗi từ đầu\"",
+      "xp": 20,
+      "prompt": "Đọc câu chuyện dưới đây rồi bấm Tiếp tục.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## 📖 Câu chuyện: Hành trình của một nghề\n\n### Thập niên 1970-1980: \"Testing là giai đoạn cuối\"\n\nNgày xưa, phần mềm được phát triển theo mô hình **Waterfall** — mỗi giai đoạn chảy tuần tự như thác nước: Thu thập yêu cầu → Thiết kế → Lập trình → **Kiểm thử** → Triển khai. Testing chỉ xuất hiện ở gần cuối, sau khi toàn bộ code đã viết xong. Tester khi đó thường được xem là người \"đến sau dọn dẹp\" — chỉ có nhiệm vụ tìm xem lập trình viên đã làm sai chỗ nào.\n\nHậu quả: khi một lỗi thiết kế nghiêm trọng bị phát hiện ở bước kiểm thử, cả dự án phải quay lại từ đầu để sửa — quá muộn, quá tốn kém.\n\n### Thập niên 1990: Sự ra đời của tư duy \"phòng ngừa\"\n\nCác tổ chức bắt đầu nhận ra: **chất lượng không thể \"kiểm tra vào\" sản phẩm ở cuối** — nó phải được **xây dựng vào** trong suốt quá trình. Khái niệm **Quality Assurance (QA)** ra đời như một nhánh riêng, tập trung vào việc chuẩn hoá quy trình (review requirement, coding standard, design review) để *ngăn lỗi xảy ra* thay vì chỉ *bắt lỗi sau khi đã xảy ra*.\n\n### Thập niên 2000-2010: Agile & \"Shift-Left\"\n\nSự trỗi dậy của Agile/Scrum rút ngắn chu kỳ phát triển xuống còn vài tuần (sprint). Không còn thời gian để đợi đến \"giai đoạn kiểm thử cuối cùng\" nữa — kiểm thử phải **dịch chuyển sang trái (Shift-Left)**, chạy song song với development ngay từ đầu sprint. Tester bắt đầu tham gia từ cuộc họp refinement requirement, không phải chỉ khi có build để test.\n\n### Hiện tại: QE — Quality Engineering\n\nNgày nay, vai trò đã tiến thêm một bước: từ \"Tester\" (người thực thi test) và \"QA Engineer\" (người đảm bảo quy trình) hợp nhất thành **Quality Engineer (QE)** — người không chỉ tìm lỗi, mà còn thiết kế cả một hệ thống đảm bảo chất lượng: từ review requirement, thiết kế test chiến lược, đến automation và giám sát chất lượng liên tục trong CI/CD.\n\n**Bài học rút ra:** chất lượng không phải là một giai đoạn — nó là một **tư duy xuyên suốt** toàn bộ vòng đời sản phẩm. Đó chính là điều bạn sẽ học xuyên suốt Hành Tinh 1."
+      }
+    },
+    {
+      "id": "1.1.1-a2",
+      "type": "quiz-mcq",
+      "title": "Phân biệt Quality, Testing, QA và QC",
+      "xp": 30,
+      "prompt": "Chọn phát biểu ĐÚNG nhất về mối quan hệ giữa các khái niệm.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": false,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Testing và QA là một, chỉ khác tên gọi tuỳ công ty.",
+          "correct": false,
+          "explanation": "Sai. Testing là một hoạt động cụ thể (thực thi để tìm lỗi) thuộc phạm vi QC; QA là hoạt động hướng-quy-trình nhằm ngăn ngừa lỗi ngay từ đầu — hai khái niệm khác nhau về bản chất, dù cùng phục vụ mục tiêu chất lượng."
+        },
+        {
+          "id": "opt-2",
+          "text": "QA tập trung vào quy trình để phòng ngừa lỗi; QC/Testing tập trung vào sản phẩm để phát hiện lỗi.",
+          "correct": true,
+          "explanation": "Chính xác. Đây là cách phân biệt chuẩn: QA = hướng quy trình (process-oriented, phòng bệnh); QC = hướng sản phẩm (product-oriented, phát hiện bệnh), và Testing là hoạt động cốt lõi thực thi QC."
+        },
+        {
+          "id": "opt-3",
+          "text": "Một phần mềm không còn lỗi nào (0 bug) chắc chắn là phần mềm chất lượng cao.",
+          "correct": false,
+          "explanation": "Sai. Chất lượng còn phụ thuộc việc đáp ứng đúng yêu cầu tường minh lẫn ngầm định (vd hiệu năng, trải nghiệm). Hệ thống 0 bug vẫn có thể chất lượng kém nếu không giải quyết đúng nhu cầu người dùng."
+        },
+        {
+          "id": "opt-4",
+          "text": "QC là hoạt động rộng hơn, bao trùm cả QA bên trong nó.",
+          "correct": false,
+          "explanation": "Sai thứ tự bao hàm. QA và QC là hai phạm vi song song, khác trọng tâm (quy trình vs sản phẩm), không cái nào chứa cái kia."
+        }
+      ]
+    },
+    {
+      "id": "1.1.1-a3",
+      "type": "quiz-mcq",
+      "title": "Hiểu đúng về Shift-Left",
+      "xp": 30,
+      "prompt": "\"Shift-Left\" trong kiểm thử phần mềm có nghĩa là gì?",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": false,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Dịch chuyển các hoạt động kiểm thử sang giai đoạn sớm hơn trong SDLC (vd review requirement, thiết kế test song song với development).",
+          "correct": true,
+          "explanation": "Đúng. Shift-Left nghĩa là bắt đầu kiểm thử càng sớm càng tốt trên trục thời gian dự án, thay vì đợi code hoàn thiện — vì lỗi phát hiện sớm luôn rẻ hơn phát hiện muộn."
+        },
+        {
+          "id": "opt-2",
+          "text": "Chuyển toàn bộ công việc kiểm thử cho lập trình viên, không cần tester riêng.",
+          "correct": false,
+          "explanation": "Sai. Shift-Left không có nghĩa loại bỏ vai trò tester — nó có nghĩa tester (và cả dev) tham gia các hoạt động chất lượng ngay từ giai đoạn requirement/design, không chỉ ở cuối."
+        },
+        {
+          "id": "opt-3",
+          "text": "Ưu tiên test các tính năng nằm bên trái màn hình UI trước.",
+          "correct": false,
+          "explanation": "Sai. \"Trái/phải\" ở đây là ẩn dụ cho trục thời gian SDLC, không liên quan bố cục giao diện."
+        },
+        {
+          "id": "opt-4",
+          "text": "Chỉ áp dụng cho dự án dùng mô hình Waterfall.",
+          "correct": false,
+          "explanation": "Sai. Shift-Left phổ biến và đặc biệt quan trọng trong Agile/DevOps — nơi chu kỳ phát triển ngắn không còn chỗ cho một giai đoạn \"kiểm thử cuối\" riêng biệt."
+        }
+      ]
+    }
+  ]
+}
