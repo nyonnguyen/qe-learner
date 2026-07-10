@@ -442,3 +442,31 @@ Cả 2 schema đã ghi rõ "chấm rubric (rubric-AI)" — nhưng AI abstraction
 - `bug-report`: answer `{ values: string[] }` (1 giá trị cho mỗi phần tử `requiredFields[]`). Luật tạm giống hệt `testcase-writer` (đủ dài ≥10 ký tự).
 - Component: cả 2 render 1 `<textarea>` có `<label>` cho mỗi phần tử `template`/`requiredFields`, submit khi mọi ô có nội dung.
 - **Giới hạn đã biết (ghi rõ, không giấu):** đây KHÔNG phải chấm chất lượng thật — học viên viết nội dung vô nghĩa nhưng đủ dài vẫn qua. Chấp nhận được cho Phase 3 (chỉ cần luồng UI/lưu trữ hoạt động đúng); PHẢI thay bằng rubric-AI thật trước khi coi 2 loại này là "hoàn thiện" — đã có sẵn trong Phase 4 checklist (`docs/PLAN.md`), không bị rơi rụng.
+
+## 19. Checkpoint engine + Foundation Alert — killer feature (thiết kế, 2026-07-10/11)
+
+`computeUnlockState` (Phase 1) đã đọc `CheckpointResult` để gate module, và UI đã hiện đúng thông điệp Foundation Alert — nhưng KHÔNG có cách nào để người dùng thực sự LÀM checkpoint (chỉ có text tĩnh). Phase 3 xây nốt phần còn thiếu: nội dung quiz + API chấm/lưu + trang làm bài + link thật từ Foundation Alert.
+
+### 19.1 Nội dung Checkpoint quiz — KHÔNG phải Activity
+Checkpoint quiz đứng NGOÀI cây Planet→Level→Module→Activity, không đi qua `gradeActivity`/`ActivityRenderer` — nó khoá module theo `module.checkpointId` (string tự do, không phải id trong content graph). Schema mới `CheckpointQuizSchema` (`src/schemas/content.ts`): `{id, title, passingScore, questions: [{id, text, options: [{id,text,correct}]}]}` — trắc nghiệm 1 đáp án/câu, đơn giản hơn `quiz-mcq` (không cần `multiple`/`explanation` — mục tiêu là gate nhanh, không phải dạy).
+- File trên đĩa: `src/content/checkpoints/<checkpointId>.json` — 1 file/checkpoint, không lồng trong `planets/`.
+- Loader: `loadCheckpointQuizFromFile` (`src/lib/content/loader.ts`) + `getCheckpointQuiz(checkpointId)` (`src/lib/content/index.ts`) — cùng test seam/real-content-first policy như §17 (`CONTENT_SOURCE=fixture` → luôn dùng fixture `cp-fixture-foundation` đã có sẵn trong `dev-content-graph.ts`, khớp `checkpointId` mà `fxa-1-2` đã dùng từ Phase 1). Trả `null` nếu không tìm thấy (route trả 404, không crash).
+- **Chưa có checkpoint thật nào gắn vào Hành Tinh 1** (đúng chủ đích — checkpoint gate ENTRY vào Hành Tinh 2, không gate nội bộ Hành Tinh 1; Hành Tinh 2 chưa có nội dung thật, Phase 6+). Chưa author file `checkpoints/*.json` thật — sẽ author khi Hành Tinh 2's module đầu tiên cần checkpointId thật (Phase 6+), không rơi rụng vì hạ tầng đã sẵn sàng, chỉ còn thiếu nội dung.
+
+### 19.2 Chấm điểm — khác `gradeActivity` ở chỗ chấm PHÍA SERVER
+`gradeCheckpointQuiz(quiz, selectedOptionIds)` (`src/lib/game/checkpoint.ts`) — pure, % câu đúng so `passingScore`. KHÁC với `gradeActivity` (chấm client, server tin — §14 decision log): checkpoint quiz chấm SERVER-SIDE, vì (a) đây là endpoint DUY NHẤT ghi `CheckpointResult`, không có bản chấm client cần đồng bộ; (b) nội dung quiz vốn đã server-only (`node:fs`) nên không có cách "gửi kèm điểm đã tính" hợp lý từ client mà không lộ đáp án đúng trước khi nộp.
+
+### 19.3 API — `POST /api/checkpoint/[checkpointId]`
+`{selectedOptionIds: Record<questionId, optionId>}` → 401 nếu chưa đăng nhập, 404 nếu `checkpointId` không tồn tại, 400 nếu body sai schema → chấm server-side → `prisma.checkpointResult.upsert` (unique `[userId, checkpointId]` đã có sẵn từ Phase 0/1 schema) → trả `{score, passed, correctCount, totalCount}`. Retry không giới hạn (đúng chính sách §6.1) — upsert nên lần nộp sau ghi đè lần trước, không tích luỹ nhiều row.
+
+### 19.4 UI
+- `src/app/(game)/checkpoint/[checkpointId]/page.tsx` (server, gọi `getCheckpointQuiz` — không được gọi từ "use client") + `checkpoint-client.tsx` (client: mỗi câu 1 `fieldset`/radiogroup native — mirror `BvaBoundaryActivity`, không có đường chỉ-chuột). Nộp bài xong: PASS hiện link quay lại `/map`; FAIL hiện nút "Làm lại" (reset form, không khoá số lần thử).
+- Sau khi nộp (dù pass/fail), `queryClient.invalidateQueries({queryKey:["progress-state"]})` — cùng pattern với `ModulePlayerClient` (§13.4) — để map/planet page lấy đúng trạng thái unlock mới ngay khi quay lại, không cần refresh cứng.
+- `ModuleListItem`: Foundation Alert giờ có link thật `Làm checkpoint ngay` → `/checkpoint/[checkpointId]` (nhận `checkpointId` prop từ `planet-page-client.tsx`, vốn đã biết `module.checkpointId`).
+- `middleware.ts`: thêm `/checkpoint/:path*` vào matcher bảo vệ route.
+
+### 19.5 Bug phát hiện + fix lúc tự chạy thử thật (không chỉ tin component test)
+Component test (mock, không có aria-disabled ancestor thật trong DOM tree bị Playwright actionability-check) PASS bình thường, nhưng **chạy thật qua browser thật (Playwright script tạm) lộ ra**: card module LOCKED bọc trong `<div aria-disabled="true">` — khi module đó vừa checkpoint-gated vừa có link thật `Làm checkpoint ngay` bên trong, Playwright coi link đó "not enabled" (actionability check tôn trọng `aria-disabled` của ancestor) và không click được — đây là dấu hiệu thật của 1 vấn đề a11y (screen reader cũng sẽ hiểu nhầm toàn bộ card "đã tắt" dù có link hoạt động bên trong). Fix: `aria-disabled="true"` chỉ áp cho container khi nó THỰC SỰ không có nội dung tương tác nào (không navigable VÀ không có checkpoint link) — `hasInteractiveContent = isNavigable || (showFoundationAlert && checkpointId có giá trị)`. Đây là ví dụ cụ thể cho lesson "component test mock không bắt được mọi race/DOM-semantics bug thật" — cùng tinh thần các lesson trước, áp dụng cho tầng accessibility lần này.
+
+### 19.6 Verify thật đã chạy
+`npm run check` (typecheck/lint/test 498/498) + `npm run build` PASS. Chạy tay server standalone thật (`CONTENT_SOURCE=fixture`, Postgres thật): dev-login → `/planet/planet-fixture-alpha` → `fxa-1-2` LOCKED + Foundation Alert + link `/checkpoint/cp-fixture-foundation` → vào trang, trả lời SAI cả 2 câu → nộp → **"Chưa đạt. Điểm: 0/100"** → bấm "Làm lại" → trả lời ĐÚNG cả 2 câu → nộp → **"Đạt! Điểm: 100/100"** → quay lại planet: `fxa-1-2` không còn Foundation Alert (đổi sang thông điệp chung "Hoàn thành module trước đó để mở khoá" vì `fxa-1-1` chưa COMPLETED trong kịch bản test này — ĐÚNG hành vi, 2 điều kiện khoá độc lập nhau, không phải bug). Kiểm tra Postgres thật: `CheckpointResult` đúng `passed=true, score=100`, upsert ghi đè đúng (không tạo row trùng khi nộp lại). Dọn user test sau khi verify.

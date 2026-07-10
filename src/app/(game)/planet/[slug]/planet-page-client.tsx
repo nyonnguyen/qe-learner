@@ -99,6 +99,7 @@ export function PlanetPageClient({ slug, planet }: PlanetPageClientProps) {
                       title={mod.title}
                       status={status}
                       checkpointGated={checkpointGated}
+                      checkpointId={mod.checkpointId}
                     />
                   );
                 })}

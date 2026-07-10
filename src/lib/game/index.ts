@@ -3,3 +3,4 @@ export * from "./unlock";
 export * from "./xp";
 export * from "./badges";
 export * from "./planet-map";
+export * from "./checkpoint";

@@ -22,6 +22,23 @@ describe("ModuleListItem", () => {
     );
   });
 
+  it("links the Foundation Alert to /checkpoint/[checkpointId] when a checkpointId is given", () => {
+    render(
+      <ModuleListItem
+        id="m2b"
+        order={2}
+        title="Module 2b (AI)"
+        status="LOCKED"
+        checkpointGated
+        checkpointId="cp-foundation-1"
+      />
+    );
+    expect(screen.getByRole("link", { name: "Làm checkpoint ngay" })).toHaveAttribute(
+      "href",
+      "/checkpoint/cp-foundation-1"
+    );
+  });
+
   it("renders AVAILABLE as a navigable link with the right status label", () => {
     render(<ModuleListItem id="m3" order={3} title="Module 3" status="AVAILABLE" />);
     const link = screen.getByRole("link");

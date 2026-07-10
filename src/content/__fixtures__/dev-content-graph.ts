@@ -1,4 +1,4 @@
-import type { Activity, BadgeDefinition, ContentModule, Planet } from "@/schemas/content";
+import type { Activity, BadgeDefinition, CheckpointQuiz, ContentModule, Planet } from "@/schemas/content";
 
 // ---------------------------------------------------------------------------
 // DEV/TEST FIXTURE — NOT real curriculum content.
@@ -317,3 +317,35 @@ export const devFixtureBadgeDefinitions: BadgeDefinition[] = [
     description: "[fixture] Hoàn thành toàn bộ module của Hành tinh Beta.",
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Checkpoint quiz fixture (§19 DESIGN.md, 2026-07-10) — matches the
+// `checkpointId` ("cp-fixture-foundation") already used by `fxa-1-2` above
+// and by `unlock.test.ts`/`activity-run.test.ts`, so those existing gate
+// tests and the new checkpoint-taking flow share one consistent id.
+// ---------------------------------------------------------------------------
+export const devFixtureCheckpointQuizzes: Record<string, CheckpointQuiz> = {
+  "cp-fixture-foundation": {
+    id: "cp-fixture-foundation",
+    title: "[fixture] Checkpoint nền tảng",
+    passingScore: 70,
+    questions: [
+      {
+        id: "cpq-1",
+        text: "[fixture] Câu hỏi 1",
+        options: [
+          { id: "cpq-1-correct", text: "[fixture] Đáp án đúng", correct: true },
+          { id: "cpq-1-wrong", text: "[fixture] Đáp án sai", correct: false },
+        ],
+      },
+      {
+        id: "cpq-2",
+        text: "[fixture] Câu hỏi 2",
+        options: [
+          { id: "cpq-2-correct", text: "[fixture] Đáp án đúng", correct: true },
+          { id: "cpq-2-wrong", text: "[fixture] Đáp án sai", correct: false },
+        ],
+      },
+    ],
+  },
+};

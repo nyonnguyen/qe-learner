@@ -3,10 +3,12 @@ import path from "node:path";
 
 import {
   BadgeDefinitionSchema,
+  CheckpointQuizSchema,
   LevelMetaSchema,
   ModuleSchema,
   PlanetMetaSchema,
   type BadgeDefinition,
+  type CheckpointQuiz,
   type ContentModule,
   type Level,
   type Planet,
@@ -106,6 +108,20 @@ export function loadBadgeDefinitionsFromFile(filePath: string): BadgeDefinition[
     throw err;
   }
   return parseOrThrow(BadgeDefinitionSchema.array(), raw, filePath);
+}
+
+/** Reads a single `CheckpointQuiz` from `<filePath>` (docs/DESIGN.md §19).
+ * Returns `null` if the file doesn't exist (checkpoint not authored yet /
+ * unknown checkpointId — caller should 404, not crash). */
+export function loadCheckpointQuizFromFile(filePath: string): CheckpointQuiz | null {
+  let raw: unknown;
+  try {
+    raw = readJson(filePath);
+  } catch (err) {
+    if (isNoEntError(err)) return null;
+    throw err;
+  }
+  return parseOrThrow(CheckpointQuizSchema, raw, filePath);
 }
 
 function isNoEntError(err: unknown): boolean {

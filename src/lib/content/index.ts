@@ -1,11 +1,16 @@
 import path from "node:path";
 
-import type { BadgeDefinition, ContentModule, Level, Planet } from "@/schemas/content";
-import { devFixtureBadgeDefinitions, devFixtureContentGraph } from "@/content/__fixtures__/dev-content-graph";
-import { loadBadgeDefinitionsFromFile, loadContentGraphFromDir } from "./loader";
+import type { BadgeDefinition, CheckpointQuiz, ContentModule, Level, Planet } from "@/schemas/content";
+import {
+  devFixtureBadgeDefinitions,
+  devFixtureCheckpointQuizzes,
+  devFixtureContentGraph,
+} from "@/content/__fixtures__/dev-content-graph";
+import { loadBadgeDefinitionsFromFile, loadCheckpointQuizFromFile, loadContentGraphFromDir } from "./loader";
 
 const CONTENT_ROOT = path.join(process.cwd(), "src", "content", "planets");
 const BADGES_FILE = path.join(process.cwd(), "src", "content", "badges.json");
+const CHECKPOINTS_DIR = path.join(process.cwd(), "src", "content", "checkpoints");
 
 // ---------------------------------------------------------------------------
 // Content graph accessor used by the progress API (`src/app/api/progress`).
@@ -39,6 +44,18 @@ export function getBadgeDefinitions(): BadgeDefinition[] {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureBadgeDefinitions;
   const real = loadBadgeDefinitionsFromFile(BADGES_FILE);
   return real.length > 0 ? real : devFixtureBadgeDefinitions;
+}
+
+/**
+ * A single checkpoint quiz by id (docs/DESIGN.md §19) — `null` if unknown
+ * (caller should 404, not crash). Same test seam / real-content-first policy
+ * as `getContentGraph()`; falls back to the fixture quiz ONLY for the id it
+ * defines (`cp-fixture-foundation`), not as a generic catch-all.
+ */
+export function getCheckpointQuiz(checkpointId: string): CheckpointQuiz | null {
+  if (process.env.CONTENT_SOURCE === "fixture") return devFixtureCheckpointQuizzes[checkpointId] ?? null;
+  const real = loadCheckpointQuizFromFile(path.join(CHECKPOINTS_DIR, `${checkpointId}.json`));
+  return real ?? devFixtureCheckpointQuizzes[checkpointId] ?? null;
 }
 
 export interface ModuleLocation {

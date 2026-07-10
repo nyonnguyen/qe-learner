@@ -15,6 +15,10 @@ export interface ModuleListItemProps {
    * `checkpoints` map returned by `GET /api/progress/state`; this component
    * only renders the message, it doesn't decide the gate. */
   checkpointGated?: boolean;
+  /** The checkpoint id to link to when `checkpointGated` — required for the
+   * Foundation Alert message to be an actual `/checkpoint/[checkpointId]`
+   * link (docs/DESIGN.md §19) instead of just static text. */
+  checkpointId?: string;
 }
 
 const STATUS_ICON: Record<ModuleNavStatus, typeof Lock> = {
@@ -27,10 +31,16 @@ const STATUS_ICON: Record<ModuleNavStatus, typeof Lock> = {
 
 const NAVIGABLE_STATUSES: ModuleNavStatus[] = ["AVAILABLE", "IN_PROGRESS", "COMPLETED"];
 
-export function ModuleListItem({ id, order, title, status, checkpointGated }: ModuleListItemProps) {
+export function ModuleListItem({ id, order, title, status, checkpointGated, checkpointId }: ModuleListItemProps) {
   const Icon = STATUS_ICON[status];
   const isNavigable = NAVIGABLE_STATUSES.includes(status);
   const showFoundationAlert = status === "LOCKED" && checkpointGated;
+  // A checkpoint-gated card contains a REAL link (the "Làm checkpoint ngay"
+  // link below) — `aria-disabled="true"` on the container would tell
+  // assistive tech (and block Playwright's actionability checks) that
+  // everything inside is inert, which is wrong when there's a working link.
+  // Only mark the container disabled when it truly has no interactive content.
+  const hasInteractiveContent = isNavigable || (showFoundationAlert && Boolean(checkpointId));
 
   const content = (
     <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors">
@@ -55,6 +65,15 @@ export function ModuleListItem({ id, order, title, status, checkpointGated }: Mo
           >
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             Cần vượt qua Checkpoint nền tảng trước khi mở module này.
+            {checkpointId ? (
+              <Link
+                href={`/checkpoint/${checkpointId}`}
+                onClick={(e) => e.stopPropagation()}
+                className="ml-1 underline underline-offset-4 hover:text-amber-700 dark:hover:text-amber-300"
+              >
+                Làm checkpoint ngay
+              </Link>
+            ) : null}
           </p>
         ) : status === "LOCKED" ? (
           <p className="text-sm text-muted-foreground">Hoàn thành module trước đó để mở khoá.</p>
@@ -77,7 +96,7 @@ export function ModuleListItem({ id, order, title, status, checkpointGated }: Mo
   }
 
   return (
-    <div aria-disabled="true" data-testid="module-list-item" data-status={status}>
+    <div aria-disabled={hasInteractiveContent ? undefined : "true"} data-testid="module-list-item" data-status={status}>
       {content}
     </div>
   );

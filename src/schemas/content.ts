@@ -319,3 +319,26 @@ export const BadgeDefinitionSchema = z.object({
   description: z.string().min(1),
 });
 export type BadgeDefinition = z.infer<typeof BadgeDefinitionSchema>;
+
+// ---------------------------------------------------------------------------
+// Checkpoint quiz (§6.2 DESIGN.md / §3.2 initial-document.md — "Foundation
+// Alert" killer feature, docs/DESIGN.md §19). A checkpoint quiz is NOT part
+// of the Module/Level/Planet tree and does NOT flow through `gradeActivity`/
+// `ActivityRenderer` — it's a standalone single-select quiz keyed by
+// `checkpointId` (the same string a `ContentModule.checkpointId` references),
+// stored one-file-per-checkpoint at `src/content/checkpoints/<id>.json`.
+// ---------------------------------------------------------------------------
+export const CheckpointQuestionSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  options: z.array(z.object({ id: z.string().min(1), text: z.string().min(1), correct: z.boolean() })).min(2),
+});
+export type CheckpointQuestion = z.infer<typeof CheckpointQuestionSchema>;
+
+export const CheckpointQuizSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  passingScore: z.number().int().min(0).max(100).default(70),
+  questions: z.array(CheckpointQuestionSchema).min(1),
+});
+export type CheckpointQuiz = z.infer<typeof CheckpointQuizSchema>;
