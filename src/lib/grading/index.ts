@@ -9,6 +9,10 @@ import { gradeEpPartition } from "./ep-partition";
 import { gradeBvaBoundary } from "./bva-boundary";
 import { gradePyramidBuilder } from "./pyramid-builder";
 import { gradeCaseStudy } from "./case-study";
+import { gradeDecisionTable } from "./decision-table";
+import { gradeStateDiagram } from "./state-diagram";
+import { gradeTestcaseWriter } from "./testcase-writer";
+import { gradeBugReport } from "./bug-report";
 import type { GradeResult } from "./types";
 
 export type { GradeResult } from "./types";
@@ -21,6 +25,10 @@ export * from "./ep-partition";
 export * from "./bva-boundary";
 export * from "./pyramid-builder";
 export * from "./case-study";
+export * from "./decision-table";
+export * from "./state-diagram";
+export * from "./testcase-writer";
+export * from "./bug-report";
 
 // ---------------------------------------------------------------------------
 // Auto-grader — rule-based dispatch (docs/DESIGN.md §6.4/§13.1).
@@ -35,13 +43,15 @@ export * from "./case-study";
 // decision log, 2026-07-08: contract kept unchanged, security trade-off
 // accepted and confirmed with the user).
 //
-// Remaining P1b types (decision-table, state-diagram, testcase-writer,
-// bug-report, roleplay-ai) have no grader yet (Phase 3/4 scope per
-// docs/PLAN.md) — calling gradeActivity for one of them throws rather than
-// silently mis-grading. `pyramid-builder`/`case-study` were promoted early
-// (docs/DESIGN.md §16, 2026-07-10 — needed for Level 1.1 content). Adding a
-// new activity type = add 1 entry to the union (schema) + 1 grader file + 1
-// case here + 1 component + registry entry in ActivityRenderer.
+// `decision-table`/`state-diagram` (docs/DESIGN.md §18.1/§18.2) and
+// `testcase-writer`/`bug-report` (§18.3, TEMPORARY rule-based fallback —
+// structural-completeness only, real rubric-AI grading is Phase 4 scope) all
+// have graders now. Only `roleplay-ai` remains unimplemented (Phase 4 — needs
+// the AI abstraction layer, this is a live AI conversation, not a one-shot
+// answer). `pyramid-builder`/`case-study` were promoted early (docs/DESIGN.md
+// §16, 2026-07-10 — needed for Level 1.1 content). Adding a new activity type
+// = add 1 entry to the union (schema) + 1 grader file + 1 case here + 1
+// component + registry entry in ActivityRenderer.
 // ---------------------------------------------------------------------------
 export function gradeActivity(activity: Activity, answer: unknown): GradeResult {
   switch (activity.type) {
@@ -64,12 +74,16 @@ export function gradeActivity(activity: Activity, answer: unknown): GradeResult 
     case "case-study":
       return gradeCaseStudy(activity, answer);
     case "decision-table":
+      return gradeDecisionTable(activity, answer);
     case "state-diagram":
+      return gradeStateDiagram(activity, answer);
     case "testcase-writer":
+      return gradeTestcaseWriter(activity, answer);
     case "bug-report":
+      return gradeBugReport(activity, answer);
     case "roleplay-ai":
       throw new Error(
-        `gradeActivity: no grader implemented yet for activity type "${activity.type}" (P1b/Phase 3-4 scope, see docs/PLAN.md)`
+        `gradeActivity: no grader implemented yet for activity type "${activity.type}" (Phase 4 scope — needs AI abstraction layer, see docs/PLAN.md)`
       );
     default: {
       const exhaustiveCheck: never = activity;

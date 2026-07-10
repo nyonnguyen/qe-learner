@@ -419,3 +419,26 @@ Nhiều test (e2e `map-and-planet.spec.ts`/`module-player.spec.ts`/`qa-module-pl
 - 7 test loader mới (`src/lib/content/__tests__/loader.test.ts`, dùng thư mục tạm `mkdtempSync` + `node:fs` thật, không mock): ghép planet/level/module đúng, sort theo `order`, thư mục gốc không tồn tại → `[]`, module/badges sai schema → throw đúng thông báo.
 - `npm run test:e2e -- --workers=1`: **15/15 PASS** sau khi tách server/client — xác nhận seam `CONTENT_SOURCE=fixture` hoạt động đúng qua `scripts/e2e-serve.sh`.
 - Chạy tay server standalone thật với `CONTENT_SOURCE` KHÔNG set (đúng môi trường prod/dev thật) khi `src/content/planets/` **chưa tồn tại** (đúng trạng thái hiện tại, chưa soạn gì): dev-login CSRF thật → chọn track → `GET /map` trả **200**, HTML chứa đúng nhãn "[FIXTURE]"/`planet-fixture-alpha` — xác nhận fallback fixture hoạt động đúng khi chưa có nội dung thật, KHÔNG crash. Dọn user test khỏi Postgres thật sau khi verify.
+
+## 18. 4 loại activity P1b còn lại — `decision-table`, `state-diagram`, `testcase-writer`, `bug-report` (thiết kế, 2026-07-10)
+
+Người dùng đã xác nhận (2026-07-10) tự động tiếp tục hết dự án, không cần hỏi lại từng quyết định — các lựa chọn dưới đây là quyết định của main (senior engineer), ghi lại rõ ràng để xem lại sau nếu cần, theo đúng tinh thần "không giả định" (ghi chứ không giấu).
+
+### 18.1 `decision-table`
+Schema đã có: `conditions: string[]`, `actions: string[]`, `rules: [{id, conditionValues: boolean[], actionValues: boolean[]}]` — "Điền bảng quyết định" nghĩa là: `conditionValues` mỗi rule đã CHO SẴN (hiển thị read-only), người học phải điền đúng `actionValues` tương ứng.
+- Answer: `{ ruleActionValues: Array<{ ruleId: string; actionValues: boolean[] }> }`.
+- Luật chấm: so từng **cell** hành động (rule × action index) — `correctCount` = số cell đúng, `totalCount = rules.length × actions.length` (mirror kiểu "%" nhất quán các grader khác, nhưng ở mức cell thay vì mức item).
+- Component: bảng HTML thật (`<table>`), mỗi hàng = 1 rule, cột điều kiện hiển thị ✓/✗ tĩnh (không tương tác), cột hành động là checkbox thật cho từng action — bàn phím thao tác tự nhiên (checkbox native).
+
+### 18.2 `state-diagram`
+Schema đã có: `states: [{id,label}]`, `correctTransitions: [{from,to,label?}]` — CHỈ liệt kê transition ĐÚNG, không có sẵn danh sách "ứng viên" (đúng+sai) để phân loại như `case-study`/`bva-boundary`. Vì vậy đây là bài "tự xây" chứ không phải "phân loại": người học chọn cặp `from`→`to` qua 2 `<select>` (mirror `ep-partition`) rồi bấm "Thêm chuyển tiếp" để thêm vào danh sách đã xây, có thể xoá bớt trước khi nộp.
+- Answer: `{ transitions: Array<{ from: string; to: string }> }` (bỏ `label` — chỉ là chú thích hiển thị, không phải phần đáp án).
+- Luật chấm (tự thiết kế, không có tiền lệ y hệt trong §13.2): `matched` = số transition nộp lên trùng khớp (from+to) với `correctTransitions`; `extra` = số transition nộp lên KHÔNG nằm trong `correctTransitions` (đoán bừa/thêm sai). `score = round(100 * max(0, matched - extra) / correctTransitions.length)` — trừ điểm cho đoán bừa để chặn chiến thuật "thêm hết mọi cặp có thể" (khác các grader khác vốn không cần lo gaming vì tập lựa chọn hữu hạn/cố định).
+- Component: danh sách state hiển thị tĩnh phía trên (gợi nhớ), 2 `<select>` (from/to) + nút "Thêm", danh sách transition đã thêm (mỗi dòng có nút "Xoá"), nút "Nộp bài" cuối cùng.
+
+### 18.3 `testcase-writer` + `bug-report` — grader tạm rule-based, CHỜ Phase 4 mới có rubric-AI thật
+Cả 2 schema đã ghi rõ "chấm rubric (rubric-AI)" — nhưng AI abstraction layer CHƯA tồn tại (Phase 4 riêng). Theo đúng hard rule CLAUDE.md "AI đa provider... fallback rule-based khi thiếu API key": Phase 3 build grader **fallback rule-based tạm thời** (kiểm tra tính đầy đủ cấu trúc — mọi field bắt buộc có nội dung, KHÔNG chấm chất lượng nội dung), Phase 4 sẽ thay bằng rubric-AI thật (không đổi answer shape, chỉ đổi luật chấm bên trong `gradeActivity` khi có `grading.mode === "rubric-ai"` — hiện tại schema cho phép cả `rule` lẫn `rubric-ai` mode, Phase 3 tạm dùng `mode: "rule"` cho 2 loại này trong content thật để không gây hiểu lầm "đã có AI chấm" khi thực ra chưa có).
+- `testcase-writer`: answer `{ values: string[] }` (1 giá trị cho mỗi phần tử `template[]`, cùng thứ tự index). Luật tạm: `passed = mọi values[i].trim().length >= 10` (đủ dài để coi là "có viết", không phải chuỗi rỗng/vài ký tự) → `score = round(100 * count(non-trivial) / template.length)`.
+- `bug-report`: answer `{ values: string[] }` (1 giá trị cho mỗi phần tử `requiredFields[]`). Luật tạm giống hệt `testcase-writer` (đủ dài ≥10 ký tự).
+- Component: cả 2 render 1 `<textarea>` có `<label>` cho mỗi phần tử `template`/`requiredFields`, submit khi mọi ô có nội dung.
+- **Giới hạn đã biết (ghi rõ, không giấu):** đây KHÔNG phải chấm chất lượng thật — học viên viết nội dung vô nghĩa nhưng đủ dài vẫn qua. Chấp nhận được cho Phase 3 (chỉ cần luồng UI/lưu trữ hoạt động đúng); PHẢI thay bằng rubric-AI thật trước khi coi 2 loại này là "hoàn thiện" — đã có sẵn trong Phase 4 checklist (`docs/PLAN.md`), không bị rơi rụng.

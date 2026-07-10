@@ -10,6 +10,10 @@ import { EpPartitionActivity } from "./ep-partition";
 import { BvaBoundaryActivity } from "./bva-boundary";
 import { PyramidBuilderActivity } from "./pyramid-builder";
 import { CaseStudyActivity } from "./case-study";
+import { DecisionTableActivity } from "./decision-table";
+import { StateDiagramActivity } from "./state-diagram";
+import { TestcaseWriterActivity } from "./testcase-writer";
+import { BugReportActivity } from "./bug-report";
 
 export interface ActivityRendererProps {
   activity: Activity;
@@ -42,17 +46,25 @@ export function ActivityRenderer({ activity, onSubmit }: ActivityRendererProps) 
       return <PyramidBuilderActivity activity={activity} onSubmit={onSubmit} />;
     case "case-study":
       return <CaseStudyActivity activity={activity} onSubmit={onSubmit} />;
+    case "decision-table":
+      return <DecisionTableActivity activity={activity} onSubmit={onSubmit} />;
+    case "state-diagram":
+      return <StateDiagramActivity activity={activity} onSubmit={onSubmit} />;
+    case "testcase-writer":
+      return <TestcaseWriterActivity activity={activity} onSubmit={onSubmit} />;
+    case "bug-report":
+      return <BugReportActivity activity={activity} onSubmit={onSubmit} />;
     default:
-      // P1b types (decision-table, state-diagram, ...) have no component yet
-      // (Phase 3/4 scope, docs/PLAN.md) — render a visible placeholder
-      // instead of crashing, so malformed/future content fails loudly but
-      // gracefully in the UI.
+      // Only `roleplay-ai` has no component yet (Phase 4 — needs the AI
+      // abstraction layer for a live conversation, not a one-shot answer).
+      // Render a visible placeholder instead of crashing, so malformed/
+      // future content fails loudly but gracefully in the UI.
       return (
         <div
           role="alert"
           className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
         >
-          Loại hoạt động &quot;{activity.type}&quot; chưa được hỗ trợ (P1b/Phase sau).
+          Loại hoạt động &quot;{activity.type}&quot; chưa được hỗ trợ (Phase 4).
         </div>
       );
   }

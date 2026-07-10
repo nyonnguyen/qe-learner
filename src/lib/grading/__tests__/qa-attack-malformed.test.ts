@@ -14,6 +14,10 @@ const activities: Activity[] = [
   { id: "b1", type: "bva-boundary", title: "b", ...base, fieldLabel: "Age", min: 18, max: 60, boundaryPoints: [{ id: "bp1", label: "min", value: 18, valid: true }] },
   { id: "p1", type: "pyramid-builder", title: "p", ...base, tiers: [{ id: "t1", label: "T1" }, { id: "t2", label: "T2" }], items: [{ id: "i1", label: "I1", correctTierId: "t1" }] },
   { id: "cs1", type: "case-study", title: "cs", ...base, scenario: { source: "inline", value: "x" }, issues: [{ id: "s1", text: "S1", isConflict: true }] },
+  { id: "dt1", type: "decision-table", title: "dt", ...base, conditions: ["c1"], actions: ["a1"], rules: [{ id: "rule-1", conditionValues: [true], actionValues: [true] }] },
+  { id: "sd1", type: "state-diagram", title: "sd", ...base, states: [{ id: "s1", label: "S1" }, { id: "s2", label: "S2" }], correctTransitions: [{ from: "s1", to: "s2" }] },
+  { id: "tw1", type: "testcase-writer", title: "tw", ...base, template: ["Title", "Steps"] },
+  { id: "br1", type: "bug-report", title: "br", ...base, requiredFields: ["Title", "Steps"] },
 ];
 
 const evilPayloads: unknown[] = [

@@ -27,16 +27,16 @@ const quizActivity: Activity = {
   ],
 };
 
-const unimplementedP1bActivity: Activity = {
-  id: "d1",
-  type: "decision-table",
-  title: "[fixture] Decision table",
+const unimplementedActivity: Activity = {
+  id: "rp1",
+  type: "roleplay-ai",
+  title: "[fixture] Roleplay",
   xp: 30,
   prompt: "[fixture] prompt",
   grading: { mode: "rule", passingScore: 70 },
-  conditions: ["c1"],
-  actions: ["a1"],
-  rules: [{ id: "rule-1", conditionValues: [true], actionValues: [true] }],
+  persona: "[fixture] persona",
+  scenario: "[fixture] scenario",
+  goals: ["[fixture] goal"],
 };
 
 describe("gradeActivity (dispatcher)", () => {
@@ -54,7 +54,7 @@ describe("gradeActivity (dispatcher)", () => {
     expect(result.passed).toBe(true);
   });
 
-  it("throws (does not silently mis-grade) for a P1b activity type with no grader yet", () => {
-    expect(() => gradeActivity(unimplementedP1bActivity, {})).toThrow(/no grader implemented/);
+  it("throws (does not silently mis-grade) for an activity type with no grader yet (roleplay-ai, Phase 4)", () => {
+    expect(() => gradeActivity(unimplementedActivity, {})).toThrow(/no grader implemented/);
   });
 });

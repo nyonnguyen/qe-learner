@@ -41,15 +41,15 @@ const pyramidActivity: Activity = {
 };
 
 const unsupportedActivity: Activity = {
-  id: "d1",
-  type: "decision-table",
-  title: "[fixture] Decision table",
+  id: "rp1",
+  type: "roleplay-ai",
+  title: "[fixture] Roleplay",
   xp: 30,
   prompt: "[fixture] prompt",
   grading: { mode: "rule", passingScore: 70 },
-  conditions: ["c1"],
-  actions: ["a1"],
-  rules: [{ id: "rule-1", conditionValues: [true], actionValues: [true] }],
+  persona: "[fixture] persona",
+  scenario: "[fixture] scenario",
+  goals: ["[fixture] goal"],
 };
 
 describe("ActivityRenderer (registry dispatch)", () => {
@@ -74,8 +74,8 @@ describe("ActivityRenderer (registry dispatch)", () => {
     expect(screen.getByRole("combobox", { name: /Unit test/ })).toBeInTheDocument();
   });
 
-  it("renders a visible (not silent) placeholder for an activity type with no component yet (P1b)", () => {
+  it("renders a visible (not silent) placeholder for an activity type with no component yet (Phase 4: roleplay-ai)", () => {
     render(<ActivityRenderer activity={unsupportedActivity} onSubmit={vi.fn()} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("decision-table");
+    expect(screen.getByRole("alert")).toHaveTextContent("roleplay-ai");
   });
 });
