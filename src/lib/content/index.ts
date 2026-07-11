@@ -1,6 +1,13 @@
 import path from "node:path";
 
-import type { BadgeDefinition, CheckpointQuiz, ContentModule, Level, Planet } from "@/schemas/content";
+import type {
+  BadgeDefinition,
+  CheckpointQuiz,
+  ClientSafeContentModule,
+  ContentModule,
+  Level,
+  Planet,
+} from "@/schemas/content";
 import {
   devFixtureBadgeDefinitions,
   devFixtureCheckpointQuizzes,
@@ -76,4 +83,33 @@ export function findModuleById(planets: Planet[], moduleId: string): ModuleLocat
     }
   }
   return null;
+}
+
+/**
+ * Server->client projection of a `ContentModule` (docs/DESIGN.md §27.4) —
+ * strips `subjectCorrectImpl`/`subjectBuggyImpl` from any `code-sandbox`
+ * activity before the module ever reaches a client component. This is the
+ * ONLY place `ContentModule` (full, server-only shape) crosses into
+ * `ClientSafeContentModule` (client-facing) — `src/app/(game)/module/[id]/
+ * page.tsx` (the sole caller today) MUST call this before passing a module
+ * to `ModulePlayerClient`, never the raw `ContentModule` from
+ * `findModuleById`/`getContentGraph()` directly.
+ *
+ * Deliberately an ALLOW-list (only the fields known safe are copied into the
+ * `code-sandbox` branch) rather than a deny-list/destructure-omit — given
+ * what's at stake (the 2 omitted fields are literally the answer key), an
+ * allow-list fails closed if a future field is added to
+ * `CodeSandboxActivitySchema` and someone forgets to update this function:
+ * the new field simply won't reach the client (safe default) instead of
+ * silently leaking (which a deny-list would do).
+ */
+export function toClientSafeModule(module: ContentModule): ClientSafeContentModule {
+  return {
+    ...module,
+    activities: module.activities.map((activity) => {
+      if (activity.type !== "code-sandbox") return activity;
+      const { id, type, title, xp, prompt, grading, language, starterCode, subjectDescription } = activity;
+      return { id, type, title, xp, prompt, grading, language, starterCode, subjectDescription };
+    }),
+  };
 }

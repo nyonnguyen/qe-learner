@@ -231,6 +231,39 @@ export const PromptWriterActivitySchema = ActivityBaseSchema.extend({
   template: z.array(z.string().min(1)).min(1),
 });
 
+/**
+ * `code-sandbox` — Viết 1 test function nhắm vào 1 "subject under test" đã
+ * có sẵn trong content, chạy THẬT trong Docker sandbox (docs/DESIGN.md §27).
+ * V1 chỉ hỗ trợ JavaScript (`language` là literal, không phải enum, để việc
+ * mở rộng ngôn ngữ khác sau này là một thay đổi schema tường minh — không
+ * lặng lẽ "chấp nhận" 1 giá trị chưa có runtime tương ứng).
+ *
+ * `subjectCorrectImpl`/`subjectBuggyImpl` là ĐÁP ÁN (2 implementation JS thật
+ * dùng để chấm 2 chiều — §27.3) — SERVER-ONLY, KHÔNG BAO GIỜ được lộ ra
+ * client. `starterCode`/`subjectDescription` là 2 field client thấy được.
+ * Việc lọc 2 field server-only này khỏi payload gửi cho client nằm ở
+ * `toClientSafeModule()` (`src/lib/content/index.ts`) — xem `ClientSafeActivity`
+ * bên dưới, đây là ranh giới server→client duy nhất cho module content
+ * (`src/app/(game)/module/[id]/page.tsx`).
+ *
+ * `grading` không tái dùng `GradingSchema` chung (rule | rubric-ai) — đây là
+ * 1 chế độ chấm hoàn toàn khác (chạy sandbox, không phải rule cứng hay AI),
+ * nên có object riêng thay vì mở rộng union chung cho MỌI activity type chỉ
+ * để phục vụ đúng 1 type này.
+ */
+export const CodeSandboxActivitySchema = ActivityBaseSchema.extend({
+  type: z.literal("code-sandbox"),
+  language: z.literal("javascript"),
+  starterCode: z.string().min(1),
+  subjectDescription: z.string().min(1),
+  subjectCorrectImpl: z.string().min(1),
+  subjectBuggyImpl: z.string().min(1),
+  grading: z.object({
+    mode: z.literal("sandbox-exec"),
+    passingScore: z.number().int().min(0).max(100).default(70),
+  }),
+});
+
 // ---------------------------------------------------------------------------
 // Activity — discriminated union theo `type` (§5.3)
 // Thêm loại mới = thêm 1 entry union + 1 component (`src/components/activities`)
@@ -253,9 +286,28 @@ export const ActivitySchema = z.discriminatedUnion("type", [
   BugReportActivitySchema,
   RoleplayAiActivitySchema,
   PromptWriterActivitySchema,
+  CodeSandboxActivitySchema,
 ]);
 export type Activity = z.infer<typeof ActivitySchema>;
 export type ActivityType = Activity["type"];
+
+// ---------------------------------------------------------------------------
+// Client-safe activity/module views (docs/DESIGN.md §27.4) — every activity
+// type is safe to ship to the client exactly as authored, EXCEPT
+// `code-sandbox`: `subjectCorrectImpl`/`subjectBuggyImpl` are the literal
+// answer key for its grading route and must never reach client-side code
+// (component props, page props, or a serialized RSC payload). Every
+// client-facing consumer (`ActivityRenderer`, `ModulePlayerClient`,
+// `gradeActivity`) is typed against `ClientSafeActivity`/
+// `ClientSafeContentModule` instead of `Activity`/`ContentModule` so the
+// type checker forces any new client-side call site to go through the
+// narrower type. `toClientSafeModule()` (`src/lib/content/index.ts`) is the
+// single runtime projection that produces this shape.
+// ---------------------------------------------------------------------------
+type StripCodeSandboxSecrets<A> = A extends { type: "code-sandbox" }
+  ? Omit<A, "subjectCorrectImpl" | "subjectBuggyImpl">
+  : A;
+export type ClientSafeActivity = StripCodeSandboxSecrets<Activity>;
 
 // ---------------------------------------------------------------------------
 // Module → Level → Planet
@@ -278,6 +330,11 @@ export const ModuleSchema = z.object({
   badgeId: z.string().optional(),
 });
 export type ContentModule = z.infer<typeof ModuleSchema>;
+
+/** Client-safe projection of `ContentModule` — see `ClientSafeActivity` above. */
+export type ClientSafeContentModule = Omit<ContentModule, "activities"> & {
+  activities: ClientSafeActivity[];
+};
 
 export const LevelSchema = z.object({
   id: z.string().min(1),

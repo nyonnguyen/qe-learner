@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import type { ContentModule } from "@/schemas/content";
+import type { ClientSafeContentModule, ContentModule } from "@/schemas/content";
 import { ModulePlayerClient } from "../module-player-client";
 
 // ModulePlayerClient invalidates the `["progress-state"]` query (shared with
@@ -159,5 +159,92 @@ describe("ModulePlayerClient", () => {
 
     // Fresh instance of the reading activity — checkbox unchecked again.
     await waitFor(() => expect(screen.getByRole("checkbox")).not.toBeChecked());
+  });
+
+  it("grading.mode 'sandbox-exec' (code-sandbox) calls /api/sandbox/run-code-test instead of the local grader, then submits its score/passed to /api/progress/activity-run", async () => {
+    const codeSandboxModule: ClientSafeContentModule = {
+      id: "m2",
+      order: 1,
+      title: "[fixture] Sandbox module",
+      track: "both",
+      objective: ["[fixture] objective"],
+      theory: { source: "inline", value: "[fixture] theory" },
+      xp: 40,
+      activities: [
+        {
+          id: "cs1",
+          type: "code-sandbox",
+          title: "[fixture] Code sandbox",
+          xp: 40,
+          prompt: "[fixture] Viết test.",
+          grading: { mode: "sandbox-exec", passingScore: 70 },
+          language: "javascript",
+          starterCode: "assert(true);",
+          subjectDescription: "[fixture] mô tả hàm",
+        },
+      ],
+    };
+
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    fetchMock
+      // 1st call: the component's own "Chạy test" preview.
+      .mockResolvedValueOnce(
+        jsonResponse({
+          passed: true,
+          score: 100,
+          correctImplResult: { passed: true, output: "" },
+          buggyImplResult: { passed: false, output: "caught the bug" },
+        })
+      )
+      // 2nd call: gradeCurrentActivity's OWN authoritative sandbox call,
+      // triggered by clicking "Nộp bài" (the component's onSubmit).
+      .mockResolvedValueOnce(
+        jsonResponse({
+          passed: true,
+          score: 100,
+          correctImplResult: { passed: true, output: "" },
+          buggyImplResult: { passed: false, output: "caught the bug" },
+        })
+      )
+      // 3rd call: POST /api/progress/activity-run, same contract as every
+      // other activity type.
+      .mockResolvedValueOnce(
+        jsonResponse({ xp: 40, xpAwarded: 40, moduleStatus: { m2: "COMPLETED" }, badges: [], newlyEarnedBadges: [] })
+      );
+
+    const user = userEvent.setup();
+    renderWithQueryClient(<ModulePlayerClient module={codeSandboxModule} planetSlug="planet-fixture-beta" />);
+
+    await user.click(screen.getByRole("button", { name: "Chạy test" }));
+    await screen.findByRole("status");
+
+    await user.click(screen.getByRole("button", { name: "Nộp bài" }));
+
+    await screen.findByText(/Đúng! Điểm: 100\/100/);
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/sandbox/run-code-test",
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ moduleId: "m2", activityId: "cs1", code: "assert(true);" }) })
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/progress/activity-run",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          moduleId: "m2",
+          activityId: "cs1",
+          score: 100,
+          passed: true,
+          payload: { code: "assert(true);" },
+          feedback: {
+            correctImplResult: { passed: true, output: "" },
+            buggyImplResult: { passed: false, output: "caught the bug" },
+          },
+        }),
+      })
+    );
   });
 });

@@ -58,4 +58,21 @@ describe("gradeActivity (dispatcher)", () => {
   it("throws (does not silently mis-grade) for a type outside the known union — malformed/future content", () => {
     expect(() => gradeActivity(unknownFutureActivity, {})).toThrow(/unhandled activity type/);
   });
+
+  it("throws for 'code-sandbox' — it must be graded via POST /api/sandbox/run-code-test, never this local dispatcher (docs/DESIGN.md §27.4)", () => {
+    const codeSandboxActivity: Activity = {
+      id: "cs1",
+      type: "code-sandbox",
+      title: "[fixture] Code sandbox",
+      xp: 40,
+      prompt: "[fixture] prompt",
+      grading: { mode: "sandbox-exec", passingScore: 70 },
+      language: "javascript",
+      starterCode: "assert(true);",
+      subjectDescription: "[fixture] mô tả",
+      subjectCorrectImpl: "function subjectUnderTest() {}",
+      subjectBuggyImpl: "function subjectUnderTest() {}",
+    };
+    expect(() => gradeActivity(codeSandboxActivity, { code: "assert(true);" })).toThrow(/run-code-test/);
+  });
 });

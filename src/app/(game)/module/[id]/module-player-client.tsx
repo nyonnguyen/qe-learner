@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, PartyPopper } from "lucide-react";
 
-import type { Activity, ContentModule } from "@/schemas/content";
+import type { ClientSafeActivity, ClientSafeContentModule } from "@/schemas/content";
 import type { ModuleNavStatus } from "@/lib/game";
 import { gradeActivity, type GradeResult } from "@/lib/grading";
 import { ActivityRenderer } from "@/components/activities/activity-renderer";
@@ -14,34 +14,65 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * `grading.mode === "rubric-ai"` (only `testcase-writer`/`bug-report` can be
- * authored this way) needs a real AI provider call — that requires API keys
- * that must never reach the client bundle, so it can't run via the local
- * synchronous `gradeActivity()` like every other activity type. Instead it
- * calls `POST /api/grade/rubric-ai` (server-only, docs/DESIGN.md §21), which
- * itself falls back to the same rule-based structural check when no AI
- * provider is configured — this function is the ONLY branch point, every
- * other activity type's behavior is completely unchanged.
+ * `grading.mode === "rubric-ai"` (only `testcase-writer`/`bug-report`/
+ * `prompt-writer` can be authored this way) needs a real AI provider call —
+ * that requires API keys that must never reach the client bundle, so it
+ * can't run via the local synchronous `gradeActivity()` like every other
+ * activity type. Instead it calls `POST /api/grade/rubric-ai` (server-only,
+ * docs/DESIGN.md §21), which itself falls back to the same rule-based
+ * structural check when no AI provider is configured.
+ *
+ * `grading.mode === "sandbox-exec"` (only `code-sandbox`, docs/DESIGN.md §27)
+ * needs the server-only `subjectCorrectImpl`/`subjectBuggyImpl` (never sent
+ * to the client — see `ClientSafeActivity`) PLUS a real Docker sandbox run,
+ * so it likewise calls a dedicated server route
+ * (`POST /api/sandbox/run-code-test`, §27.7) instead of the local grader.
+ *
+ * Every other activity type's behavior is completely unchanged by either
+ * branch.
  */
-async function gradeCurrentActivity(activity: Activity, moduleId: string, answer: unknown): Promise<GradeResult> {
-  if (activity.grading.mode !== "rubric-ai") {
-    return gradeActivity(activity, answer);
+async function gradeCurrentActivity(activity: ClientSafeActivity, moduleId: string, answer: unknown): Promise<GradeResult> {
+  if (activity.grading.mode === "rubric-ai") {
+    const values = typeof answer === "object" && answer !== null && "values" in answer ? (answer as { values: string[] }).values : [];
+    const response = await fetch("/api/grade/rubric-ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ moduleId, activityId: activity.id, values }),
+    });
+    if (!response.ok) {
+      throw new Error(`Lỗi khi chấm bài (HTTP ${response.status})`);
+    }
+    return (await response.json()) as GradeResult;
   }
 
-  const values = typeof answer === "object" && answer !== null && "values" in answer ? (answer as { values: string[] }).values : [];
-  const response = await fetch("/api/grade/rubric-ai", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ moduleId, activityId: activity.id, values }),
-  });
-  if (!response.ok) {
-    throw new Error(`Lỗi khi chấm bài (HTTP ${response.status})`);
+  if (activity.grading.mode === "sandbox-exec") {
+    const code = typeof answer === "object" && answer !== null && "code" in answer ? (answer as { code: string }).code : "";
+    const response = await fetch("/api/sandbox/run-code-test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ moduleId, activityId: activity.id, code }),
+    });
+    if (!response.ok) {
+      throw new Error(`Lỗi khi chạy sandbox (HTTP ${response.status})`);
+    }
+    const body = (await response.json()) as {
+      passed: boolean;
+      score: number;
+      correctImplResult: { passed: boolean; output: string };
+      buggyImplResult: { passed: boolean; output: string };
+    };
+    return {
+      score: body.score,
+      passed: body.passed,
+      feedback: { correctImplResult: body.correctImplResult, buggyImplResult: body.buggyImplResult },
+    };
   }
-  return (await response.json()) as GradeResult;
+
+  return gradeActivity(activity, answer);
 }
 
 export interface ModulePlayerClientProps {
-  module: ContentModule;
+  module: ClientSafeContentModule;
   planetSlug: string;
 }
 

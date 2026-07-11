@@ -24,7 +24,11 @@ export default defineConfig({
         test: {
           name: "node",
           environment: "node",
-          include: ["src/lib/ai/**/*.{test,spec}.ts"],
+          // `src/lib/sandbox/**` uses `dockerode` (real sockets/streams) to
+          // talk to the Docker Engine API — same reasoning as `src/lib/ai`:
+          // a genuinely server-only, Node-runtime-only module, kept out of
+          // the jsdom project.
+          include: ["src/lib/ai/**/*.{test,spec}.ts", "src/lib/sandbox/**/*.{test,spec}.ts"],
         },
       },
       {
@@ -33,7 +37,7 @@ export default defineConfig({
           name: "jsdom",
           environment: "jsdom",
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
-          exclude: ["tests/e2e/**", "node_modules/**", "src/lib/ai/**"],
+          exclude: ["tests/e2e/**", "node_modules/**", "src/lib/ai/**", "src/lib/sandbox/**"],
         },
       },
     ],

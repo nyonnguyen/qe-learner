@@ -1,0 +1,6 @@
+{
+  "id": "2.3",
+  "order": 3,
+  "title": "Automation & Tool Building với AI",
+  "objective": "Học cách dùng AI để tăng tốc viết test tự động và xây dựng công cụ hỗ trợ QE — nhưng luôn TỰ chứng minh mỗi test AI viết ra có thể FAIL đúng lúc (không chỉ chạy xanh vĩnh viễn), thay vì tin ngay kết quả AI trả về."
+}

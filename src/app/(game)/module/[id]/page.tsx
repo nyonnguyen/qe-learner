@@ -4,7 +4,7 @@ import { Lock, ShieldAlert } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { getContentGraph, findModuleById } from "@/lib/content";
+import { getContentGraph, findModuleById, toClientSafeModule } from "@/lib/content";
 import { computeUnlockState, type ModuleNavStatus, type ProgressStatus } from "@/lib/game";
 import { ModulePlayerClient } from "./module-player-client";
 
@@ -106,5 +106,5 @@ export default async function ModulePage({
     );
   }
 
-  return <ModulePlayerClient module={located.module} planetSlug={located.planet.slug} />;
+  return <ModulePlayerClient module={toClientSafeModule(located.module)} planetSlug={located.planet.slug} />;
 }

@@ -1,4 +1,4 @@
-import type { Activity } from "@/schemas/content";
+import type { ClientSafeActivity } from "@/schemas/content";
 
 import { gradeReading } from "./reading";
 import { gradeQuizMcq } from "./quiz-mcq";
@@ -54,8 +54,19 @@ export * from "./prompt-writer";
 // call — only the CHAT itself (`POST /api/roleplay/chat`) needs one. Adding a
 // new activity type = add 1 entry to the union (schema) + 1 grader file + 1
 // case here + 1 component + registry entry in ActivityRenderer.
+//
+// `code-sandbox` (docs/DESIGN.md §27.4/§27.7) is the one exception to "every
+// activity type has a (real) grader here": it is graded EXCLUSIVELY via
+// `POST /api/sandbox/run-code-test` (server-only — needs the server-only
+// `subjectCorrectImpl`/`subjectBuggyImpl`, which never even reach this
+// function's `activity` argument since callers are typed against
+// `ClientSafeActivity`). `ModulePlayerClient.gradeCurrentActivity()` branches
+// away to that route BEFORE ever calling `gradeActivity` for
+// `grading.mode === "sandbox-exec"` (mirrors the `rubric-ai` branch) — this
+// case only exists so the switch stays exhaustive over `ClientSafeActivity`;
+// reaching it at runtime is a caller bug, not a valid grading path.
 // ---------------------------------------------------------------------------
-export function gradeActivity(activity: Activity, answer: unknown): GradeResult {
+export function gradeActivity(activity: ClientSafeActivity, answer: unknown): GradeResult {
   switch (activity.type) {
     case "reading":
       return gradeReading(activity, answer);
@@ -87,6 +98,10 @@ export function gradeActivity(activity: Activity, answer: unknown): GradeResult 
       return gradeRoleplayAi(activity, answer);
     case "prompt-writer":
       return gradePromptWriter(activity, answer);
+    case "code-sandbox":
+      throw new Error(
+        "gradeActivity: 'code-sandbox' must be graded via POST /api/sandbox/run-code-test (server-only, needs Docker + server-only subject implementations) — it must never reach the client-trusted synchronous grader."
+      );
     default: {
       const exhaustiveCheck: never = activity;
       throw new Error(`gradeActivity: unhandled activity type ${JSON.stringify(exhaustiveCheck)}`);

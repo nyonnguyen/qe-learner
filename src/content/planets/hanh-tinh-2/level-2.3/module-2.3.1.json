@@ -1,0 +1,43 @@
+{
+  "id": "2.3.1",
+  "order": 1,
+  "title": "Viết Test Tự Động với AI (Writing Automation Tests)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao AI mặc định viết ra những test LUÔN chạy xanh (pass forever) chứ không phải những test có thể phát hiện đúng lúc có bug — và vì sao một test không bao giờ đỏ là VÔ GIÁ TRỊ, bất kể coverage hay tần suất chạy của nó.",
+    "Áp dụng được bước 'chứng minh test có thể FAIL' (chạy test đó với CẢ implementation đúng và implementation có bug đã biết trước) để tự xác nhận một test tự động do AI viết (hoặc do chính bạn viết) thật sự có giá trị."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Nguyên tắc cốt lõi\n\n**AI viết test tự động rất nhanh, nhưng theo mặc định nó viết ra những test LUÔN PASS — không phải những test sẽ FAIL đúng lúc khi có bug.** AI được huấn luyện để sinh ra code trông hợp lý (`plausible`) và biên dịch/chạy được, chứ không được huấn luyện để hiểu bug thật của hệ thống BẠN đang test. Hệ quả: một AI được yêu cầu \"viết test cho hàm X\" rất dễ sinh ra một bài test gọi hàm X rồi chỉ kiểm tra `kết quả không phải null`/`không throw exception` — test đó SẼ PASS dù hàm X có đúng hay sai, vì nó không hề so sánh với một giá trị mong đợi cụ thể. **Một test luôn xanh dù code có bug là vô giá trị** — nó tốn thời gian chạy CI, tạo cảm giác an toàn giả, nhưng không bảo vệ được gì cả.\n\n## Quy trình 5 bước khi dùng AI viết test tự động\n\n1. **Nêu rõ hành vi mong đợi TRƯỚC** — input cụ thể → output mong đợi cụ thể (không giao cho AI tự suy luận \"nên\" trả về gì).\n2. **Đọc từng dòng assertion AI sinh ra** — không chỉ đọc lướt xem test có \"chạy được\" hay không.\n3. **Chứng minh test có thể FAIL — chạy cả 2 chiều**: chạy test đó với implementation ĐÚNG (phải PASS) và với 1 implementation CÓ BUG đã biết trước (phải FAIL, bắt được bug). Đây là bước quan trọng nhất và cũng là bước AI thường bỏ qua.\n4. **Làm test bền hơn (harden)** — selector ổn định, chờ đúng điều kiện thay vì `sleep` cố định, cô lập dữ liệu/trạng thái giữa các lần chạy.\n5. **Chủ động duy trì test** — khi 1 test đỏ, tự hỏi \"đây là bug thật hay test giòn (brittle)?\" trước khi sửa; KHÔNG BAO GIỜ để AI tự động \"sửa lại assertion cho khớp\" mà không hiểu vì sao nó đỏ.\n\n## Checklist một test đáng tin\n\n| Tiêu chí | Vì sao cần |\n|---|---|\n| Assert đúng HÀNH VI, không chỉ status/type | `expect(result).toBeDefined()` không chứng minh được gì — nó pass cả khi hàm trả về sai giá trị |\n| Có case biên/âm, không chỉ case \"đẹp\" | Bug thường trốn ở biên (0, âm, vượt ngưỡng, rỗng), không ở giữa khoảng giá trị |\n| Selector ổn định (`data-testid`/role) | Selector dựa vào CSS class/text dễ vỡ mỗi lần đổi giao diện, không phải vì logic sai |\n| Không `sleep` cố định | Chờ cố định vừa làm test chậm, vừa vẫn flaky khi hệ thống chậm hơn dự kiến |\n| Trạng thái được cô lập | Test chạy sau không được phụ thuộc dữ liệu/side-effect còn sót lại từ test trước |\n| **Bạn đã thấy nó đỏ ít nhất 1 lần** | Nếu chưa từng thấy test đỏ, bạn không biết nó có thực sự kiểm tra được gì hay không |\n\n## Áp dụng ở bài thực hành tiếp theo\n\nBài thực hành ngay sau đây mô phỏng đúng bước 3 (bước quan trọng nhất): bạn sẽ viết 1 test nhắm vào một hàm nghiệp vụ của Toolshop, rồi hệ thống sẽ TỰ chạy test đó với cả 2 phiên bản của hàm (1 đúng, 1 có bug đã biết trước) trong một sandbox Docker cách ly hoàn toàn — không mô phỏng, code của bạn thực sự được thực thi."
+  },
+  "xp": 130,
+  "activities": [
+    {
+      "id": "2.3.1-a1",
+      "type": "reading",
+      "title": "Test luôn xanh — an toàn giả",
+      "xp": 30,
+      "prompt": "Đọc kỹ ví dụ Yếu và Mạnh dưới đây rồi bấm Tiếp tục — bạn sẽ tự chứng minh chính bài test của mình có 'bắt được bug' hay không ở bài thực hành tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một hàm, hai cách AI viết test\n\nToolshop có 1 hàm nghiệp vụ nhỏ: `calculateDiscount(price, discountPercent)` — tính giá sau khi áp dụng phần trăm giảm giá. Bạn nhờ AI viết test cho hàm này. Dưới đây là 2 kết quả AI có thể trả về.\n\n### ❌ Yếu (Weak) — test luôn xanh, không bắt được gì\n\n```js\ntest(\"calculateDiscount hoạt động\", () => {\n  const result = calculateDiscount(100, 10);\n  expect(result).toBeDefined();\n  expect(typeof result).toBe(\"number\");\n});\n```\n\nTest này SẼ LUÔN PASS — dù `calculateDiscount` trả về đúng `90`, trả về sai `1000`, hay thậm chí trả về `-50` (giá âm, vô lý về nghiệp vụ), miễn kết quả là một con số thì `toBeDefined()`/`typeof === \"number\"` vẫn xanh. Đây chính xác là kiểu test AI rất thích sinh ra nếu bạn chỉ yêu cầu \"viết test cho hàm này\" mà không nêu rõ hành vi mong đợi — nó *chạy được*, nhưng không *chứng minh được* điều gì về tính đúng đắn.\n\n### ✅ Mạnh (Strong) — assert đúng giá trị mong đợi, kèm case biên\n\n```js\ntest(\"calculateDiscount áp dụng đúng phần trăm giảm giá\", () => {\n  expect(calculateDiscount(100, 10)).toBe(90);\n});\n\ntest(\"calculateDiscount không được trả về giá âm khi giảm giá vượt 100%\", () => {\n  expect(calculateDiscount(100, 150)).toBe(0);\n});\n```\n\n### Vì sao bản Mạnh vượt trội — và làm sao để CHẮC CHẮN nó thật sự vượt trội?\n\nBản Mạnh assert đúng GIÁ TRỊ mong đợi (`90`, không phải chỉ \"là số\") và có thêm 1 case biên (giảm giá vượt 100% — giá không được âm). Nhưng chỉ ĐỌC code test thôi vẫn chưa đủ để tin nó — cách duy nhất để CHẮC CHẮN 1 test có giá trị là **chạy nó với một implementation có bug đã biết trước** và xác nhận nó chuyển sang FAIL đúng lúc. Nếu chạy với bug mà test vẫn xanh, test đó vô giá trị dù đọc có vẻ chặt chẽ tới đâu — đây chính là điều bài thực hành tiếp theo sẽ bắt bạn tự chứng minh, bằng sandbox thực thi code thật."
+      }
+    },
+    {
+      "id": "2.3.1-a2",
+      "type": "code-sandbox",
+      "title": "Thực hành: Viết test chứng minh được lỗi thật",
+      "xp": 100,
+      "prompt": "Viết 1 test nhắm vào hàm subjectUnderTest bên dưới. Hệ thống sẽ TỰ chạy test của bạn với 2 phiên bản thật của hàm này (1 đúng, 1 có bug) — bài chỉ ĐẠT khi test của bạn PASS với phiên bản đúng VÀ FAIL với phiên bản có bug (tức bắt được đúng lỗi thật).",
+      "grading": { "mode": "sandbox-exec", "passingScore": 70 },
+      "language": "javascript",
+      "subjectDescription": "Viết một hàm tính giá sau khi giảm giá cho Toolshop: nhận vào `price` (giá gốc, số dương) và `discountPercent` (phần trăm giảm giá, có thể là bất kỳ số nào — kể cả âm hoặc lớn hơn 100). Hàm trả về giá SAU KHI đã áp dụng phần trăm giảm giá. Giá trả về không bao giờ được phép nhỏ hơn 0, bất kể discountPercent là bao nhiêu.",
+      "subjectCorrectImpl": "function subjectUnderTest(price, discountPercent) {\n  return Math.max(0, price - price * (discountPercent / 100));\n}",
+      "subjectBuggyImpl": "function subjectUnderTest(price, discountPercent) {\n  return price - price * (discountPercent / 100);\n}",
+      "starterCode": "// Hàm cần test: subjectUnderTest(price, discountPercent)\n// Dùng assert(dieu_kien, \"thong_bao_loi\") để viết test — throw nghĩa là FAIL.\n\n// 1) Case bình thường — điền đúng giá trị mong đợi theo mô tả:\nassert(subjectUnderTest(100, 10) === 90, \"Giảm 10% trên giá 100 phải bằng 90\");\n\n// 2) Case biên quan trọng — discountPercent VƯỢT QUÁ 100%.\n// Giá sau khi giảm có được phép âm không? Hoàn thành assert() dưới đây:\n// assert(subjectUnderTest(100, 150) === ???, \"...\");\n"
+    }
+  ],
+  "checkpointId": "checkpoint-pom-selectors"
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Activity } from "@/schemas/content";
+import type { ClientSafeActivity } from "@/schemas/content";
 import { ReadingActivity } from "./reading";
 import { QuizMcqActivity } from "./quiz-mcq";
 import { FlashcardActivity } from "./flashcard";
@@ -16,9 +16,10 @@ import { TestcaseWriterActivity } from "./testcase-writer";
 import { BugReportActivity } from "./bug-report";
 import { RoleplayAiActivity } from "./roleplay-ai";
 import { PromptWriterActivity } from "./prompt-writer";
+import { CodeSandboxActivity } from "./code-sandbox";
 
 export interface ActivityRendererProps {
-  activity: Activity;
+  activity: ClientSafeActivity;
   /** Only consumed by `roleplay-ai` (needs it to call `/api/roleplay/chat`,
    * docs/DESIGN.md §22.2) — every other activity type ignores it. */
   moduleId: string;
@@ -63,6 +64,8 @@ export function ActivityRenderer({ activity, moduleId, onSubmit }: ActivityRende
       return <RoleplayAiActivity activity={activity} moduleId={moduleId} onSubmit={onSubmit} />;
     case "prompt-writer":
       return <PromptWriterActivity activity={activity} onSubmit={onSubmit} />;
+    case "code-sandbox":
+      return <CodeSandboxActivity activity={activity} moduleId={moduleId} onSubmit={onSubmit} />;
     default: {
       // Every real activity type is handled above — this only renders for a
       // type outside the known union (malformed/future content), instead of

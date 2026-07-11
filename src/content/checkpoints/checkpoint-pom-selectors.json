@@ -1,0 +1,85 @@
+{
+  "id": "checkpoint-pom-selectors",
+  "title": "Checkpoint: Page Object Model (POM) và Selector bền vững",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Page Object Model (POM) là gì, và vì sao nó giúp bộ test automation dễ bảo trì hơn?",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Một mẫu thiết kế đóng gói selector + hành động của MỘT trang/màn hình vào 1 class riêng — khi giao diện đổi, chỉ cần sửa đúng 1 nơi (class đó) thay vì sửa lặp lại ở mọi test file có dùng trang đó.",
+          "correct": true
+        },
+        {
+          "id": "opt-2",
+          "text": "Một công cụ đo hiệu năng tải trang, không liên quan tới cách tổ chức selector/hành động trong test automation.",
+          "correct": false
+        },
+        {
+          "id": "opt-3",
+          "text": "Một loại báo cáo tổng hợp coverage, thay thế cho việc phải tổ chức lại selector trong code test.",
+          "correct": false
+        },
+        {
+          "id": "opt-4",
+          "text": "Một quy tắc bắt buộc mọi test phải chạy trên cùng một trang duy nhất trong toàn bộ bộ test.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Vì sao selector dựa vào `nth-child(3)`/class CSS tạo bởi công cụ build (ví dụ `.css-1x2y3z`) được coi là selector 'giòn' (brittle), còn `data-testid`/vai trò (role) được coi là selector 'bền' (stable)?",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Vì `nth-child`/class CSS sinh tự động rất dễ đổi khi giao diện/thứ tự phần tử thay đổi (dù logic nghiệp vụ không đổi gì cả) — khiến test fail vì lý do KHÔNG liên quan tới bug thật; `data-testid`/role được đặt có chủ đích và ổn định qua các lần thay đổi giao diện.",
+          "correct": true
+        },
+        {
+          "id": "opt-2",
+          "text": "Vì `nth-child`/class CSS chạy chậm hơn về tốc độ thực thi so với `data-testid`/role, không liên quan gì tới việc dễ vỡ hay không.",
+          "correct": false
+        },
+        {
+          "id": "opt-3",
+          "text": "Vì `data-testid`/role chỉ hoạt động được trên Chrome, còn `nth-child`/class CSS hoạt động trên mọi trình duyệt.",
+          "correct": false
+        },
+        {
+          "id": "opt-4",
+          "text": "Không có sự khác biệt thật nào — đây chỉ là sở thích cá nhân của từng lập trình viên, không ảnh hưởng tới độ ổn định của test.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Một bộ test UI dùng chung 3 test file, cả 3 đều tự viết lại đoạn code định vị + click vào nút 'Thêm vào giỏ hàng' bằng cùng 1 selector giòn. Một hôm giao diện đổi cấu trúc HTML của nút này (logic nghiệp vụ KHÔNG đổi) — cả 3 test cùng fail. Áp dụng đúng POM sẽ giúp gì trong tình huống này?",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Chỉ cần sửa lại selector đó ở đúng 1 nơi (page object của trang chứa nút đó) — cả 3 test file dùng lại page object này sẽ tự động hoạt động đúng trở lại, không cần sửa từng test file riêng lẻ.",
+          "correct": true
+        },
+        {
+          "id": "opt-2",
+          "text": "POM không giúp được gì trong tình huống này — vẫn phải sửa selector ở cả 3 test file như cũ.",
+          "correct": false
+        },
+        {
+          "id": "opt-3",
+          "text": "POM sẽ tự động phát hiện và tự sửa selector mới mà không cần con người can thiệp.",
+          "correct": false
+        },
+        {
+          "id": "opt-4",
+          "text": "POM chỉ có tác dụng tăng tốc độ chạy test, không liên quan gì tới việc giảm số nơi cần sửa khi giao diện đổi.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}
