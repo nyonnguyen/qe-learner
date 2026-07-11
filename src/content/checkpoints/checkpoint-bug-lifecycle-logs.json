@@ -1,0 +1,37 @@
+{
+  "id": "checkpoint-bug-lifecycle-logs",
+  "title": "Checkpoint: Bug Lifecycle & Cấu trúc Log cơ bản",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Một bug đã được Verified và Closed thành công ở bản build trước, nhưng xuất hiện trở lại ở một bản build sau (do một thay đổi khác vô tình phá lại fix cũ). Theo đúng vòng đời bug (bug lifecycle), QE nên xử lý trạng thái bug này như thế nào?",
+      "options": [
+        { "id": "opt-1", "text": "Tạo một bug report hoàn toàn mới, không liên quan gì tới bug cũ đã Closed.", "correct": false },
+        { "id": "opt-2", "text": "Chuyển bug từ Verified (hoặc Closed) sang Reopened, rồi gán lại (Assigned) cho dev xử lý tiếp — không tạo báo cáo mới từ đầu.", "correct": true },
+        { "id": "opt-3", "text": "Bỏ qua vì bug đã Closed một lần thì không thể quay lại trạng thái nào khác trong vòng đời.", "correct": false },
+        { "id": "opt-4", "text": "Chuyển thẳng bug sang trạng thái Fixed, vì dev chỉ cần fix lại là xong, không cần qua bước Reopened.", "correct": false }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Trước khi dán một đoạn log lỗi (error log) vào bất kỳ công cụ AI nào để phân tích root cause, bước nào BẮT BUỘC phải làm trước, và vì sao?",
+      "options": [
+        { "id": "opt-1", "text": "Khử nhạy cảm (sanitize) log — xoá/che các thông tin nguy hiểm như header Authorization, password, Bearer token, email, connection string — vì log thật thường chứa dữ liệu nhạy cảm/PII có thể bị rò rỉ khi gửi cho bên ngoài.", "correct": true },
+        { "id": "opt-2", "text": "Dịch log sang tiếng Anh trước, vì AI chỉ hiểu log viết bằng tiếng Anh.", "correct": false },
+        { "id": "opt-3", "text": "Không cần làm gì thêm — log lỗi kỹ thuật (stack trace) không bao giờ chứa dữ liệu nhạy cảm nên có thể dán nguyên văn.", "correct": false },
+        { "id": "opt-4", "text": "Nén (compress) log thành file zip trước khi gửi để AI xử lý nhanh hơn.", "correct": false }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "AI tóm tắt một đoạn log lỗi và đưa ra root cause với sự tự tin tuyệt đối. Vì sao QE KHÔNG nên chép thẳng root cause đó vào bug report ngay?",
+      "options": [
+        { "id": "opt-1", "text": "Vì root cause do AI đưa ra chỉ là một GIẢ THUYẾT dựa trên khớp mẫu với các lỗi tương tự nó từng thấy — cần XÁC MINH bằng cách tái hiện lỗi thật trước khi coi đó là nguyên nhân đã xác nhận.", "correct": true },
+        { "id": "opt-2", "text": "Vì AI không được phép dùng trong quy trình xử lý bug theo bất kỳ tiêu chuẩn ISTQB nào.", "correct": false },
+        { "id": "opt-3", "text": "Vì bug report không được phép chứa bất kỳ nội dung nào do AI tạo ra, dù đã được con người kiểm tra lại.", "correct": false },
+        { "id": "opt-4", "text": "Vì AI luôn đưa ra chính xác 1 root cause duy nhất và không thể sai, nên việc chép thẳng là an toàn nhưng không cần thiết.", "correct": false }
+      ]
+    }
+  ]
+}

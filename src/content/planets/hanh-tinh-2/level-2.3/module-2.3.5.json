@@ -1,0 +1,48 @@
+{
+  "id": "2.3.5",
+  "order": 5,
+  "title": "📌 CI/CD & AI Test Automation",
+  "track": "both",
+  "objective": [
+    "Mô tả được cách tích hợp một bước gọi AI (sinh/triage test) vào pipeline CI/CD (vd GitHub Actions) chạy trên mỗi Pull Request, và giải thích được vì sao các nguyên tắc an toàn đã học ở Module 2.3.3 (key từ ENV, chi phí có giới hạn, xử lý lỗi) càng QUAN TRỌNG HƠN trong bối cảnh CI so với khi chạy 1 script đơn lẻ trên máy cá nhân.",
+    "Thiết kế được một quy trình mà một lần gọi AI bị lỗi/timeout trong CI KHÔNG làm chặn (block) toàn bộ pipeline một cách âm thầm, và kết quả AI sinh ra luôn được một con người REVIEW trước khi merge, không bao giờ tự động merge dựa trên kết quả AI."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ script cá nhân tới bước CI chạy trên MỌI Pull Request\n\nModule 2.3.3 đã dạy 6 bước để một script gọi AI API \"sống sót qua một ngày tồi tệ\". Khi bước gọi AI đó được đưa vào CI/CD (vd 1 job GitHub Actions chạy MỖI KHI có Pull Request mới) — chạy để tự sinh gợi ý test case, hoặc để triage/tóm tắt log lỗi test đã fail — thì các nguyên tắc an toàn đó không chỉ vẫn áp dụng, mà còn **quan trọng hơn nhiều lần**: một pipeline CI chạy cho HÀNG CHỤC Pull Request mỗi ngày, từ HÀNG CHỤC người khác nhau trong team, không phải 1 lần chạy thử của riêng bạn trên máy cá nhân.\n\n## 4 nguyên tắc an toàn đặc thù cho bối cảnh CI\n\n1. **Secret PHẢI là GitHub encrypted secret, KHÔNG BAO GIỜ nằm trong file YAML dạng chữ thường (plaintext)** — dùng `${{ secrets.ANTHROPIC_API_KEY }}` trong workflow, không viết thẳng API key vào file `.yml` (file này thường được commit vào repo, ai đọc được repo là đọc được key). Đây chính là bước 1 (\"bảo mật trước\") của Module 2.3.3, áp vào đúng cơ chế secret riêng của CI.\n2. **Chi phí/giới hạn tần suất gọi quan trọng HƠN** trong CI — vì một ngày có thể có HÀNG CHỤC Pull Request, mỗi PR có thể có nhiều lần push cập nhật (mỗi lần push có thể chạy lại job), nên tổng số lần gọi AI trong 1 ngày lớn hơn rất nhiều so với 1 script chạy tay. Cần đặt giới hạn RÕ RÀNG (vd chỉ gọi AI 1 lần mỗi PR dù có bao nhiêu lần push, hoặc chỉ chạy khi PR có label cụ thể) để tránh hoá đơn API tăng vọt ngoài kiểm soát.\n3. **Một lần gọi AI lỗi/timeout KHÔNG được chặn (block) cả pipeline một cách âm thầm** — nếu job gọi AI thất bại (mạng lỗi, rate-limit, timeout), pipeline CẦN có hành vi dự phòng hợp lý: hoặc job đó được đánh dấu \"skip\"/\"không chặn merge\" (`continue-on-error`), hoặc PR vẫn tiếp tục các check khác bình thường — KHÔNG để 1 lần AI API sập làm toàn bộ team không merge được code trong nhiều giờ.\n4. **Con người LUÔN review kết quả AI trước khi merge — không bao giờ auto-merge dựa trên AI** — dù AI sinh gợi ý test case hay tự động gắn nhãn \"có vẻ rủi ro cao\" cho 1 PR, kết quả đó chỉ nên hiện ra như MỘT comment/gợi ý trên PR để reviewer con người đọc và tự quyết định, tuyệt đối không cấu hình để PR tự động merge chỉ vì AI \"chấm đạt\".\n\n## Ví dụ hình dung: 1 job GitHub Actions gọi AI review test coverage cho PR\n\nMột job (mô tả ý tưởng, không phải YAML chạy thật) có thể có cấu trúc: chạy khi có PR mới nhắm vào nhánh `main` → đọc diff của PR → gọi AI API (key lấy từ `secrets.ANTHROPIC_API_KEY`) để tóm tắt \"phần code nào có khả năng thiếu test\" → nếu gọi AI lỗi/timeout, job log lại lỗi và kết thúc với trạng thái \"neutral\"/không chặn PR (không phải \"failed\" làm đỏ toàn bộ check) → nếu gọi thành công, post kết quả dưới dạng 1 comment trên PR để reviewer đọc → **PR vẫn cần ít nhất 1 người review/approve theo đúng quy tắc branch protection hiện có của repo trước khi merge được, hoàn toàn không phụ thuộc vào comment của AI.**\n\n## Áp dụng ở bài thực hành tiếp theo\n\nBài thực hành tiếp theo yêu cầu bạn mô tả/phác thảo (không cần YAML chạy thật) một bước CI gọi AI để review/gợi ý test trên Pull Request, bám đúng 4 nguyên tắc an toàn ở trên."
+  },
+  "xp": 130,
+  "activities": [
+    {
+      "id": "2.3.5-a1",
+      "type": "reading",
+      "title": "Đưa AI vào CI/CD: an toàn hơn 1 script cá nhân, không kém hơn",
+      "xp": 30,
+      "prompt": "Đọc kỹ lý thuyết và ví dụ ở trên rồi bấm Tiếp tục — bài thực hành tiếp theo sẽ yêu cầu bạn phác thảo 1 bước CI gọi AI theo đúng 4 nguyên tắc an toàn này.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một pipeline \"tưởng an toàn\" nhưng thiếu 1 nguyên tắc\n\nGiả sử team bạn thêm 1 job GitHub Actions: mỗi khi có Pull Request mới, job gọi AI API để tự sinh test case gợi ý, rồi TỰ ĐỘNG thêm nhãn `ai-approved` cho PR nếu AI trả lời \"coverage đã đủ\" — và team cấu hình branch protection cho phép merge ngay khi có nhãn `ai-approved`, không cần thêm review nào khác.\n\n### ❌ Thiếu nguyên tắc \"con người luôn review trước khi merge\"\n\nMột hôm AI (do prompt không đủ chặt, hoặc do 1 lần trả lời sai hiếm gặp — đúng bản chất AI có thể sai bất cứ lúc nào đã học ở Hành Tinh 1) trả lời \"coverage đã đủ\" cho 1 PR thực ra ĐANG THIẾU test cho đúng nhánh code rủi ro nhất. PR được gắn `ai-approved`, merge thẳng vào `main` không qua bất kỳ con người nào — bug lẽ ra phải bị chặn lại giờ đã vào production.\n\n### ✅ Có nguyên tắc \"con người luôn review trước khi merge\"\n\nCùng job AI đó, nhưng kết quả chỉ hiện dưới dạng 1 COMMENT gợi ý trên PR (\"AI nhận thấy hàm X có thể chưa được test đủ, bạn xem lại nhé\") — branch protection vẫn yêu cầu ÍT NHẤT 1 reviewer con người approve trước khi merge, bất kể AI nói gì. Nếu AI sai (bỏ sót rủi ro thật), reviewer con người vẫn có cơ hội tự phát hiện qua việc đọc code như bình thường — AI chỉ là 1 lớp GỢI Ý bổ sung, không phải lớp QUYẾT ĐỊNH cuối cùng.\n\nSự khác biệt duy nhất giữa 2 kịch bản là: kết quả AI có được dùng để BYPASS review con người hay không. Đây chính là lằn ranh không nên vượt qua khi đưa AI vào CI/CD."
+      }
+    },
+    {
+      "id": "2.3.5-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Phác thảo bước CI gọi AI review test trên Pull Request",
+      "xp": 100,
+      "prompt": "Hãy phác thảo một bước (job) trong pipeline GitHub Actions gọi một AI provider để review/gợi ý test case trên mỗi Pull Request. Bạn có thể mô tả bằng lời + 1 đoạn YAML-flavored minh hoạ ý tưởng (không cần chạy được thật). Điền đủ 5 mục dưới đây, MỖI mục phải CỤ THỂ.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Trigger: nêu CỤ THỂ khi nào job này chạy (vd on pull_request nhắm vào nhánh nào, có điều kiện lọc gì không)", "weight": 0.15 },
+          { "criterion": "Xử lý secret/API key: nêu CỤ THỂ key được lưu ở GitHub encrypted secrets và tham chiếu qua secrets context, KHÔNG BAO GIỜ nằm dạng plaintext trong file workflow", "weight": 0.25 },
+          { "criterion": "Giới hạn chi phí/tần suất gọi: nêu CỤ THỂ cách tránh gọi AI quá nhiều lần (vd chỉ gọi 1 lần/PR, giới hạn theo label, giới hạn kích thước diff xử lý)", "weight": 0.2 },
+          { "criterion": "Xử lý khi AI call lỗi/timeout: nêu CỤ THỂ hành vi dự phòng (vd continue-on-error, không đánh fail toàn bộ pipeline, có timeout rõ ràng) để không chặn merge một cách âm thầm/không kiểm soát được", "weight": 0.2 },
+          { "criterion": "Vai trò con người trong review kết quả: nêu RÕ kết quả AI chỉ là gợi ý/comment, KHÔNG dùng để tự động merge/bypass yêu cầu review của con người", "weight": 0.2 }
+        ]
+      },
+      "template": ["Trigger (khi nào job này chạy)", "Xử lý secret/API key", "Giới hạn chi phí/tần suất gọi", "Xử lý khi AI call lỗi/timeout", "Vai trò con người trong review kết quả"]
+    }
+  ]
+}

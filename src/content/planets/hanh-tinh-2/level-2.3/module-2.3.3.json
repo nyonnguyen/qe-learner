@@ -1,0 +1,50 @@
+{
+  "id": "2.3.3",
+  "order": 3,
+  "title": "Xây Công cụ Test bằng AI API",
+  "track": "both",
+  "objective": [
+    "Nêu được 3 thứ âm thầm giết chết một 'công cụ thật' gọi AI API: API key bị lộ, model ID hard-code sẽ lỗi thời, và chi phí/độ tin cậy không được kiểm soát — và giải thích được vì sao nên đánh giá một công cụ qua việc nó SỐNG SÓT qua một ngày tồi tệ (lỗi mạng, API đổi, input bất thường) chứ không phải qua việc bản demo chạy suôn sẻ 1 lần.",
+    "Áp dụng đúng quy trình 6 bước khi mô tả/thiết kế một script gọi AI API cho mục đích QE: bảo mật trước (key từ biến môi trường) → model/tham số là cấu hình chứ không phải hằng số viết cứng → cấu trúc request rõ ràng (system prompt + output ràng buộc định dạng) → xử lý lỗi & chi phí (try/catch, timeout, retry, theo dõi token) → validate output như mọi output AI khác → đóng gói để tái dùng được (CLI/script có tham số)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Nguyên tắc cốt lõi\n\n**Có 3 thứ âm thầm giết chết một \"công cụ thật\" gọi AI API — dù bản demo đầu tiên chạy hoàn hảo:** một API key bị lộ (hard-code trong code, hoặc vô tình bị log ra console/file log), một model ID viết cứng (hard-code) rồi một ngày nhà cung cấp AI ngừng hỗ trợ phiên bản đó, và chi phí/độ tin cậy không được kiểm soát (gọi API không giới hạn, không retry khi mạng chập chờn, không biết mình đang tốn bao nhiêu token). **Hãy đánh giá một công cụ bằng việc nó có SỐNG SÓT qua một ngày tồi tệ hay không — không phải bằng việc bản demo chạy 1 lần có ra kết quả đẹp hay không.** Một ngày tồi tệ điển hình: API rate-limit bạn giữa chừng, input người dùng đưa vào là 1 file rỗng, AI trả về JSON có 1 dấu phẩy dư khiến `JSON.parse` throw exception, hoặc ai đó vô tình push code lên GitHub public kèm API key trong đó.\n\nMục tiêu của module này KHÔNG phải để bạn tự chạy được code gọi AI API thật (việc đó cần network egress ra ngoài, môi trường luyện tập của khoá học không cho phép vì lý do an toàn) — mà để bạn **thiết kế/mô tả đúng cấu trúc** của một công cụ như vậy, đủ chi tiết để một dev thực sự implement theo đúng 6 bước dưới đây mà không bỏ sót phần quan trọng nào.\n\n## Quy trình 6 bước xây công cụ QE gọi AI API\n\n1. **Bảo mật trước (security first)** — API key LUÔN đọc từ biến môi trường (`process.env.ANTHROPIC_API_KEY` hoặc tương đương), file `.env` PHẢI có trong `.gitignore`, và key KHÔNG BAO GIỜ được in ra log/console (kể cả log lỗi — một lỗi thường gặp là `console.log(config)` vô tình in luôn cả key nằm trong object config).\n2. **Model/tham số là CẤU HÌNH, không phải hằng số viết cứng** — đặt tên model (vd `claude-sonnet-...`), `temperature`, `max_tokens` trong 1 file config/biến môi trường riêng, không viết thẳng chuỗi model ID rải rác trong nhiều nơi của code — khi nhà cung cấp AI đổi/deprecated 1 phiên bản model, bạn chỉ cần sửa ĐÚNG 1 chỗ.\n3. **Cấu trúc request rõ ràng** — dùng system prompt để cố định vai trò/nhiệm vụ, và RÀNG BUỘC định dạng output (yêu cầu trả về đúng JSON theo 1 schema cụ thể, không phải văn xuôi tự do) — output có cấu trúc thì code gọi nó mới xử lý được một cách đáng tin cậy.\n4. **Xử lý lỗi & chi phí** — bọc mọi lệnh gọi API trong `try/catch`, đặt timeout hợp lý (không chờ vô hạn), retry có backoff (thử lại sau khoảng nghỉ tăng dần, không retry ngay lập tức liên tục), ghi lại số token đã dùng mỗi lần gọi (để phát hiện sớm nếu 1 request bất thường tốn quá nhiều token), và ĐẶT GIỚI HẠN kích thước batch (không gọi API cho 10,000 item trong 1 lần chạy không kiểm soát).\n5. **Validate output như MỌI output AI khác** (đúng nguyên tắc đã học ở Hành Tinh 1 Module 1.4 — không tin suông AI) — parse JSON một cách CÓ PHÒNG VỆ (bọc `try/catch` quanh `JSON.parse`, không giả định AI luôn trả JSON hợp lệ), rồi validate cấu trúc parse được có đúng schema mong đợi không (đủ field, đúng kiểu dữ liệu) trước khi dùng tiếp.\n6. **Đóng gói để tái dùng được** — biến script từ 1 file chạy 1 lần duy nhất thành 1 CLI/script nhận tham số đầu vào (vd đường dẫn file spec, số lượng item cần xử lý) — để đồng nghiệp khác (hoặc chính bạn 3 tháng sau) dùng lại được mà không cần đọc và sửa code.\n\n## Checklist một công cụ QE gọi AI API đáng tin\n\n| Tiêu chí | Vì sao cần |\n|---|---|\n| Key đọc từ biến môi trường, không bao giờ bị log | Lộ key = mất kiểm soát chi phí + rủi ro bảo mật nghiêm trọng, có thể bị người khác dùng key của bạn |\n| Model ID/tham số là cấu hình, không viết cứng rải rác | Model deprecated/đổi giá chỉ cần sửa 1 nơi, không phải tìm-và-sửa khắp code |\n| Output được RÀNG BUỘC định dạng (JSON theo schema) | Văn xuôi tự do không thể parse tin cậy được bằng code |\n| Có `try/catch` + timeout + retry backoff | Mạng/API lỗi tạm thời KHÔNG được làm sập toàn bộ pipeline |\n| Token usage được log + batch có giới hạn | Không kiểm soát = chi phí có thể tăng vọt ngoài dự kiến chỉ sau 1 lần chạy sai |\n| Output được validate cấu trúc trước khi dùng tiếp | AI có thể trả JSON méo/thiếu field — dùng thẳng không kiểm tra dễ làm hỏng bước sau |\n\n## Áp dụng ở bài thực hành tiếp theo\n\nBài thực hành tiếp theo yêu cầu bạn MÔ TẢ (không phải chạy) cấu trúc của 1 script nhỏ gọi Claude API để tự sinh checklist QE từ 1 bản spec — bám đúng 6 bước trên, cụ thể tới mức 1 dev đọc xong có thể bắt tay implement ngay mà không cần hỏi lại bạn."
+  },
+  "xp": 130,
+  "activities": [
+    {
+      "id": "2.3.3-a1",
+      "type": "reading",
+      "title": "3 thứ âm thầm giết chết một công cụ AI 'thật'",
+      "xp": 30,
+      "prompt": "Đọc kỹ lý thuyết và checklist ở trên rồi bấm Tiếp tục — bài thực hành tiếp theo sẽ yêu cầu bạn mô tả đúng cấu trúc 1 công cụ theo 6 bước này.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Vì sao \"chạy được demo\" không có nghĩa là \"công cụ tốt\"\n\nMột script Python gọi Claude API để sinh checklist QE từ spec, chạy thử 1 lần trên máy cá nhân và ra kết quả đẹp — điều đó CHƯA chứng minh được gì về việc công cụ này có dùng được lâu dài trong team hay không. Hãy thử hình dung một vài \"ngày tồi tệ\" thực tế:\n\n- Đồng nghiệp vô tình `git push` cả file chứa API key lên GitHub public — nếu key hard-code trong code, đây là thảm hoạ bảo mật ngay lập tức. Nếu key đọc từ biến môi trường (không commit vào repo), rủi ro này không tồn tại.\n- 3 tháng sau, nhà cung cấp AI deprecated đúng phiên bản model bạn dùng — nếu model ID viết cứng ở 5 chỗ khác nhau trong code, bạn phải tìm-và-sửa cả 5 chỗ, dễ sót; nếu model là 1 biến cấu hình duy nhất, chỉ cần sửa 1 dòng.\n- Một buổi sáng, API bị rate-limit tạm thời (quá nhiều request cùng lúc từ toàn công ty) — nếu code không có retry với backoff, toàn bộ pipeline CI đang chạy sẽ fail ngay lập tức dù bản thân logic không có gì sai; nếu có retry, request tự thử lại sau vài giây và pipeline vẫn xanh.\n- AI trả về 1 JSON có lỗi cú pháp nhỏ (dư 1 dấu phẩy) — nếu code gọi `JSON.parse` không bọc `try/catch`, cả script crash ngay tại dòng đó; nếu có xử lý lỗi phòng vệ, script log lại lỗi, bỏ qua item đó, và tiếp tục xử lý các item còn lại.\n- Một lần chạy vô tình được truyền vào 5,000 dòng spec thay vì 5 dòng (do lỗi đọc file) — nếu không có giới hạn batch, script gọi API 5,000 lần trong vài phút, tạo ra 1 hoá đơn API bất ngờ; nếu có cap batch, script tự dừng lại và báo \"vượt giới hạn cho phép, vui lòng chia nhỏ input\".\n\nCả 5 tình huống trên đều KHÔNG xuất hiện trong 1 lần chạy demo suôn sẻ — chúng chỉ lộ ra khi công cụ được dùng thật, lâu dài, trong điều kiện không hoàn hảo. Đó là lý do nguyên tắc cốt lõi của module này là: **đánh giá một công cụ qua việc nó sống sót qua một ngày tồi tệ, không phải qua việc demo chạy suôn sẻ.**"
+      }
+    },
+    {
+      "id": "2.3.3-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Mô tả cấu trúc script gọi AI API sinh checklist QE",
+      "xp": 100,
+      "prompt": "Hãy mô tả (KHÔNG cần code chạy được, chỉ cần mô tả đủ cụ thể để 1 dev implement đúng theo bạn) cấu trúc của một script nhỏ gọi Claude API để đọc 1 bản spec (mô tả chức năng) và tự sinh ra 1 checklist QE (danh sách các điểm cần kiểm thử). Điền đủ 6 mục dưới đây, MỖI mục phải CỤ THỂ (nêu rõ CÁCH làm, không chỉ nêu tên nguyên tắc chung). Ví dụ: 'key đọc từ process.env.ANTHROPIC_API_KEY, không bao giờ log ra console kể cả trong log lỗi' là cụ thể; 'xử lý key an toàn' là mơ hồ và sẽ không được chấm cao.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Xử lý API key: nêu CỤ THỂ key đọc từ biến môi trường nào, và cách đảm bảo không bị log/commit (không chỉ nói 'bảo mật key')", "weight": 0.2 },
+          { "criterion": "Cấu hình model: nêu CỤ THỂ model/tham số (model ID, temperature, max_tokens...) được đặt ở đâu (file config/env) chứ không viết cứng trong logic, và vì sao điều đó giúp dễ thay đổi khi model deprecated", "weight": 0.15 },
+          { "criterion": "Cấu trúc request: nêu CỤ THỂ có system prompt xác định vai trò/nhiệm vụ, và output được RÀNG BUỘC định dạng (vd yêu cầu trả JSON theo 1 schema cụ thể có tên field rõ ràng), không chỉ nói 'gửi prompt cho AI'", "weight": 0.2 },
+          { "criterion": "Xử lý lỗi & chi phí: nêu CỤ THỂ có try/catch, timeout, retry với backoff, log token usage, và giới hạn batch size — không chỉ nói 'xử lý lỗi cẩn thận'", "weight": 0.2 },
+          { "criterion": "Validate output: nêu CỤ THỂ cách parse JSON có phòng vệ (try/catch quanh JSON.parse) và validate cấu trúc/kiểu dữ liệu trước khi dùng tiếp, không tin suông output AI trả về", "weight": 0.15 },
+          { "criterion": "Đóng gói tái sử dụng: nêu CỤ THỂ script nhận tham số đầu vào thế nào (vd CLI arg đường dẫn file spec) để người khác dùng lại được mà không cần sửa code", "weight": 0.1 }
+        ]
+      },
+      "template": ["Xử lý API key", "Cấu hình model", "Cấu trúc request", "Xử lý lỗi & chi phí", "Validate output", "Đóng gói tái sử dụng"]
+    }
+  ],
+  "checkpointId": "checkpoint-api-restful"
+}

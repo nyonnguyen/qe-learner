@@ -1,0 +1,48 @@
+{
+  "id": "2.3.4",
+  "order": 4,
+  "title": "Viết Skill QE của riêng bạn",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao một skill tốt là một TÀI LIỆU THAM KHẢO tái dùng được (reusable reference), không phải một câu chuyện kể lại lần bạn giải quyết 1 vấn đề cụ thể — và vì sao trường `description` (chứ không phải nội dung bên trong) là yếu tố quyết định skill có được kích hoạt (activate) đúng lúc hay không.",
+    "Áp dụng đúng quy trình 6 bước để đóng gói một kỹ thuật QE lặp lại thành 1 skill: xác định nó XỨNG ĐÁNG tồn tại → đặt tên dạng hành động (gerund) → viết description theo khung 'Use when.../Not for...' → viết nội dung súc tích có nguyên tắc cốt lõi + quy trình đánh số + bảng tham chiếu + red flags → tạo adapter cho mọi công cụ/agent cần dùng → kiểm tra skill có thật sự kích hoạt đúng lúc trên 1 agent thật."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Nguyên tắc cốt lõi\n\n**Một skill tốt là một TÀI LIỆU THAM KHẢO tái dùng được, không phải một câu chuyện kể lại lần bạn giải quyết một vấn đề cụ thể.** Sự khác biệt rất dễ nhận ra: \"Cách tôi đã fix bug #123 hôm thứ Ba\" là một câu chuyện — nó gắn chặt với 1 tình huống, không tổng quát hoá được cho tình huống khác. \"Cách xác minh một test tự động có bắt được bug thật hay không\" (đúng như Module 2.3.1 bạn đã học) là một SKILL — nó áp dụng được cho MỌI test tự động, không chỉ 1 lần cụ thể. Một skill chỉ xứng đáng tồn tại khi kỹ thuật đó **lặp lại** (bạn hoặc đồng nghiệp sẽ cần dùng lại nhiều lần), **không hiển nhiên** (không phải ai cũng tự nghĩ ra ngay, có 1 cái bẫy/sai lầm phổ biến nó giúp tránh), và **áp dụng rộng** (không chỉ đúng cho 1 hệ thống/1 dự án cụ thể).\n\n## `description` quyết định skill có được kích hoạt hay không\n\nĐây là điểm dễ bị bỏ qua nhất: khi một agent AI có nhiều skill khả dụng, nó quyết định DÙNG skill nào dựa trên trường `description` của skill đó — KHÔNG đọc hết nội dung bên trong mọi skill trước khi chọn (quá tốn tài nguyên). Nếu `description` chỉ TÓM TẮT skill làm gì (\"Skill hướng dẫn phân tích log lỗi\") mà không nói rõ KHI NÀO nên dùng, agent rất dễ bỏ qua skill này đúng lúc cần nhất, hoặc dùng nhầm khi không cần. Vì vậy **description phải nêu rõ điều kiện KÍCH HOẠT (khi nào dùng), không phải bản tóm tắt nội dung.**\n\n## Quy trình 6 bước viết một skill QE\n\n1. **Xác định nó XỨNG ĐÁNG tồn tại** — kỹ thuật này có LẶP LẠI, KHÔNG HIỂN NHIÊN, và ÁP DỤNG RỘNG không? Nêu rõ được CÁI BẪY THẬT mà skill này giúp tránh (vd \"tránh viết test luôn xanh dù code có bug\") — nếu không nêu được cái bẫy cụ thể, kỹ thuật đó có thể chưa đủ chín để thành 1 skill riêng.\n2. **Đặt tên dạng HÀNH ĐỘNG (gerund), viết-thường-gạch-ngang** — vd `analyzing-bugs-and-logs`, `writing-automation-tests`, không đặt tên là danh từ chung (`bug-analysis`) hay tên mơ hồ (`helper`, `utils`).\n3. **Viết description theo khung \"Use when... / Not for...\"** — nêu rõ ĐIỀU KIỆN kích hoạt (\"Use when bạn cần phân tích 1 log lỗi/stack trace để tìm root cause\") VÀ ít nhất 1 trường hợp KHÔNG nên dùng (\"Not for việc viết test case từ requirement — dùng skill generating-test-cases\") — vế \"Not for\" giúp agent/người đọc phân biệt rõ ranh giới, tránh dùng nhầm skill.\n4. **Viết nội dung súc tích (dense body)** — gồm: 1 nguyên tắc cốt lõi in đậm (1 câu), cái bẫy skill này bảo vệ khỏi, 1 quy trình đánh số các bước cụ thể, 1 bảng tham chiếu (checklist/so sánh), và các \"red flag\"/lỗi thường gặp cần tránh — không viết văn xuôi dài dòng, súc tích để đọc lướt vẫn nắm được ý chính.\n5. **Tạo adapter cho mọi công cụ/agent cần dùng** — nếu team dùng nhiều loại AI agent khác nhau (Claude, Copilot, Cursor...), skill cần có bản thích ứng ở đúng định dạng/vị trí mỗi công cụ đó đọc được, không chỉ viết 1 file duy nhất rồi mong mọi công cụ tự tìm ra.\n6. **Kiểm tra skill có THẬT SỰ kích hoạt đúng lúc** trên 1 agent thật — viết ra description hay không có nghĩa gì nếu chưa từng thử để agent thật tự động dùng đúng skill này khi gặp tình huống phù hợp; nếu nó không kích hoạt, quay lại bước 3 và viết description rõ hơn.\n\n## Dấu hiệu một skill KHÔNG tốt (red flags)\n\n| Dấu hiệu | Vì sao là vấn đề |\n|---|---|\n| Chỉ kể lại \"cách tôi fix bug #123\" | Không tổng quát hoá được — không ai khác dùng lại được cho tình huống khác |\n| Tên là danh từ mơ hồ (`helper`, `utils`, `bug-stuff`) | Không mô tả được HÀNH ĐỘNG cụ thể, khó biết khi nào nên gọi tới |\n| Description chỉ tóm tắt NỘI DUNG, không nói KHI NÀO dùng | Agent/đồng nghiệp khó biết lúc nào nên kích hoạt skill này |\n| Không có \"Not for...\" | Dễ bị dùng nhầm cho tình huống không phù hợp, lấn sang phạm vi skill khác |\n| Kỹ thuật chỉ áp dụng đúng 1 lần, 1 hệ thống cụ thể | Không đạt tiêu chí \"lặp lại + áp dụng rộng\" — chưa xứng đáng thành skill riêng, có thể chỉ nên là 1 ghi chú trong ticket |\n| Chưa từng thử skill có kích hoạt được trên agent thật | Một skill viết hay nhưng không bao giờ được dùng đúng lúc thì vô giá trị như 1 test luôn xanh không bắt được bug (Module 2.3.1) |\n\n## Áp dụng ở bài thực hành tiếp theo\n\nỞ bài thực hành tiếp theo, bạn sẽ chọn MỘT kỹ thuật QE bạn đã học ở Hành Tinh 1 hoặc Hành Tinh 2 của khoá học này (vd nhận diện fake test, viết test charter theo rủi ro, phân tích biên giá trị) và tự viết 1 định nghĩa skill mini cho nó — đúng khung tên/description/nguyên tắc cốt lõi ở trên."
+  },
+  "xp": 130,
+  "activities": [
+    {
+      "id": "2.3.4-a1",
+      "type": "reading",
+      "title": "Skill là tài liệu tham khảo, không phải một câu chuyện",
+      "xp": 30,
+      "prompt": "Đọc kỹ lý thuyết và bảng red flags ở trên rồi bấm Tiếp tục — bài thực hành tiếp theo sẽ yêu cầu bạn tự viết 1 định nghĩa skill mini cho 1 kỹ thuật bạn đã học.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện vs Skill — cùng 1 kinh nghiệm, hai cách viết lại\n\nGiả sử bạn vừa tự phát hiện: một test automation AI viết cho chức năng đăng nhập của Toolshop luôn PASS, dù bạn cố tình sửa code đăng nhập cho sai hoàn toàn — hoá ra test chỉ check `response.status !== 500`, không hề check user có thực sự đăng nhập được hay không.\n\n### ❌ Viết lại thành một câu chuyện (không phải skill)\n\n> \"Hôm thứ Ba tôi phát hiện test đăng nhập của Toolshop bị lỗi — AI viết test chỉ check status code, không check user đăng nhập thành công. Tôi đã sửa lại assertion để check đúng cookie session được set. Bài học: cẩn thận với AI viết test cho chức năng đăng nhập.\"\n\nĐây là 1 ghi chú hữu ích cho CHÍNH bug đó, nhưng không tái dùng được cho bug tương tự ở 1 chức năng khác (vd checkout, tìm kiếm) — người đọc phải tự suy ra bài học tổng quát, và \"cẩn thận với AI viết test cho chức năng đăng nhập\" quá hẹp, không giúp gì khi vấn đề xảy ra ở nơi khác.\n\n### ✅ Viết lại thành một skill tái dùng được\n\n> **Tên:** `proving-tests-can-fail`\n> **Use when:** bạn (hoặc AI) vừa viết/nhận một test automation MỚI cho bất kỳ chức năng nào, và cần xác nhận nó thực sự có giá trị trước khi tin dùng lâu dài. **Not for:** việc viết test case thiết kế ban đầu (dùng skill `generating-test-cases`) — skill này chỉ áp dụng SAU KHI đã có 1 đoạn test code cụ thể cần kiểm chứng.\n> **Nguyên tắc cốt lõi:** một test không bao giờ đỏ là vô giá trị, bất kể nó check cái gì.\n> **Quy trình:** (1) nêu rõ hành vi mong đợi cụ thể trước, (2) đọc từng assertion, (3) chạy test với 1 implementation có bug đã biết trước — PHẢI thấy nó FAIL, (4) nếu vẫn xanh, sửa lại assertion cho chặt hơn, lặp lại bước 3.\n\nBản skill này áp dụng được cho MỌI test tự động, ở MỌI chức năng — không chỉ đăng nhập của Toolshop. Đây chính xác là nội dung bạn đã học ở Module 2.3.1, được đóng gói đúng khuôn skill."
+      }
+    },
+    {
+      "id": "2.3.4-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Đóng gói một kỹ thuật QE bạn đã học thành 1 skill mini",
+      "xp": 100,
+      "prompt": "Chọn MỘT kỹ thuật QE lặp lại, không hiển nhiên mà bạn đã học ở Hành Tinh 1 hoặc Hành Tinh 2 của khoá học này (vd: nhận diện fake test/test luôn xanh, viết test charter theo ma trận rủi ro, phân tích giá trị biên BVA, khử nhạy cảm log trước khi gửi AI...). Viết một định nghĩa skill mini cho kỹ thuật đó, gồm: tên (dạng hành động/gerund, viết-thường-gạch-ngang), description theo khung 'Use when... / Not for...', và nguyên tắc cốt lõi trong đúng 1 câu.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Tên skill là một HÀNH ĐỘNG (gerund, vd 'phân-tích-động-từ+ing'), viết-thường-gạch-ngang, không phải danh từ chung/tên mơ hồ", "weight": 0.2 },
+          { "criterion": "Description nêu rõ ĐIỀU KIỆN KÍCH HOẠT (khi nào dùng — 'Use when...'), không chỉ tóm tắt skill làm gì", "weight": 0.3 },
+          { "criterion": "Vế 'Not for...' loại trừ RÕ RÀNG một trường hợp cụ thể, hợp lý dễ nhầm (không để trống hoặc viết mơ hồ kiểu 'không dùng khi không cần thiết')", "weight": 0.25 },
+          { "criterion": "Kỹ thuật được chọn thực sự lặp lại/không hiển nhiên (không phải một việc quá đơn giản, ai cũng tự biết làm ngay không cần skill riêng)", "weight": 0.15 },
+          { "criterion": "Nguyên tắc cốt lõi được viết trong ĐÚNG 1 câu, súc tích, nắm được ý chính của kỹ thuật", "weight": 0.1 }
+        ]
+      },
+      "template": ["Tên skill (gerund, viết-thường-gạch-ngang)", "Use when... / Not for...", "Nguyên tắc cốt lõi (1 câu)"]
+    }
+  ]
+}

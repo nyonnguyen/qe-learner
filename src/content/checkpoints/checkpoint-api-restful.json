@@ -1,0 +1,37 @@
+{
+  "id": "checkpoint-api-restful",
+  "title": "Checkpoint: API & RESTful căn bản",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Trong một API RESTful, phương thức HTTP nào thường được dùng để LẤY dữ liệu về một resource mà KHÔNG được phép gây ra thay đổi (side-effect) trên server, và có thể gọi lại nhiều lần cho cùng kết quả (idempotent)?",
+      "options": [
+        { "id": "opt-1", "text": "GET — dùng để đọc/truy vấn dữ liệu, không nên có side-effect, gọi lại nhiều lần vẫn trả về cùng kết quả (idempotent).", "correct": true },
+        { "id": "opt-2", "text": "POST — luôn được thiết kế để không có side-effect, dùng thay thế được cho GET trong mọi trường hợp.", "correct": false },
+        { "id": "opt-3", "text": "DELETE — dùng để đọc dữ liệu chi tiết của 1 resource trước khi hiển thị lên UI.", "correct": false },
+        { "id": "opt-4", "text": "PATCH — dùng để lấy toàn bộ danh sách resource, tương đương GET nhưng nhanh hơn.", "correct": false }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Một API trả về mã trạng thái HTTP 404 khi client gọi GET /api/orders/9999 với một order ID không tồn tại. Mã trạng thái này thuộc nhóm nào, và ý nghĩa chung của nhóm đó là gì?",
+      "options": [
+        { "id": "opt-1", "text": "Nhóm 4xx (client error) — lỗi xuất phát từ phía client, ở đây là yêu cầu một resource không tồn tại.", "correct": true },
+        { "id": "opt-2", "text": "Nhóm 5xx (server error) — luôn có nghĩa là server bị crash hoàn toàn, không liên quan gì tới input của client.", "correct": false },
+        { "id": "opt-3", "text": "Nhóm 2xx (success) — vì server vẫn phản hồi được (không bị treo), nên được tính là thành công.", "correct": false },
+        { "id": "opt-4", "text": "Nhóm 3xx (redirection) — báo cho client biết cần chuyển hướng sang một địa chỉ resource khác.", "correct": false }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Theo quy ước thiết kế RESTful, URL nào dưới đây đặt tên resource ĐÚNG chuẩn nhất cho việc 'lấy thông tin của sản phẩm có id = 42' trong một API bán hàng?",
+      "options": [
+        { "id": "opt-1", "text": "GET /api/products/42 — resource là danh từ số nhiều ('products'), định danh cụ thể theo id nằm trong đường dẫn (path).", "correct": true },
+        { "id": "opt-2", "text": "GET /api/getProductById?id=42 — dùng động từ trong đường dẫn để mô tả hành động, kèm tham số truy vấn cho id.", "correct": false },
+        { "id": "opt-3", "text": "POST /api/products/42/getInfo — dùng POST và thêm 1 hành động con vào cuối đường dẫn resource để lấy thông tin.", "correct": false },
+        { "id": "opt-4", "text": "GET /api/42/products — đặt id lên trước tên resource trong đường dẫn.", "correct": false }
+      ]
+    }
+  ]
+}
