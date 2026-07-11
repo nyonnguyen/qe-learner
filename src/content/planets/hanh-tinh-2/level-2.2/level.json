@@ -1,0 +1,6 @@
+{
+  "id": "2.2",
+  "order": 2,
+  "title": "Chiến lược & Audit với AI",
+  "objective": "Học cách dùng AI như một cộng sự kỷ luật để THIẾT KẾ chiến lược kiểm thử dựa trên rủi ro (quyết định test gì trước, bỏ gì) và KIỂM TOÁN chất lượng thật của một bộ test đã có (phân biệt test thật với test giả), thay vì chỉ tin vào số lượng case hay % coverage mà AI đưa ra."
+}

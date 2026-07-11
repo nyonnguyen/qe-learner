@@ -1,0 +1,63 @@
+{
+  "id": "2.2.1",
+  "order": 1,
+  "title": "Thiết kế Chiến lược Test với AI (Designing Test Strategy)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao một chiến lược test tốt là quyết định về việc gì cần test TRƯỚC và việc gì có thể bỏ qua — không phải một bản kiểm kê liệt kê mọi thứ có thể test — và vì sao bước 'cắt' (quyết định phạm vi ngoài/dời lại) là bước AI không thể làm thay bạn.",
+    "Xây dựng được một ma trận rủi ro (likelihood × impact) để xếp hạng ưu tiên test, và soạn được một test charter ngắn gọn (≤1 trang) đủ 6 thành phần: Mission, Scope in/out, Risks & rating, Test types, Test ideas, Oracle."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Nguyên tắc cốt lõi\n\n**Một chiến lược test tốt là một QUYẾT ĐỊNH về việc gì cần test TRƯỚC và việc gì có thể bỏ qua — không phải một bản kiểm kê (inventory) liệt kê mọi thứ có thể test.** Nói cách khác: **một chiến lược chỉ xứng đáng với cái tên của nó khi nó CẮT bớt, chứ không phải khi nó bao phủ hết mọi thứ.** Một danh sách kiểu \"test tất cả các luồng của tính năng X\" không phải là chiến lược — đó là một cách trốn tránh việc phải ra quyết định ưu tiên, và AI rất thích sinh ra đúng kiểu danh sách này nếu bạn không ép nó cắt bớt.\n\n## Bước 1: Đóng khung tính năng (Frame the feature)\n\nTrước khi nghĩ tới bất kỳ test case nào, hãy tự hỏi: **\"Nếu tính năng này gãy (break) ở production, điều gì đáng sợ nhất sẽ xảy ra?\"** — khách mất tiền thật? dữ liệu cá nhân bị lộ? một luồng nghiệp vụ cốt lõi (checkout, đăng nhập...) ngừng hoạt động hoàn toàn? Câu trả lời này định hướng toàn bộ chiến lược phía sau — nó cho bạn biết nên bắt đầu brainstorm rủi ro từ góc nhìn nào.\n\n## Bước 2: Xây ma trận rủi ro (Risk matrix)\n\nBrainstorm danh sách rủi ro cụ thể (không phải \"tính năng có thể lỗi\" chung chung, mà \"khách bị trừ tiền 2 lần khi bấm nút Đặt hàng liên tục\"), rồi xếp từng rủi ro vào ma trận **khả năng xảy ra (likelihood) × mức độ ảnh hưởng (impact)**:\n\n| | Ảnh hưởng thấp (Low impact) | Ảnh hưởng cao (High impact) |\n|---|---|---|\n| **Khả năng xảy ra cao (High likelihood)** | Ưu tiên 2 | **Ưu tiên 1 — test trước** |\n| **Khả năng xảy ra thấp (Low likelihood)** | Ưu tiên 3 — có thể bỏ qua | Ưu tiên 2 |\n\nRủi ro rơi vào ô \"Ưu tiên 1\" (khả năng xảy ra cao VÀ ảnh hưởng cao) luôn được test trước tiên, bất kể nó có \"thú vị\" về mặt kỹ thuật hay không.\n\n## Bước 3: 6 thành phần của một Test Charter tốt\n\nMột test charter là bản tóm tắt chiến lược ngắn gọn (không phải một danh sách test case đầy đủ) gồm đủ 6 phần sau:\n\n| Thành phần | Nội dung | Vì sao cần |\n|---|---|---|\n| **Mission** (Sứ mệnh) | Một câu duy nhất: mục tiêu kiểm thử của phiên/tính năng này là gì | Giữ cả team tập trung đúng 1 mục tiêu, không lan man |\n| **Scope in/out** (Phạm vi trong/ngoài) | Những gì SẼ test và những gì KHÔNG test — nói rõ ràng, không mập mờ | Ngăn hiểu lầm \"test hết mọi thứ\"; đặt kỳ vọng đúng với stakeholder |\n| **Risks & rating** (Rủi ro & xếp hạng) | Danh sách rủi ro cụ thể, mỗi rủi ro gắn likelihood × impact | Căn cứ để quyết định thứ tự ưu tiên, không phải theo cảm tính |\n| **Test types** (Loại kiểm thử) | Loại test cần dùng cho từng rủi ro (functional, exploratory, security, performance...) | Chọn đúng công cụ cho đúng rủi ro |\n| **Test ideas** (Ý tưởng test) | Các điểm khởi đầu để test — không phải danh sách case chi tiết | Charter là bản đồ định hướng, không phải bộ test case đầy đủ |\n| **Oracle** (Cách biết là bug) | Làm sao bạn BIẾT một hành vi quan sát được là lỗi — dựa vào spec? luật nghiệp vụ? so sánh với hệ thống cũ? | Không có oracle rõ ràng, bạn không thể phán đoán đúng/sai khi gặp hành vi lạ |\n\n## Bước 4: CẮT (Cut) — bước AI không thể làm thay bạn\n\nSau khi có ma trận rủi ro, hãy **chủ động phát biểu rõ ràng** những rủi ro Ưu tiên 3 (hoặc thậm chí một phần Ưu tiên 2) sẽ KHÔNG được test ở giai đoạn này — dời lại, hoặc chấp nhận rủi ro đó. Đây là bước quan trọng nhất và cũng là bước **AI không thể làm thay bạn**: AI có thể giúp bạn liệt kê rủi ro, gợi ý test ideas, thậm chí đề xuất ma trận — nhưng quyết định **CẮT** điều gì lại phụ thuộc vào deadline thực tế, năng lực đội nhóm, và mức độ ưu tiên kinh doanh mà chỉ con người trong bối cảnh đó mới nắm được. Một chiến lược không có câu \"cắt\" nào chỉ là một bản kiểm kê được viết lại cho gọn hơn."
+  },
+  "xp": 130,
+  "activities": [
+    {
+      "id": "2.2.1-a1",
+      "type": "reading",
+      "title": "Từ bản kiểm kê tới chiến lược thật sự",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ Yếu và Mạnh dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng cấu trúc 6 phần này ở bài tập viết charter tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một tính năng, hai cách lập chiến lược test\n\nToolshop chuẩn bị test kỹ tính năng **Giỏ hàng (Cart)** trước khi ra mắt bản cập nhật. Dưới đây là 2 cách tiếp cận, và một trong hai không xứng đáng được gọi là \"chiến lược\".\n\n### ❌ Yếu (Weak) — một bản kiểm kê, không phải chiến lược\n\n> \"Test tất cả các chức năng của giỏ hàng: thêm sản phẩm, xoá sản phẩm, cập nhật số lượng, tính tổng tiền, áp dụng cho từng loại sản phẩm, responsive trên mọi thiết bị, mọi trình duyệt, mọi độ phân giải màn hình...\"\n\nĐây là một danh sách **kiểm kê mọi thứ có thể test** — không có ưu tiên, không có phạm vi loại trừ, không có oracle. Nó đọc có vẻ \"đầy đủ\" nhưng thực chất không giúp đội quyết định NÊN bắt đầu từ đâu khi thời gian có hạn. Đây chính xác là kiểu output AI sẽ trả về nếu bạn chỉ hỏi \"hãy lập chiến lược test cho giỏ hàng\" mà không ép nó cắt bớt.\n\n### ✅ Mạnh (Strong) — một test charter thật sự\n\n> **Mission:** Đảm bảo khách hàng luôn thấy đúng số lượng và đúng giá của sản phẩm trong giỏ hàng tại mọi thời điểm — sai lệch ở đây ảnh hưởng trực tiếp tới số tiền khách phải trả.\n>\n> **Scope in:** thêm/xoá/cập nhật số lượng sản phẩm; tính lại tổng tiền theo thời gian thực; đồng bộ giỏ hàng khi đăng nhập lại trên thiết bị khác.\n> **Scope out (CẮT):** giao diện giỏ hàng trên trình duyệt IE11 — dời sang backlog vì trình duyệt này chiếm dưới 1% traffic thực tế của Toolshop.\n>\n> **Risks & rating:** (1) cập nhật số lượng về 0 nhưng sản phẩm KHÔNG bị xoá khỏi giỏ — Cao × Cao, Ưu tiên 1; (2) tổng tiền không cập nhật lại khi xoá sản phẩm cuối cùng trong giỏ — Trung bình × Cao, Ưu tiên 2; (3) giỏ hàng bị mất khi khách F5 lại trang giữa chừng — Trung bình × Trung bình, Ưu tiên 2.\n>\n> **Test types:** functional test cho luồng tính tiền + một phiên exploratory ngắn quanh thao tác cập nhật số lượng.\n>\n> **Test ideas:** cập nhật số lượng về số âm, về 0, về một số rất lớn (999999); xoá sản phẩm cuối cùng trong giỏ; F5 lại trang ngay sau khi vừa thêm sản phẩm.\n>\n> **Oracle:** tổng tiền hiển thị PHẢI luôn bằng đúng tổng (giá × số lượng) của từng dòng sản phẩm còn lại trong giỏ tại thời điểm quan sát — bất kỳ sai lệch nào so với phép tính này là bug, không cần suy đoán thêm.\n\n### Vì sao charter Mạnh vượt trội?\n\nCharter Mạnh có đủ cả 6 thành phần: **Mission** neo đúng 1 mục tiêu duy nhất; **Scope in/out** vừa nói rõ sẽ test gì, vừa có một câu **CẮT** tường minh (IE11) kèm lý do; **Risks & rating** xếp hạng theo đúng ma trận likelihood × impact chứ không liệt kê suông; **Test types** + **Test ideas** cho điểm khởi đầu cụ thể chứ không phải case đầy đủ; **Oracle** đủ cụ thể để bất kỳ ai cũng biết NGAY khi nào một hành vi là bug. Bản Yếu không có bất kỳ điều nào trong số này — nó chỉ đơn thuần dài hơn."
+      }
+    },
+    {
+      "id": "2.2.1-a2",
+      "type": "order-dnd",
+      "title": "Xếp hạng rủi ro cho trang Thanh toán (Checkout)",
+      "xp": 30,
+      "prompt": "Toolshop chuẩn bị ra mắt bản cập nhật cho trang Thanh toán (Checkout). Dưới đây là 5 rủi ro vừa được brainstorm. Hãy kéo-thả (hoặc dùng bàn phím) để sắp xếp chúng theo đúng THỨ TỰ ƯU TIÊN TEST — dựa trên tích số Khả năng xảy ra × Ảnh hưởng — rủi ro cần test TRƯỚC xếp lên đầu danh sách.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "items": [
+        { "id": "risk-double-charge", "label": "Khách bị trừ tiền 2 lần do bấm nút 'Đặt hàng' liên tục khi mạng chậm (double-submit) — Khả năng xảy ra: Cao, Ảnh hưởng: Cao (mất tiền thật của khách)" },
+        { "id": "risk-expired-code-accepted", "label": "Mã giảm giá đã hết hạn vẫn được hệ thống chấp nhận do lỗi kiểm tra ngày hết hạn ở server — Khả năng xảy ra: Trung bình, Ảnh hưởng: Cao (thất thoát doanh thu)" },
+        { "id": "risk-wrong-currency-label", "label": "Trang xác nhận đơn hàng hiển thị sai đơn vị tiền tệ (VND thay vì USD) cho một số khách quốc tế — Khả năng xảy ra: Trung bình, Ảnh hưởng: Trung bình" },
+        { "id": "risk-unclear-error-message", "label": "Thông báo lỗi khi nhập mã giảm giá sai không rõ ràng, khách phải thử lại nhiều lần nhưng không mất tiền hay dữ liệu — Khả năng xảy ra: Cao, Ảnh hưởng: Thấp" },
+        { "id": "risk-icon-misaligned", "label": "Icon giỏ hàng bị lệch 2px trên một phiên bản Safari cũ — Khả năng xảy ra: Thấp, Ảnh hưởng: Trung bình" }
+      ]
+    },
+    {
+      "id": "2.2.1-a3",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn test charter cho 'Tìm kiếm sản phẩm'",
+      "xp": 80,
+      "prompt": "Toolshop có một yêu cầu khá mơ hồ cho tính năng 'Tìm kiếm sản phẩm' (Product Search): chưa rõ hành vi khi ô tìm kiếm để trống, khi khách gõ ký tự đặc biệt, hoặc khi không có sản phẩm nào khớp từ khoá. Hãy soạn MỘT test charter ngắn gọn (≤1 trang) cho tính năng này, đủ 5 phần Mission/Scope/Risks/Test types/Oracle — trong đó Scope PHẢI có ít nhất một câu 'CẮT' rõ ràng (điều gì bạn chủ động KHÔNG test ở giai đoạn này, kèm lý do).",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Mission, Scope, Risks, Test types, Oracle), không bỏ trống phần nào", "weight": 0.25 },
+          { "criterion": "Risks được XẾP HẠNG theo likelihood × impact cụ thể, không chỉ liệt kê suông không có mức độ", "weight": 0.25 },
+          { "criterion": "Có một câu 'CẮT'/phạm vi ngoài (scope out) rõ ràng và cụ thể, không chung chung", "weight": 0.25 },
+          { "criterion": "Oracle cụ thể — nêu rõ CÁCH nhận biết một hành vi quan sát được là bug, không mơ hồ chung chung", "weight": 0.25 }
+        ]
+      },
+      "template": ["Mission", "Scope", "Risks", "Test types", "Oracle"]
+    }
+  ],
+  "checkpointId": "checkpoint-risk-based-testing"
+}

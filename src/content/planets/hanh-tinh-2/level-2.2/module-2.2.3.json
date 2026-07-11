@@ -1,0 +1,46 @@
+{
+  "id": "2.2.3",
+  "order": 3,
+  "title": "Non-functional Testing với AI (Performance, Security)",
+  "track": "both",
+  "objective": [
+    "Giải thích được Performance/Load testing đo lường điều gì (thời gian phản hồi, throughput, số người dùng đồng thời) và vì sao đây là một loại kiểm thử phi chức năng (non-functional) khác biệt với functional testing.",
+    "Dùng AI để soạn một kịch bản test tải (load-test scenario) cụ thể cho một endpoint thật của Toolshop, có số liệu và tiêu chí thành công rõ ràng — thay vì một yêu cầu 'test hiệu năng' chung chung."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Non-functional testing là gì?\n\nCho tới giờ, phần lớn nội dung bạn học xoay quanh **functional testing** — kiểm tra hệ thống có làm ĐÚNG việc nó được yêu cầu làm hay không (đăng nhập đúng, tính tiền đúng, áp mã giảm giá đúng...). **Non-functional testing** (kiểm thử phi chức năng) lại trả lời một câu hỏi khác: hệ thống làm đúng việc đó, nhưng **có làm TỐT không** — đủ nhanh, đủ an toàn, chịu được đủ tải? Module này chỉ giới thiệu NGẮN GỌN 2 nhánh phổ biến nhất: Performance/Load testing và Security testing cơ bản. Đây là bổ sung để bạn biết khi nào cần gọi tới các loại test này — độ sâu kỹ thuật đầy đủ (công cụ chuyên dụng, kỹ thuật tấn công OWASP chi tiết...) sẽ được học ở một hành tinh sau.\n\n## Performance / Load testing — đo lường điều gì?\n\nPerformance testing đánh giá hệ thống phản ứng thế nào dưới tải thực tế, qua 3 chỉ số cốt lõi:\n\n- **Response time (thời gian phản hồi):** một request mất bao lâu để nhận được kết quả — thường đo ở mức trung bình VÀ ở percentile cao (p95/p99) để bắt được cả những request bị chậm bất thường.\n- **Throughput (thông lượng):** hệ thống xử lý được bao nhiêu request/giao dịch trong một đơn vị thời gian (vd request/giây).\n- **Concurrent users (người dùng đồng thời):** hệ thống còn hoạt động ổn định (không lỗi, không chậm bất thường) khi có bao nhiêu người dùng cùng thao tác một lúc?\n\n**Load testing** là một dạng cụ thể của performance testing: tăng dần số lượng người dùng/request đồng thời (thường có một giai đoạn \"ramp-up\" — tăng tải từ từ thay vì dội thẳng toàn bộ tải ngay lập tức) trong một khoảng thời gian xác định, rồi quan sát 3 chỉ số trên có vượt ngưỡng chấp nhận được hay không.\n\n## Security testing — giới thiệu sơ lược\n\nSecurity testing kiểm tra hệ thống có bị khai thác được các lỗ hổng bảo mật phổ biến hay không. Danh mục tham chiếu tiêu chuẩn của ngành là **OWASP Top 10** (ví dụ: Injection, Broken Authentication, Sensitive Data Exposure...) — ở module này bạn chỉ cần biết TÊN và rằng đây là danh mục các rủi ro bảo mật phổ biến nhất mà mọi QE nên biết tồn tại; kỹ thuật kiểm thử từng loại lỗ hổng sẽ được đào sâu ở một hành tinh chuyên về bảo mật sau này.\n\n## Dùng AI để tạo kịch bản test tải — thực chiến\n\nGiống như mọi tác vụ AI khác đã học, yêu cầu \"hãy giúp tôi test hiệu năng cho tính năng đăng nhập\" sẽ chỉ nhận về một kịch bản chung chung, không gắn với endpoint/hạ tầng thật nào. Một prompt tốt để nhờ AI sinh kịch bản test tải cần nêu rõ: **endpoint cụ thể**, **số người dùng đồng thời mục tiêu**, **thời gian ramp-up**, **thời gian chạy (duration)**, và **tiêu chí thành công đo lường được** (vd \"p95 response time dưới 500ms, tỉ lệ lỗi dưới 1%\") — thiếu bất kỳ con số nào trong số này, kịch bản AI sinh ra sẽ không thể chạy được hay đánh giá được kết quả pass/fail một cách khách quan."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "2.2.3-a1",
+      "type": "reading",
+      "title": "Functional xong rồi — hệ thống có TỐT không?",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng ngay ở bài tập soạn prompt test tải tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một hệ thống \"đúng\" vẫn có thể \"tệ\"\n\nGiả sử tính năng đăng nhập của Toolshop đã pass 100% test case chức năng: đúng mật khẩu thì vào được, sai mật khẩu thì báo lỗi, khoá tài khoản đúng sau 5 lần sai... Nhưng nếu 500 người dùng cùng đăng nhập trong giờ cao điểm khiến trang bị treo 10 giây mới phản hồi, hoặc một request đăng nhập có thể chèn được mã SQL để bypass xác thực — hệ thống vẫn 'thất bại' theo một nghĩa hoàn toàn khác, dù mọi test chức năng đều xanh.\n\nĐây là lý do vì sao chiến lược test toàn diện (Module 2.2.1) luôn cần cân nhắc cả rủi ro phi chức năng — không chỉ \"tính năng có chạy đúng không\" mà còn \"tính năng có đủ nhanh, đủ an toàn khi chịu tải thật không\". Ở bài tập tiếp theo, bạn sẽ thực hành nhờ AI soạn một kịch bản test tải cụ thể — không phải một yêu cầu mơ hồ như 'test hiệu năng cho tôi'."
+      }
+    },
+    {
+      "id": "2.2.3-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn prompt nhờ AI sinh kịch bản test tải cho đăng nhập",
+      "xp": 80,
+      "prompt": "Toolshop cần chuẩn bị test tải cho endpoint đăng nhập `POST /api/login` trước một đợt khuyến mãi lớn dự kiến có lượng truy cập tăng đột biến. Hãy soạn MỘT prompt hoàn chỉnh — đủ 5 phần Role/Context/Task/Format/Constraints — để nhờ AI sinh một kịch bản test tải (load-test scenario) cụ thể cho endpoint này, có số lượng người dùng đồng thời, thời gian ramp-up, thời gian chạy, và tiêu chí thành công rõ ràng.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Nêu rõ số liệu cụ thể về tải: số người dùng đồng thời, thời gian ramp-up, và thời gian chạy (duration) — có con số, không chung chung", "weight": 0.35 },
+          { "criterion": "Nêu rõ tiêu chí thành công đo lường được (vd ngưỡng response time cụ thể, tỉ lệ lỗi chấp nhận được) — không chỉ nói 'phải nhanh' hay 'phải ổn định'", "weight": 0.35 },
+          { "criterion": "Gắn với đúng endpoint thật của Toolshop (`POST /api/login`) và bối cảnh thực tế (đợt khuyến mãi tăng đột biến), không phải một endpoint/hệ thống chung chung", "weight": 0.3 }
+        ]
+      },
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ]
+}

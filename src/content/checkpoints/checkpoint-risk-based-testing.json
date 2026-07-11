@@ -1,0 +1,37 @@
+{
+  "id": "checkpoint-risk-based-testing",
+  "title": "Checkpoint: Kiểm thử dựa trên rủi ro (Risk-Based Testing)",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Theo nguyên tắc ISTQB 'Kiểm thử toàn bộ (exhaustive testing) là bất khả thi', vì sao đội test cần dựa vào phân tích rủi ro để quyết định test gì trước?",
+      "options": [
+        { "id": "opt-1", "text": "Vì trừ các trường hợp cực kỳ đơn giản, không thể test hết mọi tổ hợp input/precondition/luồng thực thi có thể xảy ra — nên cần dùng phân tích rủi ro để ưu tiên đúng chỗ.", "correct": true },
+        { "id": "opt-2", "text": "Vì phân tích rủi ro giúp giảm số lượng tester cần thiết trong dự án, không liên quan gì tới việc test hết hay không.", "correct": false },
+        { "id": "opt-3", "text": "Vì kiểm thử toàn bộ luôn khả thi về mặt kỹ thuật, chỉ là tốn quá nhiều thời gian nên không ai thực sự làm.", "correct": false },
+        { "id": "opt-4", "text": "Vì rủi ro trong kiểm thử chỉ liên quan tới các lỗ hổng bảo mật, không liên quan gì tới việc ưu tiên test case nói chung.", "correct": false }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Nguyên tắc ISTQB 'Lỗi có xu hướng tập trung' (Defect clustering) khuyến nghị điều gì cho việc lập kế hoạch test?",
+      "options": [
+        { "id": "opt-1", "text": "Nên rải đều nỗ lực test cho tất cả module như nhau, không phân biệt module nào có mật độ lỗi cao hơn.", "correct": false },
+        { "id": "opt-2", "text": "Phần lớn lỗi thường tập trung ở một số ít module/chức năng nhất định (tương tự nguyên lý Pareto 80/20) — nên tập trung kiểm thử kỹ hơn ở các vùng rủi ro/mật độ lỗi cao.", "correct": true },
+        { "id": "opt-3", "text": "Lỗi phân bố ngẫu nhiên đều khắp codebase nên không thể dự đoán trước module nào cần test kỹ hơn.", "correct": false },
+        { "id": "opt-4", "text": "Defect clustering chỉ là một hiện tượng lý thuyết, không có giá trị thực tiễn khi lập kế hoạch test.", "correct": false }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Cho 3 rủi ro của một tính năng thanh toán mới: (1) Hiển thị sai đơn vị tiền tệ cho khách quốc tế — Khả năng xảy ra: Trung bình, Ảnh hưởng: Trung bình; (2) Khách bị trừ tiền 2 lần khi bấm nút Đặt hàng liên tục — Khả năng xảy ra: Cao, Ảnh hưởng: Cao; (3) Icon giỏ hàng lệch nhẹ trên một trình duyệt cũ — Khả năng xảy ra: Thấp, Ảnh hưởng: Thấp. Theo ma trận rủi ro (khả năng xảy ra × ảnh hưởng), rủi ro nào cần được TEST TRƯỚC?",
+      "options": [
+        { "id": "opt-1", "text": "(1) Hiển thị sai đơn vị tiền tệ, vì bất kỳ vấn đề nào liên quan tới tiền bạc đều tự động là ưu tiên cao nhất, bất kể khả năng xảy ra.", "correct": false },
+        { "id": "opt-2", "text": "(2) Khách bị trừ tiền 2 lần, vì đây là rủi ro duy nhất có cả khả năng xảy ra CAO và ảnh hưởng CAO — rơi đúng vào ô Ưu tiên 1 của ma trận rủi ro.", "correct": true },
+        { "id": "opt-3", "text": "(3) Icon giỏ hàng lệch, vì lỗi giao diện luôn cần được sửa trước tiên để không ảnh hưởng trải nghiệm người dùng.", "correct": false },
+        { "id": "opt-4", "text": "Cả 3 rủi ro đều quan trọng như nhau nên nên test theo đúng thứ tự được liệt kê ở trên, không cần xếp hạng ưu tiên.", "correct": false }
+      ]
+    }
+  ]
+}

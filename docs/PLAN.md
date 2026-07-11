@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-11
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 (Level 2.1 xong, tiếp tục Level 2.2). Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 (Level 2.1 + 2.2 xong, tiếp tục Level 2.3 — cần thiết kế code sandbox mới). Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -19,7 +19,7 @@
 | **3** | Hoàn thiện Hành tinh 1 (P1b: 1.2 nâng cao + Level 1.3) + Checkpoint | `[x]` xong (2026-07-11) |
 | **4** | AI abstraction thật + rubric grading + roleplay-ai | `[x]` xong (2026-07-11) |
 | **5** | Nghiệm thu tổng Hành tinh 1 (PM) + release v0.1 (Docker + deploy) | `[~]` đang làm |
-| **6+** | Hành tinh 2 (8 skill AI) → 3 → ... theo roadmap tài liệu. **Placeholder bắt buộc:** Level 2.3 "Automation & Tool Building với AI" (`initial-document.md` §4 dòng ~111, đặc biệt module 4.2.3 "Code sandbox: Xây dựng framework template") cần **code sandbox thật** (Judge0 API hoặc Docker sandbox — §6/§10 tài liệu gốc) để chạy code học viên viết — component/kiến trúc HOÀN TOÀN MỚI, chưa có activity type nào trong `ActivitySchema` hiện tại phù hợp (không phải P1a/P1b đã có). Cần thiết kế riêng ở DESIGN.md khi bắt đầu Phase 6+, không tái dùng schema hiện tại. | `[~]` đang làm (Level 2.1 xong, sang Level 2.2) |
+| **6+** | Hành tinh 2 (8 skill AI) → 3 → ... theo roadmap tài liệu. **Placeholder bắt buộc:** Level 2.3 "Automation & Tool Building với AI" (`initial-document.md` §4 dòng ~111, đặc biệt module 4.2.3 "Code sandbox: Xây dựng framework template") cần **code sandbox thật** (Judge0 API hoặc Docker sandbox — §6/§10 tài liệu gốc) để chạy code học viên viết — component/kiến trúc HOÀN TOÀN MỚI, chưa có activity type nào trong `ActivitySchema` hiện tại phù hợp (không phải P1a/P1b đã có). Cần thiết kế riêng ở DESIGN.md khi bắt đầu Phase 6+, không tái dùng schema hiện tại. | `[~]` đang làm (Level 2.1 + 2.2 xong, sang Level 2.3) |
 
 ---
 
@@ -85,7 +85,7 @@
 - [x] Activity type `prompt-writer` — xong 2026-07-11 (`docs/DESIGN.md` §24.1), mirror `testcase-writer` (grader + component + registry + test), dùng cho bài tập "soạn 1 prompt AI hoàn chỉnh" chấm bởi rubric-AI. `POST /api/grade/rubric-ai` mở rộng hỗ trợ cả 3 type (testcase-writer/bug-report/prompt-writer).
 - [x] Level 2.1 "Làm chủ Prompt & Sinh Test" (4 module: 2.1.1-2.1.4) — nội dung xong + verify thật đầy đủ 2026-07-11 (xem nhật ký, `docs/DESIGN.md` §24.4/§24.5).
 - [x] **Checkpoint thật ĐẦU TIÊN của dự án** — 3 checkpoint quiz gắn vào module 2.1.1/2.1.2/2.1.3 (hạ tầng xây từ Phase 3, chưa từng có nội dung thật tới nay). Quyết định diễn giải: mọi "Checkpoint" trong bảng `initial-document.md` §4 là quiz kiểm tra lại khái niệm (không phải yêu cầu hoàn thành module cụ thể) — xem lý do đầy đủ `docs/DESIGN.md` §24.2.
-- [ ] Level 2.2 "Chiến lược & Audit với AI" (3 module) — chưa làm.
+- [x] Level 2.2 "Chiến lược & Audit với AI" (3 module: 2.2.1-2.2.3) — nội dung xong + verify thật đầy đủ 2026-07-11 (xem nhật ký, `docs/DESIGN.md` §25.4/§25.5). Thêm 2 checkpoint mới (`checkpoint-risk-based-testing`, `checkpoint-testing-pyramid`) — phát hiện + giải quyết 1 bất nhất trong `initial-document.md` §4 (checkpoint "Risk-Based Testing" trỏ nhầm module, xem `docs/DESIGN.md` §25.1).
 - [ ] Level 2.3 "Automation & Tool Building với AI" (5 module, cần code sandbox thật — xem placeholder ở bảng Phase trên) — chưa làm.
 - [ ] Huy hiệu Hành Tinh 2 — chưa thiết kế (để dành khi đủ Level 2.1-2.3).
 - [ ] Hành Tinh 3-6 — chưa bắt đầu.
@@ -93,6 +93,12 @@
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-11** (Main + qe-content, tự động tiếp tục — Level 2.2 Hành Tinh 2): **Level 2.2 "Chiến lược & Audit với AI" xong + verify thật đầu-cuối** (`docs/DESIGN.md` §25). Trước khi giao việc, main phát hiện + giải quyết 1 bất nhất trong `initial-document.md` §4: cột checkpoint của `2.2.1` ghi "Risk-Based Testing (Module 1.1.4)" nhưng Module 1.1.4 thật là "Testing Pyramid" (đúng cho `2.2.2`, không phải `2.2.1`) — quyết định: checkpoint mới `checkpoint-risk-based-testing` dùng 2 nguyên tắc ISTQB có sẵn (1.1.3: exhaustive testing impossible + defect clustering) làm nền, KHÔNG bịa module "Risk-Based Testing" mới chỉ để khớp câu chữ (§25.1).
+  - Giao `qe-content` soạn 3 module (2.2.1 `designing-test-strategy` — risk matrix + test charter 6 phần; 2.2.2 `auditing-test-quality` — 7 lens + red-flag fake test; 2.2.3 bổ sung Non-functional Testing) + 2 checkpoint mới, dùng `QE-AI-analysis.md` làm nguồn cho 2.2.1/2.2.2. `qe-content` tự phát hiện + tự sửa 2 sai lệch trong brief của main trước khi viết file: (1) main nhầm tưởng module `xp` cộng thêm bonus 100 — đối chiếu `src/lib/game/xp.ts` xác nhận `MODULE_COMPLETION_XP` là hằng số engine cộng lúc runtime, không nhúng vào content; (2) tên field đúng của case-study là `isConflict` (không phải `correct`/`incorrect` như brief viết) — cả 2 đều đã tự sửa đúng theo code/schema thật (§25.4).
+  - `validate-content.mjs`: 35/35 file OK. `npm run check` (588/588, không đổi vì seam fixture) + `npm run build` PASS.
+  - **Verify thật đầy đủ**: viết 1 script Node dùng `fetch` chơi hết Level 2.1 (đáp án đúng lấy từ nội dung thật) rồi tiếp Level 2.2 qua server standalone + Postgres thật + Claude thật (không dùng `CONTENT_SOURCE=fixture`) — xác nhận không cần hoàn thành Hành Tinh 1 trước (đúng logic `computeUnlockState`, gate chỉ trong-phạm-vi 1 planet). Cả 2 checkpoint mới gate đúng module tương ứng; 2 lần gọi rubric-AI thật cho `2.2.1-a3`/`2.2.3-a2` (92/100, 93/100, đều PASS với feedback cụ thể); hoàn thành Level 2.2 → `xp` 1730→**3350**, khớp đúng công thức. `/map`+`/planet/hanh-tinh-2` hiện đúng tên module mới. Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-2/level-2.2/{level,module-2.2.1,module-2.2.2,module-2.2.3}.json`, `src/content/checkpoints/{checkpoint-risk-based-testing,checkpoint-testing-pyramid}.json`, `docs/DESIGN.md` §25, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 2.3 "Automation & Tool Building với AI" — cần thiết kế code sandbox thật trước (Judge0 API/Docker sandbox), không tái dùng activity type hiện có.
 - **2026-07-11** (Main, tự động tiếp tục — verify + đóng Level 2.1 Hành Tinh 2): **Level 2.1 "Làm chủ Prompt & Sinh Test" xong + verify thật đầu-cuối** (`docs/DESIGN.md` §24.4/§24.5). Nội dung 4 module (`qe-content` soạn, dùng `QE-AI-analysis.md` làm nguồn chính cho 2.1.1-2.1.3) + 3 checkpoint quiz đầu tiên của dự án.
   - Phát hiện + fix 1 gap thật ở `scripts/validate-content.mjs`: script chưa từng nhận diện file dưới `src/content/checkpoints/` (rơi vào fallback `ModuleSchema`, sẽ FAIL khi có checkpoint thật đầu tiên) — `qe-content` tự phát hiện, main fix bằng cách thêm nhánh `parentDir === "checkpoints"` → `CheckpointQuizSchema`, kiểm tra trước fallback Module. `validate-content.mjs`: 29/29 file OK.
   - `npm run check` (588/588) + `npm run build` PASS sau fix.

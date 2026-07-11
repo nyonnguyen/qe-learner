@@ -1,0 +1,133 @@
+{
+  "id": "2.2.2",
+  "order": 2,
+  "title": "Audit Chất lượng Test bằng AI (Auditing Test Quality)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao một bộ test 'xanh' (green suite) và % coverage cao chỉ chứng minh test CHẠY được, không chứng minh nó TEST được gì cả — và áp dụng đúng 7 lăng kính để đánh giá chất lượng thật của một bộ test.",
+    "Nhận diện được các cờ đỏ (red flags) của một 'fake test' — test tautological, test chỉ assert sự tồn tại, test snapshot không có assertion nghiệp vụ — trong một bộ test có thật."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Nguyên tắc cốt lõi\n\n**Một bộ test 'xanh' (green suite) và % coverage cao chỉ chứng minh test CHẠY được, không chứng minh nó TEST được gì cả.** Nhiệm vụ của việc audit không phải là đếm số test pass hay đọc % coverage trên dashboard — mà là **phán đoán xem test PROVE (chứng minh) được điều gì, không phải nó CHẠM (touch) vào cái gì**. Một test có thể chạy qua đúng dòng code quan trọng nhất trong hệ thống mà vẫn không bảo vệ được gì, nếu assertion của nó không thực sự kiểm tra hành vi nghiệp vụ.\n\n## 7 lăng kính (lenses) để audit một bộ test\n\n| Lăng kính | Câu hỏi cần tự đặt |\n|---|---|\n| 1. Business-logic vs framework | Test đang kiểm tra LOGIC NGHIỆP VỤ thật hay chỉ đang kiểm tra framework/thư viện hoạt động đúng như tài liệu của nó? |\n| 2. Độ phủ integration/e2e | Có test nào thực sự chạy chạm tới database/network/app thật, hay toàn bộ đều mock? |\n| 3. Giá trị của test (test value) | Test này có đang bảo vệ thứ quan trọng (tiền, bảo mật, điểm số/kết quả tính toán) hay chỉ đang bảo vệ một chi tiết không ai quan tâm? |\n| 4. Lỗ hổng coverage ở vùng rủi ro cao | Vùng code rủi ro cao nhất (thanh toán, xác thực...) có thực sự được test trực tiếp, hay chỉ được 'coverage ké' qua một test khác (covered-via-parent)? |\n| 5. Cô lập & anti-pattern | Test có phụ thuộc thứ tự chạy, dữ liệu để lại từ test trước, hay các anti-pattern làm test không đáng tin cậy không? |\n| 6. Chất lượng assertion | Assertion có thực sự kiểm tra HÀNH VI quan sát được, hay chỉ kiểm tra một giá trị vô nghĩa (đã mock sẵn, hoặc luôn đúng)? |\n| 7. Cấu trúc (structure) | Test có dễ đọc, đặt tên rõ ràng, và mỗi test chỉ kiểm tra một điều rõ ràng hay không? |\n\n## Cờ đỏ (red flags) của một \"fake test\"\n\nMột test được xem là **fake test** (test giả — chạy được nhưng không bảo vệ được gì) nếu nó rơi vào một trong các dấu hiệu sau:\n\n- **Assert lại đúng giá trị vừa mock ra (tautological):** arrange mock trả về X, rồi assert kết quả = X — không có logic thật nào của hệ thống được thực thi ở giữa.\n- **Assert trên chi tiết kỹ thuật thay vì hành vi người dùng nhìn thấy:** so khớp i18n key, `data-testid`, class CSS... thay vì nội dung/hành vi thật mà người dùng trải nghiệm.\n- **Chỉ có assertion \"vô hại\":** `toBeDefined()`, `not.toThrow()`, \"renders without crashing\", hoặc chỉ so khớp snapshot mà không có assertion cụ thể nào về nghiệp vụ.\n- **Bài kiểm tra 'xoá tính năng':** nếu bạn XOÁ HẲN tính năng đang được cho là test khỏi codebase mà test này vẫn PASS y nguyên — đó là bằng chứng chắc chắn nhất rằng nó không bảo vệ được gì.\n\n## Ví dụ minh hoạ: test tautological (tài liệu tham khảo repo gốc)\n\n```js\n// Test này PASS mãi mãi và không bảo vệ được gì\nit(\"tính tổng đơn hàng đúng\", () => {\n  const calcTotal = jest.fn().mockReturnValue(100);\n  const result = calcTotal(cartItems);\n  expect(result).toBe(100); // ← chỉ assert lại giá trị vừa mock ra, không test logic tính tổng thật\n});\n```\n\n**Cách kiểm tra nhanh:** nếu giá trị được assert khớp 1-1 với giá trị bạn vừa set/mock ở bước arrange, mà không có bất kỳ phép biến đổi nào của code THẬT ở giữa — gần như chắc chắn đó là một test tautological."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "2.2.2-a1",
+      "type": "reading",
+      "title": "Test xanh không có nghĩa là test tốt",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ dùng đúng 7 lăng kính và các cờ đỏ này ở 2 bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Vì sao coverage % cao có thể đánh lừa bạn?\n\nHãy tưởng tượng một dashboard CI hiển thị \"Coverage: 92%\" cho tính năng thanh toán của Toolshop — con số này nghe rất yên tâm. Nhưng coverage % chỉ đo được **DÒNG CODE nào đã được CHẠY QUA** trong lúc test thực thi — nó hoàn toàn không đo được **assertion có thực sự kiểm tra đúng hành vi nghiệp vụ hay không**. Một dòng code có thể được 'chạy qua' bởi một test hoàn toàn tautological (assert lại giá trị vừa mock), và dòng code đó vẫn được tính là 'đã coverage' dù không có gì được chứng minh cả.\n\nĐây chính là lý do audit chất lượng test không thể chỉ nhìn vào % coverage hay việc cả bộ test đang 'xanh' (pass hết). Người audit giỏi luôn tự hỏi: **test này PROVE được điều gì nếu tôi cố tình làm hỏng đúng tính năng nó đang tuyên bố bảo vệ?**\n\nỞ 2 bài tập tiếp theo, bạn sẽ luyện đúng kỹ năng này: trước tiên là nhận diện cờ đỏ trong các câu mô tả assertion rời rạc, sau đó là audit nguyên một bộ test thật cho tính năng 'Áp mã giảm giá khi checkout' của Toolshop."
+      }
+    },
+    {
+      "id": "2.2.2-a2",
+      "type": "quiz-mcq",
+      "title": "Nhận diện cờ đỏ của fake test",
+      "xp": 30,
+      "prompt": "Dưới đây là các mô tả assertion của những test khác nhau. Chọn TẤT CẢ những mô tả là CỜ ĐỎ (red flag) của một fake test — tức là test đó không thực sự chứng minh được điều gì về hành vi nghiệp vụ.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Test gọi API thật `GET /api/products/{id}` (chạy trong docker compose) và assert đúng response body trả về đúng sản phẩm theo id truyền vào.",
+          "correct": false,
+          "explanation": "Đây là một test hợp lệ — chạy tích hợp thật với API thật và assert đúng dữ liệu nghiệp vụ, không phải fake test."
+        },
+        {
+          "id": "opt-2",
+          "text": "Test mock hàm `calculateDiscount()` trả về giá trị 50, sau đó assert `result === 50` mà không có logic tính toán thật nào chạy.",
+          "correct": true,
+          "explanation": "Tautological — assert lại đúng giá trị vừa mock ra, không kiểm tra logic tính giảm giá thật."
+        },
+        {
+          "id": "opt-3",
+          "text": "Test chỉ có `expect(screen.getByTestId('checkout-button')).toBeDefined()`, không kiểm tra bất kỳ hành vi nào khi bấm nút.",
+          "correct": true,
+          "explanation": "Chỉ assert sự tồn tại của phần tử (toBeDefined) — không chứng minh được nút hoạt động đúng khi bấm."
+        },
+        {
+          "id": "opt-4",
+          "text": "Test submit form đăng ký với email đã tồn tại, assert thông báo lỗi 'Email đã được sử dụng' hiển thị đúng và nút Submit vẫn ở trạng thái bật (không âm thầm disable/thành công).",
+          "correct": false,
+          "explanation": "Đây là một test hợp lệ — kiểm tra đúng hành vi negative case mà người dùng thực sự nhìn thấy."
+        },
+        {
+          "id": "opt-5",
+          "text": "Test chỉ có `expect(() => renderComponent()).not.toThrow()`.",
+          "correct": true,
+          "explanation": "Chỉ kiểm tra component không văng lỗi khi render — không chứng minh bất kỳ hành vi nghiệp vụ nào."
+        },
+        {
+          "id": "opt-6",
+          "text": "Test snapshot toàn bộ HTML của trang chủ, không có assertion cụ thể nào về nội dung hay hành vi.",
+          "correct": true,
+          "explanation": "Snapshot-only, không có assertion nghiệp vụ — nếu snapshot cũ đã sai từ đầu, test này vẫn 'xanh' mãi mãi."
+        },
+        {
+          "id": "opt-7",
+          "text": "Test giả lập cổng thanh toán trả lỗi timeout, assert đơn hàng chuyển đúng trạng thái 'Thanh toán thất bại' và tồn kho KHÔNG bị trừ.",
+          "correct": false,
+          "explanation": "Đây là một test hợp lệ — kiểm tra đúng hành vi lỗi & khôi phục (error & recovery), một chiều coverage quan trọng."
+        },
+        {
+          "id": "opt-8",
+          "text": "Nếu xoá hẳn hàm `applyDiscountCode()` khỏi codebase, test này vẫn PASS y nguyên vì nó chỉ assert component render ra không lỗi.",
+          "correct": true,
+          "explanation": "Đây là bài kiểm tra 'xoá tính năng' kinh điển — nếu xoá hẳn tính năng mà test vẫn pass, nó chắc chắn không bảo vệ được gì."
+        }
+      ]
+    },
+    {
+      "id": "2.2.2-a3",
+      "type": "case-study",
+      "title": "Case study: Audit bộ test 'Áp mã giảm giá khi checkout'",
+      "xp": 40,
+      "prompt": "Đọc kỹ mô tả 6 test case dưới đây (file `checkout.spec.js` của Toolshop). Với mỗi phát biểu, hãy đánh dấu đó có phải là một VẤN ĐỀ THẬT (fake test/cờ đỏ) hay KHÔNG (test hợp lệ, đáng tin cậy).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Bộ test: `checkout.spec.js` — Áp mã giảm giá khi checkout (Toolshop)\n\nDưới đây là mô tả 6 test case hiện có trong bộ test tự động cho tính năng 'Áp mã giảm giá khi checkout':\n\n1. **Test 1 — \"áp mã giảm giá hợp lệ\":** mock hàm `applyDiscount()` trả về `{ total: 90 }`, sau đó assert `result.total === 90`. Không có logic tính giảm giá thật nào được gọi.\n2. **Test 2 — \"hiển thị lỗi khi mã không tồn tại\":** gửi request POST thật tới API `/api/cart/coupon` với mã `FAKE123`, assert response trả về status 404 và message `\"Coupon not found\"`.\n3. **Test 3 — \"component CouponInput render không lỗi\":** `expect(() => render(<CouponInput />)).not.toThrow()`, không có assertion nào khác.\n4. **Test 4 — \"mã giảm giá đã hết hạn bị từ chối\":** seed một mã giảm giá đã hết hạn thật vào DB test, submit mã đó qua form checkout thật, assert tổng tiền KHÔNG bị trừ và thông báo \"Mã giảm giá đã hết hạn\" hiển thị đúng.\n5. **Test 5 — \"nút Áp dụng tồn tại\":** `expect(screen.getByTestId('apply-coupon-button')).toBeDefined()`, không kiểm tra hành vi khi bấm nút.\n6. **Test 6 — \"snapshot trang checkout\":** chụp snapshot toàn bộ HTML trang checkout, không có assertion cụ thể nào khác ngoài so khớp snapshot."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Test 1 ('áp mã giảm giá hợp lệ') là một fake test — chỉ assert lại đúng giá trị vừa mock ra từ `applyDiscount()`, không chạy logic tính giảm giá thật nào.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Test 2 ('hiển thị lỗi khi mã không tồn tại') là một test hợp lệ — gửi request thật tới API và kiểm tra đúng status/message trả về, không phải fake test.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Test 3 ('component CouponInput render không lỗi') là một fake test — chỉ assert component không throw lỗi khi render, không kiểm tra bất kỳ hành vi hay nội dung nào.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Test 4 ('mã giảm giá đã hết hạn bị từ chối') là một fake test, vì nó dùng dữ liệu seed trong DB test thay vì gọi thẳng API production thật.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-5",
+          "text": "Test 5 ('nút Áp dụng tồn tại') là một fake test — chỉ assert phần tử tồn tại trong DOM (`toBeDefined()`), không kiểm tra việc bấm nút có hoạt động đúng hay không.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "Test 6 ('snapshot trang checkout') là một fake test — chỉ so khớp snapshot HTML, không có assertion nghiệp vụ nào; nếu tính năng áp mã giảm giá bị xoá hoàn toàn nhưng bố cục HTML tổng thể không đổi nhiều, test này vẫn có thể tiếp tục pass.",
+          "isConflict": true
+        }
+      ]
+    }
+  ],
+  "checkpointId": "checkpoint-testing-pyramid"
+}

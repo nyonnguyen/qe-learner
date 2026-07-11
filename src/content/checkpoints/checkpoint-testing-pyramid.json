@@ -1,0 +1,37 @@
+{
+  "id": "checkpoint-testing-pyramid",
+  "title": "Checkpoint: Testing Pyramid — phân bổ test hợp lý",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Theo Testing Pyramid, tầng nào nên chiếm SỐ LƯỢNG NHIỀU NHẤT trong bộ test của một dự án, và vì sao?",
+      "options": [
+        { "id": "opt-1", "text": "Tầng E2E/UI, vì nó kiểm thử toàn bộ luồng nghiệp vụ nên đương nhiên bao phủ được nhiều nhất.", "correct": false },
+        { "id": "opt-2", "text": "Tầng Unit test, vì chạy cực nhanh (mili-giây) và chi phí viết/bảo trì thấp, nên có thể viết với số lượng lớn.", "correct": true },
+        { "id": "opt-3", "text": "Tầng Integration test, vì đây là tầng cân bằng nhất giữa tốc độ và độ phủ nên luôn nên chiếm đa số.", "correct": false },
+        { "id": "opt-4", "text": "Không tầng nào nên chiếm đa số — cả 3 tầng luôn nên có số lượng bằng nhau tuyệt đối.", "correct": false }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Điều gì xảy ra nếu một đội chỉ dựa chủ yếu vào test E2E (mô hình 'ice-cream cone' — đáy rộng ở trên, đỉnh nhọn ở dưới, ngược với kim tự tháp chuẩn)?",
+      "options": [
+        { "id": "opt-1", "text": "Bộ test sẽ chạy nhanh hơn và ổn định hơn, vì E2E kiểm tra toàn bộ hệ thống trong một lần chạy duy nhất.", "correct": false },
+        { "id": "opt-2", "text": "Bộ test sẽ chạy rất chậm, dễ 'flaky' (không ổn định), và khi fail rất khó xác định chính xác lỗi nằm ở đâu vì phạm vi kiểm thử quá rộng.", "correct": true },
+        { "id": "opt-3", "text": "Không có vấn đề gì đáng kể, vì test E2E luôn đáng tin cậy hơn unit test về bản chất.", "correct": false },
+        { "id": "opt-4", "text": "Chi phí bảo trì sẽ giảm xuống, vì đội chỉ cần quản lý một loại test duy nhất.", "correct": false }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Một QE cần viết test cho hàm tính tổng giỏ hàng (cộng giá × số lượng từng sản phẩm), chạy hoàn toàn độc lập, không phụ thuộc database hay service khác. Test này nên thuộc tầng nào của Testing Pyramid?",
+      "options": [
+        { "id": "opt-1", "text": "Unit test — vì đây là kiểm thử một đơn vị code nhỏ nhất (1 hàm), chạy cô lập, không phụ thuộc thành phần khác.", "correct": true },
+        { "id": "opt-2", "text": "Integration test — vì có liên quan tới tính toán tiền bạc nên cần độ tin cậy cao hơn mức unit test có thể mang lại.", "correct": false },
+        { "id": "opt-3", "text": "E2E/UI test — vì phải kiểm tra qua giao diện thật mà khách hàng nhìn thấy thì kết quả mới đáng tin cậy.", "correct": false },
+        { "id": "opt-4", "text": "Không thuộc tầng nào trong Testing Pyramid, vì đây là logic nghiệp vụ thuần tuý chứ không phải một hoạt động kiểm thử kỹ thuật.", "correct": false }
+      ]
+    }
+  ]
+}
