@@ -781,3 +781,19 @@ Thêm 2 entry vào `src/content/badges.json` (`prompt-master` 🤖, `ai-orchestr
 Verify thật qua server standalone + Postgres thật + Claude thật: 1 user chơi hết Level 2.1 → nhận đúng badge `prompt-master` ngay khi `2.1.4` COMPLETED (chưa có `ai-orchestrator`) → chơi hết Level 2.2 → vẫn chỉ có `prompt-master` (đúng — không có huy hiệu Level 2.2) → chơi hết Level 2.3 → nhận thêm đúng `ai-orchestrator`, badges cuối cùng = `["prompt-master", "ai-orchestrator"]`, `xp:5500` (không đổi so với §28.2 — badge không cộng thêm XP riêng, đúng cơ chế badge hiện có). Dọn user test sau khi verify.
 
 **Hành Tinh 2 coi như hoàn tất 100% (nội dung + huy hiệu).**
+
+## 30. Hành Tinh 3 "Chuyên Sâu & Dự Án" — Level 3.1 kickoff (thiết kế, 2026-07-11)
+
+### 30.1 Khác biệt nguồn nội dung so với Hành Tinh 1/2
+`docs/reference-analysis/QE-AI-analysis.md` (§7 Gaps, dòng ~273/318) tự ghi rõ: non-functional testing (performance/security/accessibility/compatibility) chỉ được NHẮC TÊN trong repo tham khảo, KHÔNG hề dạy sâu kỹ thuật/công cụ. Khác Hành Tinh 2 (map 1:1 vào skill đã phân tích sẵn), Level 3.1 phải soạn **100% nội dung mới** dựa trên kiến thức ISTQB/ngành phổ quát — giống cách Hành Tinh 1 được soạn, không phải "thích nghi" nguồn có sẵn.
+
+### 30.2 4 module Level 3.1 — activity type dùng lại, không cần hạ tầng mới
+- `3.1.1` Performance Testing: đào sâu đúng phần đã "gieo hạt" ở Hành Tinh 2 module `2.2.3` (chính module đó tự ghi "độ sâu đầy đủ sẽ học ở 1 hành tinh chuyên về sau" — đây chính là hành tinh đó). Dạy phân biệt Load/Stress/Spike/Soak testing, cấu trúc JMeter cơ bản (Thread Group/Sampler/Listener), 3 chỉ số cốt lõi đã học sơ ở 2.2.3 (response time/throughput/concurrent users) nay áp dụng cụ thể vào kịch bản JMeter thật. Activity: `reading` + `prompt-writer` (rubric-ai — dùng AI hỗ trợ soạn kịch bản JMeter cho tình huống Black Friday sale, tái dùng đúng kỹ năng 5-phần prompt đã học ở 2.1.1).
+- `3.1.2` Security Testing: OWASP Top 10 (giới thiệu danh mục, đào sâu SQL Injection + XSS làm 2 ví dụ cụ thể vì đây là 2 loại phổ biến/dễ minh hoạ nhất bằng case study). Activity: `reading` + `case-study` (đúng gợi ý "Case study" trong bảng gốc — mirror mechanic đã dùng ở 1.1.5/2.2.2: cho 1 đoạn code/mô tả input xử lý, đánh dấu input nào là SQLi/XSS THẬT SỰ khai thác được vs input chỉ trông đáng ngờ nhưng vô hại).
+- `3.1.3` Accessibility Testing: khái niệm WCAG cơ bản, kiểm thử cho người khiếm thị (screen reader, alt text, keyboard-only navigation, contrast ratio). Activity: `reading` + `quiz-mcq` (nhận diện vi phạm accessibility phổ biến).
+- `3.1.4` Compatibility Testing: ma trận trình duyệt/thiết bị cần test dựa trên rủi ro (tái dùng tư duy risk-based đã học ở Level 2.2, áp dụng cho việc CHỌN trình duyệt/thiết bị thay vì chọn tính năng cần test). Activity: `reading` + `order-dnd` hoặc `quiz-mcq` (xếp hạng/chọn đúng tổ hợp trình duyệt-thiết bị ưu tiên test trước dựa trên % người dùng thật).
+
+Không module nào trong Level 3.1 cần hạ tầng mới (không sandbox, không tool mới) — toàn bộ dùng lại 16 activity type đã có.
+
+### 30.3 Checkpoint
+Level 3.1 là Level ĐẦU của Hành Tinh 3 — áp dụng đúng logic đã xác nhận nhiều lần (§24.5/§25.5): không cần hoàn thành Hành Tinh 1/2 trước, module đầu (`3.1.1`) mặc định AVAILABLE trừ khi có `checkpointId` riêng. `initial-document.md` không liệt kê checkpoint cụ thể cho Level 3.1 (khác Hành Tinh 2 — bảng Level 3.1 chỉ có cột "Nội dung"/"Hình thức trong game", không có cột "Checkpoint" như Level 2.x) — quyết định: KHÔNG gắn `checkpointId` cho bất kỳ module nào trong Level 3.1, đúng theo cấu trúc bảng gốc (không bịa checkpoint khi tài liệu không yêu cầu).
