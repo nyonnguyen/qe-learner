@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import { findModuleById, getContentGraph } from "@/lib/content";
-import { getAiProvider } from "@/lib/ai";
+import { AiQuotaExceededError, incrementAiUsage, resolveAiProviderForUser } from "@/lib/ai/user-provider";
 
 // POST /api/roleplay/chat — one turn of a `roleplay-ai` conversation
 // (docs/DESIGN.md §22.2). SERVER-ONLY: needs a real AI provider call, same
@@ -12,6 +12,12 @@ import { getAiProvider } from "@/lib/ai";
 // graph by (moduleId, activityId) rather than trusted from the client body —
 // otherwise a user could POST an arbitrary "system prompt" and hijack the
 // persona (prompt injection via the request itself, not just via chat text).
+//
+// AI Key & Quota Management (docs/DESIGN.md §26.6): provider resolved
+// per-user via `resolveAiProviderForUser()` — BYOK bypasses quota, shared-key
+// calls 403 once quota is exhausted (before calling the AI). `usedCount` is
+// only incremented after `completeText` actually resolves (and never for
+// `NullProvider`, which is free/offline and shouldn't count).
 const ChatRequestSchema = z.object({
   moduleId: z.string(),
   activityId: z.string(),
@@ -48,11 +54,30 @@ export async function POST(request: Request) {
     "Nhập vai đúng persona được mô tả (giữ nhất quán thái độ/tính cách), phản hồi ngắn gọn tự nhiên như 1 cuộc hội thoại thật bằng tiếng Việt — không phá vỡ vai diễn, không tự nhận mình là AI.",
   ].join("\n");
 
-  const provider = getAiProvider();
-  const reply = await provider.completeText({
+  let resolved;
+  try {
+    resolved = await resolveAiProviderForUser(session.user.id);
+  } catch (err) {
+    if (err instanceof AiQuotaExceededError) {
+      return NextResponse.json(
+        {
+          error: "AI_QUOTA_EXCEEDED",
+          message: "Đã hết lượt dùng AI chung. Nhập API key riêng ở Cài đặt hoặc dùng mã gia hạn để tiếp tục.",
+        },
+        { status: 403 }
+      );
+    }
+    throw err;
+  }
+
+  const reply = await resolved.provider.completeText({
     system,
     messages: [...history, { role: "user", content: message }],
   });
+
+  if (resolved.usedSharedKey && resolved.provider.id !== "null") {
+    await incrementAiUsage(session.user.id);
+  }
 
   return NextResponse.json({ reply });
 }

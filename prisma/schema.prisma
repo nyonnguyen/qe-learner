@@ -33,12 +33,19 @@ model User {
   xp            Int       @default(0)
   createdAt     DateTime  @default(now())
 
+  // BYOK AI key (docs/DESIGN.md §26.3/§26.4) — ciphertext only, never the
+  // shared admin key. `aiKeyProvider` says which provider class to build with
+  // it ("claude"|"gemini"|"openai"). NULL/NULL together = "use shared key".
+  aiKeyEncrypted String? @db.Text
+  aiKeyProvider  String?
+
   accounts     Account[]
   sessions     Session[]
   progress     ModuleProgress[]
   activityRuns ActivityRun[]
   badges       UserBadge[]
   checkpoints  CheckpointResult[]
+  aiUsage      AiUsage?
 }
 
 enum Track {
@@ -161,4 +168,35 @@ model CheckpointResult {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, checkpointId])
+}
+
+// ---------------------------------------------------------------------------
+// AI Key & Quota Management (docs/DESIGN.md §26) — shared admin key (env,
+// unchanged) is rate-limited per user via this table; BYOK (User.aiKeyEncrypted
+// above) bypasses it entirely. 1 row/user, lazy-created on first shared-key AI
+// call (see src/lib/ai/user-provider.ts).
+// ---------------------------------------------------------------------------
+
+model AiUsage {
+  userId    String   @id
+  usedCount Int      @default(0)
+  quota     Int
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Mã gia hạn lượt AI chung (docs/DESIGN.md §26.5) — admin-tạo, dùng 1 lần.
+// `createdByUserId`/`redeemedByUserId` are plain ids (not FK relations) —
+// this table is a small admin tool, not part of the User aggregate.
+// ---------------------------------------------------------------------------
+
+model AiExtensionCode {
+  code             String    @id
+  grantsCalls      Int
+  createdByUserId  String
+  createdAt        DateTime  @default(now())
+  expiresAt        DateTime
+  redeemedByUserId String?
+  redeemedAt       DateTime?
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { completeJson, getAiProvider } from "@/lib/ai";
+import { completeJson } from "@/lib/ai";
+import type { AiProvider } from "@/lib/ai";
 import type { GradeResult } from "./types";
 
 const RubricAiResponseSchema = z.object({
@@ -22,18 +23,25 @@ export interface RubricAiInput {
 }
 
 /**
- * Real rubric-AI grader (docs/DESIGN.md §21) for `testcase-writer`/
- * `bug-report` — SERVER-ONLY (imports `@/lib/ai`, which reads provider API
- * keys from env; must never be bundled client-side). Falls back to
- * `structuralFallback()` in two cases: (1) `getAiProvider()` returns
- * `NullProvider` (no API key configured — app must still work for free),
+ * Real rubric-AI grader (docs/DESIGN.md §21, wiring updated §26.6) for
+ * `testcase-writer`/`bug-report`/`prompt-writer` — SERVER-ONLY. Takes an
+ * already-resolved `AiProvider` instead of calling `getAiProvider()` itself,
+ * so the caller (`POST /api/grade/rubric-ai`) can inject the per-user
+ * provider from `resolveAiProviderForUser()` (BYOK or shared-key-under-quota)
+ * — this function has no idea which key/quota story produced `provider`.
+ * Falls back to `structuralFallback()` in two cases: (1) `provider.id ===
+ * "null"` (no API key configured at all — app must still work for free),
  * (2) the AI call/JSON-parse fails even after `completeJson`'s one retry —
  * a flaky AI call must never block a learner from completing a module, but
  * the fallback IS visibly noted in `feedback.gradingNote` rather than
- * silently pretending it was a real AI grade.
+ * silently pretending it was a real AI grade (the caller uses this note to
+ * decide whether a shared-key call actually "counted" against quota).
  */
-export async function gradeWithRubricAi(input: RubricAiInput, structuralFallback: () => GradeResult): Promise<GradeResult> {
-  const provider = getAiProvider();
+export async function gradeWithRubricAi(
+  input: RubricAiInput,
+  provider: AiProvider,
+  structuralFallback: () => GradeResult
+): Promise<GradeResult> {
   if (provider.id === "null") {
     const fallback = structuralFallback();
     return { ...fallback, feedback: mergeFeedback(fallback.feedback, { gradingNote: "no-ai-provider-configured" }) };

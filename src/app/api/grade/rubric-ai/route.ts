@@ -7,6 +7,7 @@ import { gradeWithRubricAi } from "@/lib/grading/rubric-ai";
 import { gradeTestcaseWriter } from "@/lib/grading/testcase-writer";
 import { gradeBugReport } from "@/lib/grading/bug-report";
 import { gradePromptWriter } from "@/lib/grading/prompt-writer";
+import { AiQuotaExceededError, incrementAiUsage, resolveAiProviderForUser } from "@/lib/ai/user-provider";
 
 // POST /api/grade/rubric-ai — grades a `testcase-writer`/`bug-report`/
 // `prompt-writer` activity authored with `grading.mode: "rubric-ai"`
@@ -17,6 +18,14 @@ import { gradePromptWriter } from "@/lib/grading/prompt-writer";
 // `gradeActivity()` for rubric-ai activities, then proceeds with
 // `POST /api/progress/activity-run` exactly as before using the score this
 // endpoint returns — the activity-run contract itself is unchanged.
+//
+// AI Key & Quota Management (docs/DESIGN.md §26.6): the provider is resolved
+// per-user via `resolveAiProviderForUser()` instead of calling
+// `getAiProvider()` directly — BYOK bypasses quota entirely, shared-key calls
+// are rejected with 403 once the user's quota is exhausted (before ever
+// calling the AI), and `AiUsage.usedCount` is only incremented AFTER a real
+// successful AI grade (not on the NullProvider/error-fallback path — see
+// `isRealAiSuccess` below).
 const RubricAiGradeRequestSchema = z.object({
   moduleId: z.string(),
   activityId: z.string(),
@@ -61,8 +70,25 @@ export async function POST(request: Request) {
 
   const fields = activity.type === "bug-report" ? activity.requiredFields : activity.template;
 
+  let resolved;
+  try {
+    resolved = await resolveAiProviderForUser(session.user.id);
+  } catch (err) {
+    if (err instanceof AiQuotaExceededError) {
+      return NextResponse.json(
+        {
+          error: "AI_QUOTA_EXCEEDED",
+          message: "Đã hết lượt dùng AI chung. Nhập API key riêng ở Cài đặt hoặc dùng mã gia hạn để tiếp tục.",
+        },
+        { status: 403 }
+      );
+    }
+    throw err;
+  }
+
   const result = await gradeWithRubricAi(
     { prompt: activity.prompt, fields, values, rubric: activity.grading.rubric, passingScore: activity.grading.passingScore },
+    resolved.provider,
     () => {
       if (activity.type === "testcase-writer") return gradeTestcaseWriter(activity, { values });
       if (activity.type === "bug-report") return gradeBugReport(activity, { values });
@@ -70,5 +96,18 @@ export async function POST(request: Request) {
     }
   );
 
+  // Only count against the shared-key quota when the AI call actually
+  // produced a real grade (gradingNote "rubric-ai") — NullProvider and the
+  // error-fallback path both fall through to a free structural grade and
+  // must not consume quota (docs/DESIGN.md §26.6).
+  if (resolved.usedSharedKey && isRealAiSuccess(result)) {
+    await incrementAiUsage(session.user.id);
+  }
+
   return NextResponse.json(result);
+}
+
+function isRealAiSuccess(result: { feedback?: unknown }): boolean {
+  const feedback = result.feedback;
+  return typeof feedback === "object" && feedback !== null && (feedback as Record<string, unknown>).gradingNote === "rubric-ai";
 }

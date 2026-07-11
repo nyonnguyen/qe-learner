@@ -3,14 +3,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const auth = vi.fn();
 const getContentGraph = vi.fn();
 const findModuleById = vi.fn();
-const getAiProvider = vi.fn();
+const resolveAiProviderForUser = vi.fn();
+const incrementAiUsage = vi.fn();
+
+class MockAiQuotaExceededError extends Error {}
 
 vi.mock("@/lib/auth", () => ({ auth: (...args: unknown[]) => auth(...args) }));
 vi.mock("@/lib/content", () => ({
   getContentGraph: (...args: unknown[]) => getContentGraph(...args),
   findModuleById: (...args: unknown[]) => findModuleById(...args),
 }));
-vi.mock("@/lib/ai", () => ({ getAiProvider: (...args: unknown[]) => getAiProvider(...args) }));
+vi.mock("@/lib/ai/user-provider", () => ({
+  resolveAiProviderForUser: (...args: unknown[]) => resolveAiProviderForUser(...args),
+  incrementAiUsage: (...args: unknown[]) => incrementAiUsage(...args),
+  AiQuotaExceededError: MockAiQuotaExceededError,
+}));
 
 const roleplayActivity = {
   id: "a1",
@@ -33,7 +40,8 @@ describe("POST /api/roleplay/chat", () => {
     auth.mockReset();
     getContentGraph.mockReset();
     findModuleById.mockReset();
-    getAiProvider.mockReset();
+    resolveAiProviderForUser.mockReset();
+    incrementAiUsage.mockReset();
   });
 
   it("rejects unauthenticated requests with 401", async () => {
@@ -63,7 +71,7 @@ describe("POST /api/roleplay/chat", () => {
     auth.mockResolvedValueOnce({ user: { id: "u1" } });
     findModuleById.mockReturnValueOnce({ module: { activities: [roleplayActivity] } });
     const completeText = vi.fn().mockResolvedValueOnce("Ừ nói nhanh đi, tôi đang bận.");
-    getAiProvider.mockReturnValueOnce({ id: "claude", completeText });
+    resolveAiProviderForUser.mockResolvedValueOnce({ provider: { id: "claude", completeText }, usedSharedKey: false });
 
     const { POST } = await import("../route");
     const response = await POST(
@@ -86,7 +94,10 @@ describe("POST /api/roleplay/chat", () => {
   it("still returns 200 with the NullProvider's offline marker when no AI provider is configured (app must keep working)", async () => {
     auth.mockResolvedValueOnce({ user: { id: "u1" } });
     findModuleById.mockReturnValueOnce({ module: { activities: [roleplayActivity] } });
-    getAiProvider.mockReturnValueOnce({ id: "null", completeText: vi.fn().mockResolvedValueOnce("[AI mentor offline...]") });
+    resolveAiProviderForUser.mockResolvedValueOnce({
+      provider: { id: "null", completeText: vi.fn().mockResolvedValueOnce("[AI mentor offline...]") },
+      usedSharedKey: true,
+    });
 
     const { POST } = await import("../route");
     const response = await POST(makeRequest({ moduleId: "m1", activityId: "a1", history: [], message: "Chào anh" }));
@@ -94,5 +105,44 @@ describe("POST /api/roleplay/chat", () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.reply).toContain("offline");
+    expect(incrementAiUsage).not.toHaveBeenCalled();
+  });
+
+  it("returns 403 with AI_QUOTA_EXCEEDED and never calls the AI when the shared-key quota is exhausted", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [roleplayActivity] } });
+    resolveAiProviderForUser.mockRejectedValueOnce(new MockAiQuotaExceededError());
+
+    const { POST } = await import("../route");
+    const response = await POST(makeRequest({ moduleId: "m1", activityId: "a1", history: [], message: "Chào anh" }));
+
+    expect(response.status).toBe(403);
+    const body = await response.json();
+    expect(body.error).toBe("AI_QUOTA_EXCEEDED");
+    expect(incrementAiUsage).not.toHaveBeenCalled();
+  });
+
+  it("increments AiUsage after a successful shared-key AI reply", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [roleplayActivity] } });
+    const completeText = vi.fn().mockResolvedValueOnce("Ừ nói tiếp đi.");
+    resolveAiProviderForUser.mockResolvedValueOnce({ provider: { id: "claude", completeText }, usedSharedKey: true });
+
+    const { POST } = await import("../route");
+    await POST(makeRequest({ moduleId: "m1", activityId: "a1", history: [], message: "Chào anh" }));
+
+    expect(incrementAiUsage).toHaveBeenCalledWith("u1");
+  });
+
+  it("does NOT increment AiUsage on a BYOK reply (usedSharedKey=false)", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [roleplayActivity] } });
+    const completeText = vi.fn().mockResolvedValueOnce("Ừ nói tiếp đi.");
+    resolveAiProviderForUser.mockResolvedValueOnce({ provider: { id: "claude", completeText }, usedSharedKey: false });
+
+    const { POST } = await import("../route");
+    await POST(makeRequest({ moduleId: "m1", activityId: "a1", history: [], message: "Chào anh" }));
+
+    expect(incrementAiUsage).not.toHaveBeenCalled();
   });
 });

@@ -4,6 +4,10 @@ const auth = vi.fn();
 const getContentGraph = vi.fn();
 const findModuleById = vi.fn();
 const gradeWithRubricAi = vi.fn();
+const resolveAiProviderForUser = vi.fn();
+const incrementAiUsage = vi.fn();
+
+class MockAiQuotaExceededError extends Error {}
 
 vi.mock("@/lib/auth", () => ({ auth: (...args: unknown[]) => auth(...args) }));
 vi.mock("@/lib/content", () => ({
@@ -14,6 +18,11 @@ vi.mock("@/lib/grading/rubric-ai", () => ({ gradeWithRubricAi: (...args: unknown
 vi.mock("@/lib/grading/testcase-writer", () => ({ gradeTestcaseWriter: vi.fn() }));
 vi.mock("@/lib/grading/bug-report", () => ({ gradeBugReport: vi.fn() }));
 vi.mock("@/lib/grading/prompt-writer", () => ({ gradePromptWriter: vi.fn() }));
+vi.mock("@/lib/ai/user-provider", () => ({
+  resolveAiProviderForUser: (...args: unknown[]) => resolveAiProviderForUser(...args),
+  incrementAiUsage: (...args: unknown[]) => incrementAiUsage(...args),
+  AiQuotaExceededError: MockAiQuotaExceededError,
+}));
 
 const rubricAiActivity = {
   id: "a1",
@@ -41,6 +50,11 @@ describe("POST /api/grade/rubric-ai", () => {
     getContentGraph.mockReset();
     findModuleById.mockReset();
     gradeWithRubricAi.mockReset();
+    resolveAiProviderForUser.mockReset();
+    incrementAiUsage.mockReset();
+    // Default: BYOK-shaped resolution (usedSharedKey: false) so most tests
+    // (not specifically about quota) don't need to think about it.
+    resolveAiProviderForUser.mockResolvedValue({ provider: { id: "claude" }, usedSharedKey: false });
   });
 
   it("rejects unauthenticated requests with 401", async () => {
@@ -96,6 +110,7 @@ describe("POST /api/grade/rubric-ai", () => {
     expect(body).toEqual({ score: 85, passed: true, feedback: { aiFeedback: "Tốt", gradingNote: "rubric-ai" } });
     expect(gradeWithRubricAi).toHaveBeenCalledWith(
       expect.objectContaining({ fields: ["ID", "Tiêu đề"], values: ["TC-01", "Đăng nhập"] }),
+      { id: "claude" },
       expect.any(Function)
     );
   });
@@ -122,7 +137,79 @@ describe("POST /api/grade/rubric-ai", () => {
     expect(response.status).toBe(200);
     expect(gradeWithRubricAi).toHaveBeenCalledWith(
       expect.objectContaining({ fields: ["Role", "Context", "Task", "Format", "Constraints"] }),
+      { id: "claude" },
       expect.any(Function)
     );
+  });
+
+  it("returns 403 with AI_QUOTA_EXCEEDED and never calls gradeWithRubricAi when the shared-key quota is exhausted", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [rubricAiActivity] } });
+    resolveAiProviderForUser.mockReset();
+    resolveAiProviderForUser.mockRejectedValueOnce(new MockAiQuotaExceededError());
+
+    const { POST } = await import("../route");
+    const response = await POST(makeRequest({ moduleId: "m1", activityId: "a1", values: ["TC-01", "Đăng nhập"] }));
+
+    expect(response.status).toBe(403);
+    const body = await response.json();
+    expect(body.error).toBe("AI_QUOTA_EXCEEDED");
+    expect(gradeWithRubricAi).not.toHaveBeenCalled();
+  });
+
+  it("increments AiUsage when the shared key was used and the AI call actually succeeded (gradingNote 'rubric-ai')", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [rubricAiActivity] } });
+    resolveAiProviderForUser.mockReset();
+    resolveAiProviderForUser.mockResolvedValueOnce({ provider: { id: "claude" }, usedSharedKey: true });
+    gradeWithRubricAi.mockResolvedValueOnce({ score: 85, passed: true, feedback: { aiFeedback: "Tốt", gradingNote: "rubric-ai" } });
+
+    const { POST } = await import("../route");
+    await POST(makeRequest({ moduleId: "m1", activityId: "a1", values: ["TC-01", "Đăng nhập"] }));
+
+    expect(incrementAiUsage).toHaveBeenCalledWith("u1");
+  });
+
+  it("does NOT increment AiUsage when BYOK was used (usedSharedKey=false), even on a real AI success", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [rubricAiActivity] } });
+    resolveAiProviderForUser.mockReset();
+    resolveAiProviderForUser.mockResolvedValueOnce({ provider: { id: "claude" }, usedSharedKey: false });
+    gradeWithRubricAi.mockResolvedValueOnce({ score: 85, passed: true, feedback: { aiFeedback: "Tốt", gradingNote: "rubric-ai" } });
+
+    const { POST } = await import("../route");
+    await POST(makeRequest({ moduleId: "m1", activityId: "a1", values: ["TC-01", "Đăng nhập"] }));
+
+    expect(incrementAiUsage).not.toHaveBeenCalled();
+  });
+
+  it("does NOT increment AiUsage when the AI call fell back to structural grading (error path), even with shared key", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [rubricAiActivity] } });
+    resolveAiProviderForUser.mockReset();
+    resolveAiProviderForUser.mockResolvedValueOnce({ provider: { id: "claude" }, usedSharedKey: true });
+    gradeWithRubricAi.mockResolvedValueOnce({
+      score: 50,
+      passed: false,
+      feedback: { gradingNote: "rubric-ai-call-failed-fell-back-to-structural" },
+    });
+
+    const { POST } = await import("../route");
+    await POST(makeRequest({ moduleId: "m1", activityId: "a1", values: ["TC-01", "Đăng nhập"] }));
+
+    expect(incrementAiUsage).not.toHaveBeenCalled();
+  });
+
+  it("does NOT increment AiUsage when no shared key is configured at all (NullProvider), even flagged usedSharedKey=true", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [rubricAiActivity] } });
+    resolveAiProviderForUser.mockReset();
+    resolveAiProviderForUser.mockResolvedValueOnce({ provider: { id: "null" }, usedSharedKey: true });
+    gradeWithRubricAi.mockResolvedValueOnce({ score: 60, passed: false, feedback: { gradingNote: "no-ai-provider-configured" } });
+
+    const { POST } = await import("../route");
+    await POST(makeRequest({ moduleId: "m1", activityId: "a1", values: ["TC-01", "Đăng nhập"] }));
+
+    expect(incrementAiUsage).not.toHaveBeenCalled();
   });
 });

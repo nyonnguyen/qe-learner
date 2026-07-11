@@ -1,6 +1,8 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { getAiUsageStateForUser } from "@/lib/ai/usage-state";
 import { TrackPicker } from "@/components/game/track-picker";
+import { AiSettingsForm, type AiKeyProviderChoice } from "@/components/game/ai-settings-form";
 
 // Cài đặt — điểm chạm tối thiểu để đổi Track A/B bất kỳ lúc nào (docs/DESIGN.md
 // §6.2, xác nhận 2026-07-04: track KHÔNG khoá nội dung, đổi tự do). Đây là
@@ -20,10 +22,13 @@ export default async function SettingsPage() {
     );
   }
 
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: { track: true, name: true, email: true },
-  });
+  const [user, aiUsage] = await Promise.all([
+    prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { track: true, name: true, email: true, aiKeyEncrypted: true, aiKeyProvider: true },
+    }),
+    getAiUsageStateForUser(userId),
+  ]);
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
@@ -41,6 +46,12 @@ export default async function SettingsPage() {
         </div>
         <TrackPicker mode="settings" initialTrack={user.track} />
       </section>
+
+      <AiSettingsForm
+        initialConfigured={Boolean(user.aiKeyEncrypted)}
+        initialProvider={(user.aiKeyProvider as AiKeyProviderChoice | null) ?? null}
+        initialUsage={aiUsage}
+      />
     </div>
   );
 }

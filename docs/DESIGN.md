@@ -660,3 +660,18 @@ Thêm `resolveAiProviderForUser(userId): Promise<{provider: AiProvider, usedShar
 4. Quota chặn đúng khi vượt giới hạn thật (gọi tới khi hết quota bằng key chung, xác nhận request thứ N+1 bị 403 KHÔNG gọi AI thật — tránh tính phí oan).
 5. BYOK bypass đúng: user có key riêng thật không bao giờ bị chặn bởi quota dù đã vượt quota key chung.
 6. Redeem code dùng 2 lần bị từ chối lần thứ 2 (race an toàn — dùng transaction/unique constraint, không chỉ check-then-write).
+
+### 26.9 Implement + verify thật đã chạy (2026-07-11)
+Giao `qe-dev` implement đúng theo §26.1-§26.7 (Prisma schema/migration thật chạy trên Postgres local, `secret-box.ts`, `resolveAiProviderForUser`, 5 endpoint mới, UI `/settings` + `/admin/ai-codes`). `npm run check`: **660/660 PASS** (từ 588, +72 test mới). `npm run build` PASS — đủ route mới trong output (`/admin/ai-codes`, `/api/admin/ai-codes`, `/api/ai-usage/state`, `/api/ai-usage/redeem`, `/api/settings/ai-key`).
+
+**Tự verify thật cả 6 mục rủi ro ở §26.8** (server standalone thật, Postgres thật, Claude thật, `AI_SHARED_QUOTA_DEFAULT=3` để dễ ép hết quota, `ADMIN_EMAILS` set 1 email test) — viết 1 script Node dùng `fetch`, 2 user thật + 1 admin thật:
+1. Non-admin gọi thẳng `GET`/`POST /api/admin/ai-codes` → cả 2 đều 403 đúng.
+2. Admin tạo mã gia hạn thật → 200 + code trả về, list lại thấy đúng mã.
+3. Gọi `rubric-ai` thật 3 lần (đúng quota=3) → cả 3 đều 200 với `gradingNote:"rubric-ai"` (AI thật chấm, điểm thấp 28-38 vì cố tình nộp bài sơ sài — đúng hành vi rubric-AI thật, không phải giả lập). Lần thứ 4 → **403 `AI_QUOTA_EXCEEDED` đúng, KHÔNG gọi AI** (xác nhận qua response không có `aiFeedback` thật, tránh tính phí oan).
+4. `GET /api/ai-usage/state` phản ánh đúng `usedCount:3, quota:3`.
+5. Redeem mã gia hạn thật (`grantsCalls:2`) → quota tăng đúng lên 5; redeem LẦN 2 cùng mã → 400 `CODE_ALREADY_REDEEMED` đúng; gọi AI tiếp sau redeem → 200 thành công (xác nhận quota mới thật sự cho phép gọi tiếp).
+6. **Race thật**: bắn đồng thời 2 request redeem cùng 1 mã mới từ 2 user khác nhau (`Promise.all`) → đúng 1×200 + 1×409, không có trường hợp cả 2 cùng thắng (transaction+conditional `updateMany` hoạt động đúng dưới tải thật, không chỉ lý thuyết).
+7. BYOK: `PUT /api/settings/ai-key` với 1 key giả (không phải key Anthropic thật) → `GET` xác nhận **không bao giờ lộ giá trị key** (kiểm tra cả response string không chứa substring của key). Gọi `rubric-ai` sau khi cấu hình BYOK → route THẬT SỰ dùng key riêng (nhận lỗi `401 invalid x-api-key` THẬT từ Anthropic — bằng chứng route có gọi đúng key của user, không phải âm thầm dùng lại key chung), fallback đúng về chấm cấu trúc, và quan trọng nhất: **KHÔNG trả về `AI_QUOTA_EXCEEDED`** dù quota chia sẻ đã gần hết — xác nhận BYOK bypass quota đúng như thiết kế. Kiểm tra `usedCount` không đổi sau cuộc gọi BYOK (xác nhận không bị tính vào quota chung).
+8. `DELETE /api/settings/ai-key` xoá đúng, quay lại trạng thái `configured:false`.
+
+Dọn 3 user test khỏi Postgres thật sau khi verify. Không phát hiện bug thật nào trong lần verify này — implementation của `qe-dev` đúng theo thiết kế ngay từ lần đầu.
