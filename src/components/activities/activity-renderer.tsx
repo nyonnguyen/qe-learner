@@ -15,6 +15,7 @@ import { StateDiagramActivity } from "./state-diagram";
 import { TestcaseWriterActivity } from "./testcase-writer";
 import { BugReportActivity } from "./bug-report";
 import { RoleplayAiActivity } from "./roleplay-ai";
+import { PromptWriterActivity } from "./prompt-writer";
 
 export interface ActivityRendererProps {
   activity: Activity;
@@ -60,6 +61,8 @@ export function ActivityRenderer({ activity, moduleId, onSubmit }: ActivityRende
       return <BugReportActivity activity={activity} onSubmit={onSubmit} />;
     case "roleplay-ai":
       return <RoleplayAiActivity activity={activity} moduleId={moduleId} onSubmit={onSubmit} />;
+    case "prompt-writer":
+      return <PromptWriterActivity activity={activity} onSubmit={onSubmit} />;
     default: {
       // Every real activity type is handled above — this only renders for a
       // type outside the known union (malformed/future content), instead of

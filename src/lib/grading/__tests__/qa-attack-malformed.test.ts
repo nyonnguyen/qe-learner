@@ -19,6 +19,7 @@ const activities: Activity[] = [
   { id: "tw1", type: "testcase-writer", title: "tw", ...base, template: ["Title", "Steps"] },
   { id: "br1", type: "bug-report", title: "br", ...base, requiredFields: ["Title", "Steps"] },
   { id: "rp1", type: "roleplay-ai", title: "rp", ...base, persona: "P", scenario: "S", goals: ["G"] },
+  { id: "pw1", type: "prompt-writer", title: "pw", ...base, template: ["Role", "Task"] },
 ];
 
 const evilPayloads: unknown[] = [

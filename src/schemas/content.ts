@@ -220,6 +220,17 @@ export const RoleplayAiActivitySchema = ActivityBaseSchema.extend({
   goals: z.array(z.string().min(1)).min(1),
 });
 
+/** `prompt-writer` — Soạn 1 prompt AI theo template (vd 5-part anatomy:
+ * Role/Context/Task/Format/Constraints) → chấm rubric (rubric-AI). Cùng shape
+ * với `testcase-writer` (Hành Tinh 1) nhưng khác NGỮ NGHĨA — đây là bài tập
+ * "viết prompt", không phải "viết test case"; tách type riêng để nội dung
+ * content JSON tự mô tả đúng, không mượn nhầm ý nghĩa của loại khác (§24
+ * DESIGN.md, Hành Tinh 2). */
+export const PromptWriterActivitySchema = ActivityBaseSchema.extend({
+  type: z.literal("prompt-writer"),
+  template: z.array(z.string().min(1)).min(1),
+});
+
 // ---------------------------------------------------------------------------
 // Activity — discriminated union theo `type` (§5.3)
 // Thêm loại mới = thêm 1 entry union + 1 component (`src/components/activities`)
@@ -241,6 +252,7 @@ export const ActivitySchema = z.discriminatedUnion("type", [
   TestcaseWriterActivitySchema,
   BugReportActivitySchema,
   RoleplayAiActivitySchema,
+  PromptWriterActivitySchema,
 ]);
 export type Activity = z.infer<typeof ActivitySchema>;
 export type ActivityType = Activity["type"];

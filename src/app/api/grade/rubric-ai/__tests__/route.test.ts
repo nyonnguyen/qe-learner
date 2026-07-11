@@ -13,6 +13,7 @@ vi.mock("@/lib/content", () => ({
 vi.mock("@/lib/grading/rubric-ai", () => ({ gradeWithRubricAi: (...args: unknown[]) => gradeWithRubricAi(...args) }));
 vi.mock("@/lib/grading/testcase-writer", () => ({ gradeTestcaseWriter: vi.fn() }));
 vi.mock("@/lib/grading/bug-report", () => ({ gradeBugReport: vi.fn() }));
+vi.mock("@/lib/grading/prompt-writer", () => ({ gradePromptWriter: vi.fn() }));
 
 const rubricAiActivity = {
   id: "a1",
@@ -95,6 +96,32 @@ describe("POST /api/grade/rubric-ai", () => {
     expect(body).toEqual({ score: 85, passed: true, feedback: { aiFeedback: "Tốt", gradingNote: "rubric-ai" } });
     expect(gradeWithRubricAi).toHaveBeenCalledWith(
       expect.objectContaining({ fields: ["ID", "Tiêu đề"], values: ["TC-01", "Đăng nhập"] }),
+      expect.any(Function)
+    );
+  });
+
+  it("grades a valid rubric-ai prompt-writer activity too", async () => {
+    const promptWriterActivity = {
+      id: "a2",
+      type: "prompt-writer",
+      title: "Write a prompt",
+      xp: 30,
+      prompt: "Soạn prompt theo 5-part anatomy.",
+      grading: { mode: "rubric-ai", passingScore: 70, rubric: [{ criterion: "Đủ 5 phần", weight: 1 }] },
+      template: ["Role", "Context", "Task", "Format", "Constraints"],
+    };
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    findModuleById.mockReturnValueOnce({ module: { activities: [promptWriterActivity] } });
+    gradeWithRubricAi.mockResolvedValueOnce({ score: 90, passed: true, feedback: { aiFeedback: "Tốt", gradingNote: "rubric-ai" } });
+
+    const { POST } = await import("../route");
+    const response = await POST(
+      makeRequest({ moduleId: "m1", activityId: "a2", values: ["QA lead", "spec", "task", "table", "constraints"] })
+    );
+
+    expect(response.status).toBe(200);
+    expect(gradeWithRubricAi).toHaveBeenCalledWith(
+      expect.objectContaining({ fields: ["Role", "Context", "Task", "Format", "Constraints"] }),
       expect.any(Function)
     );
   });

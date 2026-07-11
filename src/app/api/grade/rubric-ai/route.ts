@@ -6,9 +6,11 @@ import { findModuleById, getContentGraph } from "@/lib/content";
 import { gradeWithRubricAi } from "@/lib/grading/rubric-ai";
 import { gradeTestcaseWriter } from "@/lib/grading/testcase-writer";
 import { gradeBugReport } from "@/lib/grading/bug-report";
+import { gradePromptWriter } from "@/lib/grading/prompt-writer";
 
-// POST /api/grade/rubric-ai — grades a `testcase-writer`/`bug-report`
-// activity authored with `grading.mode: "rubric-ai"` (docs/DESIGN.md §21).
+// POST /api/grade/rubric-ai — grades a `testcase-writer`/`bug-report`/
+// `prompt-writer` activity authored with `grading.mode: "rubric-ai"`
+// (docs/DESIGN.md §21/§24).
 // SERVER-ONLY by necessity: real rubric grading needs an AI provider call,
 // and AI provider API keys must never reach the client bundle. The Module
 // Player (client) calls this INSTEAD OF the local synchronous
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Activity not found", activityId }, { status: 404 });
   }
 
-  if (activity.type !== "testcase-writer" && activity.type !== "bug-report") {
+  if (activity.type !== "testcase-writer" && activity.type !== "bug-report" && activity.type !== "prompt-writer") {
     return NextResponse.json(
       { error: `Activity type "${activity.type}" is not rubric-AI gradable` },
       { status: 400 }
@@ -57,14 +59,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const fields = activity.type === "testcase-writer" ? activity.template : activity.requiredFields;
+  const fields = activity.type === "bug-report" ? activity.requiredFields : activity.template;
 
   const result = await gradeWithRubricAi(
     { prompt: activity.prompt, fields, values, rubric: activity.grading.rubric, passingScore: activity.grading.passingScore },
-    () =>
-      activity.type === "testcase-writer"
-        ? gradeTestcaseWriter(activity, { values })
-        : gradeBugReport(activity, { values })
+    () => {
+      if (activity.type === "testcase-writer") return gradeTestcaseWriter(activity, { values });
+      if (activity.type === "bug-report") return gradeBugReport(activity, { values });
+      return gradePromptWriter(activity, { values });
+    }
   );
 
   return NextResponse.json(result);

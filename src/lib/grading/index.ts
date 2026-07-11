@@ -14,6 +14,7 @@ import { gradeStateDiagram } from "./state-diagram";
 import { gradeTestcaseWriter } from "./testcase-writer";
 import { gradeBugReport } from "./bug-report";
 import { gradeRoleplayAi } from "./roleplay-ai";
+import { gradePromptWriter } from "./prompt-writer";
 import type { GradeResult } from "./types";
 
 export type { GradeResult } from "./types";
@@ -31,6 +32,7 @@ export * from "./state-diagram";
 export * from "./testcase-writer";
 export * from "./bug-report";
 export * from "./roleplay-ai";
+export * from "./prompt-writer";
 
 // ---------------------------------------------------------------------------
 // Auto-grader — rule-based dispatch (docs/DESIGN.md §6.4/§13.1).
@@ -83,6 +85,8 @@ export function gradeActivity(activity: Activity, answer: unknown): GradeResult 
       return gradeBugReport(activity, answer);
     case "roleplay-ai":
       return gradeRoleplayAi(activity, answer);
+    case "prompt-writer":
+      return gradePromptWriter(activity, answer);
     default: {
       const exhaustiveCheck: never = activity;
       throw new Error(`gradeActivity: unhandled activity type ${JSON.stringify(exhaustiveCheck)}`);
