@@ -26,6 +26,15 @@ RUN npm ci
 # ---------------------------------------------------------------------------
 FROM node:22-slim AS builder
 WORKDIR /app
+# node:22-slim thiếu openssl -> Prisma không detect được libssl, defaulting sai
+# engine target lúc `prisma generate` ("debian-openssl-1.1.x") — trong khi
+# stage `runner` (có cài openssl 3.0 thật) cần "debian-openssl-3.0.x". Bug
+# này CHỈ lộ ra khi chạy thật container (`docker run`), không phải lúc build
+# — xem lesson "Prisma OpenSSL engine mismatch across Docker build stages".
+# `binaryTargets` tường minh trong schema.prisma là lớp phòng thủ thứ 2 dù
+# stage này giờ đã cài đúng openssl.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate
@@ -60,9 +69,17 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # Fix: copy toàn bộ `node_modules` từ stage `builder` (đã `npm ci` đầy đủ)
 # thay vì cherry-pick — đơn giản, chắc chắn đủ transitive deps, đánh đổi
 # image nặng hơn (bao gồm cả devDependencies) so với standalone thuần.
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/node_modules ./node_modules
+# LESSON (docs/lessons/LESSONS-LEARNED.md, [2026-07-11] "Prisma runtime write
+# permission under non-root USER"): `node_modules` (owned by `root` from the
+# `builder` stage) stayed root-owned here even after switching to `USER
+# nextjs` below — `prisma migrate deploy` needs to WRITE inside
+# `node_modules/@prisma/engines` at container start (engine checksum/cache)
+# and crashed with "Can't write to /app/node_modules/@prisma/engines" —
+# caught by actually RUNNING the container, not just `docker build`. `--chown`
+# on every COPY into this non-root image, not just the standalone/static ones.
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
 
 USER nextjs
 EXPOSE 3000

@@ -19,7 +19,6 @@ export type RoleplayAiAnswer = z.infer<typeof RoleplayAiAnswerSchema>;
  * `rubric-ai` (§21), grading this activity needs NO AI call, only the chat
  * itself does (a separate concern, `POST /api/roleplay/chat`).
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function gradeRoleplayAi(activity: RoleplayAiActivity, answer: unknown): GradeResult {
   const parsed = RoleplayAiAnswerSchema.safeParse(answer);
   const passed = parsed.success && parsed.data.ended === true && parsed.data.messageCount >= 1;

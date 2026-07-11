@@ -15,6 +15,16 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # content exists on disk in `src/content/planets/` at the time e2e runs.
 export CONTENT_SOURCE=fixture
 
+PORT="${PORT:-3100}"
+# AUTH_URL must match this server's real address (lesson: trustHost/0.0.0.0,
+# docs/lessons/LESSONS-LEARNED.md) — without it, Auth.js's own post-signIn
+# redirect points at http://0.0.0.0:<port>/... which no real browser can
+# reach. Only current e2e specs happen not to hit this (they navigate
+# manually after the dev-login callback instead of letting the browser
+# follow the redirect), but set it correctly anyway so this script keeps
+# matching real deployment behavior.
+export AUTH_URL="http://localhost:${PORT}"
+
 npm run build
 
 rm -rf .next/standalone/public .next/standalone/.next/static
@@ -22,4 +32,4 @@ cp -r public .next/standalone/public
 mkdir -p .next/standalone/.next
 cp -r .next/static .next/standalone/.next/static
 
-PORT="${PORT:-3100}" exec node .next/standalone/server.js
+exec node .next/standalone/server.js

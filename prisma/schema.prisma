@@ -5,6 +5,13 @@
 
 generator client {
   provider = "prisma-client-js"
+  // LESSON (docs/lessons/LESSONS-LEARNED.md, [2026-07-11] "Prisma OpenSSL
+  // engine mismatch across Docker build stages"): `builder` stage lacked
+  // `openssl` at `prisma generate` time, so Prisma guessed the wrong engine
+  // target ("debian-openssl-1.1.x") — the `runner` stage's real openssl 3.0
+  // then couldn't load it. Pinning both targets explicitly makes this
+  // correct regardless of what's installed when `generate` runs.
+  binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {

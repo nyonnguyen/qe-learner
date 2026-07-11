@@ -11,14 +11,14 @@
     "source": "inline",
     "value": "## Vì sao \"viết đúng\" bug report thôi chưa đủ?\n\nModule 1.3.4 đã dạy cách viết một bug report chuẩn về CẤU TRÚC. Nhưng trong thực tế, việc bug report có được xử lý nhanh và đúng hay không còn phụ thuộc rất nhiều vào cách QE **giao tiếp trực tiếp** với developer — nhất là khi dev đang bận, đang bị áp lực deadline, hoặc (hiếm khi nhưng có thật) phản ứng hơi gay gắt vì cảm thấy bị \"chỉ trích\".\n\n## Nguyên tắc giao tiếp bug hiệu quả\n\n- **Tập trung vào dữ kiện (fact), không phải cảm xúc:** trình bày \"Bước tái hiện X → Kết quả Y (khác với kỳ vọng Z)\", tránh ngôn từ mang tính đổ lỗi (\"Anh code sai rồi\", \"Sao lại để lỗi ngớ ngẩn thế này\").\n- **Đồng hành, không đối đầu:** QE và Dev cùng một mục tiêu — sản phẩm chất lượng. Câu hỏi nên là \"Mình cùng xem lại chỗ này được không?\" thay vì \"Đây là lỗi của bên bạn\".\n- **Chuẩn bị sẵn bằng chứng cụ thể:** bước tái hiện, môi trường, ảnh chụp/log — để cuộc trò chuyện đi thẳng vào giải quyết vấn đề thay vì tranh cãi \"có đúng là lỗi không\".\n- **Đề xuất mức độ ưu tiên có căn cứ:** dựa trên tác động thực tế (Severity, Module 1.3.4), không dùng cảm xúc để \"ép\" ưu tiên xử lý.\n- **Giữ bình tĩnh khi gặp phản ứng không mong muốn:** nếu dev hơi gắt (do đang bận/áp lực), QE chuyên nghiệp không đáp trả gay gắt lại — kiên nhẫn lặp lại dữ kiện, giữ cuộc trò chuyện tập trung vào giải pháp.\n\n## Bài tập: đóng vai\n\nBạn sẽ trò chuyện trực tiếp (dạng chat) với một \"dev ảo\" đang khá bận rộn để trình bày 1 bug bạn vừa phát hiện. Hãy áp dụng đúng các nguyên tắc trên trong suốt cuộc hội thoại."
   },
-  "xp": 30,
+  "xp": 60,
   "badgeId": "tho-san-bug",
   "activities": [
     {
       "id": "1.3.5-a1",
       "type": "roleplay-ai",
       "title": "Đóng vai: Trình bày bug với Dev",
-      "xp": 30,
+      "xp": 60,
       "prompt": "Bạn vừa phát hiện lỗi \"Nút Checkout không phản hồi khi bấm ở trang giỏ hàng\" (giống bug ở Module 1.3.4). Hãy trò chuyện với dev để trình bày rõ vấn đề, giữ thái độ chuyên nghiệp và đề xuất mức ưu tiên xử lý hợp lý. Khi thấy hội thoại đã đạt được mục tiêu, bấm \"Kết thúc hội thoại\".",
       "grading": { "mode": "rule", "passingScore": 70 },
       "persona": "Một developer đang bị dí deadline sprint, hơi cộc và mất kiên nhẫn lúc đầu, nhưng không vô lý — nếu được trình bày rõ ràng, cụ thể và giữ thái độ hợp tác thì sẽ dịu lại và hợp tác giải quyết vấn đề.",
