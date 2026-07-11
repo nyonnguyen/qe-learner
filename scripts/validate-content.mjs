@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   BadgeDefinitionSchema,
+  CheckpointQuizSchema,
   LevelMetaSchema,
   ModuleSchema,
   PlanetMetaSchema,
@@ -46,6 +47,7 @@ async function findJsonFiles(dir) {
 
 function schemaFor(filePath) {
   const base = path.basename(filePath);
+  const parentDir = path.basename(path.dirname(filePath));
   // "planet.json"/"level.json" carry only their own metadata on disk —
   // `levels[]`/`modules[]` live in sibling files/dirs, stitched together at
   // runtime by src/lib/content/loader.ts (docs/DESIGN.md §17). Validate
@@ -54,6 +56,11 @@ function schemaFor(filePath) {
   if (base === "planet.json") return { name: "PlanetMeta", schema: PlanetMetaSchema };
   if (base === "level.json") return { name: "LevelMeta", schema: LevelMetaSchema };
   if (base === "badges.json") return { name: "BadgeDefinition[]", schema: BadgeDefinitionSchema.array() };
+  // Checkpoint quizzes live flat in src/content/checkpoints/<id>.json (docs/
+  // DESIGN.md §19) — NOT nested under planets/, and NOT a Module (no
+  // order/track/activities). Must be checked before the Module fallback,
+  // otherwise every file here gets wrongly validated as a Module and fails.
+  if (parentDir === "checkpoints") return { name: "CheckpointQuiz", schema: CheckpointQuizSchema };
   return { name: "Module", schema: ModuleSchema };
 }
 

@@ -1,0 +1,77 @@
+{
+  "id": "2.1.3",
+  "order": 3,
+  "title": "Sinh Dữ liệu Test bằng AI (Generating Test Data)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao dữ liệu test 'trông thật' không đồng nghĩa với 'dùng được', và ghi nhớ nguyên tắc bắt buộc: dữ liệu test luôn phải 100% synthetic (không dùng PII/dữ liệu thật).",
+    "Áp dụng đủ 6 nhóm coverage (Valid, Boundary, Invalid, Unicode & ký tự đặc biệt, Bulk volume, Relational integrity) khi yêu cầu AI sinh một bộ dữ liệu test."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## \"Trông thật\" không đồng nghĩa với \"dùng được\"\n\nDữ liệu do AI sinh ra có thể trông rất thật — tên người hợp lý, email đúng định dạng, địa chỉ nghe có vẻ thật — nhưng vẫn hoàn toàn vô dụng nếu không bao phủ đúng boundary/invalid, hoặc không khớp đúng schema thật của hệ thống. Một bộ dữ liệu test đáng tin cậy phải đạt đủ **3 tiêu chuẩn**:\n\n1. Bao phủ cả boundary + invalid, không chỉ toàn giá trị \"đẹp\".\n2. Mọi record đều thoả mãn đúng schema thật (không tự bịa field/kiểu dữ liệu).\n3. Luôn **100% synthetic** — TUYỆT ĐỐI không dùng dữ liệu thật/PII (thông tin cá nhân của khách hàng thật), dù chỉ là \"mượn tạm\" cho tiện.\n\n## Quy trình 5 bước\n\n1. Nêu rõ **schema + số lượng (volume) + định dạng output** ngay từ đầu prompt.\n2. Yêu cầu AI phủ đủ **6 nhóm coverage** (bảng dưới) — đừng chấp nhận bộ dữ liệu đầu tiên nếu thiếu nhóm nào.\n3. Verify mẫu dữ liệu — đối chiếu đúng schema/loader thật trước khi tin dùng.\n4. Luôn giữ synthetic — không paste dữ liệu thật vào bất kỳ prompt/tool AI nào.\n5. Lưu lại prompt sinh dữ liệu để tái dùng cho lần sau (schema ít khi đổi, tái dùng tiết kiệm thời gian).\n\n## 6 nhóm coverage cần yêu cầu AI đảm bảo\n\n| Nhóm | Yêu cầu cụ thể |\n|---|---|\n| Valid | Giá trị hợp lệ, đại diện đúng nghiệp vụ |\n| Boundary | min/max, zero, chuỗi/mảng rỗng, sát-trên/sát-dưới |\n| Invalid | sai kiểu dữ liệu, thiếu field bắt buộc, ngoài phạm vi, sai định dạng |\n| Unicode & ký tự đặc biệt | ký tự non-Latin, emoji, dấu ngoặc kép/backslash, chuỗi toàn khoảng trắng |\n| Bulk volume | số lượng bản ghi thật đủ lớn (N thật, không chỉ vài dòng mẫu cho có) |\n| Relational integrity (Toàn vẹn quan hệ) | khoá ngoại hợp lệ VÀ khoá ngoại \"treo\" (dangling FK), trùng lặp vs duy nhất |\n\n**Nguyên tắc bất di bất dịch:** KHÔNG BAO GIỜ dùng dữ liệu thật/PII của người dùng thật làm test data — luôn sinh dữ liệu 100% giả lập (synthetic), bất kể áp lực thời gian hay sự tiện lợi trước mắt."
+  },
+  "xp": 50,
+  "activities": [
+    {
+      "id": "2.1.3-a1",
+      "type": "reading",
+      "title": "Vì sao 'trông thật' chưa chắc 'dùng được'?",
+      "xp": 20,
+      "prompt": "Đọc kỹ bối cảnh dưới đây — bạn sẽ dùng nó để rà soát một bộ dữ liệu test ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Bối cảnh thực chiến: Toolshop — Dữ liệu user/brand\n\nToolshop cần một bộ dữ liệu test đa dạng cho bảng `users` (khách hàng đăng ký tài khoản) để test các luồng đăng ký, tìm kiếm, quản lý. Nếu bạn chỉ yêu cầu AI \"sinh giúp tôi 5 user mẫu để test\" mà không ép rõ schema + 6 nhóm coverage, AI thường trả về đúng kiểu dữ liệu \"đẹp\" — tên người hợp lý, email chuẩn, tuổi nằm gọn giữa khoảng hợp lệ. Nhìn qua thì có vẻ ổn, nhưng bộ dữ liệu như vậy đang bỏ sót gần như toàn bộ các nhóm coverage quan trọng nhất: không có giá trị biên, không có dữ liệu sai định dạng, không có ký tự đặc biệt/unicode, không đủ số lượng để test tải, và không có case toàn vẹn quan hệ (khoá ngoại treo, trùng lặp).\n\nNgười giỏi không dừng lại ở việc \"có dữ liệu để chạy demo\" — mà luôn tự hỏi: bộ dữ liệu này còn THIẾU nhóm coverage nào so với 6 nhóm chuẩn?"
+      }
+    },
+    {
+      "id": "2.1.3-a2",
+      "type": "quiz-mcq",
+      "title": "Bộ dữ liệu user Toolshop đang thiếu nhóm coverage nào?",
+      "xp": 30,
+      "prompt": "AI đã sinh bộ dữ liệu test sau cho bảng `users` (Toolshop):\n\n- user1: { name: \"Nguyễn Văn A\", email: \"a@example.com\", age: 25 }\n- user2: { name: \"Trần Thị B\", email: \"b@example.com\", age: 30 }\n- user3: { name: \"Lê Văn C\", email: \"c@example.com\", age: 45 }\n- user4: { name: \"Phạm Thị D\", email: \"d@example.com\", age: 28 }\n- user5: { name: \"Hoàng Văn E\", email: \"e@example.com\", age: 33 }\n\nChọn TẤT CẢ phát biểu ĐÚNG về nhóm coverage đang bị THIẾU trong bộ dữ liệu này.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Boundary — không có bản ghi nào ở giá trị biên (vd tuổi = giá trị min/max hợp lệ theo schema, hoặc field để trống).",
+          "correct": true,
+          "explanation": "Đúng — cả 5 tuổi đều nằm an toàn giữa khoảng, không có bản ghi nào chạm biên."
+        },
+        {
+          "id": "opt-2",
+          "text": "Invalid — không có bản ghi nào test dữ liệu sai kiểu, thiếu field bắt buộc, hoặc ngoài phạm vi cho phép.",
+          "correct": true,
+          "explanation": "Đúng — toàn bộ 5 bản ghi đều hợp lệ, không có case negative nào để kiểm tra hệ thống từ chối đúng dữ liệu xấu."
+        },
+        {
+          "id": "opt-3",
+          "text": "Unicode & ký tự đặc biệt — không có bản ghi nào chứa tên/email với ký tự non-Latin, emoji, hoặc dấu ngoặc kép/backslash.",
+          "correct": true,
+          "explanation": "Đúng — toàn bộ tên đều là tiếng Việt không dấu đặc biệt/emoji, chưa test được các ký tự dễ gây lỗi encode/escape."
+        },
+        {
+          "id": "opt-4",
+          "text": "Valid — bộ dữ liệu này hoàn toàn không có bản ghi hợp lệ nào.",
+          "correct": false,
+          "explanation": "Sai — cả 5 bản ghi đều là dữ liệu hợp lệ. Nhóm 'Valid' KHÔNG bị thiếu, nó là nhóm duy nhất được bao phủ đầy đủ."
+        },
+        {
+          "id": "opt-5",
+          "text": "Bulk volume — chỉ có 5 bản ghi, chưa đủ số lượng thật để test hiệu năng/khối lượng lớn.",
+          "correct": true,
+          "explanation": "Đúng — 5 bản ghi phù hợp để demo nhưng không đủ để test bulk/hiệu năng, cần một N thật lớn hơn nhiều."
+        },
+        {
+          "id": "opt-6",
+          "text": "Relational integrity — không có bản ghi nào test khoá ngoại 'treo' (dangling FK) hoặc trường hợp trùng lặp email giữa 2 user.",
+          "correct": true,
+          "explanation": "Đúng — không có case nào kiểm tra toàn vẹn quan hệ, ví dụ user trỏ tới 1 brand/role không tồn tại, hoặc 2 user trùng email."
+        }
+      ]
+    }
+  ],
+  "checkpointId": "checkpoint-boundary-partition"
+}

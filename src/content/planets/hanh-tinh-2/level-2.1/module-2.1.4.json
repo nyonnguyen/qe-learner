@@ -1,0 +1,47 @@
+{
+  "id": "2.1.4",
+  "order": 4,
+  "title": "Prompt Engineering Nâng Cao: Chain-of-Thought & Few-shot",
+  "track": "both",
+  "objective": [
+    "Giải thích được kỹ thuật Chain-of-Thought (yêu cầu AI trình bày từng bước suy luận trước khi kết luận) và vì sao nó giảm lỗi 'nhảy cóc' tới một kết luận sai.",
+    "Áp dụng Few-shot prompting (đưa 1-2 ví dụ input → output mẫu) để khoá đúng định dạng và tính nhất quán của output AI qua nhiều lần chạy."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Chain-of-Thought (CoT) — Yêu cầu AI \"nghĩ trước khi trả lời\"\n\nVới các tác vụ cần suy luận nhiều bước (phân tích một requirement phức tạp, tìm root cause của bug, đánh giá rủi ro), hãy yêu cầu AI trình bày RÕ RÀNG từng bước lập luận trước khi đưa ra kết luận cuối cùng, thay vì nhảy thẳng tới câu trả lời. Kỹ thuật này gọi là **Chain-of-Thought (CoT)**.\n\nVì sao hiệu quả: buộc model phải \"chậm lại\", giảm khả năng nhảy cóc bỏ qua chi tiết quan trọng, và cho phép bạn kiểm tra được TỪNG bước suy luận — nếu một bước nào đó sai, bạn phát hiện được ngay tại đó thay vì chỉ nhìn thấy một kết luận cuối cùng (đúng hoặc sai) mà không biết vì sao.\n\nCách áp dụng: thêm chỉ dẫn dạng \"Hãy phân tích từng bước: (1) liệt kê giả định, (2) liệt kê rủi ro, (3) rồi mới đưa ra kết luận\", hoặc đơn giản hơn \"Hãy suy nghĩ từng bước trước khi trả lời (think step by step)\".\n\n**Lưu ý quan trọng:** CoT không thay thế việc VERIFY — từng bước suy luận vẫn có thể sai, CoT chỉ giúp bạn DỄ PHÁT HIỆN chỗ sai hơn, không đảm bảo AI không sai.\n\n## Few-shot prompting — Khoá định dạng bằng ví dụ mẫu\n\nĐưa 1-2 cặp **input → output MẪU** (đã biết là đúng định dạng bạn muốn) vào trong prompt trước khi giao task thật — model sẽ \"học theo\" đúng khuôn mẫu đó cho output tiếp theo. Đây chính là phần **Examples** trong cấu trúc 5 phần prompt đã học ở Module 2.1.1.\n\nVì sao hiệu quả: mô tả bằng lời (vd \"trả về dạng bảng Markdown\") thường mơ hồ hơn nhiều so với cho AI xem 1 ví dụ CỤ THỂ đã đúng định dạng — few-shot loại bỏ gần hết sự mơ hồ về hình dạng output. Dùng khi cần output nhất quán qua nhiều lần gọi, vd sinh hàng loạt test case theo đúng 1 format cột.\n\n## Kết hợp CoT + Few-shot khi phân tích requirement\n\nVí dụ minh hoạ, kết hợp cả 2 kỹ thuật trong cùng 1 prompt:\n\n> \"Hãy phân tích requirement sau theo từng bước: (1) liệt kê các thuật ngữ/điều khoản mơ hồ, (2) với mỗi điều khoản, nêu câu hỏi làm rõ cần hỏi lại, (3) chỉ sau khi hoàn tất bước 1-2 mới tóm tắt rủi ro nghiêm trọng nhất. Ví dụ mẫu (few-shot) cho một requirement khác: [input mẫu] → [output mẫu đã đúng theo cả 3 bước trên].\""
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "2.1.4-a1",
+      "type": "reading",
+      "title": "Chain-of-Thought & Few-shot: hai công cụ nâng tầm prompt",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ trước/sau dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng kỹ thuật này ở bài tập thực hành tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Trước và sau khi thêm Chain-of-Thought\n\nGiả sử bạn cần AI phân tích 1 requirement mơ hồ về chính sách đổi trả hàng (bạn đã gặp requirement này ở Module 1.1.5 — nhớ lại các mâu thuẫn về mốc tính 30 ngày, mức giảm giá 50%...).\n\n### ❌ Không có Chain-of-Thought\n\n> \"Requirement này có vấn đề gì không? Cho tôi biết rủi ro lớn nhất.\"\n\nAI thường nhảy thẳng tới 1 câu trả lời ngắn gọn kiểu \"Requirement có vẻ ổn, rủi ro lớn nhất là xử lý hoàn tiền COD\" — nghe hợp lý, nhưng bạn không biết AI đã thật sự đọc kỹ và so sánh đối chiếu từng điều khoản, hay chỉ đoán dựa trên điều khoản nổi bật nhất.\n\n### ✅ Có Chain-of-Thought\n\n> \"Hãy phân tích requirement này theo từng bước: (1) liệt kê TỪNG điều khoản riêng biệt, (2) với mỗi cặp điều khoản, kiểm tra xem có mâu thuẫn logic nào với điều khoản khác không — nêu rõ số điều khoản đối chiếu, (3) chỉ sau khi hoàn tất bước 1-2, tóm tắt rủi ro nghiêm trọng nhất và giải thích vì sao nó nghiêm trọng hơn các mâu thuẫn khác.\"\n\nVới cách hỏi này, AI buộc phải trình bày từng bước đối chiếu — bạn có thể đọc lại TỪNG bước để tự kiểm tra xem AI có bỏ sót cặp điều khoản nào không (đúng tinh thần tư duy phản biện đã học), thay vì chỉ nhận một kết luận cuối cùng và phải tin suông.\n\n### Thêm Few-shot để khoá định dạng\n\nNếu bạn cần AI lặp lại đúng cấu trúc phân tích này cho nhiều requirement khác nhau, hãy đính kèm 1 ví dụ input→output đã làm mẫu đúng 3 bước trên — lần chạy tiếp theo, AI sẽ theo đúng khuôn mẫu đó thay vì tự sáng tạo lại cấu trúc trình bày mỗi lần."
+      }
+    },
+    {
+      "id": "2.1.4-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn prompt Chain-of-Thought để AI phân tích requirement",
+      "xp": 80,
+      "prompt": "Chọn 1 requirement/user story thực tế (có thể dùng lại case study 'Đổi trả hàng trong vòng 30 ngày' đã học ở Hành Tinh 1, Module 1.1.5). Hãy soạn MỘT prompt dùng kỹ thuật Chain-of-Thought để nhờ AI phân tích requirement đó — yêu cầu AI trình bày từng bước suy luận rõ ràng trước khi đưa ra kết luận cuối cùng.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Có xác định rõ Vai trò (Role) phù hợp cho AI (vd senior QA analyst / business analyst)", "weight": 0.2 },
+          { "criterion": "Yêu cầu cần phân tích đủ cụ thể, có ngữ cảnh/requirement thật để phân tích (không chung chung mơ hồ)", "weight": 0.25 },
+          { "criterion": "Có yêu cầu RÕ RÀNG AI trình bày TỪNG BƯỚC suy luận (Chain-of-Thought) trước khi đưa kết luận cuối, không chỉ hỏi thẳng kết luận", "weight": 0.35 },
+          { "criterion": "Định dạng đầu ra được quy định rõ ràng, dễ theo dõi từng bước (vd danh sách đánh số, bảng)", "weight": 0.2 }
+        ]
+      },
+      "template": ["Vai trò", "Yêu cầu cần phân tích", "Yêu cầu suy luận từng bước (Chain-of-Thought)", "Định dạng đầu ra"]
+    }
+  ]
+}

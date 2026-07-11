@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-11
-**Phase hiện tại:** Phase 5 — Nghiệm thu tổng Hành tinh 1 + release v0.1
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 (Level 2.1 xong, tiếp tục Level 2.2). Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -19,7 +19,7 @@
 | **3** | Hoàn thiện Hành tinh 1 (P1b: 1.2 nâng cao + Level 1.3) + Checkpoint | `[x]` xong (2026-07-11) |
 | **4** | AI abstraction thật + rubric grading + roleplay-ai | `[x]` xong (2026-07-11) |
 | **5** | Nghiệm thu tổng Hành tinh 1 (PM) + release v0.1 (Docker + deploy) | `[~]` đang làm |
-| **6+** | Hành tinh 2 (8 skill AI) → 3 → ... theo roadmap tài liệu. **Placeholder bắt buộc:** Level 2.3 "Automation & Tool Building với AI" (`initial-document.md` §4 dòng ~111, đặc biệt module 4.2.3 "Code sandbox: Xây dựng framework template") cần **code sandbox thật** (Judge0 API hoặc Docker sandbox — §6/§10 tài liệu gốc) để chạy code học viên viết — component/kiến trúc HOÀN TOÀN MỚI, chưa có activity type nào trong `ActivitySchema` hiện tại phù hợp (không phải P1a/P1b đã có). Cần thiết kế riêng ở DESIGN.md khi bắt đầu Phase 6+, không tái dùng schema hiện tại. | `[~]` đang làm (Level 2.1) |
+| **6+** | Hành tinh 2 (8 skill AI) → 3 → ... theo roadmap tài liệu. **Placeholder bắt buộc:** Level 2.3 "Automation & Tool Building với AI" (`initial-document.md` §4 dòng ~111, đặc biệt module 4.2.3 "Code sandbox: Xây dựng framework template") cần **code sandbox thật** (Judge0 API hoặc Docker sandbox — §6/§10 tài liệu gốc) để chạy code học viên viết — component/kiến trúc HOÀN TOÀN MỚI, chưa có activity type nào trong `ActivitySchema` hiện tại phù hợp (không phải P1a/P1b đã có). Cần thiết kế riêng ở DESIGN.md khi bắt đầu Phase 6+, không tái dùng schema hiện tại. | `[~]` đang làm (Level 2.1 xong, sang Level 2.2) |
 
 ---
 
@@ -83,7 +83,7 @@
 
 ## Phase 6+ — Hành Tinh 2 "Thực Chiến Cùng AI" `[~]`
 - [x] Activity type `prompt-writer` — xong 2026-07-11 (`docs/DESIGN.md` §24.1), mirror `testcase-writer` (grader + component + registry + test), dùng cho bài tập "soạn 1 prompt AI hoàn chỉnh" chấm bởi rubric-AI. `POST /api/grade/rubric-ai` mở rộng hỗ trợ cả 3 type (testcase-writer/bug-report/prompt-writer).
-- [~] Level 2.1 "Làm chủ Prompt & Sinh Test" (4 module: 2.1.1-2.1.4) — đang soạn nội dung (`qe-content`, dùng `docs/reference-analysis/QE-AI-analysis.md` làm nguồn chính cho 2.1.1-2.1.3, tự soạn mới cho 2.1.4).
+- [x] Level 2.1 "Làm chủ Prompt & Sinh Test" (4 module: 2.1.1-2.1.4) — nội dung xong + verify thật đầy đủ 2026-07-11 (xem nhật ký, `docs/DESIGN.md` §24.4/§24.5).
 - [x] **Checkpoint thật ĐẦU TIÊN của dự án** — 3 checkpoint quiz gắn vào module 2.1.1/2.1.2/2.1.3 (hạ tầng xây từ Phase 3, chưa từng có nội dung thật tới nay). Quyết định diễn giải: mọi "Checkpoint" trong bảng `initial-document.md` §4 là quiz kiểm tra lại khái niệm (không phải yêu cầu hoàn thành module cụ thể) — xem lý do đầy đủ `docs/DESIGN.md` §24.2.
 - [ ] Level 2.2 "Chiến lược & Audit với AI" (3 module) — chưa làm.
 - [ ] Level 2.3 "Automation & Tool Building với AI" (5 module, cần code sandbox thật — xem placeholder ở bảng Phase trên) — chưa làm.
@@ -93,6 +93,12 @@
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-11** (Main, tự động tiếp tục — verify + đóng Level 2.1 Hành Tinh 2): **Level 2.1 "Làm chủ Prompt & Sinh Test" xong + verify thật đầu-cuối** (`docs/DESIGN.md` §24.4/§24.5). Nội dung 4 module (`qe-content` soạn, dùng `QE-AI-analysis.md` làm nguồn chính cho 2.1.1-2.1.3) + 3 checkpoint quiz đầu tiên của dự án.
+  - Phát hiện + fix 1 gap thật ở `scripts/validate-content.mjs`: script chưa từng nhận diện file dưới `src/content/checkpoints/` (rơi vào fallback `ModuleSchema`, sẽ FAIL khi có checkpoint thật đầu tiên) — `qe-content` tự phát hiện, main fix bằng cách thêm nhánh `parentDir === "checkpoints"` → `CheckpointQuizSchema`, kiểm tra trước fallback Module. `validate-content.mjs`: 29/29 file OK.
+  - `npm run check` (588/588) + `npm run build` PASS sau fix.
+  - **Verify thật đầy đủ** qua server standalone + Postgres thật + Claude thật (không set `CONTENT_SOURCE=fixture`): xác nhận `2.1.1` LOCKED đúng thiết kế (module đầu level vẫn bị Foundation Alert chặn nếu có `checkpointId`) → pass `checkpoint-prompt-structure` → `2.1.1` mở → chơi hết cả 4 module + cả 3 checkpoint qua API thật, gồm 1 lần chấm rubric-AI thật cho `prompt-writer` (82/100 PASS, feedback cụ thể) → hoàn thành Level 2.1 → `xp:1730` khớp đúng công thức (730 activity+module-bonus + 1000 level-completion). `/map`+`/planet/hanh-tinh-2` hiện đúng nội dung thật. Dọn user test khỏi Postgres thật.
+  - Files: `scripts/validate-content.mjs`, `src/content/planets/hanh-tinh-2/**` (planet.json, level-2.1/level.json, module-2.1.1..4.json), `src/content/checkpoints/{checkpoint-prompt-structure,checkpoint-ep-bva-decision-table,checkpoint-boundary-partition}.json`, `docs/DESIGN.md` §24.4/§24.5, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 2.2 "Chiến lược & Audit với AI".
 - **2026-07-11** (qe-dev, tự động tiếp tục — bắt đầu Phase 6+ Hành Tinh 2): **Activity type `prompt-writer` + khởi động Level 2.1** (`docs/DESIGN.md` §24). Thêm `PromptWriterActivitySchema` (mirror `TestcaseWriterActivitySchema`) + grader + component + đăng ký vào `gradeActivity`/`ActivityRenderer` + mở rộng `POST /api/grade/rubric-ai` chấp nhận cả 3 type rubric-ai-gradable. Lý do thêm type mới thay vì mượn `testcase-writer`: ngữ nghĩa khác hẳn ("soạn prompt" ≠ "viết test case"), content JSON phải tự mô tả đúng. Ghi nhận nice-to-have: code gần trùng lặp với `testcase-writer`/`bug-report`, có thể refactor chung khi có type thứ 4 tương tự (chưa làm ngay, tránh rủi ro không cần thiết). Test: 5 test grader + 3 test component + mở rộng `qa-attack-malformed.test.ts` + 1 test route mới. Tổng **588/588 PASS**. `npm run check`/`build` PASS.
   - Đã giao `qe-content` soạn nội dung thật Level 2.1 (4 module: 2.1.1 `prompting-for-qe`, 2.1.2 `generating-test-cases`, 2.1.3 `generating-test-data`, 2.1.4 Prompt Engineering nâng cao bổ sung) + 3 checkpoint quiz đầu tiên của dự án (`checkpoint-prompt-structure`, `checkpoint-ep-bva-decision-table`, `checkpoint-boundary-partition`), dùng `docs/reference-analysis/QE-AI-analysis.md` làm nguồn chính cho 2.1.1-2.1.3. Đang chờ kết quả — sẽ verify + ghi nhật ký riêng khi xong.
   - Files: `src/schemas/content.ts`, `src/lib/grading/prompt-writer.ts` (+ `index.ts` + test), `src/components/activities/prompt-writer.tsx` (+ `activity-renderer.tsx` + test), `src/app/api/grade/rubric-ai/route.ts` (+ test), `docs/DESIGN.md` §24, `docs/PLAN.md`.

@@ -1,0 +1,83 @@
+{
+  "id": "2.1.2",
+  "order": 2,
+  "title": "Sinh Test Case từ Requirement bằng AI (Generating Test Cases)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao tốc độ sinh test case của AI chính là cái bẫy (thiên về happy-path, tự bịa hành vi, bỏ sót boundary/negative/state) và vì sao phải đánh giá bộ test theo RỦI RO được bao phủ, không phải theo SỐ LƯỢNG case.",
+    "Áp dụng đủ 7 chiều coverage (phân vùng tương đương, biên, negative, lỗi & khôi phục, trạng thái & trình tự, vai trò & quyền hạn, biến thiên dữ liệu) để ép AI sinh danh sách test case đầy đủ hơn, và biết cách cắt bỏ case bịa đặt/trùng lặp."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## AI sinh test case rất nhanh — và tốc độ đó chính là cái bẫy\n\n**AI có thể tạo ra một danh sách test case trông gọn gàng, hợp lý chỉ trong vài giây — và chính tốc độ đó là cái bẫy.** Mặc định, AI thiên về happy path, tự bịa thêm hành vi không có thật trong spec, và bỏ sót các case boundary/negative/trạng thái. Nguyên tắc để tự bảo vệ mình: **hãy đánh giá test case theo RỦI RO mà nó bao phủ được, không phải theo SỐ LƯỢNG mà AI sinh ra** — 30 case toàn happy-path bao phủ ít rủi ro hơn 8 case chạm đúng boundary và lỗi.\n\n## Quy trình 5 bước làm việc với AI để sinh test case\n\n1. **Ground trước khi generate:** yêu cầu AI hỏi lại các điểm mơ hồ/câu hỏi làm rõ TRƯỚC khi đưa ra test case — dừng lại nếu spec quá sơ sài để hỏi thêm, đừng để AI tự đoán.\n2. **Ép đủ 7 chiều coverage** (bảng dưới) — đừng chấp nhận danh sách đầu tiên AI trả về.\n3. **Cắt case bịa đặt + trùng lặp:** đánh dấu case do AI tự suy diễn là \"assumption — cần xác nhận\", loại bỏ case trùng coverage với case khác.\n4. **Verify trên app/API thật:** đối chiếu từng case với hành vi thực tế, không chỉ tin suông vào lời AI mô tả.\n5. **Risk-rank và format:** sắp xếp theo mức độ rủi ro, gắn traceable tới đúng dòng requirement.\n\n## 7 chiều coverage cần yêu cầu AI đảm bảo\n\n| Chiều coverage | Yêu cầu cụ thể |\n|---|---|\n| Phân vùng tương đương | 1 giá trị đại diện mỗi phân vùng, không phải 5 case gần giống nhau |\n| Giá trị biên | min, max, zero, rỗng, sát-trên/sát-dưới, off-by-one |\n| Negative / không hợp lệ | sai kiểu dữ liệu, thiếu field bắt buộc, sai định dạng, ngoài phạm vi |\n| Lỗi & khôi phục | điều gì xảy ra khi fail, retry, timeout, thành công một phần |\n| Trạng thái & trình tự | luồng phụ thuộc thứ tự, hành động đồng thời, chuyển trạng thái |\n| Vai trò & quyền hạn | từng role, truy cập trái phép, ranh giới đặc quyền |\n| Biến thiên dữ liệu | unicode, chuỗi dài, ký tự đặc biệt, locale, định dạng biên |\n\n## Bối cảnh thực chiến: Toolshop — \"Áp mã giảm giá khi checkout\"\n\nToolshop (ứng dụng thực hành mã nguồn mở dùng xuyên suốt Hành Tinh 2) có 1 user story điển hình cho đúng cái bẫy này: yêu cầu \"Áp mã giảm giá khi checkout\" chỉ mô tả happy path — hoàn toàn KHÔNG đề cập case mã đã hết hạn, mã sai/không tồn tại, hay mã đã dùng rồi. Nếu bạn yêu cầu AI sinh test case mà không ép nó \"ground trước khi generate\" (hỏi lại các điểm thiếu), nó sẽ chỉ trả về vài case happy-path đẹp đẽ và bỏ sót đúng những case nguy hiểm nhất."
+  },
+  "xp": 50,
+  "activities": [
+    {
+      "id": "2.1.2-a1",
+      "type": "reading",
+      "title": "Case Toolshop: Mã giảm giá khi checkout",
+      "xp": 20,
+      "prompt": "Đọc kỹ user story dưới đây — bạn sẽ dùng nó để đánh giá một bộ test case do AI sinh ra ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## User Story: Áp mã giảm giá khi checkout (Toolshop)\n\n> Là một khách hàng, tôi muốn áp mã giảm giá khi thanh toán để được giảm giá trên tổng đơn hàng.\n\n### Yêu cầu\n\n1. Ô nhập mã giảm giá xuất hiện ở trang checkout.\n2. Nếu mã hợp lệ, hệ thống trừ đúng số tiền/phần trăm giảm giá tương ứng vào tổng đơn hàng.\n3. Hệ thống hiển thị rõ số tiền đã giảm trước khi khách xác nhận thanh toán.\n\nĐọc kỹ lại 3 điều khoản trên — bạn sẽ thấy user story này **không hề đề cập** đến trường hợp mã giảm giá đã hết hạn, mã sai/không tồn tại, hay mã đã được sử dụng trước đó. Đây chính là dạng lỗ hổng requirement điển hình mà bước \"ground trước khi generate\" (bắt AI hỏi lại điểm mơ hồ trước khi sinh case) được thiết kế ra để bắt được — nếu không, một bộ test sinh vội sẽ hoàn toàn bỏ sót 3 trường hợp nguy hiểm này."
+      }
+    },
+    {
+      "id": "2.1.2-a2",
+      "type": "quiz-mcq",
+      "title": "Rà soát bộ test case AI sinh ra cho 'Áp mã giảm giá'",
+      "xp": 30,
+      "prompt": "Dưới đây là các phát biểu về một bộ test case do AI sinh ra cho user story 'Áp mã giảm giá khi checkout' vừa đọc. Chọn TẤT CẢ phát biểu đúng — tức là những vấn đề (bịa đặt/trùng lặp/thiếu coverage quan trọng) cần xử lý trước khi tin dùng bộ test này.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "TC dùng mã giảm giá hợp lệ 'SALE10' (giảm 10%) trên đơn 500.000đ → tổng tiền giảm còn 450.000đ, hiển thị đúng số tiền đã giảm.",
+          "correct": false,
+          "explanation": "Đây là 1 case happy-path hợp lệ, đúng theo yêu cầu 2-3 của user story — không có vấn đề gì, giữ lại bình thường."
+        },
+        {
+          "id": "opt-2",
+          "text": "TC dùng mã giảm giá 'WELCOME20' (giảm 20%) trên đơn 1.000.000đ → tổng tiền giảm còn 800.000đ, hiển thị đúng số tiền đã giảm.",
+          "correct": true,
+          "explanation": "Đây là case TRÙNG LẶP coverage với case 'SALE10' ở trên — cùng test 'áp mã hợp lệ, trừ đúng số tiền' theo một cách diễn đạt khác, không thêm chiều coverage mới nào. Nên gộp lại, không cần giữ cả 2."
+        },
+        {
+          "id": "opt-3",
+          "text": "Bộ test KHÔNG có case nào kiểm tra nhập mã giảm giá ĐÃ HẾT HẠN — đây là thiếu sót coverage nghiêm trọng cần bổ sung, đúng như lỗ hổng đã nêu trong user story.",
+          "correct": true,
+          "explanation": "Chính xác — đây là 1 trong 3 trường hợp mà user story hoàn toàn bỏ sót, và cũng là trường hợp rủi ro cao nhất (khách có thể dùng mã hết hạn mà vẫn được giảm giá nếu hệ thống có lỗi)."
+        },
+        {
+          "id": "opt-4",
+          "text": "Bộ test KHÔNG có case nào kiểm tra nhập SAI mã giảm giá (mã không tồn tại) — cần bổ sung, đây là negative case quan trọng bị bỏ sót.",
+          "correct": true,
+          "explanation": "Chính xác — mã sai/không tồn tại là 1 negative case cơ bản mà user story không nhắc tới nhưng chắc chắn cần test."
+        },
+        {
+          "id": "opt-5",
+          "text": "AI tự thêm case: 'Sau khi áp mã giảm giá thành công, hệ thống gửi email cảm ơn kèm mã giảm giá tiếp theo cho lần mua sau.'",
+          "correct": true,
+          "explanation": "Đây là hành vi BỊA ĐẶT (invented behavior) — user story không hề đề cập việc gửi email hay tặng mã tiếp theo. Cần loại bỏ hoặc đánh dấu rõ 'assumption — cần xác nhận', không được coi là test case chính thức."
+        },
+        {
+          "id": "opt-6",
+          "text": "TC nhập mã giảm giá để trống (không nhập gì) rồi bấm 'Áp dụng' → nút bị vô hiệu hoá hoặc hệ thống hiển thị lỗi rõ ràng.",
+          "correct": false,
+          "explanation": "Đây là 1 case boundary/negative chính đáng (input rỗng) — nên GIỮ LẠI, không phải vấn đề cần loại bỏ."
+        },
+        {
+          "id": "opt-7",
+          "text": "AI tự thêm case: 'Nếu khách hàng dùng mã giảm giá quá 3 lần trong một ngày, tài khoản sẽ tự động bị khoá 24 giờ.'",
+          "correct": true,
+          "explanation": "Đây là hành vi BỊA ĐẶT nguy hiểm — một luật khoá tài khoản hoàn toàn không tồn tại trong user story. Nếu tin theo mà không xác nhận, có thể dẫn tới việc test case sai lệch hoàn toàn so với hệ thống thật, hoặc tệ hơn là báo bug sai."
+        }
+      ]
+    }
+  ],
+  "checkpointId": "checkpoint-ep-bva-decision-table"
+}

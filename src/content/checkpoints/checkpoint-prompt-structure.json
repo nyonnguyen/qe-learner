@@ -1,0 +1,37 @@
+{
+  "id": "checkpoint-prompt-structure",
+  "title": "Checkpoint: Đặt câu hỏi rõ ràng — nền tảng trước khi Prompt AI",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Một đồng nghiệp nhờ bạn dùng AI để 'viết test case cho tính năng thanh toán', không cung cấp thêm thông tin nào khác. Theo tư duy phản biện đã học (đặt câu hỏi làm rõ trước khi hành động), bước ĐẦU TIÊN đúng đắn nhất là gì?",
+      "options": [
+        { "id": "opt-1", "text": "Lập tức copy y nguyên câu đó dán vào AI và tin tưởng hoàn toàn kết quả trả về.", "correct": false },
+        { "id": "opt-2", "text": "Tự đoán các luật nghiệp vụ hợp lý (vd giới hạn số tiền, phương thức thanh toán) rồi đưa thẳng vào prompt cho AI.", "correct": false },
+        { "id": "opt-3", "text": "Đặt câu hỏi làm rõ với đồng nghiệp/spec thật (phạm vi thanh toán nào, ràng buộc gì, có case nào cần loại trừ) trước khi soạn prompt, tránh để AI tự bịa ngữ cảnh còn thiếu.", "correct": true },
+        { "id": "opt-4", "text": "Không cần hỏi gì thêm, vì AI luôn tự suy luận đúng ngữ cảnh còn thiếu.", "correct": false }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Một yêu cầu được viết ra như sau: 'Sinh test case cho chức năng đăng ký tài khoản, đảm bảo hệ thống gửi email xác nhận trong vòng 24h kể từ lúc đăng ký thành công, nhưng cũng phải xong ngay lập tức để trải nghiệm mượt mà.' Trước khi biến yêu cầu này thành một prompt, vấn đề nào cần được làm rõ trước tiên?",
+      "options": [
+        { "id": "opt-1", "text": "Không có vấn đề gì, có thể đưa thẳng câu này vào prompt cho AI.", "correct": false },
+        { "id": "opt-2", "text": "Yêu cầu có mâu thuẫn nội tại (gửi email 'trong vòng 24h' nhưng cũng đòi 'ngay lập tức') — cần hỏi làm rõ mốc thời gian thực sự trước khi đưa vào prompt, nếu không AI sẽ tự chọn 1 trong 2 cách hiểu và có thể sai.", "correct": true },
+        { "id": "opt-3", "text": "Vấn đề duy nhất là thiếu định dạng output, không liên quan gì tới nội dung yêu cầu.", "correct": false },
+        { "id": "opt-4", "text": "Nên bỏ qua toàn bộ chi tiết về thời gian gửi email vì AI luôn tự chọn đúng mốc thời gian hợp lý nhất.", "correct": false }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Bạn được giao vỏn vẹn: 'Kiểm tra tính năng giỏ hàng.' Trước khi biến yêu cầu này thành một câu hỏi cụ thể gửi cho AI, câu hỏi làm rõ nào sau đây QUAN TRỌNG NHẤT để tránh AI tự suy diễn phạm vi?",
+      "options": [
+        { "id": "opt-1", "text": "Phạm vi kiểm tra giỏ hàng gồm những luồng nào (thêm/xoá/cập nhật số lượng, áp mã giảm giá...) và có ràng buộc nghiệp vụ nào cần biết trước?", "correct": true },
+        { "id": "opt-2", "text": "AI đang dùng model phiên bản nào?", "correct": false },
+        { "id": "opt-3", "text": "Giao diện dùng màu xanh hay đỏ cho nút 'Thêm vào giỏ'?", "correct": false },
+        { "id": "opt-4", "text": "Không cần hỏi gì thêm, vì mọi tester đều mặc nhiên hiểu 'giỏ hàng' giống nhau.", "correct": false }
+      ]
+    }
+  ]
+}

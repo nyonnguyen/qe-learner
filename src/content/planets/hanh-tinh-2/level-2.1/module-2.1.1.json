@@ -1,0 +1,88 @@
+{
+  "id": "2.1.1",
+  "order": 1,
+  "title": "Cấu trúc Prompt cho QE (Prompting for QE)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao chất lượng output của AI luôn bị giới hạn trên (upper-bound) bởi chất lượng prompt và ngữ cảnh bạn cung cấp — một prompt mơ hồ trả về thứ ĐỌC có vẻ hợp lý nhưng KHÔNG dùng được.",
+    "Áp dụng đúng cấu trúc 5 phần (Role, Context, Task, Format, Constraints — cộng thêm Examples khi cần) để biến một yêu cầu một-dòng mơ hồ thành một prompt rõ ràng, có thể tái sử dụng."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Nguyên tắc cốt lõi\n\n**Chất lượng output của AI cho bất kỳ tác vụ QE nào luôn bị giới hạn trên bởi chất lượng prompt và ngữ cảnh bạn cung cấp** — một prompt mơ hồ sẽ trả về thứ đọc có vẻ hợp lý (plausible) nhưng thực chất không dùng được. Đây chính là lý do một tester giỏi không phải là người \"biết dùng AI\", mà là người biết **đặt câu hỏi/yêu cầu đủ rõ ràng** cho AI — kỹ năng này bắt nguồn trực tiếp từ tư duy phản biện (Module 1.1.5): không mặc định AI hiểu đúng ý bạn ngay từ câu yêu cầu đầu tiên.\n\n## Cấu trúc 5 phần của một prompt hiệu quả (5-part prompt anatomy)\n\n| Phần | Cần cung cấp gì | Vì sao |\n|---|---|---|\n| **Role** (Vai trò) | AI nên đóng vai ai (chuyên môn, cấp bậc, trọng tâm) | Thu hẹp giọng điệu và phán đoán của AI trước khi đi vào nội dung |\n| **Context** (Bối cảnh) | Requirement/log/spec THẬT + ràng buộc liên quan, đã ẩn danh | Ngăn AI tự bịa hành vi để lấp đầy khoảng trống còn thiếu thông tin |\n| **Task** (Nhiệm vụ) | Một chỉ dẫn được scope rõ ràng, chỉ giao 1 việc | Nhiều nhiệm vụ trong cùng 1 prompt sẽ làm loãng tất cả |\n| **Format** (Định dạng) | Hình dạng output chính xác (bảng, Gherkin, JSON schema...) | Loại bỏ công đoạn định dạng lại + sự mơ hồ về hình thức |\n| **Constraints** (Ràng buộc) | Số lượng, phạm vi, loại trừ, giới hạn độ dài | Giới hạn một phản hồi vốn dĩ khó đoán trước |\n| **Examples** (Ví dụ mẫu) | 1-2 cặp input → output mẫu (few-shot) | Khoá chặt hình dạng và tính nhất quán qua nhiều lần chạy |\n\n## Quy trình 5 bước khi soạn prompt\n\n1. Nêu rõ Role + Task ngay từ đầu.\n2. Cung cấp Context thật, đã ẩn danh (không paste dữ liệu thật/PII).\n3. Chỉ định rõ Format + Constraints.\n4. Dùng Examples (few-shot) khi cần hình dạng output nhất quán qua nhiều lần chạy.\n5. Lặp lại (iterate) prompt trước khi tin dùng output — sau khi có 1 prompt chạy tốt, LƯU LẠI thành template để tái dùng, đừng sửa tay output mỗi lần."
+  },
+  "xp": 130,
+  "activities": [
+    {
+      "id": "2.1.1-a1",
+      "type": "reading",
+      "title": "Từ câu hỏi mơ hồ tới prompt sắc bén",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ Yếu và Mạnh dưới đây rồi bấm Tiếp tục — bạn sẽ dùng đúng cấu trúc này ở bài tập viết prompt tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một yêu cầu, hai cách hỏi AI\n\nHãy thử tưởng tượng bạn cần AI hỗ trợ sinh test case cho tính năng đăng nhập. Dưới đây là 2 cách yêu cầu, và kết quả bạn nhận lại sẽ khác nhau một trời một vực.\n\n### ❌ Yếu (Weak)\n\n> \"Viết test case cho tính năng đăng nhập.\"\n\nAI sẽ trả về một danh sách test case chung chung — kiểu \"đăng nhập đúng thành công\", \"đăng nhập sai thất bại\" — nghe có vẻ ổn, nhưng hoàn toàn không gắn với bất kỳ luật nghiệp vụ THẬT nào của hệ thống bạn đang test. Nó là một câu trả lời *plausible* (đọc có vẻ hợp lý), không phải một câu trả lời *usable* (dùng được).\n\n### ✅ Mạnh (Strong)\n\n> Bạn là một QA Analyst cấp senior. Dưới đây là spec đăng nhập thật:\n> - Đăng nhập bằng email + mật khẩu.\n> - Tài khoản bị khoá 15 phút sau 5 lần đăng nhập sai liên tiếp.\n> - Mật khẩu tối thiểu 8 ký tự, có ít nhất 1 chữ hoa và 1 chữ số.\n> - Tuỳ chọn \"Ghi nhớ đăng nhập\" giữ phiên đăng nhập trong 30 ngày.\n>\n> Hãy trình bày test case dưới dạng bảng Markdown: `| ID | Loại (dương/âm/biên) | Bước thực hiện | Kết quả mong đợi |`.\n> Bao phủ giá trị biên (lần thử thứ 4/5/6, độ dài mật khẩu 7/8 ký tự), các case âm (tài khoản bị khoá, sai mật khẩu, email sai định dạng) và luồng phiên đăng nhập của \"Ghi nhớ đăng nhập\".\n> KHÔNG khẳng định bất kỳ hành vi nào chưa được nêu ở trên; đánh dấu mọi điều bạn suy luận thêm là \"assumption — cần xác nhận\".\n\n### Vì sao prompt Mạnh vượt trội?\n\nSoi lại, bạn sẽ thấy prompt Mạnh có đủ cả 5 phần: **Role** (QA Analyst senior) neo đúng góc nhìn chuyên môn; **Context** (spec thật) ngăn AI tự bịa luật nghiệp vụ; **Task** (sinh test case) rõ ràng, không lẫn việc khác; **Format** (bảng Markdown 4 cột) loại bỏ việc phải định dạng lại; **Constraints** (phải bao phủ biên/âm/ghi nhớ đăng nhập, không suy diễn) bo hẹp đúng phạm vi mong muốn. Không có phần nào trong 5 phần này là thừa — thiếu bất kỳ phần nào, output sẽ lại trôi về phía chung chung."
+      }
+    },
+    {
+      "id": "2.1.1-a2",
+      "type": "quiz-match",
+      "title": "Ghép phần prompt với lý do cần có nó",
+      "xp": 30,
+      "prompt": "Ghép mỗi phần trong cấu trúc 5-phần prompt với lý do vì sao nó cần thiết.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "pairs": [
+        {
+          "id": "pair-role",
+          "left": "Role (Vai trò)",
+          "right": "Thu hẹp giọng điệu và phán đoán của AI trước khi đi vào nội dung"
+        },
+        {
+          "id": "pair-context",
+          "left": "Context (Bối cảnh)",
+          "right": "Ngăn AI tự bịa hành vi để lấp đầy khoảng trống còn thiếu thông tin"
+        },
+        {
+          "id": "pair-task",
+          "left": "Task (Nhiệm vụ)",
+          "right": "Một chỉ dẫn rõ ràng, scope hẹp — nhiều nhiệm vụ cùng lúc sẽ làm loãng tất cả"
+        },
+        {
+          "id": "pair-format",
+          "left": "Format (Định dạng)",
+          "right": "Quy định chính xác hình dạng output, loại bỏ việc định dạng lại và sự mơ hồ"
+        },
+        {
+          "id": "pair-constraints",
+          "left": "Constraints (Ràng buộc)",
+          "right": "Giới hạn số lượng/phạm vi/độ dài để bo hẹp một phản hồi vốn dĩ khó đoán trước"
+        },
+        {
+          "id": "pair-examples",
+          "left": "Examples (Ví dụ mẫu)",
+          "right": "1-2 cặp input → output mẫu giúp khoá chặt hình dạng và tính nhất quán qua nhiều lần chạy"
+        }
+      ]
+    },
+    {
+      "id": "2.1.1-a3",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn prompt nhờ AI sinh test case cho 'Tìm kiếm sản phẩm'",
+      "xp": 80,
+      "prompt": "Toolshop (ứng dụng thực hành của bạn) vừa cần kiểm thử tính năng 'Tìm kiếm sản phẩm' (Product Search) ở trang chủ. Hãy soạn MỘT prompt hoàn chỉnh — đủ 5 phần Role/Context/Task/Format/Constraints — để nhờ AI sinh bộ test case cho tính năng này, như thể bạn sắp dán thẳng prompt đó vào một AI thật.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Role, Context, Task, Format, Constraints), không bỏ trống phần nào", "weight": 0.3 },
+          { "criterion": "Context mô tả cụ thể, gắn với 1 tình huống/luật nghiệp vụ thực tế của tính năng tìm kiếm sản phẩm, không chung chung mơ hồ", "weight": 0.25 },
+          { "criterion": "Format quy định rõ ràng, dễ kiểm chứng (vd chỉ rõ cột/bảng/định dạng output cụ thể)", "weight": 0.2 },
+          { "criterion": "Constraints hợp lý, giới hạn được phạm vi output (số lượng case, loại trừ, yêu cầu không suy diễn thêm...)", "weight": 0.25 }
+        ]
+      },
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ],
+  "checkpointId": "checkpoint-prompt-structure"
+}

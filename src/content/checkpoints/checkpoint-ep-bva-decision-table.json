@@ -1,0 +1,37 @@
+{
+  "id": "checkpoint-ep-bva-decision-table",
+  "title": "Checkpoint: EP / BVA / Decision Table — biết 'sinh cái gì là đúng'",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Theo Phân vùng tương đương (EP), việc chỉ chọn 1 giá trị đại diện cho mỗi phân vùng của domain tuổi hợp lệ 18-60 (vd 10, 35, 70) dựa trên giả định nào?",
+      "options": [
+        { "id": "opt-1", "text": "Mọi giá trị trong cùng một phân vùng được hệ thống xử lý theo cùng một cách, nên chỉ cần test 1 giá trị đại diện là đủ.", "correct": true },
+        { "id": "opt-2", "text": "Vì kiểm thử toàn bộ giá trị là khả thi, chỉ là tốn thời gian nên rút gọn cho nhanh.", "correct": false },
+        { "id": "opt-3", "text": "Vì giá trị biên luôn không quan trọng bằng giá trị nằm giữa phân vùng.", "correct": false },
+        { "id": "opt-4", "text": "Vì phân vùng không hợp lệ không bao giờ cần được test.", "correct": false }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Với domain tuổi hợp lệ 18-60, đâu là cặp giá trị BIÊN (boundary points) đúng cần test theo Phân tích giá trị biên (BVA)?",
+      "options": [
+        { "id": "opt-1", "text": "17 và 18 (min − 1 và min).", "correct": true },
+        { "id": "opt-2", "text": "30 và 40 — hai giá trị nằm giữa phân vùng hợp lệ, không phải điểm biên.", "correct": false },
+        { "id": "opt-3", "text": "100 và 200 — đều là giá trị không hợp lệ nhưng ở rất xa biên, không phải điểm biên sát cạnh cần ưu tiên.", "correct": false },
+        { "id": "opt-4", "text": "0 và 1 — không liên quan tới ranh giới của domain 18-60.", "correct": false }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Theo bảng quyết định ưu đãi mua hàng (điều kiện: Là khách VIP? và Đơn hàng > 500.000đ?), một khách VIP với đơn hàng 300.000đ (KHÔNG lớn hơn 500.000đ) được hưởng ưu đãi nào?",
+      "options": [
+        { "id": "opt-1", "text": "Chỉ được miễn phí ship, không được giảm giá 10%.", "correct": true },
+        { "id": "opt-2", "text": "Được cả miễn phí ship VÀ giảm giá 10%.", "correct": false },
+        { "id": "opt-3", "text": "Không có ưu đãi nào cả.", "correct": false },
+        { "id": "opt-4", "text": "Chỉ được giảm giá 10%, không được miễn phí ship.", "correct": false }
+      ]
+    }
+  ]
+}

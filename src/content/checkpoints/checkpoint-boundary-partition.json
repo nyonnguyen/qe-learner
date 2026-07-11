@@ -1,0 +1,37 @@
+{
+  "id": "checkpoint-boundary-partition",
+  "title": "Checkpoint: Biên & Phân vùng — biết dữ liệu nào là quan trọng",
+  "passingScore": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Phân vùng tương đương (Equivalence Partitioning) giúp giảm số lượng test case cần thiết dựa trên nguyên tắc nào?",
+      "options": [
+        { "id": "opt-1", "text": "Mọi giá trị trong cùng một phân vùng được hệ thống xử lý theo cùng một cách, nên chỉ cần test 1 giá trị đại diện mỗi phân vùng.", "correct": true },
+        { "id": "opt-2", "text": "Giá trị càng lớn thì càng có khả năng gây lỗi cao hơn giá trị nhỏ.", "correct": false },
+        { "id": "opt-3", "text": "Nên test toàn bộ giá trị có thể để đảm bảo an toàn tuyệt đối.", "correct": false },
+        { "id": "opt-4", "text": "Giá trị không hợp lệ không cần được test vì hệ thống sẽ luôn từ chối đúng.", "correct": false }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Trường 'Số lượng sản phẩm đặt mua' chỉ chấp nhận số nguyên từ 1 đến 10. Theo Phân tích giá trị biên (BVA), đâu là các điểm biên ĐÚNG cần test?",
+      "options": [
+        { "id": "opt-1", "text": "0 (không hợp lệ), 1 (hợp lệ), 10 (hợp lệ), 11 (không hợp lệ).", "correct": true },
+        { "id": "opt-2", "text": "5 và 6 — hai giá trị nằm giữa phân vùng, không phải điểm biên.", "correct": false },
+        { "id": "opt-3", "text": "-100 và 1000 — giá trị cực đoan ở rất xa biên, không phải điểm biên sát cạnh cần ưu tiên.", "correct": false },
+        { "id": "opt-4", "text": "Chỉ cần test giá trị 1 (min), không cần test giá trị max.", "correct": false }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Vì sao BVA đặc biệt chú trọng test các giá trị NGAY SÁT ranh giới (min − 1, min, max, max + 1) thay vì chỉ test giá trị nằm giữa phân vùng?",
+      "options": [
+        { "id": "opt-1", "text": "Vì lỗi lập trình (điển hình off-by-one — dùng `<` thay vì `<=`) thường xảy ra nhiều nhất tại đúng vị trí ranh giới giữa các phân vùng.", "correct": true },
+        { "id": "opt-2", "text": "Vì giá trị nằm giữa phân vùng luôn không có ý nghĩa kiểm thử.", "correct": false },
+        { "id": "opt-3", "text": "Vì khách hàng thực tế không bao giờ nhập giá trị nằm giữa phân vùng.", "correct": false },
+        { "id": "opt-4", "text": "Vì giá trị biên luôn đại diện cho toàn bộ phân vùng, nên không cần làm EP nữa.", "correct": false }
+      ]
+    }
+  ]
+}

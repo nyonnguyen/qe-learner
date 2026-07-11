@@ -1,0 +1,6 @@
+{
+  "id": "2.1",
+  "order": 1,
+  "title": "Làm chủ Prompt & Sinh Test",
+  "objective": "Biến AI thành một cộng sự kỷ luật trong quy trình kiểm thử: soạn prompt đúng cấu trúc, sinh test case/dữ liệu test có chủ đích, và luôn kiểm chứng lại output trước khi tin dùng."
+}
