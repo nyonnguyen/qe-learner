@@ -617,3 +617,46 @@ Chạy server standalone thật (Postgres thật, `ANTHROPIC_API_KEY` thật, kh
 - Hoàn thành cả 3 module Level 2.2 → `xp` từ 1730 (sau Level 2.1) lên **3350** — khớp đúng công thức: `1730 + (320 tổng activity xp của 2.2.1/2.2.2/2.2.3 + 300 = 3×MODULE_COMPLETION_XP + 1000 LEVEL_COMPLETION_XP) = 3350`.
 - Curl-check `/map` và `/planet/hanh-tinh-2` hiện đúng tên cả 3 module mới.
 - Dọn user test + xoá script tạm sau khi verify.
+
+## 26. AI Key & Quota Management — BYOK + admin-managed shared-key quota (thiết kế, 2026-07-11)
+
+### 26.1 Động lực
+Hỏi người dùng trước khi bắt đầu Level 2.3 (cần code sandbox) hé lộ một gap kiến trúc thật, quan trọng hơn: hiện tại MỌI user dùng chung 1 API key AI của admin qua biến môi trường (`ANTHROPIC_API_KEY` et al, §7/§20), không có bất kỳ giới hạn nào — nếu mở app cho học viên thật, 1 tài khoản có thể gọi `rubric-ai`/`roleplay-ai` không giới hạn số lần, đội chi phí AI của admin lên vô hạn. Người dùng yêu cầu (làm rõ qua 2 vòng hỏi): học viên có thể tự cấu hình API key riêng (BYOK — dùng key riêng, không giới hạn, tự chịu chi phí), hoặc dùng key chung của admin nhưng bị giới hạn số lượt; hết lượt phải tự nhập key riêng hoặc dùng **mã gia hạn** do admin cấp qua 1 trang admin trong app.
+
+### 26.2 Phạm vi quyết định (tối giản, tránh over-engineering)
+- Key CHIA SẺ của admin **vẫn ở biến môi trường** (như hiện tại) — KHÔNG chuyển vào DB. Chuyển secret giá trị cao nhất của cả hệ thống vào DB (rủi ro lộ qua backup/injection) không mang lại lợi ích tương xứng cho 1 tính năng quota.
+- Xác định admin qua allowlist email `ADMIN_EMAILS` (env, phân tách bởi dấu phẩy) — mirror đúng pattern `ENABLE_DEV_LOGIN` đã có trong `src/lib/auth/index.ts`, không cần thêm bảng Role/RBAC đầy đủ chỉ để phục vụ 1 tính năng nhỏ.
+- Quota là 1 con số tổng đơn giản (tổng lượt gọi AI dùng key chung), KHÔNG phân theo từng bài học riêng lẻ — đúng tinh thần "không thiết kế phức tạp hơn yêu cầu thực tế".
+- Mã gia hạn: dùng 1 lần, cộng thêm N lượt vào quota hiện tại của người redeem — KHÔNG làm cơ chế "gia hạn theo ngày/subscription" phức tạp.
+
+### 26.3 Schema mới (Prisma)
+- `User` thêm 2 field: `aiKeyEncrypted String? @db.Text` (ciphertext, không bao giờ trả về client), `aiKeyProvider String?` (`"claude"|"gemini"|"openai"`, để biết dùng provider nào với key riêng).
+- `AiUsage`: `userId @id`, `usedCount Int @default(0)`, `quota Int` (khởi tạo = `AI_SHARED_QUOTA_DEFAULT` env, mặc định 20), `updatedAt` — 1 dòng/user, lazy-create ở lần gọi AI đầu tiên dùng key chung.
+- `AiExtensionCode`: `code String @id` (random, vd `nanoid`), `grantsCalls Int`, `createdByUserId`, `createdAt`, `expiresAt`, `redeemedByUserId String?`, `redeemedAt DateTime?` — admin tạo, 1 user redeem 1 lần (code có 1 chủ sở hữu sau khi dùng).
+
+### 26.4 Mã hoá BYOK key — AES-256-GCM
+`src/lib/crypto/secret-box.ts`: `encrypt(plaintext)`/`decrypt(packed)` dùng Node `crypto` (AES-256-GCM), key 32-byte từ env `ENCRYPTION_KEY` (base64). Format lưu: `base64(iv):base64(authTag):base64(ciphertext)`. **Nguyên tắc bất di bất dịch:** không endpoint nào (kể cả `GET /api/settings/ai-key`) được trả lại giá trị đã giải mã hoặc ciphertext ra ngoài — chỉ trả `{configured: boolean, provider}`.
+
+### 26.5 Endpoint mới
+- `PUT /api/settings/ai-key` `{provider, apiKey}` — mã hoá + lưu; `DELETE /api/settings/ai-key` — xoá (quay lại dùng key chung); `GET /api/settings/ai-key` — chỉ trả `{configured, provider}`.
+- `GET /api/ai-usage/state` — trả `{hasByok, usedCount, quota}` cho user hiện tại (để UI hiển thị).
+- `POST /api/ai-usage/redeem` `{code}` — validate (tồn tại/chưa dùng/chưa hết hạn) → cộng `grantsCalls` vào `quota`, đánh dấu code đã dùng.
+- `GET /api/admin/ai-codes` / `POST /api/admin/ai-codes` `{grantsCalls, expiresInDays}` — CHỈ admin (`session.user.email` ∈ `ADMIN_EMAILS`, else 403); tạo mã mới (trả về đúng 1 lần lúc tạo) + liệt kê mã đã tạo (đã dùng/chưa).
+
+### 26.6 Wiring vào AI abstraction layer hiện có
+Thêm `resolveAiProviderForUser(userId): Promise<{provider: AiProvider, usedSharedKey: boolean}>` (`src/lib/ai/user-provider.ts`) — dùng THAY `getAiProvider()` trực tiếp tại 2 nơi DUY NHẤT gọi AI thật hiện có (`POST /api/grade/rubric-ai`, `POST /api/roleplay/chat`):
+1. Nếu `User.aiKeyEncrypted` có giá trị → giải mã, khởi tạo đúng provider class (`ClaudeProvider`/`GeminiProvider`/`OpenAiProvider`) với key riêng — **bỏ qua hoàn toàn quota**, đây là key của chính user, họ tự chịu chi phí.
+2. Nếu không có BYOK → đọc/tạo `AiUsage` cho user, nếu `usedCount >= quota` → ném lỗi typed (`AiQuotaExceededError`) để route trả **403** kèm thông báo rõ ràng ("Đã hết lượt dùng AI chung — nhập API key riêng ở Cài đặt hoặc dùng mã gia hạn"), KHÔNG gọi AI. Nếu còn quota → gọi `getAiProvider()` như cũ (key chung từ env) và tăng `usedCount` sau khi gọi thành công.
+`NullProvider` (chưa cấu hình key chung nào cả) vẫn không tính vào quota (không tốn gì, không cần chặn).
+
+### 26.7 UI
+- `/settings`: thêm mục "AI của bạn" — form nhập provider + API key riêng (lưu/xoá), hiển thị `usedCount/quota` lượt dùng chung còn lại, ô nhập mã gia hạn.
+- `/admin/ai-codes`: trang mới, chỉ render nội dung nếu `session.user.email` ∈ `ADMIN_EMAILS` (else redirect/403 — mirror cách `/checkpoint` gate theo session), form tạo mã mới (số lượt + hạn dùng) + bảng liệt kê mã đã tạo.
+
+### 26.8 Rủi ro bảo mật cần tự verify thật (không chỉ tin mock, theo đúng CLAUDE.md — lớp "auth/bảo mật")
+1. Round-trip mã hoá/giải mã BYOK key thật (không chỉ unit test với key giả).
+2. `GET /api/settings/ai-key` KHÔNG BAO GIỜ rò rỉ ciphertext/plaintext qua response, kể cả lỗi.
+3. Non-admin bị chặn đúng (403) khi gọi thẳng `/api/admin/ai-codes` bằng session thật không nằm trong `ADMIN_EMAILS`.
+4. Quota chặn đúng khi vượt giới hạn thật (gọi tới khi hết quota bằng key chung, xác nhận request thứ N+1 bị 403 KHÔNG gọi AI thật — tránh tính phí oan).
+5. BYOK bypass đúng: user có key riêng thật không bao giờ bị chặn bởi quota dù đã vượt quota key chung.
+6. Redeem code dùng 2 lần bị từ chối lần thứ 2 (race an toàn — dùng transaction/unique constraint, không chỉ check-then-write).
