@@ -44,5 +44,6 @@
       },
       "template": ["Trigger (khi nào job này chạy)", "Xử lý secret/API key", "Giới hạn chi phí/tần suất gọi", "Xử lý khi AI call lỗi/timeout", "Vai trò con người trong review kết quả"]
     }
-  ]
+  ],
+  "badgeId": "ai-orchestrator"
 }

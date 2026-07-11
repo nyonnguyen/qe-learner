@@ -764,3 +764,20 @@ Viết 1 user mới, chơi qua API thật (server standalone + Postgres thật +
 - Dọn user test khỏi Postgres thật sau khi verify.
 
 **Kết luận: Hành Tinh 2 "Thực Chiến Cùng AI" hoàn tất cả 3 Level (2.1/2.2/2.3), 12 module, đủ activity type + checkpoint + code sandbox — chỉ còn huy hiệu Hành Tinh 2 (để dành, chưa thiết kế) trước khi coi Hành Tinh 2 xong 100%.**
+
+## 29. Huy hiệu Hành Tinh 2 (thiết kế, 2026-07-11)
+
+### 29.1 Bất cân xứng: tài liệu gốc chỉ đặt tên 2 huy hiệu cho 3 Level
+`initial-document.md` §7.1 liệt kê đúng 2 huy hiệu cho Hành Tinh 2: 🤖 "AI Orchestrator", "Prompt Master" — trong khi Hành Tinh 2 có 3 Level (2.1/2.2/2.3), khác Hành Tinh 1 (3 Level ↔ 3 huy hiệu, ánh xạ 1:1 hoàn hảo). Đây không phải lỗi trỏ nhầm như các gap checkpoint trước (§25.1/§27.2) — bảng §7.1 tổ chức theo TỪNG HÀNH TINH (không phải từng Level), nên số lượng huy hiệu mỗi hành tinh không bắt buộc khớp số Level.
+
+**Quyết định (main, tự quyết theo đúng chủ đích "tự động tiếp tục, không hỏi lại"):**
+- **"Prompt Master"** → gắn `badgeId` vào module cuối **Level 2.1** (`2.1.4`) — khớp ngữ nghĩa hoàn hảo (Level 2.1 "Làm chủ Prompt & Sinh Test" DẠY chính xác kỹ năng prompt).
+- **"AI Orchestrator"** → gắn `badgeId` vào module cuối **Level 2.3** (`2.3.5`) — đây cũng là module cuối CỦA CẢ HÀNH TINH, nên đóng vai trò huy hiệu "hoàn tất Hành Tinh 2" — ngữ nghĩa "điều phối AI" (Orchestrator) phù hợp với việc đã đi qua ĐỦ prompt → chiến lược/audit → automation/tool-building, tức đã "điều phối" AI xuyên suốt toàn bộ vòng đời QE, không chỉ 1 kỹ năng đơn lẻ.
+- **Level 2.2 hoàn tất KHÔNG có huy hiệu riêng** (chỉ nhận XP + `LEVEL_COMPLETION_XP` như bình thường) — không bịa thêm 1 huy hiệu thứ 3 không có tên trong tài liệu gốc chỉ để khớp đủ "3 Level = 3 huy hiệu" như Hành Tinh 1 — tôn trọng đúng số lượng/tên huy hiệu tài liệu gốc đã liệt kê rõ ràng, không mở rộng phạm vi ngoài yêu cầu.
+
+### 29.2 Implement + verify thật
+Thêm 2 entry vào `src/content/badges.json` (`prompt-master` 🤖, `ai-orchestrator` 🎛️) + gắn `badgeId` vào `module-2.1.4.json`/`module-2.3.5.json`. `validate-content.mjs`: 44/44 OK (không đổi số file, chỉ sửa nội dung). `npm run check` (711/711) + `build` PASS.
+
+Verify thật qua server standalone + Postgres thật + Claude thật: 1 user chơi hết Level 2.1 → nhận đúng badge `prompt-master` ngay khi `2.1.4` COMPLETED (chưa có `ai-orchestrator`) → chơi hết Level 2.2 → vẫn chỉ có `prompt-master` (đúng — không có huy hiệu Level 2.2) → chơi hết Level 2.3 → nhận thêm đúng `ai-orchestrator`, badges cuối cùng = `["prompt-master", "ai-orchestrator"]`, `xp:5500` (không đổi so với §28.2 — badge không cộng thêm XP riêng, đúng cơ chế badge hiện có). Dọn user test sau khi verify.
+
+**Hành Tinh 2 coi như hoàn tất 100% (nội dung + huy hiệu).**

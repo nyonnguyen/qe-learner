@@ -16,5 +16,17 @@
     "name": "Thợ săn bug",
     "icon": "🐛",
     "description": "Hoàn thành Level 1.3 — viết test case chuẩn, quản lý test suite và bug report chuyên nghiệp từ New tới Closed."
+  },
+  {
+    "id": "prompt-master",
+    "name": "Prompt Master",
+    "icon": "🤖",
+    "description": "Hoàn thành Level 2.1 — làm chủ cấu trúc prompt 5 phần, sinh test case/dữ liệu test có chủ đích, và kỹ thuật Chain-of-Thought/Few-shot."
+  },
+  {
+    "id": "ai-orchestrator",
+    "name": "AI Orchestrator",
+    "icon": "🎛️",
+    "description": "Hoàn thành toàn bộ Hành Tinh 2 — điều phối AI xuyên suốt vòng đời kiểm thử: từ prompt, chiến lược & audit, tới phân tích bug/log và xây dựng công cụ QE."
   }
 ]

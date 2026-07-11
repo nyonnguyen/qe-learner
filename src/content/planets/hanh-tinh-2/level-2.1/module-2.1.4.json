@@ -43,5 +43,6 @@
       },
       "template": ["Vai trò", "Yêu cầu cần phân tích", "Yêu cầu suy luận từng bước (Chain-of-Thought)", "Định dạng đầu ra"]
     }
-  ]
+  ],
+  "badgeId": "prompt-master"
 }
