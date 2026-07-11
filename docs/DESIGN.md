@@ -675,3 +675,58 @@ Giao `qe-dev` implement đúng theo §26.1-§26.7 (Prisma schema/migration thậ
 8. `DELETE /api/settings/ai-key` xoá đúng, quay lại trạng thái `configured:false`.
 
 Dọn 3 user test khỏi Postgres thật sau khi verify. Không phát hiện bug thật nào trong lần verify này — implementation của `qe-dev` đúng theo thiết kế ngay từ lần đầu.
+
+## 27. Level 2.3 — Docker code sandbox (thiết kế, 2026-07-11)
+
+### 27.1 Quyết định hướng (xác nhận với người dùng)
+Hỏi người dùng chọn giữa Docker sandbox tự host / Judge0 API (bên thứ 3, cần tài khoản — sẽ BLOCKED giống OAuth) / hoãn / mô phỏng nhẹ không chạy code thật → người dùng chọn **Docker sandbox tự host**.
+
+### 27.2 Phạm vi thật sự cần chạy code — chỉ 1/5 module
+Rà lại 5 module Level 2.3 (`initial-document.md` §4): chỉ **2.3.1 `writing-automation-tests`** thực sự cần THỰC THI code học viên viết (đúng core principle của skill: *"chứng minh test có thể FAIL đúng lúc — chạy cả 2 chiều"*). 4 module còn lại KHÔNG cần sandbox thật, dùng lại pattern đã có:
+- 2.3.2 `analyzing-bugs-and-logs` — phân tích log/viết bug report, dạng text — tái dùng `bug-report`/`reading`/`quiz-mcq`.
+- 2.3.3 `building-test-tools-with-api` — viết script gọi Claude API — **KHÔNG thực thi** (chạy code gọi API thật cần network egress từ sandbox, mâu thuẫn với `--network none` bên dưới) — chấm bằng `rubric-ai` (review code tĩnh) như `testcase-writer`, không phải sandbox.
+- 2.3.4 `writing-qe-skills` — viết 1 SKILL.md — text, `prompt-writer`/`testcase-writer`-style.
+- 2.3.5 bổ sung CI/CD — viết YAML tích hợp AI test vào GitHub Actions — text, `rubric-ai` review, không chạy thật.
+
+→ Chỉ cần thiết kế + implement 1 activity type mới `code-sandbox`, dùng đúng 1 lần ở module 2.3.1.
+
+### 27.3 Cơ chế chấm — "chứng minh test có thể FAIL" (không phải chạy code tuỳ ý)
+Học viên KHÔNG viết code chạy tự do — họ viết 1 **test function** nhắm vào 1 "subject under test" đã có sẵn trong content (ẩn khỏi client, tương tự cách roleplay-ai giấu persona server-side). Harness chạy đúng 2 lần:
+1. Test của học viên + implementation ĐÚNG (`subjectCorrectImpl`) → phải **PASS**.
+2. Test của học viên + implementation CÓ BUG (`subjectBuggyImpl`, lỗi đã biết trước) → phải **FAIL** (bắt được bug).
+
+Chỉ khi CẢ 2 điều kiện đúng mới tính `passed:true` — đúng nguyên tắc cốt lõi của skill: một test luôn xanh dù code có bug là **vô giá trị**. Đây KHÔNG phải sandbox chạy code tuỳ ý (không có "REPL mở"), giảm đáng kể bề mặt tấn công so với 1 code-execution engine tổng quát.
+
+### 27.4 Schema `code-sandbox` (Zod, thêm vào `ActivitySchema` union)
+```
+{ type: "code-sandbox", language: "javascript", starterCode: string,
+  subjectDescription: string,        // mô tả HÀM cần test (client thấy)
+  subjectCorrectImpl: string,        // JS thật, SERVER-ONLY, không xuống client
+  subjectBuggyImpl: string,          // JS thật (có bug), SERVER-ONLY
+  grading: { mode: "sandbox-exec", passingScore: number } }
+```
+`ActivitySchema` (client-facing, dùng cho `ActivityRenderer`) chỉ lộ `starterCode`/`subjectDescription` — 2 field `subjectCorrectImpl`/`subjectBuggyImpl` phải được lọc ra ở boundary render-cho-client (mirror cách roleplay-ai's `persona` vẫn hiện được cho UI nhưng KHÔNG có field nào tuyệt mật hơn cần ẩn — ở đây thì 2 impl PHẢI ẩn, vì lộ ra là lộ đáp án). Route sandbox tra `subjectCorrectImpl`/`subjectBuggyImpl` từ `getContentGraph()` server-side y hệt cách `roleplay/chat` tra `persona`.
+
+### 27.5 Docker sandbox — kiến trúc an toàn
+- Dùng **`dockerode`** (Docker Engine API client qua HTTP/socket) — KHÔNG shell-out `docker run` qua `exec()`/`child_process` với string nối tay (tránh hoàn toàn rủi ro command injection qua tham số — không có shell nào để inject vào).
+- Code học viên + subject impl + harness được ghép thành 1 script, truyền vào container qua **stdin** (`Cmd` chạy `node`, input đọc từ stdin) — KHÔNG mount bind-volume từ host (tránh lộ filesystem host, tránh vấn đề quyền UID).
+- `HostConfig`: `NetworkMode: "none"` (không network — chặn hoàn toàn khả năng exfiltrate/gọi ra ngoài), `Memory: 128MB`, `NanoCpus` giới hạn 0.5 CPU, `PidsLimit: 64` (chặn fork-bomb), `ReadonlyRootfs: true`, `Tmpfs: {"/tmp": "size=16m"}`.
+- Non-root: image tự build `qe-sandbox-runner` (Dockerfile riêng trong `docker/sandbox/`), base `node:22-alpine`, `USER node` (không phải root).
+- Timeout cứng ở tầng Node (không chỉ tin container tự thoát): dùng `AbortController`, sau N ms (mặc định 5000ms) gọi `container.kill()` + `container.remove({force:true})` dù container còn chạy.
+- Giới hạn output: cắt stdout/stderr về tối đa 4000 ký tự trước khi trả về client (tránh payload khổng lồ / OOM phía Node khi đọc log).
+- Giới hạn đồng thời: 1 in-memory semaphore (vd `p-limit`-style, max 3 sandbox run cùng lúc) — bảo vệ thô sơ chống DoS bằng nhiều request cùng lúc. Giới hạn: chỉ hoạt động đúng trên 1 instance duy nhất (không phải giải pháp cho horizontal scaling) — chấp nhận được ở quy mô hiện tại, ghi rõ để revisit nếu scale ngang.
+- `--rm` tương đương (`AutoRemove: true` trong `HostConfig`) — không tích tụ container chết.
+
+### 27.6 Đánh đổi triển khai cần ghi rõ: Docker-outside-of-Docker (DooD)
+Ở production, chính app chạy TRONG 1 container (Dockerfile hiện có). Để app đó tạo được container sandbox MỚI, cần mount `/var/run/docker.sock` của host VÀO container app (Docker-outside-of-Docker) — cấp cho app quyền tương đương root trên HOST qua Docker API (bất kỳ ai compromise được app cũng compromise được host). Đây là đánh đổi bảo mật thật, không giả định nhẹ. Quyết định (main, phạm vi hiện tại — 1 webapp học tập, chưa phải hệ thống giá trị cao): CHẤP NHẬN đánh đổi này cho giai đoạn hiện tại, ghi rõ để **revisit trước khi triển khai production ở quy mô lớn/nhạy cảm hơn** — hướng cải thiện sau này: 1 sandbox-runner service RIÊNG (không chung container với app chính) giữ socket, giao tiếp qua API nội bộ tối giản, giảm blast radius nếu app chính bị compromise (XSS/supply-chain...). Local dev không bị ảnh hưởng (app chạy trực tiếp `npm run dev` trên host, có sẵn Docker Desktop/Engine, không cần DooD).
+
+### 27.7 Endpoint mới
+`POST /api/sandbox/run-code-test` — server-only, `{moduleId, activityId, code}` (code học viên). Tra `subjectCorrectImpl`/`subjectBuggyImpl` từ content server-side (không tin client). Chạy 2 lần qua Docker sandbox, trả `{passed: boolean, correctImplResult: {passed, output}, buggyImplResult: {passed, output}, score}`. `ModulePlayerClient` gọi endpoint này THAY vì `gradeActivity()` cho `code-sandbox` (branch theo `activity.grading.mode === "sandbox-exec"`, cùng pattern như branch `rubric-ai` đã có).
+
+### 27.8 Rủi ro cần tự verify thật trước khi coi là xong (lớp rủi ro cao nhất dự án tới nay — thực thi code)
+1. Container thật KHÔNG có network — thử code cố gắng gọi ra ngoài (vd `fetch`/`require('http')` gọi 1 domain thật) → phải fail/throw do không có network, không được lộ ra ngoài.
+2. Timeout cứng thật hoạt động — code học viên cố tình `while(true){}` → container bị kill đúng hạn (~5s), không treo request mãi mãi.
+3. Resource limit thật — code cố cấp phát bộ nhớ lớn (vd mảng khổng lồ) → bị OOM-kill bởi giới hạn Memory, không crash host.
+4. Fork-bomb thật (`while(true) child_process.fork()` hoặc tương tự trong JS) → bị chặn bởi `PidsLimit`, không làm sập container/host.
+5. Test PASS đúng với `subjectCorrectImpl`, FAIL đúng với `subjectBuggyImpl` — xác nhận cơ chế chấm 2-chiều hoạt động đúng với code test THẬT của "học viên" (không phải giả lập kết quả).
+6. Output bị cắt đúng khi học viên cố tình in ra output khổng lồ (vd vòng lặp `console.log` hàng triệu dòng).
