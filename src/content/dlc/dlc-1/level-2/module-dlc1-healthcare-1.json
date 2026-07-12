@@ -1,0 +1,73 @@
+{
+  "id": "dlc1-healthcare-1",
+  "order": 1,
+  "title": "An toàn Bệnh nhân & Dữ liệu Y tế",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao phần mềm y tế là life-critical: một lỗi có thể gây hại sức khoẻ/tính mạng thật (vd sai liều lượng thuốc hiển thị, sai kết quả xét nghiệm), đòi hỏi mức độ kiểm thử NGHIÊM NGẶT hơn hẳn ứng dụng thương mại thông thường cho MỌI tính năng chạm tới quyết định điều trị.",
+    "Nhận diện được dữ liệu y tế (hồ sơ bệnh án, kết quả xét nghiệm, đơn thuốc) là loại dữ liệu cá nhân NHẠY CẢM NHẤT, cần biện pháp bảo vệ nghiêm ngặt hơn hẳn dữ liệu cá nhân thông thường, và phân biệt được rủi ro an toàn bệnh nhân THẬT với lo ngại không có căn cứ trong một tính năng phần mềm y tế cụ thể."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Life-critical: khi một bug không chỉ gây phiền toái, mà gây hại thật\n\nỞ phần lớn phần mềm thương mại, một bug nghiêm trọng gây ra: mất doanh thu, trải nghiệm xấu, mất khách hàng. Ở phần mềm y tế, MỘT bug ở đúng tính năng chạm tới quyết định điều trị có thể gây hại SỨC KHOẺ hoặc TÍNH MẠNG thật của một con người — vd hệ thống hiển thị sai liều lượng thuốc (gấp đôi/thiếu liều), sai kết quả xét nghiệm (dương tính hiển thị thành âm tính), hoặc trộn lẫn hồ sơ giữa 2 bệnh nhân. Đây là lý do khái niệm 'life-critical' (ảnh hưởng tính mạng) tồn tại như một MỨC ĐỘ NGHIÊM TRỌNG RIÊNG, cao hơn hẳn thang đo severity thông thường (Blocker/Critical/Major/Minor) dùng cho bug thương mại.\n\n## Không phải MỌI tính năng y tế đều life-critical như nhau\n\nNguyên tắc quan trọng: KHÔNG PHẢI mọi màn hình trong một phần mềm y tế đều cần mức độ nghiêm ngặt như nhau. Một màn hình hiển thị lịch làm việc của bác sĩ có rủi ro thấp hơn NHIỀU so với màn hình kê đơn thuốc hoặc hiển thị kết quả xét nghiệm — nơi một sai số ảnh hưởng TRỰC TIẾP tới quyết định điều trị. QA cần phân loại đúng: tính năng nào CHẠM tới quyết định điều trị (liều lượng, chẩn đoán, cảnh báo dị ứng thuốc, kết quả xét nghiệm) cần kiểm thử NGHIÊM NGẶT HƠN HẲN — nhiều test case biên hơn, review kỹ hơn, có thể cần thêm một lớp xác nhận thủ công trước khi release — so với các tính năng hành chính/hỗ trợ không ảnh hưởng trực tiếp sức khoẻ bệnh nhân.\n\n## Dữ liệu y tế: PII NHẠY CẢM NHẤT\n\nDữ liệu cá nhân (PII) thông thường — tên, email, số điện thoại — đã cần được bảo vệ (mã hoá, kiểm soát truy cập, không log thừa). Dữ liệu y tế (hồ sơ bệnh án, kết quả xét nghiệm, đơn thuốc, tiền sử bệnh) là một BẬC NHẠY CẢM CAO HƠN HẲN nhóm PII thông thường — vì việc lộ dữ liệu này không chỉ gây thiệt hại uy tín/tài chính như lộ email, mà có thể ảnh hưởng trực tiếp tới CUỘC SỐNG của bệnh nhân (vd lộ thông tin bệnh tật nhạy cảm gây kỳ thị xã hội, ảnh hưởng tới bảo hiểm/công việc). Vì vậy, các biện pháp bảo vệ (mã hoá, phân quyền truy cập theo nguyên tắc 'cần mới biết', ghi log truy cập ai đã XEM hồ sơ bệnh nhân nào) cần được áp dụng ở mức nghiêm ngặt hơn hẳn so với hệ thống chỉ chứa PII thông thường.\n\n## Nguyên tắc khi đánh giá: phân biệt rủi ro THẬT với lo ngại KHÔNG có căn cứ\n\nKhông phải MỌI đặc điểm 'nghe có vẻ liên quan sức khoẻ' đều là rủi ro thật — kỹ năng cần rèn là phân biệt: một đặc điểm CHẠM TRỰC TIẾP tới quyết định điều trị/an toàn bệnh nhân hoặc bảo vệ dữ liệu nhạy cảm là rủi ro thật cần khắc phục; một đặc điểm chỉ liên quan hành chính/hiển thị không ảnh hưởng quyết định điều trị, dù nghe có vẻ 'nhạy cảm', có thể là thực hành đủ tốt hoặc lo ngại không cần thiết."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc1-healthcare-1-a1",
+      "type": "reading",
+      "title": "Sai một chữ số trong liều lượng — hai bệnh viện, hai kết quả",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một tính năng phần mềm y tế giả định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Sai một chữ số trong liều lượng — hai bệnh viện, hai kết quả\n\n### ❌ Yếu (Weak) — validate lỏng lẻo, coi 'liều lượng' như dữ liệu văn bản thông thường\n\nMột phần mềm bệnh viện cho phép bác sĩ nhập liều lượng thuốc dưới dạng văn bản tự do, không giới hạn định dạng hay khoảng giá trị hợp lý — hệ thống coi trường này tương tự như trường 'ghi chú', chỉ cần không để trống. Một bác sĩ do sơ suất gõ nhầm '500mg' thành '5000mg' (gấp 10 lần liều thông thường cho loại thuốc đó) — hệ thống chấp nhận giá trị này mà không có bất kỳ cảnh báo nào, vì với hệ thống, đây chỉ là MỘT CHUỖI VĂN BẢN hợp lệ như bao chuỗi khác. Đơn thuốc được duyệt và in ra, và chỉ nhờ một y tá giàu kinh nghiệm phát hiện sự bất thường bằng mắt thường trước khi thuốc được cấp phát, sự cố mới không xảy ra thật.\n\n### ✅ Mạnh (Strong) — validate theo NGƯỠNG AN TOÀN LÂM SÀNG, không chỉ kiểm tra định dạng\n\nMột phần mềm bệnh viện khác thiết kế trường nhập liều lượng với validate NGHIÊM NGẶT: hệ thống biết ngưỡng liều lượng AN TOÀN thông thường cho TỪNG loại thuốc (dựa trên dữ liệu dược lý đã được đội ngũ y khoa xác nhận), và tự động CẢNH BÁO RÕ RÀNG, YÊU CẦU XÁC NHẬN THÊM một lần nữa từ bác sĩ nếu liều lượng nhập vào vượt quá ngưỡng thông thường một cách bất thường — dù bác sĩ vẫn có quyền ghi đè trong trường hợp lâm sàng đặc biệt cần liều cao hơn, hệ thống đảm bảo KHÔNG CÓ trường hợp nào một sai sót gõ nhầm đơn giản trôi qua mà không ai để ý.\n\n## Bài học\n\nMột trường nhập liệu 'trông giống nhau' về mặt kỹ thuật (cùng là một ô nhập text) có thể mang mức độ RỦI RO hoàn toàn khác nhau tuỳ vào việc nó có CHẠM tới quyết định điều trị hay không. Ở bài tập tiếp theo, bạn sẽ đánh giá một tính năng kê đơn thuốc điện tử giả định, phân biệt đâu là rủi ro an toàn bệnh nhân THẬT, đâu là lo ngại không có căn cứ."
+      }
+    },
+    {
+      "id": "dlc1-healthcare-1-a2",
+      "type": "case-study",
+      "title": "Case study: Tính năng Kê đơn thuốc điện tử của Bệnh viện XYZ",
+      "xp": 60,
+      "prompt": "Đọc kỹ 6 đặc điểm của tính năng kê đơn thuốc điện tử dưới đây (giả định). Với mỗi đặc điểm, hãy đánh dấu đó là một RỦI RO AN TOÀN BỆNH NHÂN THẬT hay một THỰC HÀNH ĐÚNG / LO NGẠI KHÔNG CÓ CĂN CỨ.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Tính năng Kê đơn thuốc điện tử (e-Prescription) của Bệnh viện XYZ (giả định)\n\n1. Khi bác sĩ kê đơn, hệ thống TỰ ĐỘNG kiểm tra tương tác thuốc (drug interaction) với các thuốc bệnh nhân đang dùng, và HIỂN THỊ CẢNH BÁO RÕ RÀNG nếu phát hiện tương tác nguy hiểm — chặn việc xác nhận đơn cho tới khi bác sĩ xác nhận đã đọc cảnh báo.\n2. Trường nhập LIỀU LƯỢNG thuốc (dosage) cho phép nhập TỰ DO dưới dạng văn bản, không có bất kỳ giới hạn định dạng hay kiểm tra ngưỡng hợp lý nào — hệ thống chấp nhận mọi giá trị được gõ vào, kể cả khi liều lượng cao gấp nhiều lần mức thông thường cho loại thuốc đó.\n3. Hệ thống ghi log đầy đủ: bác sĩ nào kê đơn, thời gian kê đơn, thuốc và liều lượng cụ thể, cùng MỌI lần chỉnh sửa đơn thuốc sau khi đã tạo.\n4. Đội thiết kế vừa đổi màu nút 'Xác nhận đơn thuốc' từ xanh dương sang xanh lá đậm hơn một chút để đồng bộ với bộ nhận diện thương hiệu mới của bệnh viện — thay đổi này chỉ ảnh hưởng thẩm mỹ, không thay đổi bất kỳ logic validate/nghiệp vụ nào.\n5. Bộ test hiện tại cho tính năng kê đơn CHỈ chạy các kịch bản 'happy path' (đơn thuốc hợp lệ, không có tương tác thuốc, liều lượng bình thường) — chưa có test case nào cho các trường hợp biên như liều lượng bất thường cao, tương tác thuốc nguy hiểm, hoặc dị ứng thuốc đã được ghi nhận trước đó của bệnh nhân.\n6. Hồ sơ bệnh án chỉ được TRUY CẬP bởi bác sĩ/y tá được phân quyền cụ thể cho TỪNG bệnh nhân (không phải mọi nhân viên y tế đều xem được mọi hồ sơ), và mọi lượt xem hồ sơ đều được ghi log riêng biệt, có thể tra soát lại ai đã xem hồ sơ nào."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Đặc điểm 1 (tự động kiểm tra tương tác thuốc, chặn xác nhận cho tới khi bác sĩ xác nhận đã đọc cảnh báo) là một THỰC HÀNH ĐÚNG cho tính năng life-critical — đảm bảo tương tác thuốc nguy hiểm không bị bỏ sót do sơ suất.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Đặc điểm 2 (trường liều lượng nhập tự do, không giới hạn định dạng/ngưỡng hợp lý) là một RỦI RO AN TOÀN BỆNH NHÂN THẬT — một sai sót gõ nhầm đơn giản (vd thừa 1 chữ số 0) có thể dẫn tới liều lượng gấp nhiều lần mức an toàn mà hệ thống không hề cảnh báo, trực tiếp ảnh hưởng quyết định điều trị.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Đặc điểm 3 (ghi log đầy đủ bác sĩ/thời gian/thuốc/liều lượng và mọi lần chỉnh sửa đơn) là một THỰC HÀNH ĐÚNG, hỗ trợ truy vết khi cần xem xét lại một đơn thuốc.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Đặc điểm 4 (đổi màu nút xác nhận đơn thuốc để đồng bộ thương hiệu, không đổi logic validate) là một LO NGẠI KHÔNG CÓ CĂN CỨ nếu bị coi là rủi ro an toàn bệnh nhân — đây thuần tuý là thay đổi thẩm mỹ, không chạm tới bất kỳ quyết định điều trị nào.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-5",
+          "text": "Đặc điểm 5 (bộ test chỉ chạy kịch bản happy path, chưa có test case cho liều lượng bất thường/tương tác thuốc nguy hiểm/dị ứng đã ghi nhận) là một RỦI RO AN TOÀN BỆNH NHÂN THẬT — đây là tính năng chạm trực tiếp tới quyết định điều trị, cần mức độ kiểm thử NGHIÊM NGẶT HƠN HẲN happy path thông thường, bao gồm đầy đủ các trường hợp biên nguy hiểm nhất.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "Đặc điểm 6 (phân quyền truy cập hồ sơ bệnh án theo từng bệnh nhân cụ thể + ghi log mọi lượt xem) là một THỰC HÀNH ĐÚNG cho dữ liệu y tế — mức bảo vệ nghiêm ngặt hơn hẳn PII thông thường, đúng với mức độ nhạy cảm của loại dữ liệu này.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

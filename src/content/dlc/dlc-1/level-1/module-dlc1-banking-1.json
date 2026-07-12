@@ -1,0 +1,73 @@
+{
+  "id": "dlc1-banking-1",
+  "order": 1,
+  "title": "Độ chính xác Giao dịch & Audit Trail trong Banking",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao độ chính xác giao dịch tài chính đòi hỏi mức TUYỆT ĐỐI (không chấp nhận sai lệch dù nhỏ), và áp dụng đúng 2 nguyên tắc: quy tắc làm tròn (rounding) phải NHẤT QUÁN, có căn cứ rõ ràng, áp dụng thống nhất toàn hệ thống; và mọi chênh lệch phát hiện khi đối soát (reconciliation) — dù nhỏ nhất — đều phải được điều tra, không được tự ý bỏ qua.",
+    "Giải thích được audit trail trong banking nghĩa là gì (ghi lại đầy đủ ai/khi nào/thay đổi gì/tại sao cho MỌI thay đổi số dư/giao dịch) và nhận diện được một quy trình xử lý giao dịch có/thiếu audit trail đủ để cơ quan kiểm toán truy vết lại."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao 1 đồng sai lệch trong banking nghiêm trọng hơn bạn nghĩ\n\nTrong hầu hết phần mềm, một sai số nhỏ (vd hiển thị lệch 1 pixel, chậm 50ms) là chấp nhận được, thậm chí không ai nhận ra. Trong hệ thống xử lý giao dịch tài chính, nguyên tắc HOÀN TOÀN NGƯỢC LẠI: một sai lệch 1 đồng ở MỘT giao dịch nghe có vẻ vô hại — nhưng một ngân hàng xử lý hàng triệu giao dịch mỗi ngày, và CÙNG một lỗi tính toán/làm tròn lặp lại ở MỌI giao dịch sẽ nhân lên thành thiệt hại tài chính thật sự lớn. Quan trọng hơn cả con số thiệt hại: nó phá vỡ nguyên tắc CƠ BẢN NHẤT của banking — số dư mọi tài khoản, ở MỌI thời điểm, phải khớp CHÍNH XÁC TUYỆT ĐỐI với tổng các giao dịch đã thực sự xảy ra.\n\n## Quy tắc làm tròn (rounding) phải NHẤT QUÁN và có CĂN CỨ rõ ràng\n\nSai lầm phổ biến: để MỖI module tính tiền (phí giao dịch, lãi suất, tỷ giá quy đổi...) tự chọn cách làm tròn theo cảm tính của người viết code — module này làm tròn xuống, module khác làm tròn theo kiểu thông thường (tới giá trị gần nhất) — mà không có tài liệu nào quy định thống nhất. Khi có NHIỀU module như vậy trong cùng một hệ thống, mỗi module áp dụng một quy tắc khác nhau sẽ tạo ra sai lệch tích luỹ theo thời gian — và khi kiểm toán phát hiện ra, không ai giải thích được LÝ DO của sự khác biệt đó, vì chưa từng có quyết định chính thức nào được ghi lại.\n\nNguyên tắc đúng: toàn bộ hệ thống dùng ĐÚNG MỘT quy tắc làm tròn cho từng loại nghiệp vụ cụ thể, được ghi lại thành tài liệu kỹ thuật chính thức (vd luôn làm tròn xuống tới đơn vị đồng cho phí giao dịch, theo đúng hướng dẫn của cơ quan quản lý liên quan cho loại giao dịch đó) — và bất kỳ module mới nào muốn dùng cách khác đều phải qua review bắt buộc, kèm lý do bằng văn bản.\n\n## Reconciliation (đối soát): sai lệch NHỎ NHẤT cũng phải điều tra\n\nĐối soát là quá trình so khớp số dư/giao dịch giữa 2 (hoặc nhiều) hệ thống độc lập cùng ghi nhận một sự kiện tài chính (vd hệ thống core banking và hệ thống thẻ ATM, hoặc giữa ngân hàng và một đối tác thanh toán). Nguyên tắc bắt buộc: nếu phát hiện BẤT KỲ chênh lệch nào — dù chỉ 1 đồng — quy trình PHẢI dừng lại và điều tra cho tới khi tìm ra nguyên nhân gốc rễ, TUYỆT ĐỐI không được tự động 'điều chỉnh cho khớp' hay bỏ qua vì cho là 'sai số nhỏ, không đáng lo'. Một sai lệch nhỏ có thể chỉ là phần nổi của một lỗi hệ thống lớn hơn nhiều (lỗi đồng bộ dữ liệu, thậm chí gian lận) đang âm thầm diễn ra ở quy mô lớn hơn hẳn những gì đã bị phát hiện.\n\n## Audit trail: ghi đủ để TRUY VẾT LẠI được, không chỉ 'có log'\n\nAudit trail (dấu vết kiểm toán) trong banking đòi hỏi cao hơn hẳn 'có log thông thường': MỌI thay đổi liên quan tới số dư/giao dịch — kể cả một điều chỉnh thủ công nhỏ bởi nhân viên vận hành — đều phải ghi lại đủ 4 yếu tố: AI thực hiện (mã nhân viên/hệ thống cụ thể), KHI NÀO (dấu thời gian chính xác), THAY ĐỔI GÌ (giá trị trước và sau), và TẠI SAO (lý do nghiệp vụ cụ thể — không phải ghi chung chung 'điều chỉnh số dư'). Yêu cầu này tồn tại vì cơ quan kiểm toán/thanh tra ngân hàng có thể yêu cầu truy vết lại BẤT KỲ giao dịch nào, bất kỳ lúc nào, thường sau nhiều năm — thiếu dù chỉ một trong 4 yếu tố trên, việc truy vết coi như thất bại, ngay cả khi giao dịch đó hoàn toàn hợp lệ.\n\n## Đây KHÔNG phải bài học về lỗ hổng kỹ thuật (OWASP)\n\nModule này KHÔNG lặp lại kiến thức SQL Injection/XSS/OWASP Top 10 (đã học ở module Kiểm thử Bảo mật) — góc độ ở đây hoàn toàn khác: câu hỏi không phải 'hệ thống có bị tấn công/khai thác được không', mà là 'số liệu có ĐÚNG TUYỆT ĐỐI và TRUY VẾT ĐƯỢC không' — một câu hỏi vẫn tồn tại ngay cả khi không hề có bất kỳ kẻ tấn công nào can thiệp."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc1-banking-1-a1",
+      "type": "reading",
+      "title": "Cùng một lỗi làm tròn, hai kết cục khác hẳn nhau",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một quy trình xử lý giao dịch chuyển tiền giả định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một lỗi làm tròn, hai kết cục khác hẳn nhau\n\n### ❌ Yếu (Weak) — mỗi module tự chọn quy tắc làm tròn riêng, không ai ghi lại quyết định\n\nNgân hàng X có module tính phí chuyển tiền dùng quy tắc 'làm tròn xuống', trong khi module tính lãi tiết kiệm — do một team khác viết, không tham chiếu cùng tài liệu — lại dùng quy tắc 'làm tròn tới giá trị gần nhất'. Không có tài liệu chính thức nào quy định module nào phải dùng quy tắc gì. Sau một năm vận hành, kiểm toán nội bộ phát hiện tổng chênh lệch giữa số tiền ĐÃ THU và số tiền ĐÁNG LẼ phải thu lên tới hàng trăm triệu đồng — chỉ vì hai module áp dụng hai quy tắc làm tròn khác nhau, nhân lên qua hàng triệu giao dịch nhỏ mỗi ngày. Không ai trong ngân hàng có thể giải thích RÕ vì sao hai module lại làm tròn khác nhau, vì quyết định đó chưa từng được ghi lại chính thức ở bất cứ đâu.\n\n### ✅ Mạnh (Strong) — một quy tắc làm tròn duy nhất, có căn cứ, áp dụng toàn hệ thống\n\nNgân hàng Y quy định RÕ trong tài liệu kỹ thuật chính thức: MỌI module tính tiền trong toàn hệ thống phải dùng đúng MỘT quy tắc làm tròn xuống tới đơn vị đồng, theo đúng hướng dẫn của cơ quan quản lý cho loại giao dịch tương ứng. Mọi module mới khi phát triển đều bắt buộc tham chiếu tài liệu này; nếu một team muốn dùng quy tắc khác cho một trường hợp đặc biệt, họ phải qua review bắt buộc kèm lý do bằng văn bản được phê duyệt. Kết quả: dù xử lý hàng triệu giao dịch mỗi ngày, số liệu đối soát cuối ngày của Ngân hàng Y luôn khớp chính xác tới từng đồng, không phát sinh chênh lệch tích luỹ theo thời gian.\n\n## Bài học\n\nMột quy tắc kỹ thuật tưởng chừng nhỏ (làm tròn số) — nếu không được CHUẨN HOÁ và GHI LẠI thành quyết định chính thức — có thể tích luỹ thành thiệt hại tài chính thật sự lớn qua thời gian, đồng thời khiến việc TRUY VẾT nguyên nhân trở nên bất khả thi khi kiểm toán phát hiện ra. Ở bài tập tiếp theo, bạn sẽ đánh giá một quy trình xử lý giao dịch chuyển tiền giả định của một ngân hàng, xem mỗi bước là RỦI RO THẬT hay THỰC HÀNH ĐÚNG."
+      }
+    },
+    {
+      "id": "dlc1-banking-1-a2",
+      "type": "case-study",
+      "title": "Case study: Quy trình xử lý giao dịch chuyển tiền của Ngân hàng ABC",
+      "xp": 60,
+      "prompt": "Đọc kỹ 6 bước trong quy trình xử lý giao dịch chuyển tiền dưới đây (giả định). Với mỗi bước, hãy đánh dấu đó là một RỦI RO THẬT về sai số/thiếu audit trail hay một THỰC HÀNH ĐÚNG.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Quy trình xử lý giao dịch chuyển tiền của Ngân hàng ABC (giả định)\n\n1. **Tính phí chuyển tiền:** hệ thống tính phí bằng 0.5% giá trị giao dịch, LUÔN làm tròn XUỐNG tới đơn vị đồng gần nhất, áp dụng NHẤT QUÁN cho mọi giao dịch bất kể kênh thực hiện (ứng dụng di động, ATM, hay tại quầy giao dịch).\n2. **Tính lãi tiết kiệm:** một module khác của cùng ngân hàng, do một team riêng phát triển, dùng quy tắc làm tròn 'tới giá trị gần nhất' cho lãi suất tính hàng ngày — khác với quy tắc làm tròn XUỐNG của module phí chuyển tiền ở bước 1. Không có tài liệu kỹ thuật chính thức nào quy định module nào phải dùng quy tắc làm tròn gì; mỗi team tự quyết định khi viết code.\n3. **Đối soát cuối ngày (reconciliation):** hệ thống core banking và hệ thống thẻ ATM được đối chiếu số dư mỗi tối. Nếu phát hiện BẤT KỲ chênh lệch nào — dù chỉ 1 đồng — quy trình yêu cầu dừng lại và điều tra ngay, không được tự động 'làm tròn cho khớp' để bỏ qua.\n4. **Xử lý chênh lệch nhỏ:** khi phát hiện chênh lệch dưới 10.000đ giữa 2 hệ thống ở bước đối soát, đội vận hành có quyền TỰ ĐỘNG điều chỉnh số dư cho khớp mà KHÔNG cần ghi lại lý do cụ thể, vì cho rằng 'sai số nhỏ như vậy không đáng để điều tra sâu'.\n5. **Audit trail:** mọi thay đổi số dư tài khoản — kể cả các lần điều chỉnh thủ công bởi nhân viên vận hành — đều được ghi lại đầy đủ: mã nhân viên thực hiện, thời gian chính xác, giá trị số dư trước/sau, và lý do nghiệp vụ cụ thể của thay đổi. Dữ liệu này được lưu trữ tối thiểu 7 năm theo quy định.\n6. **Tính năng 'Chuyển tiền nhanh' mới ra mắt:** để tăng tốc độ xử lý và giảm tải cho database, hệ thống BỎ QUA bước ghi audit log cho các giao dịch có giá trị dưới 100.000đ — chỉ ghi log đầy đủ cho các giao dịch có giá trị lớn hơn."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Bước 1 (tính phí chuyển tiền luôn làm tròn XUỐNG, áp dụng nhất quán cho mọi kênh) là một THỰC HÀNH ĐÚNG — quy tắc làm tròn rõ ràng, duy nhất, áp dụng thống nhất, không tạo ra sai lệch tích luỹ giữa các kênh khác nhau.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Bước 2 (module lãi tiết kiệm dùng quy tắc làm tròn KHÁC với module phí chuyển tiền, không có tài liệu chính thức quy định thống nhất) là một RỦI RO THẬT — hai quy tắc làm tròn khác nhau trong cùng hệ thống, không có căn cứ/tài liệu chính thức, sẽ tạo ra sai lệch tích luỹ qua hàng triệu giao dịch mà không ai có thể giải trình được khi kiểm toán.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Bước 3 (đối soát dừng lại điều tra ngay khi phát hiện BẤT KỲ chênh lệch nào, dù chỉ 1 đồng) là một THỰC HÀNH ĐÚNG — đúng nguyên tắc reconciliation: mọi chênh lệch, bất kể độ lớn, đều phải được điều tra tới cùng, không được bỏ qua.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Bước 4 (tự động điều chỉnh số dư cho khớp khi chênh lệch dưới 10.000đ, không cần ghi lại lý do) là một RỦI RO THẬT — vi phạm CẢ hai nguyên tắc: bỏ qua điều tra một chênh lệch (dù nhỏ, vẫn có thể là dấu hiệu của lỗi hệ thống lớn hơn) VÀ không ghi audit trail cho một thay đổi số dư thực tế, khiến việc truy vết sau này bất khả thi.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Bước 5 (ghi đầy đủ ai/khi nào/giá trị trước-sau/lý do cho MỌI thay đổi số dư, kể cả điều chỉnh thủ công, lưu trữ tối thiểu 7 năm) là một THỰC HÀNH ĐÚNG — đáp ứng đủ yêu cầu audit trail để cơ quan kiểm toán có thể truy vết lại bất kỳ giao dịch nào.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Bước 6 (bỏ qua ghi audit log cho giao dịch dưới 100.000đ để giảm tải database) là một RỦI RO THẬT — audit trail phải bao phủ MỌI thay đổi số dư/giao dịch không phân biệt giá trị lớn hay nhỏ; bỏ sót log cho giao dịch nhỏ tạo ra một khoảng trống truy vết mà kiểm toán/gian lận có thể lợi dụng.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

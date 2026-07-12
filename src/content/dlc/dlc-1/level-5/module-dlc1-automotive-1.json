@@ -1,0 +1,48 @@
+{
+  "id": "dlc1-automotive-1",
+  "order": 1,
+  "title": "An toàn Tính mạng & Traceability trong Automotive",
+  "track": "both",
+  "objective": [
+    "Giải thích được Ý TƯỞNG tổng quan của ISO 26262 (functional safety): phần mềm ảnh hưởng an toàn tính mạng cần mức độ nghiêm ngặt kiểm thử tỷ lệ thuận với mức độ rủi ro được phân loại, không cần thuộc chi tiết từng điều khoản/cấp độ ASIL cụ thể.",
+    "Viết được test case có TRACEABILITY rõ ràng — mỗi test case trỏ về ĐÚNG 1 mã yêu cầu (requirement ID) cụ thể — và giải thích được vì sao ngành automotive đòi hỏi mức truy xuất nghiêm ngặt này, khác với test case thông thường có thể viết tự do không cần liên kết ngược."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Automotive: khi phần mềm điều khiển một vật nặng hàng tấn di chuyển ở tốc độ cao\n\nPhần mềm automotive — đặc biệt các hệ thống hỗ trợ lái xe nâng cao (ADAS, vd phanh khẩn cấp tự động AEB, cảnh báo lệch làn) — thuộc nhóm phần mềm AN TOÀN TÍNH MẠNG (functional safety): một lỗi phần mềm không chỉ gây phiền toái mà có thể trực tiếp gây tai nạn, chấn thương, hoặc tử vong thật.\n\n## ISO 26262 — Ý TƯỞNG tổng quan (không cần thuộc chi tiết điều khoản)\n\n**ISO 26262** là tiêu chuẩn quốc tế về functional safety cho ngành ô tô. Ở mức module này, bạn CHỈ cần nắm Ý TƯỞNG cốt lõi (không cần nhớ chi tiết từng điều khoản/mức ASIL cụ thể): mọi chức năng liên quan an toàn được PHÂN LOẠI theo mức độ RỦI RO (mức độ nghiêm trọng nếu xảy ra lỗi × khả năng xảy ra × khả năng kiểm soát được của tài xế khi lỗi xảy ra) — chức năng có mức rủi ro càng cao càng đòi hỏi quy trình kiểm thử NGHIÊM NGẶT hơn (nhiều lớp test hơn, review độc lập kỹ hơn, bằng chứng đầy đủ hơn) trước khi được phép đưa vào xe sản xuất hàng loạt. Ý tưởng chung này — 'mức độ nghiêm ngặt kiểm thử tỷ lệ thuận với mức độ rủi ro' — là điều bạn cần nhớ, không phải thuộc lòng ký hiệu ASIL A/B/C/D.\n\n## Traceability: test case PHẢI trỏ về ĐÚNG 1 yêu cầu cụ thể\n\nỞ phần lớn dự án phần mềm thông thường, một test case có thể được viết khá tự do — miễn kiểm tra đúng hành vi mong muốn, không nhất thiết phải LIÊN KẾT NGƯỢC về một tài liệu yêu cầu cụ thể nào. Trong automotive (và các ngành an toàn tính mạng khác), yêu cầu này NGHIÊM NGẶT HƠN HẲN: mỗi test case PHẢI trỏ được về ĐÚNG MỘT mã yêu cầu (requirement ID) cụ thể trong ma trận truy xuất (traceability matrix) — để khi có kiểm toán an toàn hoặc SỰ CỐ THU HỒI XE (recall) xảy ra, đội ngũ kỹ thuật có thể CHỨNG MINH được: yêu cầu nào ĐÃ được kiểm thử, test case nào tương ứng với yêu cầu nào, và ngược lại — không có 'khoảng trống' yêu cầu nào chưa từng được test mà không ai biết.\n\n## Vì sao đây không phải thủ tục hành chính thừa thãi\n\nMột test case 'trông đúng' về mặt hành vi nhưng KHÔNG trỏ rõ về yêu cầu nào vẫn là một lỗ hổng traceability thật sự — vì khi có sự cố, câu hỏi đầu tiên từ cơ quan quản lý/kiểm toán không phải 'hệ thống có test không' mà là 'YÊU CẦU CỤ THỂ NÀY đã được test bằng CHÍNH XÁC test case nào, và kết quả ra sao'. Thiếu liên kết rõ ràng này đồng nghĩa không thể trả lời được câu hỏi đó, bất kể chất lượng thực tế của bộ test tốt tới đâu."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc1-automotive-1-a1",
+      "type": "reading",
+      "title": "Khi thu hồi xe xảy ra, câu hỏi đầu tiên là gì?",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ viết test case có traceability rõ ràng cho một tính năng phanh khẩn cấp tự động (AEB) giả định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Khi thu hồi xe xảy ra, câu hỏi đầu tiên là gì?\n\n### ❌ Yếu (Weak) — test case 'trông đúng' nhưng không trỏ về yêu cầu nào\n\nMột nhà cung cấp phần mềm ADAS viết hàng trăm test case cho hệ thống phanh khẩn cấp tự động (AEB) — về mặt hành vi, các test case đều mô tả đúng những gì hệ thống cần làm. Tuy nhiên, KHÔNG có test case nào ghi rõ nó đang xác minh cho MÃ YÊU CẦU cụ thể nào trong tài liệu đặc tả — các kỹ sư chỉ viết test dựa trên hiểu biết chung về tính năng, không đối chiếu ngược lại từng yêu cầu. Khi một sự cố thật xảy ra và cơ quan quản lý an toàn yêu cầu công ty CHỨNG MINH rằng yêu cầu 'hệ thống không được phanh khẩn cấp khi tốc độ dưới 5km/h' đã từng được kiểm thử, đội kỹ thuật mất NHIỀU TUẦN lục lại hàng trăm test case để cố xác định xem có test nào từng kiểm tra đúng yêu cầu này hay không — và cuối cùng vẫn không thể khẳng định chắc chắn.\n\n### ✅ Mạnh (Strong) — mỗi test case gắn CHẶT với đúng 1 mã yêu cầu\n\nMột nhà cung cấp khác yêu cầu MỌI test case, ngay từ khi viết, đều phải ghi rõ nó xác minh cho ĐÚNG MÃ YÊU CẦU nào (vd REQ-AEB-003) trong một trường riêng biệt — dữ liệu này được tổng hợp tự động thành một ma trận truy xuất (traceability matrix) hiển thị RÕ: yêu cầu nào đã có test, test nào ứng với yêu cầu nào, và yêu cầu nào (nếu có) CHƯA có bất kỳ test case nào bao phủ. Khi cơ quan quản lý yêu cầu bằng chứng, đội kỹ thuật tra cứu ma trận này và trả lời được NGAY trong vài phút, kèm bằng chứng cụ thể (test case ID, kết quả chạy gần nhất).\n\n## Bài học\n\nTrong ngành an toàn tính mạng như automotive, một bộ test 'chất lượng tốt' về mặt kỹ thuật vẫn CHƯA ĐỦ nếu thiếu khả năng truy xuất ngược về yêu cầu — vì câu hỏi kiểm toán/thu hồi xe luôn là 'yêu cầu CỤ THỂ NÀY đã được test bằng CHÍNH XÁC test case nào', không phải 'hệ thống có được test không'. Ở bài tập tiếp theo, bạn sẽ viết test case CÓ TRACEABILITY rõ ràng cho một tính năng phanh khẩn cấp tự động (AEB) giả định."
+      }
+    },
+    {
+      "id": "dlc1-automotive-1-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Viết test case có Traceability cho hệ thống Phanh Khẩn Cấp Tự Động (AEB)",
+      "xp": 60,
+      "prompt": "Hệ thống Phanh Khẩn Cấp Tự Động (AEB — Automatic Emergency Braking) của một mẫu xe giả định có 3 mã yêu cầu (requirement) sau, trích từ tài liệu đặc tả an toàn:\n\n- REQ-AEB-001: Hệ thống PHẢI tự động kích hoạt phanh khẩn cấp khi khoảng cách tới vật cản phía trước nhỏ hơn ngưỡng an toàn tính theo tốc độ hiện tại của xe, VÀ tài xế không có phản ứng phanh trong vòng 0.5 giây kể từ khi cảnh báo được phát ra.\n- REQ-AEB-002: Hệ thống PHẢI phát cảnh báo bằng âm thanh VÀ hình ảnh cho tài xế TRƯỚC KHI tự động phanh, tối thiểu 0.5 giây — TRỪ trường hợp khoảng cách tới vật cản quá gần khiến việc cảnh báo trước sẽ không còn đủ thời gian để phanh an toàn kịp lúc (trường hợp này hệ thống phanh khẩn cấp NGAY LẬP TỨC, không chờ đủ 0.5 giây cảnh báo).\n- REQ-AEB-003: Hệ thống KHÔNG được tự động kích hoạt phanh khẩn cấp khi tốc độ xe hiện tại dưới 5 km/h (để tránh phanh gấp không cần thiết khi xe đang đỗ/di chuyển chậm trong bãi đỗ, gây khó chịu hoặc nguy hiểm khác).\n\nHãy viết ÍT NHẤT 3 test case — mỗi test case xác minh cho ĐÚNG 1 trong 3 mã yêu cầu trên (không được để 1 test case mơ hồ 'liên quan AEB nói chung' mà không trỏ rõ về đúng 1 mã yêu cầu cụ thể). Với mỗi test case, điền đầy đủ các mục theo template.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Mỗi test case trỏ RÕ RÀNG về ĐÚNG 1 mã yêu cầu cụ thể (REQ-AEB-001/002/003) — không bỏ trống, không viết mơ hồ 'liên quan AEB nói chung', không để 1 test case trỏ về nhiều yêu cầu cùng lúc", "weight": 0.3 },
+          { "criterion": "Có test case cho REQ-AEB-001, với bước thực hiện/kết quả mong đợi mô tả đúng điều kiện kích hoạt: khoảng cách dưới ngưỡng an toàn theo tốc độ VÀ tài xế không phản ứng trong 0.5 giây", "weight": 0.2 },
+          { "criterion": "Có test case cho REQ-AEB-002, phân biệt đúng 2 nhánh: cảnh báo tối thiểu 0.5 giây trước khi phanh (trường hợp thông thường) VÀ trường hợp ngoại lệ khoảng cách quá gần thì phanh ngay không chờ cảnh báo", "weight": 0.2 },
+          { "criterion": "Có test case cho REQ-AEB-003, xác nhận hệ thống KHÔNG kích hoạt phanh khẩn cấp khi tốc độ dưới 5km/h", "weight": 0.2 },
+          { "criterion": "Các bước thực hiện và kết quả mong đợi cụ thể, có thể thực thi lại được (không mơ hồ, có số liệu cụ thể về tốc độ/khoảng cách/thời gian)", "weight": 0.1 }
+        ]
+      },
+      "template": ["ID (Test Case ID)", "Yêu cầu liên quan (Requirement ID)", "Tiêu đề", "Tiền điều kiện", "Các bước thực hiện", "Kết quả mong đợi"]
+    }
+  ]
+}

@@ -1087,3 +1087,26 @@ Quyết định rõ ràng (tránh mơ hồ khi implement): module DLC khi hoàn 
 
 ### 46.6 Phạm vi lần này
 Chỉ implement hạ tầng (schema reuse/loader/API/UI/nav/middleware) + soạn nội dung DLC 1 "Ngành đặc thù" (5 chủ đề: Banking/Healthcare/E-commerce/Games/Automotive, mỗi chủ đề 1-2 module). DLC 2/3 làm ở bước sau, tái dùng nguyên hạ tầng này (chỉ cần thêm thư mục `src/content/dlc/dlc-2/`, `dlc-3/` + nội dung, không cần sửa code).
+
+## 47. DLC 1 "Ngành Đặc Thù" — nội dung 5 chủ đề (thiết kế, 2026-07-12)
+
+### 47.1 Cấu trúc file — mirror convention Hành Tinh, đúng §46.2
+`src/content/dlc/dlc-1/planet.json` (id `dlc-1`, order 1 — DLC 2/3 sau này dùng order 2/3, cả 3 cùng hiện trên 1 trang `/dlc`) + 5 "Level" = 5 ngành (`level-1`..`level-5`, mỗi Level đúng 1 module — khớp lựa chọn "1-2 module/chủ đề" người dùng đã chọn, ở mức tối giản 1 module để giữ phạm vi nhẹ). Id module tiền tố `dlc1-<ngành>-1` (namespacing bắt buộc theo §46.2, không trùng format `X.Y.Z` của 6 Hành Tinh chính).
+
+### 47.2 Phân biệt với nội dung đã có — mỗi ngành chọn góc độ CHƯA từng dạy
+Toolshop (bối cảnh xuyên suốt cả game) BẢN THÂN đã là một sàn e-commerce — nguy cơ trùng lặp cao nhất nằm ở chủ đề E-commerce (checkout/cart/inventory/thanh toán đã dạy đi dạy lại hàng chục module). Đã chọn góc độ riêng cho từng ngành để không lặp lại:
+
+- **Banking** — độ chính xác giao dịch tài chính TUYỆT ĐỐI (rounding/reconciliation — không sai dù 1 đồng) + audit trail/truy vết đầy đủ theo quy định — KHÁC `3.1.2` (OWASP/SQLi/XSS, lỗ hổng kỹ thuật) và KHÁC `6.3.2` (kỹ năng tư vấn CIO ngân hàng, không phải kiến thức domain).
+- **Healthcare** — an toàn BỆNH NHÂN (life-critical — 1 lỗi phần mềm có thể gây hại sức khoẻ thật, mức độ nghiêm trọng cao hơn hẳn bug thương mại thông thường) + dữ liệu y tế nhạy cảm ở mức nghiêm ngặt hơn PII thông thường đã học (`2.3.2`).
+- **E-commerce** — CHỌN CHỦ ĐÍCH 2 góc độ CHƯA từng dạy sâu (không lặp checkout/cart/inventory đã dùng làm bối cảnh Toolshop xuyên suốt game): (1) khuyến mãi/mã giảm giá CHỒNG LẤN (stacking) — nhiều mã cùng áp dụng, thứ tự tính toán ảnh hưởng kết quả cuối; (2) vòng đời HOÀN/ĐỔI TRẢ hàng (return/refund) — trạng thái phức tạp (hoàn tiền một phần, đổi hàng khác giá, hàng lỗi vs đổi ý).
+- **Games** — hoàn toàn mới, chưa từng chạm: balance/economy tuning (tỷ lệ rơi vật phẩm/độ khó ảnh hưởng trải nghiệm, không phải bug kỹ thuật thuần), độ trễ nhạy cảm trong multiplayer, lưu game/save-corruption, kiểm thử in-app purchase.
+- **Automotive** — hoàn toàn mới: an toàn tính mạng (functional safety, khái niệm ISO 26262 ở mức tổng quan — không cần chi tiết tuyệt đối chính xác từng điều khoản), truy xuất NGHIÊM NGẶT yêu cầu ↔ test case (traceability matrix — mỗi test case phải trỏ được về đúng 1 yêu cầu cụ thể).
+
+### 47.3 5 module — ánh xạ activity type
+- `dlc1-banking-1` — Activity: `reading` + `case-study` (đánh giá 1 quy trình xử lý giao dịch ngân hàng giả định — mỗi bước là RỦI RO THẬT về sai số/thiếu audit trail hay THỰC HÀNH ĐÚNG).
+- `dlc1-healthcare-1` — Activity: `reading` + `case-study` (đánh giá 1 tính năng phần mềm y tế giả định — phân biệt rủi ro an toàn bệnh nhân thật với lo ngại không có căn cứ).
+- `dlc1-ecommerce-1` — Activity: `reading` + `testcase-writer` (viết test case cho kịch bản mã giảm giá chồng lấn + hoàn/đổi trả hàng cụ thể của Toolshop).
+- `dlc1-games-1` — Activity: `reading` + `case-study` (đánh giá 1 kế hoạch QA game giả định qua 4 khía cạnh balance/latency/save-corruption/in-app purchase).
+- `dlc1-automotive-1` — Activity: `reading` + `testcase-writer` (viết test case có traceability rõ ràng — mỗi case trỏ về đúng 1 mã yêu cầu — cho 1 tính năng hệ thống hỗ trợ lái xe giả định).
+
+Không checkpoint/badge/gate (đúng reward model §46.3).

@@ -1,0 +1,83 @@
+{
+  "id": "dlc1-games-1",
+  "order": 1,
+  "title": "Balance, Latency & Save-Corruption trong Game",
+  "track": "both",
+  "objective": [
+    "Đánh giá được rủi ro balance/economy (tỷ lệ rơi vật phẩm, độ khó) bằng dữ liệu thống kê thay vì cảm tính, và giải thích được vì sao đây là vấn đề THIẾT KẾ/TRẢI NGHIỆM cần QA tham gia đánh giá, không phải bug kỹ thuật thuần tuý.",
+    "Giải thích được vì sao độ trễ (latency) trong game hành động multiplayer thời gian thực nhạy cảm hơn hẳn ứng dụng web thông thường, vì sao save-corruption nghiêm trọng hơn nhiều so với lỗi UI thông thường (có thể mất hàng chục giờ tiến trình chơi), và rủi ro đặc thù của in-app purchase (mất kết nối giữa lúc thanh toán và lúc nhận vật phẩm)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## 4 khía cạnh đặc thù ngành game — hoàn toàn mới, chưa từng chạm\n\nNgành game có những rủi ro chất lượng KHÔNG tồn tại (hoặc không quan trọng) ở phần lớn phần mềm khác. Module này giới thiệu 4 khía cạnh đặc thù.\n\n## 1. Balance / Economy tuning — vấn đề THIẾT KẾ, không phải bug kỹ thuật thuần\n\nTỷ lệ rơi vật phẩm (drop rate), độ khó (difficulty curve), tốc độ kiếm tiền/kinh nghiệm trong game ảnh hưởng trực tiếp tới TRẢI NGHIỆM CÔNG BẰNG của người chơi — vd một vật phẩm hiếm có tỷ lệ rơi quá thấp khiến người chơi cảm thấy 'không đáng để cố gắng', hoặc độ khó tăng đột ngột ở một màn khiến người chơi bỏ cuộc hàng loạt. Đây KHÔNG phải một 'bug' theo nghĩa kỹ thuật (code chạy đúng như thiết kế) — mà là một vấn đề CÂN BẰNG THIẾT KẾ. Tuy vậy, QA vẫn có vai trò quan trọng: đánh giá balance dựa trên DỮ LIỆU THỐNG KÊ thật (vd tỷ lệ người chơi bỏ cuộc ở từng màn, phân phối thời gian cần để có 1 vật phẩm hiếm qua hàng ngàn lượt chơi thử) — thay vì dựa vào CẢM TÍNH cá nhân của một người test ('tôi thấy khó quá' hoặc 'tôi thấy dễ quá').\n\n## 2. Độ trễ (Latency) trong multiplayer thời gian thực\n\nMột ứng dụng web thông thường có thể chấp nhận độ trễ vài trăm ms mà người dùng gần như không nhận ra. Một game hành động multiplayer thời gian thực (vd bắn súng, đối kháng) hoàn toàn KHÁC: chênh lệch dù chỉ vài chục ms giữa hành động của người chơi và phản hồi trên màn hình có thể quyết định THẮNG/THUA một pha đối đầu, và độ trễ KHÔNG ĐỀU giữa những người chơi khác nhau trong cùng trận đấu tạo ra cảm giác BẤT CÔNG (người có kết nối tốt hơn có lợi thế không liên quan tới kỹ năng thật). QA game cần kiểm thử với NHIỀU mức độ trễ mạng giả lập khác nhau (bao gồm mức trễ cao, mất gói tin, jitter), không chỉ test trên mạng lý tưởng của phòng lab.\n\n## 3. Save-corruption: hậu quả nặng nề hơn nhiều lỗi UI thông thường\n\nDữ liệu lưu game (save data) bị hỏng có thể khiến người chơi MẤT TOÀN BỘ tiến trình đã dành ra HÀNG CHỤC GIỜ để đạt được — một mức độ thiệt hại trải nghiệm nặng nề hơn hẳn một lỗi UI thông thường (vd nút bấm lệch vài pixel). QA cần kiểm thử kỹ các tình huống DỄ gây corruption: tắt nguồn/mất kết nối đúng lúc đang ghi save, ghi đè save khi bộ nhớ đầy, đồng bộ save giữa nhiều thiết bị (cloud save) bị xung đột.\n\n## 4. In-app purchase: giao dịch thật, thêm rủi ro đặc thù\n\nMua vật phẩm trong game (in-app purchase) là giao dịch TIỀN THẬT — cần được test kỹ tương đương một luồng thanh toán e-commerce thông thường (số tiền đúng, xác nhận giao dịch đúng...). Nhưng có thêm MỘT rủi ro đặc thù của game: mất kết nối mạng đúng vào khoảnh khắc GIỮA lúc thanh toán đã được xử lý THÀNH CÔNG và lúc vật phẩm được TRAO cho người chơi trong game — nếu xử lý sai, người chơi có thể bị trừ tiền thật nhưng KHÔNG nhận được vật phẩm (hoặc ngược lại, nhận vật phẩm miễn phí do lỗi đồng bộ)."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc1-games-1-a1",
+      "type": "reading",
+      "title": "Mất 40 giờ chơi trong một giây — khi save file bị hỏng",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một kế hoạch QA cho một game mobile giả định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Mất 40 giờ chơi trong một giây — khi save file bị hỏng\n\n### ❌ Yếu (Weak) — ghi đè save trực tiếp, không có phương án dự phòng\n\nMột game nhập vai (RPG) mobile ghi dữ liệu lưu game bằng cách GHI ĐÈ TRỰC TIẾP lên file save cũ mỗi khi người chơi đạt một mốc tiến trình mới. Một người chơi đã bỏ ra 40 giờ để xây dựng nhân vật, đúng lúc ứng dụng đang ghi file save thì điện thoại hết pin đột ngột — file save bị ghi dở, hỏng hoàn toàn. Khi mở lại game, người chơi mất TOÀN BỘ 40 giờ tiến trình, phải chơi lại từ đầu. Người chơi này để lại đánh giá 1 sao kèm mô tả chi tiết sự cố, kéo theo hàng loạt bình luận tương tự từ người chơi khác từng gặp tình huống giống hệt — điểm đánh giá trung bình của game giảm mạnh chỉ trong vài tuần.\n\n### ✅ Mạnh (Strong) — ghi save theo cơ chế an toàn (atomic write) + có bản sao lưu\n\nMột game khác dùng cơ chế ghi save AN TOÀN: dữ liệu mới được ghi vào một FILE TẠM trước, chỉ khi ghi xong HOÀN TOÀN thành công mới đổi tên file tạm đó thành file save chính thức (thay thế nguyên tử), đồng thời luôn giữ lại BẢN SAO LƯU của lần ghi thành công gần nhất trước đó. Nếu quá trình ghi bị gián đoạn giữa chừng (mất điện, force-quit), file save CHÍNH THỨC vẫn còn nguyên vẹn từ lần ghi thành công trước đó — người chơi chỉ mất đúng phần tiến trình từ lần ghi gần nhất, không mất TOÀN BỘ.\n\n## Bài học\n\nSave-corruption không phải một lỗi UI có thể sửa nhanh và người dùng bỏ qua — nó xoá sạch THỜI GIAN THẬT người chơi đã bỏ ra, một loại thiệt hại không thể hoàn tác bằng một bản vá. Ở bài tập tiếp theo, bạn sẽ đánh giá một kế hoạch QA cho một game mobile giả định qua đúng khía cạnh này và 3 khía cạnh đặc thù khác của ngành game."
+      }
+    },
+    {
+      "id": "dlc1-games-1-a2",
+      "type": "case-study",
+      "title": "Case study: Kế hoạch QA trước ngày ra mắt game mobile 'Rồng Săn Kho Báu'",
+      "xp": 60,
+      "prompt": "Đọc kỹ 8 hạng mục trong kế hoạch QA dưới đây (giả định). Với mỗi hạng mục, hãy đánh dấu đó là một THIẾU SÓT THẬT cần bổ sung trước khi ra mắt, hay đã ĐỦ/PHÙ HỢP.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Kế hoạch QA trước ngày ra mắt game mobile 'Rồng Săn Kho Báu' (giả định)\n\n1. Đánh giá ĐỘ KHÓ của các màn chơi chính hiện hoàn toàn dựa trên cảm nhận của 3 tester nội bộ (mỗi người chơi thử khoảng 1 giờ) — chưa thu thập bất kỳ số liệu thống kê nào (vd tỷ lệ bỏ cuộc) từ người chơi thật.\n2. Đánh giá TỶ LỆ RƠI vật phẩm hiếm dựa trên số liệu thống kê thật: theo dõi thời gian trung bình để nhận được 1 vật phẩm hiếm qua 10.000 lượt mở rương của người chơi ở bản closed beta, xác nhận tỷ lệ phù hợp với kỳ vọng thiết kế (không quá hiếm gây nản lòng, không quá dễ khiến vật phẩm mất giá trị).\n3. Toàn bộ kịch bản test chế độ nhiều người chơi (multiplayer) hiện chỉ chạy trên mạng Wifi ổn định của văn phòng — chưa có kịch bản nào giả lập độ trễ mạng cao hoặc mất gói tin để kiểm tra trải nghiệm khi người chơi có kết nối kém.\n4. Có kịch bản test dùng công cụ giả lập độ trễ mạng 150-300ms và tỷ lệ mất gói tin 5% giữa nhiều khu vực địa lý khác nhau, xác nhận trận đấu vẫn công bằng và chơi được dù có ảnh hưởng nhất định, không tới mức crash hay desync nghiêm trọng.\n5. Chưa có kịch bản test nào cho tình huống ứng dụng bị tắt đột ngột (mất điện/force-quit) ĐÚNG lúc hệ thống đang ghi file lưu game — đội test cho rằng tình huống này 'hiếm khi xảy ra trong thực tế' nên đã bỏ qua không test.\n6. Có kịch bản test xác nhận: nếu việc đồng bộ lưu game qua cloud giữa 2 thiết bị (điện thoại và máy tính bảng) bị xung đột do mất mạng, hệ thống CẢNH BÁO rõ cho người chơi và giữ lại bản sao lưu của CẢ 2 phiên bản trước khi cho người chơi tự chọn giữ bản nào, không tự động ghi đè âm thầm.\n7. Kế hoạch test giao dịch mua vật phẩm (in-app purchase) hiện chỉ bao phủ trường hợp thanh toán thành công thông thường (happy path) — chưa có kịch bản nào cho tình huống mất kết nối mạng NGAY SAU khi cổng thanh toán xác nhận thành công nhưng TRƯỚC khi vật phẩm được trao vào tài khoản người chơi.\n8. Có kịch bản test xác nhận: nếu người chơi bấm liên tiếp nhiều lần nút 'Mua' do độ trễ hiển thị phản hồi trên màn hình, hệ thống chỉ xử lý giao dịch thanh toán ĐÚNG MỘT LẦN DUY NHẤT (chặn xử lý trùng lặp), không trừ tiền nhiều lần cho cùng một lượt mua."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Hạng mục 1 (đánh giá độ khó hoàn toàn dựa trên cảm nhận của 3 tester, không có số liệu thống kê từ người chơi thật) là một THIẾU SÓT THẬT cần bổ sung — balance là vấn đề cần đánh giá bằng DỮ LIỆU THỐNG KÊ (vd tỷ lệ bỏ cuộc theo từng màn) thay vì cảm tính của một nhóm nhỏ tester nội bộ.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Hạng mục 2 (đánh giá tỷ lệ rơi vật phẩm hiếm dựa trên số liệu thời gian trung bình qua 10.000 lượt mở rương ở bản beta) là một hạng mục ĐÃ ĐỦ — đúng nguyên tắc đánh giá balance bằng dữ liệu thống kê thay vì cảm tính.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Hạng mục 3 (test multiplayer chỉ trên mạng Wifi ổn định, chưa giả lập độ trễ cao/mất gói tin) là một THIẾU SÓT THẬT cần bổ sung — game hành động multiplayer thời gian thực nhạy cảm với độ trễ hơn hẳn ứng dụng thông thường, cần test với nhiều mức độ trễ mạng khác nhau trước khi ra mắt.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Hạng mục 4 (có kịch bản test giả lập độ trễ 150-300ms và mất gói tin 5% giữa nhiều khu vực, xác nhận vẫn công bằng/chơi được) là một hạng mục ĐÃ ĐỦ, đúng yêu cầu kiểm thử độ trễ đặc thù của game multiplayer.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-5",
+          "text": "Hạng mục 5 (chưa test tình huống force-quit/mất điện đúng lúc đang ghi file save) là một THIẾU SÓT THẬT NGHIÊM TRỌNG cần bổ sung trước khi ra mắt — đây chính xác là tình huống dễ gây save-corruption nhất, có thể khiến người chơi mất toàn bộ tiến trình đã bỏ ra hàng chục giờ.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "Hạng mục 6 (xử lý xung đột đồng bộ cloud save giữa 2 thiết bị bằng cách cảnh báo rõ và giữ lại cả 2 bản sao lưu, không tự ghi đè) là một hạng mục ĐÃ ĐỦ — bảo vệ đúng tiến trình người chơi khỏi việc mất dữ liệu do xung đột đồng bộ.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-7",
+          "text": "Hạng mục 7 (test in-app purchase chỉ bao phủ happy path, chưa test tình huống mất kết nối GIỮA lúc thanh toán thành công và lúc trao vật phẩm) là một THIẾU SÓT THẬT cần bổ sung — đây là rủi ro đặc thù của in-app purchase trong game, có thể khiến người chơi bị trừ tiền thật mà không nhận được vật phẩm.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-8",
+          "text": "Hạng mục 8 (chặn xử lý trùng lặp khi người chơi bấm nút Mua nhiều lần do độ trễ hiển thị) là một hạng mục ĐÃ ĐỦ — ngăn được rủi ro trừ tiền nhiều lần cho cùng một lượt mua.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

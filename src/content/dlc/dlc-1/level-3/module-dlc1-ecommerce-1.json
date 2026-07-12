@@ -1,0 +1,48 @@
+{
+  "id": "dlc1-ecommerce-1",
+  "order": 1,
+  "title": "Khuyến mãi Chồng lấn & Hoàn/Đổi trả hàng",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao THỨ TỰ tính toán (giảm % trước hay giảm tiền mặt trước, tính trên tổng gốc hay tổng đã giảm) ảnh hưởng trực tiếp tới số tiền cuối cùng khi nhiều mã giảm giá CHỒNG LẤN cùng áp dụng, và vì sao hệ thống cần một quy tắc DUY NHẤT, nhất quán, được test đủ tổ hợp.",
+    "Phân biệt được các trạng thái phức tạp trong vòng đời HOÀN/ĐỔI TRẢ hàng — hoàn tiền toàn phần vs một phần, đổi sang sản phẩm giá cao/thấp hơn, 'hàng lỗi' (đổi/hoàn miễn phí) vs 'đổi ý' (có thể mất phí) — và viết được test case bao phủ đúng một kịch bản kết hợp cả 2 góc độ khuyến mãi chồng lấn và hoàn/đổi trả."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không phải checkout/giỏ hàng bạn đã quen — mà là 2 góc độ MỚI\n\nSuốt hành trình học, Toolshop luôn là bối cảnh checkout/giỏ hàng/kho hàng cơ bản. Module này KHÔNG lặp lại những nguyên tắc đó — mà đào sâu 2 khía cạnh CHƯA từng được dạy kỹ: khuyến mãi CHỒNG LẤN (nhiều mã giảm giá cùng áp dụng) và vòng đời HOÀN/ĐỔI TRẢ hàng.\n\n## Khuyến mãi chồng lấn (coupon stacking): THỨ TỰ tính toán quyết định kết quả\n\nKhi một đơn hàng cho phép áp dụng NHIỀU mã giảm giá cùng lúc (vd 1 mã giảm % + 1 mã giảm số tiền cố định), THỨ TỰ tính toán ảnh hưởng trực tiếp tới số tiền cuối cùng khách phải trả — và với CÙNG 2 mã giảm giá, các thứ tự khác nhau cho ra kết quả KHÁC NHAU:\n\n- Ví dụ: đơn hàng 1.000.000đ, mã A giảm 10%, mã B giảm 50.000đ cố định.\n- Nếu áp dụng A trước (giảm % trên tổng GỐC), rồi B trên kết quả: 1.000.000 - 100.000 (A) = 900.000, rồi trừ tiếp 50.000 (B) = 850.000đ.\n- Nếu áp dụng B trước (trừ tiền cố định trên tổng GỐC), rồi A trên kết quả: 1.000.000 - 50.000 (B) = 950.000, rồi giảm 10% (A) = 855.000đ.\n- Hai thứ tự cho ra 2 kết quả khác nhau (850.000đ vs 855.000đ) từ CÙNG 2 mã giảm giá!\n\nVì vậy, hệ thống PHẢI có quy tắc RÕ RÀNG và NHẤT QUÁN về thứ tự áp dụng (vd luôn áp dụng giảm % trước, dựa trên tổng gốc, rồi mới trừ tiền cố định) — và test phải bao phủ ĐỦ TỔ HỢP: từng mã áp dụng riêng lẻ, cả 2 mã cùng lúc theo đúng thứ tự quy định, và trường hợp tổng giảm giá vượt quá giá trị đơn hàng (không được để đơn hàng âm tiền).\n\n## Vòng đời Hoàn/Đổi trả (Return/Refund): nhiều trạng thái phức tạp\n\nKhông giống một giao dịch checkout đơn giản (thành công/thất bại), một yêu cầu hoàn/đổi trả có NHIỀU chiều cần phân biệt rõ:\n\n- **Hoàn tiền TOÀN PHẦN vs MỘT PHẦN:** khách trả lại toàn bộ đơn hay chỉ 1/nhiều sản phẩm trong đơn (ảnh hưởng cách tính lại số tiền hoàn, có áp dụng lại phần khuyến mãi đã dùng theo tỷ lệ tương ứng hay không).\n- **Đổi hàng sang sản phẩm khác GIÁ CAO/THẤP HƠN:** nếu khách đổi sang sản phẩm giá cao hơn, cần thu thêm tiền chênh lệch; nếu giá thấp hơn, cần hoàn lại phần chênh lệch — hệ thống phải tính đúng CHIỀU chênh lệch, không mặc định 1 chiều.\n- **Phân biệt 'hàng lỗi' (đổi/hoàn MIỄN PHÍ) với 'đổi ý' (khách có thể phải chịu phí vận chuyển hoàn/phí xử lý):** đây là 2 lý do hoàn trả có QUY TẮC XỬ LÝ CHI PHÍ KHÁC NHAU hoàn toàn, và hệ thống cần phân loại đúng lý do trước khi tính phí.\n\n## Kết hợp 2 góc độ: một kịch bản THẬT thường có CẢ HAI\n\nTrong thực tế, một khách hàng có thể dùng nhiều mã giảm giá cho đơn hàng, RỒI SAU ĐÓ mới yêu cầu đổi/trả một phần sản phẩm trong đơn đó — và việc tính lại số tiền hoàn phải xử lý ĐÚNG cả phần giảm giá đã áp dụng (theo tỷ lệ tương ứng với sản phẩm được trả) lẫn đúng chính sách hoàn/đổi áp dụng cho phần đó. Đây chính là kịch bản bạn sẽ thực hành viết test case ở bài tập tiếp theo."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc1-ecommerce-1-a1",
+      "type": "reading",
+      "title": "Cùng 2 mã giảm giá, hai kết quả khác nhau — vì không ai quy định THỨ TỰ tính",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ viết test case cho một kịch bản cụ thể của Toolshop kết hợp cả khuyến mãi chồng lấn và hoàn/đổi trả ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng 2 mã giảm giá, hai kết quả khác nhau — vì không ai quy định THỨ TỰ tính\n\n### ❌ Yếu (Weak) — không có quy tắc thứ tự rõ ràng, mỗi lần tính một kiểu\n\nMột sàn thương mại điện tử cho phép khách hàng áp dụng ĐỒNG THỜI nhiều mã giảm giá trong cùng một đơn hàng, nhưng CHƯA TỪNG quy định rõ THỨ TỰ tính toán khi có nhiều mã cùng lúc — code xử lý giỏ hàng và code xử lý trang thanh toán (do 2 team khác nhau viết ở 2 thời điểm khác nhau) áp dụng 2 THỨ TỰ khác nhau cho CÙNG một cặp mã giảm giá. Kết quả: số tiền hiển thị ở giỏ hàng và số tiền THỰC TẾ bị trừ ở bước thanh toán chênh nhau vài ngàn đồng cho một số đơn hàng — không đủ lớn để bị phát hiện ngay, nhưng đủ để hàng trăm khách hàng khiếu nại 'sao số tiền trừ không khớp với số tiền hiển thị lúc tôi đặt hàng', khiến đội chăm sóc khách hàng phải xử lý một lượng lớn ticket mà kỹ sư mất nhiều ngày mới tìm ra nguyên nhân gốc là 2 thứ tự tính khác nhau ở 2 nơi.\n\n### ✅ Mạnh (Strong) — 1 quy tắc thứ tự DUY NHẤT, được test đủ tổ hợp\n\nMột sàn khác quy định RÕ trong tài liệu nghiệp vụ: khi có nhiều mã giảm giá cùng áp dụng, LUÔN tính mã giảm THEO PHẦN TRĂM trước (trên tổng giá trị đơn hàng GỐC), rồi mới trừ tiếp các mã giảm SỐ TIỀN CỐ ĐỊNH trên kết quả đã giảm — áp dụng ĐÚNG MỘT quy tắc này ở MỌI nơi tính toán (giỏ hàng, thanh toán, hoá đơn) bằng cách gọi CHUNG một hàm tính giá duy nhất, không để 2 nơi tự viết logic tính riêng. Bộ test bao phủ đủ tổ hợp: từng mã áp dụng riêng lẻ, nhiều mã cùng lúc theo đúng thứ tự quy định, và trường hợp tổng giảm giá vượt quá giá trị đơn hàng.\n\n## Bài học\n\nKhi cho phép nhiều khuyến mãi CHỒNG LẤN, thứ tự tính toán không phải là chi tiết kỹ thuật vụn vặt — nó ảnh hưởng trực tiếp tới số tiền khách phải trả, và nếu không có MỘT quy tắc duy nhất được áp dụng nhất quán ở MỌI nơi tính toán, sai lệch sẽ xuất hiện đúng vào thời điểm dễ gây mất niềm tin khách hàng nhất: ngay lúc thanh toán."
+      }
+    },
+    {
+      "id": "dlc1-ecommerce-1-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Viết test case cho đơn hàng Toolshop dùng 2 mã giảm giá rồi đổi trả một phần",
+      "xp": 60,
+      "prompt": "Toolshop có quy tắc CHÍNH THỨC về khuyến mãi chồng lấn: khi 1 đơn hàng áp dụng ĐỒNG THỜI 1 mã giảm theo PHẦN TRĂM và 1 mã giảm SỐ TIỀN CỐ ĐỊNH, hệ thống LUÔN áp dụng mã giảm PHẦN TRĂM TRƯỚC (tính trên tổng giá trị đơn hàng GỐC), rồi mới trừ tiếp mã giảm SỐ TIỀN CỐ ĐỊNH trên kết quả sau khi đã giảm phần trăm.\n\nKịch bản cụ thể: Khách hàng đặt 1 đơn hàng gồm 2 sản phẩm — Sản phẩm A giá 600.000đ và Sản phẩm B giá 400.000đ (tổng đơn 1.000.000đ). Khách áp dụng ĐỒNG THỜI 2 mã: mã SALE10 (giảm 10% trên tổng đơn GỐC) và mã FLAT50K (giảm cố định 50.000đ). Đơn hàng được thanh toán và giao thành công. Vài ngày sau, khách hàng yêu cầu TRẢ LẠI Sản phẩm B (400.000đ) vì lý do 'đổi ý, không còn nhu cầu' (không phải hàng lỗi).\n\nHãy viết 1 test case kiểm tra ĐÚNG số tiền cuối cùng khách phải trả khi đặt hàng (sau khi áp dụng cả 2 mã theo đúng thứ tự quy định), VÀ đúng số tiền được hoàn lại + có tính phí hoàn trả hay không khi khách trả lại Sản phẩm B vì lý do đổi ý. Điền đầy đủ các mục theo template, càng cụ thể càng tốt.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Kết quả mong đợi xác định ĐÚNG tổng tiền phải thanh toán sau khi áp dụng 2 mã giảm giá THEO ĐÚNG thứ tự quy định (giảm % trên tổng gốc trước, rồi trừ tiếp số tiền cố định) = 850.000đ, không phải một con số khác do áp dụng sai thứ tự", "weight": 0.3 },
+          { "criterion": "Test case tính đúng số tiền hoàn trả khi trả lại 1 phần đơn hàng (Sản phẩm B) dựa trên tỷ lệ khuyến mãi ĐÃ PHÂN BỔ tương ứng cho sản phẩm đó — không hoàn nguyên giá gốc 400.000đ mà không trừ phần khuyến mãi đã áp dụng cho sản phẩm này", "weight": 0.3 },
+          { "criterion": "Phân biệt đúng đây là trường hợp 'đổi ý, không còn nhu cầu' (không phải hàng lỗi) nên chính sách hoàn trả có thể áp dụng phí xử lý/phí vận chuyển hoàn, khác với chính sách miễn phí hoàn/đổi dành cho hàng lỗi", "weight": 0.2 },
+          { "criterion": "Các bước thực hiện cụ thể, đúng thứ tự, dùng đúng dữ liệu số trong đề bài (không mơ hồ, không bỏ sót bước áp dụng mã giảm giá hoặc bước yêu cầu trả hàng)", "weight": 0.15 },
+          { "criterion": "Có đủ các mục theo template (ID, Tiêu đề, Tiền điều kiện, Các bước thực hiện, Kết quả mong đợi)", "weight": 0.05 }
+        ]
+      },
+      "template": ["ID", "Tiêu đề", "Tiền điều kiện", "Các bước thực hiện", "Kết quả mong đợi"]
+    }
+  ]
+}
