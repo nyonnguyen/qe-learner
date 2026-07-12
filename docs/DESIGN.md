@@ -930,3 +930,23 @@ Thêm 1 entry `badges.json` (`kien-truc-su` 🏗️) + gắn `badgeId` vào `mod
 Verify thật qua server standalone + Postgres thật: 1 user chơi hết cả 3 Level Hành Tinh 4 (4.1+4.2+4.3, 28 activity) → nhận đúng `kien-truc-su` ngay khi `4.3.4` COMPLETED (badge duy nhất, đúng lúc), `xp` không đổi so với lúc chưa gắn badge (5710). Dọn user test sau khi verify.
 
 **Hành Tinh 4 coi như hoàn tất 100% (nội dung + huy hiệu).**
+
+## 38. Hành Tinh 5 "AI Chuyển đổi & Innovation" — Level 5.1 "AI Strategy & Governance" (thiết kế, 2026-07-12)
+
+### 38.1 Bắt đầu Hành Tinh 5 — planet thứ 5, chưa có nguồn tham khảo
+`initial-document.md` §5 xếp Hành Tinh 5 vào "Phần 2: Hành Trình Kiến Trúc Sư" cùng Hành Tinh 4/6, vai trò "Principal QE / AI Innovator". Đã grep xác nhận `QE-AI-analysis.md` không có nội dung nào về AI strategy/governance/AI tooling nội bộ (fine-tune, agent, RAG) — soạn 100% mới, giống cách Hành Tinh 3/4 đã làm.
+
+### 38.2 Phát hiện: `5.1.2` chồng lấn (không trùng hoàn toàn) với `3.2.4`
+`initial-document.md` §5.1.2 ghi "Quản trị rủi ro AI trong QE (Hallucination, Bias, Data Privacy) | Case study: Đánh giá rủi ro cho AI testing tool" — dùng CHUNG khung 3 loại rủi ro (Hallucination/Bias/Security-Data Privacy) đã hệ thống hoá ở `3.2.4` (§31 DESIGN.md). Khác với trường hợp `4.3.1`/`3.1.1` (trùng lặp HOÀN TOÀN, phải nâng tầm để không lặp lại), đây là **chồng lấn khung khái niệm nhưng khác GÓC ĐỘ áp dụng**:
+- `3.2.4` (đã soạn): PHẢN ỨNG với 1 sự cố CỤ THỂ đã xảy ra (vd một bộ test AI sinh ra đã thiếu case tiếng Việt) — người học phân loại rủi ro và đề xuất khắc phục SAU KHI quan sát hậu quả.
+- `5.1.2` (module này): GOVERNANCE cấp tổ chức — đánh giá RỦI RO TIỀM ẨN của một CÔNG CỤ/vendor AI testing TRƯỚC KHI quyết định mua/triển khai toàn team (data retention policy của vendor, dữ liệu test có bị dùng để train lại model không, có audit log cho quyết định của AI không, vendor có công khai hạn chế/bias đã biết không) — một câu hỏi hoàn toàn khác ("có nên adopt tool này không, dựa trên hồ sơ rủi ro của nó" thay vì "sự cố này thuộc loại rủi ro gì").
+
+**Quyết định:** dùng lại ĐÚNG 3 tên loại rủi ro đã học (Hallucination/Bias/Security) làm khung callback tường minh (nối lại `3.2.4`, không dạy lại từ đầu), nhưng toàn bộ nội dung mới tập trung vào bộ CÂU HỎI THẨM ĐỊNH VENDOR trước khi mua — không lặp lại bất kỳ tình huống/case cụ thể nào đã dùng ở `3.2.4`.
+
+### 38.3 4 module Level 5.1 — ánh xạ activity type
+- `5.1.1` Xây dựng chiến lược AI cho QE — tầm nhìn + lộ trình 1-3 năm ("Workshop: Trình bày chiến lược AI cho 1 công ty giả định"): dạy cấu trúc một AI strategy cấp tổ chức (khác hẳn tầm module/feature đã học) — hiện trạng (baseline: AI đang được dùng rời rạc, không nhất quán) → tầm nhìn (mục tiêu 1-3 năm) → lộ trình theo GIAI ĐOẠN (không phải "làm hết mọi thứ ngay năm 1") → rủi ro/chỉ số đo lường thành công. Activity: `reading` + `prompt-writer` (workshop soạn chiến lược AI 3 giai đoạn cho Toolshop giả định, rubric yêu cầu lộ trình theo THỜI GIAN cụ thể, không phải danh sách ước muốn không thứ tự).
+- `5.1.2` Quản trị rủi ro AI (xem §38.2) — Activity: `reading` + `case-study` (đánh giá hồ sơ rủi ro của 1 AI testing tool giả định trước khi ký hợp đồng vendor — mỗi đặc điểm của vendor là RỦI RO THẬT cần cân nhắc hay một ĐIỂM MẠNH giúp giảm rủi ro).
+- `5.1.3` Đánh giá và lựa chọn công cụ AI Testing ("Decision Matrix: So sánh 5 công cụ AI") — dùng `decision-table` đúng bản chất decision matrix của bảng gốc (mirror `4.2.2`). Điều kiện: loại ứng dụng cần test (web UI/API), có cần codeless (không cần biết code) không, có ưu tiên self-healing locator (tự sửa selector khi UI đổi) không, ngân sách doanh nghiệp lớn hay hạn chế. Dùng tên công cụ minh hoạ từ bảng gốc (Test.ai, Mabl, Functionize) mô tả ở mức ĐẶC ĐIỂM DÒNG SẢN PHẨM ổn định theo thời gian (codeless/self-healing/enterprise-scale) — không khẳng định chi tiết feature/giá cụ thể có thể đã lỗi thời.
+- `5.1.4` Xây dựng AI Testing Playbook ("Nhiệm vụ: Soạn 1 playbook mẫu cho team") — dạy cấu trúc một playbook chuẩn hoá (Mục tiêu & phạm vi / Quy trình sử dụng AI trong QE / Tiêu chuẩn chất lượng đầu ra AI / Metric đo lường hiệu quả) — khác `4.1.1`-`4.3.4` (kỹ thuật cụ thể) ở chỗ đây là tài liệu QUẢN TRỊ cấp team, tổng hợp NHIỀU quyết định đã học (khi nào dùng AI, khi nào verify độc lập, rủi ro nào cần cảnh giác) thành 1 quy trình chuẩn có thể tái sử dụng. Activity: `reading` + `prompt-writer` (soạn playbook mẫu, template theo đúng 4 phần trên).
+
+Không checkpoint (bảng gốc không có cột Checkpoint cho Hành Tinh 5, mirror Hành Tinh 3/4). Không badge (chưa thiết kế — sẽ làm sau khi đủ cả 3 Level, mirror Hành Tinh 2/3/4).

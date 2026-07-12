@@ -1,0 +1,48 @@
+{
+  "id": "5.1.1",
+  "order": 1,
+  "title": "Xây dựng Chiến lược AI cho QE",
+  "track": "both",
+  "objective": [
+    "Nêu được cấu trúc một CHIẾN LƯỢC AI cấp TỔ CHỨC cho hoạt động QE — hiện trạng (baseline), tầm nhìn 1-3 năm, lộ trình theo GIAI ĐOẠN cụ thể (không phải làm hết mọi thứ ngay năm đầu), và chỉ số đo lường thành công — khác hẳn tầm quyết định cấp module/feature đơn lẻ đã học ở các Hành Tinh trước.",
+    "Soạn được một chiến lược AI có lộ trình theo giai đoạn với MỐC THỜI GIAN cụ thể (vd Năm 1/Năm 2/Năm 3), không phải một danh sách ước muốn không có thứ tự ưu tiên."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ quyết định cấp tính năng đến quyết định cấp TỔ CHỨC\n\nXuyên suốt các Hành Tinh trước, bạn đã học cách ra quyết định AI ở tầm MODULE/FEATURE cụ thể: nên hay không automate một luồng cụ thể (Module 4.2.1), chọn framework nào cho một dự án cụ thể (Module 4.2.2), viết prompt nào cho một tình huống cụ thể. Ở tầm một Principal QE/AI Innovator, câu hỏi đặt ra rộng hơn hẳn — không còn là \"nên automate cái này không\" mà là: **\"Cả tổ chức nên dùng AI trong hoạt động QE như thế nào, trong 1-3 năm tới?\"** Đây không phải một quyết định kỹ thuật đơn lẻ nữa, mà là một CHIẾN LƯỢC cấp tổ chức — cần được viết thành văn bản, có cấu trúc rõ ràng, để nhiều team khác nhau cùng đi theo một hướng.\n\n## Hiện trạng phổ biến TRƯỚC KHI có chiến lược: dùng AI rời rạc, không nhất quán\n\nTrước khi có một chiến lược chính thức, hầu hết tổ chức đều ở trong tình trạng: một vài QE engineer tự phát dùng công cụ AI cá nhân để sinh test case nhanh hơn, một team khác thử nghiệm một công cụ AI testing riêng mà team khác không hề biết tới, không có tiêu chuẩn chung nào về việc khi nào nên/không nên tin ngay kết quả AI, và không ai đo lường được AI có thực sự tiết kiệm thời gian hay không. Đây chính là điểm HIỆN TRẠNG (baseline) mà một chiến lược AI cần xuất phát từ đó một cách trung thực — không phải giả định tổ chức đã sẵn sàng ở một mức trưởng thành cao hơn thực tế.\n\n## 4 phần của một chiến lược AI cấp tổ chức\n\n### 1. Hiện trạng (Baseline)\nMô tả trung thực tình trạng dùng AI HIỆN TẠI: những team/cá nhân nào đang dùng AI, dùng cho việc gì, có nhất quán giữa các team không, đã đo được lợi ích/rủi ro gì chưa.\n\n### 2. Tầm nhìn 1-3 năm\nMục tiêu RÕ RÀNG, đo lường được cho quy mô tổ chức — không phải một câu khẩu hiệu mơ hồ kiểu \"trở thành công ty AI-first\", mà là một trạng thái tương lai cụ thể có thể kiểm chứng được (vd \"90% test case regression được review bởi ít nhất một công cụ AI trước khi merge\").\n\n### 3. Lộ trình theo GIAI ĐOẠN\nĐây là phần dễ bị bỏ qua nhất — và cũng là phần phân biệt một chiến lược THẬT với một danh sách ước muốn. KHÔNG làm hết mọi thứ ngay năm đầu. Một lộ trình 3 giai đoạn hợp lý, ví dụ:\n\n- **Năm 1 — Chuẩn hoá:** thống nhất cách các team ĐANG dùng AI (viết playbook chung, đặt ra tiêu chuẩn tối thiểu về verify kết quả AI), đồng thời ĐO BASELINE hiện tại (thời gian trung bình cho một tác vụ, tỷ lệ output AI cần sửa tay) làm cơ sở so sánh sau này.\n- **Năm 2 — Mở rộng tooling nội bộ:** đầu tư vào công cụ AI testing chuyên biệt (không chỉ dùng chat AI thông dụng), có thể xây dựng thêm agent/RAG nội bộ cho các nhu cầu đặc thù của tổ chức.\n- **Năm 3 — Đo lường ROI & tối ưu:** so sánh dữ liệu thật (chi phí đầu tư 2 năm qua vs lợi ích đo được — thời gian tiết kiệm, số lỗi phát hiện sớm hơn) và điều chỉnh chiến lược dựa trên bằng chứng, không phải cảm tính.\n\n### 4. Chỉ số đo lường thành công\nCụ thể, đo được — không phải \"AI giúp chúng ta hiệu quả hơn\", mà là những con số kiểm chứng được (vd thời gian trung bình sinh 1 bộ test case giảm bao nhiêu %, tỷ lệ output AI được chấp nhận không cần sửa, số sự cố Hallucination/Bias/Security được phát hiện và xử lý).\n\n## Cái bẫy: chiến lược không có mốc thời gian chỉ là một DANH SÁCH ƯỚC MUỐN\n\nMột bản \"chiến lược\" liệt kê \"chúng ta sẽ dùng AI cho sinh test case, cho phân tích log, cho viết tài liệu, cho review code...\" mà KHÔNG có mốc thời gian, KHÔNG có thứ tự ưu tiên giữa các việc — về bản chất chỉ là một danh sách ước muốn (wishlist), không phải một chiến lược. Một chiến lược THẬT phải trả lời được câu hỏi: \"Năm nay làm gì TRƯỚC, năm sau làm gì, và vì sao lại theo đúng thứ tự đó?\""
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.1.1-a1",
+      "type": "reading",
+      "title": "Chiến lược có mốc thời gian, và chiến lược chỉ là ước muốn",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 bản chiến lược AI dưới đây rồi bấm Tiếp tục — bạn sẽ tự soạn một chiến lược AI 3 giai đoạn cho Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai bản \"chiến lược AI\" cho cùng một công ty\n\nMột công ty phần mềm quyết định soạn chiến lược AI cho hoạt động QE của mình. Hai bản dự thảo được trình lên ban lãnh đạo:\n\n### ❌ Yếu (Weak) — danh sách ước muốn không có mốc thời gian\n\n> \"Chiến lược AI của chúng tôi: sẽ dùng AI cho MỌI hoạt động QE có thể — sinh test case, review code, phân tích log lỗi, viết tài liệu, trả lời câu hỏi khách hàng — càng nhiều càng tốt, càng nhanh càng tốt, để trở thành một tổ chức QE hiện đại nhất thị trường.\"\n\nNghe rất tham vọng, nhưng bản này không trả lời được bất kỳ câu hỏi thực tế nào: Làm cái gì TRƯỚC? Baseline hiện tại là gì? Năm nay đo lường thành công bằng gì? Đây là một WISHLIST, không phải một chiến lược có thể thực thi — không ai trong tổ chức biết nên bắt đầu từ đâu vào thứ Hai tuần sau.\n\n### ✅ Mạnh (Strong) — lộ trình theo giai đoạn cụ thể\n\n> \"**Hiện trạng:** hiện có 3/8 team QE tự phát dùng AI cá nhân để sinh test case, không có tiêu chuẩn chung, chưa đo được lợi ích thật.\n> **Tầm nhìn 3 năm:** 90% bộ regression suite được ít nhất một công cụ AI hỗ trợ sinh/review trước khi merge, với quy trình verify độc lập chuẩn hoá toàn tổ chức.\n> **Lộ trình:** Năm 1 — thống nhất playbook dùng AI chung cho cả 8 team + đo baseline hiện tại (thời gian trung bình 1 tác vụ, tỷ lệ output cần sửa tay). Năm 2 — đầu tư 1 công cụ AI testing chuyên biệt cho toàn tổ chức, mở rộng ra 8/8 team. Năm 3 — đo ROI thực tế (so sánh chi phí đầu tư với thời gian tiết kiệm được) và tối ưu lại quy trình dựa trên dữ liệu.\n> **Chỉ số đo lường:** thời gian trung bình sinh 1 bộ test case regression giảm 30% sau Năm 2; tỷ lệ output AI được chấp nhận không cần sửa tay đạt 70% sau Năm 3.\"\n\n### Vì sao bản Mạnh vượt trội?\n\nBản Mạnh trả lời được chính xác câu hỏi \"làm gì TRƯỚC, làm gì SAU, và vì sao\" — mỗi giai đoạn có một trọng tâm rõ ràng, xây trên nền của giai đoạn trước, và có chỉ số cụ thể để biết chiến lược có đang đi đúng hướng hay không. Ở bài thực hành tiếp theo, bạn sẽ tự soạn một chiến lược tương tự cho Toolshop — với đúng yêu cầu: phải có MỐC THỜI GIAN theo giai đoạn, không phải một danh sách ước muốn."
+      }
+    },
+    {
+      "id": "5.1.1-a2",
+      "type": "prompt-writer",
+      "title": "Workshop: Soạn chiến lược AI 3 giai đoạn cho Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop hiện có 5 team QE. Hiện trạng: 2/5 team đang tự phát dùng công cụ AI cá nhân để sinh test case (không nhất quán, không ai kiểm tra chất lượng output), 3/5 team hoàn toàn chưa dùng AI. Ban lãnh đạo giao bạn — với vai trò Principal QE — soạn một CHIẾN LƯỢC AI chính thức cho hoạt động QE của Toolshop trong 3 năm tới. Hãy soạn đầy đủ 4 phần: Hiện trạng, Tầm nhìn 1-3 năm, Lộ trình theo giai đoạn, Chỉ số đo lường thành công. Lộ trình BẮT BUỘC phải có MỐC THỜI GIAN cụ thể cho từng giai đoạn (vd Năm 1/Năm 2/Năm 3, hoặc theo quý) — không được liệt kê một danh sách việc muốn làm mà không có thứ tự ưu tiên hay mốc thời gian.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 4 phần theo template (Hiện trạng, Tầm nhìn 1-3 năm, Lộ trình theo giai đoạn, Chỉ số đo lường thành công), không bỏ trống phần nào", "weight": 0.15 },
+          { "criterion": "Hiện trạng phản ánh đúng bối cảnh đã cho (AI đang dùng RỜI RẠC, không nhất quán giữa các team — 2/5 team dùng tự phát, 3/5 chưa dùng) — không giả định tổ chức đã có sẵn một hệ thống AI hoàn chỉnh", "weight": 0.15 },
+          { "criterion": "Lộ trình có MỐC THỜI GIAN cụ thể theo từng giai đoạn (vd Năm 1/Năm 2/Năm 3 hoặc theo quý), mỗi giai đoạn có trọng tâm khác nhau và xây trên nền giai đoạn trước — không phải một danh sách việc muốn làm không có thứ tự ưu tiên hay mốc thời gian", "weight": 0.35 },
+          { "criterion": "Tầm nhìn 1-3 năm cụ thể, có thể kiểm chứng được — không phải một khẩu hiệu mơ hồ kiểu 'trở thành tổ chức AI-first'", "weight": 0.15 },
+          { "criterion": "Chỉ số đo lường thành công cụ thể, đo được (vd % giảm thời gian, tỷ lệ output AI được chấp nhận không cần sửa) — không chung chung kiểu 'AI giúp hiệu quả hơn'", "weight": 0.2 }
+        ]
+      },
+      "template": ["Hiện trạng", "Tầm nhìn 1-3 năm", "Lộ trình theo giai đoạn", "Chỉ số đo lường thành công"]
+    }
+  ]
+}

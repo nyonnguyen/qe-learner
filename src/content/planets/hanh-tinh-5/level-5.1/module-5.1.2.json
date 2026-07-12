@@ -1,0 +1,73 @@
+{
+  "id": "5.1.2",
+  "order": 2,
+  "title": "Quản trị Rủi ro AI khi Chọn Công cụ",
+  "track": "both",
+  "objective": [
+    "Nêu được 4 câu hỏi thẩm định vendor bắt buộc phải hỏi TRƯỚC KHI ký hợp đồng/triển khai một công cụ AI testing — chính sách dữ liệu, minh bạch về hạn chế/bias, audit log cho quyết định AI, và khả năng override/review thủ công — ánh xạ đúng với khung 3 loại rủi ro Hallucination/Bias/Security đã học ở Module 3.2.4, nhưng ở góc độ PHÒNG NGỪA trước khi mua, không phải phản ứng sau sự cố.",
+    "Đánh giá được, với một hồ sơ vendor AI testing tool cụ thể, mỗi đặc điểm là một RỦI RO THẬT cần cân nhắc trước khi ký hợp đồng hay một ĐIỂM MẠNH giúp giảm rủi ro."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ \"phản ứng sự cố\" đến \"phòng ngừa trước khi ký hợp đồng\"\n\nỞ Module 3.2.4, bạn đã học khung 3 loại rủi ro hệ thống khi dùng AI trong QE — **Hallucination, Bias, Security** — và áp dụng nó để PHÂN LOẠI một sự cố ĐÃ XẢY RA (một bộ test case AI sinh ra thiếu case tiếng Việt) rồi đề xuất khắc phục SAU KHI quan sát hậu quả. Module này dùng lại ĐÚNG khung 3 loại rủi ro đó — nhưng đặt câu hỏi theo chiều NGƯỢC LẠI: **\"Trước khi tổ chức bạn KÝ HỢP ĐỒNG với một vendor AI testing tool, làm sao biết trước công cụ đó có khả năng gây ra 3 loại rủi ro này hay không?\"** Đây là công việc GOVERNANCE cấp tổ chức — thẩm định hồ sơ rủi ro của một công cụ TRƯỚC KHI nó được đưa vào dùng cho cả team, không phải xử lý hậu quả sau khi sự cố đã xảy ra.\n\n## 4 câu hỏi thẩm định vendor bắt buộc phải hỏi\n\n### 1. Chính sách dữ liệu (liên quan tới Security/Data Privacy)\nVendor có dùng dữ liệu test của khách hàng (có thể chứa thông tin nhạy cảm) để huấn luyện lại model DÙNG CHUNG cho nhiều khách hàng khác không? Chính sách này mặc định BẬT hay TẮT? Có cơ chế opt-out rõ ràng không?\n\n### 2. Minh bạch về hạn chế/Bias đã biết\nVendor có công khai tài liệu (vd một \"model card\") mô tả các hạn chế ĐÃ BIẾT của model — model hoạt động kém hơn với loại dữ liệu/ngôn ngữ/tình huống nào? Hay vendor từ chối trả lời cụ thể khi được hỏi?\n\n### 3. Audit log cho quyết định AI (giúp phát hiện Hallucination SAU NÀY)\nCông cụ có ghi lại đầy đủ NHỮNG GÌ AI đã dựa vào để đưa ra một gợi ý/quyết định (input gốc, phiên bản model, thời điểm), lưu trữ đủ lâu để tra cứu lại khi cần điều tra một kết quả đáng ngờ không?\n\n### 4. Khả năng override/review thủ công\nCông cụ có cho phép CON NGƯỜI xem xét và từ chối một gợi ý AI TRƯỚC KHI nó được áp dụng chính thức vào hệ thống thật (vd bộ regression suite), hay AI tự động áp dụng thẳng mà không qua bước duyệt nào?\n\n## Bảng tổng hợp: câu hỏi thẩm định ↔ loại rủi ro\n\n| Câu hỏi thẩm định | Loại rủi ro chính | Red flag (dấu hiệu đáng lo) | Green flag (dấu hiệu an toàn) |\n|---|---|---|---|\n| Chính sách dữ liệu | Security/Data Privacy | Mặc định dùng dữ liệu khách hàng để train lại model chung, opt-out khó/không rõ ràng | Mặc định KHÔNG dùng dữ liệu khách hàng để train, hoặc cho phép opt-out dễ dàng, minh bạch |\n| Minh bạch hạn chế/Bias | Bias | Từ chối công khai hạn chế của model, chỉ trả lời chung chung | Công khai tài liệu (model card) mô tả rõ hạn chế đã biết |\n| Audit log | Hallucination (phát hiện sau này) | Không lưu log, hoặc lưu quá ngắn hạn, không đủ để truy vết lại | Lưu đầy đủ input/output/phiên bản model, thời gian lưu trữ đủ dài để điều tra |\n| Override/review thủ công | Cả 3 loại (lớp phòng vệ cuối) | AI tự động áp dụng thẳng gợi ý vào hệ thống thật, không qua bước duyệt | Có bước duyệt thủ công bắt buộc trước khi gợi ý AI được áp dụng chính thức |\n\n## Không phải MỌI đặc điểm của vendor đều là rủi ro\n\nMột hồ sơ vendor thật thường là hỗn hợp: một số đặc điểm là RỦI RO THẬT cần đàm phán lại hoặc từ chối trước khi ký, một số đặc điểm khác lại là ĐIỂM MẠNH thật sự giúp giảm rủi ro — kỹ năng cần rèn không phải là \"tìm lỗi ở mọi vendor\", mà là phân biệt CHÍNH XÁC đâu là rủi ro cần cân nhắc nghiêm túc, đâu là một thiết kế tốt đáng được ghi nhận."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "5.1.2-a1",
+      "type": "reading",
+      "title": "Ký hợp đồng trước, hỏi rủi ro sau — và cái giá phải trả",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự thẩm định hồ sơ rủi ro của một vendor AI testing tool cụ thể ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: hai đội mua công cụ AI testing, hai cách thẩm định trái ngược\n\n### ❌ Yếu (Weak) — chốt hợp đồng chỉ dựa trên demo ấn tượng\n\nMột đội QE xem một buổi demo trực tiếp của vendor, thấy công cụ sinh test case rất nhanh và giao diện đẹp, liền quyết định ký hợp đồng ngay trong tuần đó — không hỏi vendor bất kỳ câu nào về chính sách dữ liệu, hạn chế của model, hay khả năng audit/override. Sáu tháng sau, đội bảo mật nội bộ phát hiện: hợp đồng cho phép vendor dùng TOÀN BỘ dữ liệu test (bao gồm cả dữ liệu production đã sao chép sang môi trường test) để cải thiện model dùng chung cho MỌI khách hàng khác của vendor — điều mà không ai trong đội QE để ý khi ký, vì không ai hỏi câu hỏi đó trước.\n\n### ✅ Mạnh (Strong) — thẩm định đủ 4 câu hỏi trước khi ký\n\nMột đội khác, trước khi ký với bất kỳ vendor AI testing nào, luôn yêu cầu vendor trả lời bằng văn bản 4 câu hỏi: (1) dữ liệu test của chúng tôi có được dùng để train lại model dùng chung không, (2) vendor có công khai hạn chế/bias đã biết của model không, (3) công cụ có audit log đủ chi tiết để tra cứu lại quyết định AI không, (4) chúng tôi có thể override/từ chối gợi ý AI trước khi áp dụng không. Nếu vendor từ chối trả lời rõ ràng bất kỳ câu nào, đội này coi đó là một CỜ ĐỎ (red flag) cần đàm phán lại hoặc cân nhắc vendor khác — trước khi đặt bút ký, không phải sau khi sự cố xảy ra.\n\n### Bài học\n\nSự khác biệt không nằm ở việc vendor nào \"tốt hơn\" — mà ở việc đội Mạnh đã biến 4 câu hỏi thẩm định thành một BƯỚC BẮT BUỘC trong quy trình mua sắm, thay vì để nó phụ thuộc vào việc có ai đó \"tình cờ nhớ ra để hỏi\" hay không. Ở bài tập tiếp theo, bạn sẽ đóng vai người thẩm định một hồ sơ vendor cụ thể — và phân biệt chính xác đâu là rủi ro thật, đâu là điểm mạnh."
+      }
+    },
+    {
+      "id": "5.1.2-a2",
+      "type": "case-study",
+      "title": "Case study: Thẩm định hồ sơ rủi ro của TestGenie AI trước khi ký hợp đồng",
+      "xp": 70,
+      "prompt": "Đọc kỹ hồ sơ vendor AI testing tool dưới đây. Với mỗi đặc điểm, hãy đánh dấu đó là một RỦI RO THẬT cần cân nhắc nghiêm túc trước khi ký hợp đồng, hay một ĐIỂM MẠNH thực sự giúp giảm rủi ro.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Hồ sơ vendor: TestGenie AI\n\nToolshop đang thẩm định \"TestGenie AI\" — một công cụ AI testing được chào bán để hỗ trợ sinh test case tự động và phân tích lỗi cho bộ regression suite. Đội mua sắm đã thu thập được các đặc điểm sau từ tài liệu hợp đồng và trao đổi trực tiếp với vendor:\n\n1. **Chính sách dữ liệu:** điều khoản hợp đồng nêu rõ dữ liệu test của khách hàng (bao gồm log request/response thật gửi qua công cụ) có thể được dùng để \"cải thiện chất lượng model dùng chung cho toàn bộ khách hàng\", MẶC ĐỊNH BẬT — muốn tắt phải gửi yêu cầu riêng bằng văn bản tới vendor.\n2. **Minh bạch về model:** vendor công khai một \"model card\" trên website, ghi rõ model hoạt động kém chính xác hơn với tên người dùng/dữ liệu không phải tiếng Anh, và liệt kê danh sách các loại input đã biết dễ khiến model sinh gợi ý sai.\n3. **Audit log:** công cụ ghi lại đầy đủ MỌI gợi ý AI đã sinh ra, kèm input gốc, phiên bản model, và thời điểm — lưu trữ tối thiểu 12 tháng, có thể tra cứu lại bất cứ lúc nào qua giao diện quản trị.\n4. **Áp dụng gợi ý tự động:** mọi gợi ý CẬP NHẬT test case hiện có do AI sinh ra (vd sửa lại một assertion khi UI đổi) được TỰ ĐỘNG áp dụng thẳng vào bộ regression suite chính, không qua bất kỳ bước duyệt thủ công nào của con người trước khi merge.\n5. **Minh bạch dữ liệu huấn luyện:** khi được hỏi trực tiếp loại dữ liệu nào đã được dùng để huấn luyện model gốc, vendor chỉ trả lời chung chung \"chúng tôi dùng dữ liệu chất lượng cao, đa dạng\", từ chối cung cấp bất kỳ chi tiết cụ thể nào dù được hỏi lại nhiều lần.\n6. **Changelog phiên bản model:** mỗi khi cập nhật phiên bản model, vendor công khai một changelog mô tả rõ các thay đổi hành vi đáng chú ý so với phiên bản trước, giúp khách hàng biết khi nào cần re-verify lại các gợi ý cũ."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Dữ liệu test của khách hàng mặc định được dùng để train lại model dùng chung, opt-out phải yêu cầu riêng bằng văn bản — đây là RỦI RO THẬT (Security/Data Privacy): dữ liệu test có thể chứa thông tin nhạy cảm, bị dùng để huấn luyện một model chia sẻ với các khách hàng khác của vendor, vượt ngoài phạm vi kiểm soát của Toolshop, mặc định BẬT khiến rủi ro dễ bị bỏ sót nếu không chủ động yêu cầu tắt.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Vendor công khai model card ghi rõ model hoạt động kém với tên/dữ liệu không phải tiếng Anh — đây là ĐIỂM MẠNH (minh bạch về Bias): giúp Toolshop biết trước giới hạn của model để chủ động bổ sung case bù đắp, thay vì phát hiện muộn sau khi đã triển khai cho cả team.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Audit log ghi đầy đủ input gốc, phiên bản model, thời điểm cho mọi gợi ý, lưu trữ tối thiểu 12 tháng — đây là ĐIỂM MẠNH (giúp phát hiện Hallucination sau này): nếu một gợi ý AI về sau bị nghi ngờ là sai/bịa, đội QE có đủ dữ liệu để truy vết lại chính xác AI đã dựa vào input nào.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Gợi ý cập nhật test case do AI sinh ra được TỰ ĐỘNG áp dụng thẳng vào bộ regression suite chính, không qua bước duyệt thủ công nào — đây là RỦI RO THẬT (thiếu lớp phòng vệ override/review): nếu AI hallucinate một gợi ý sai (vd xoá nhầm một assertion quan trọng), nó sẽ được áp dụng ngay vào suite chính mà không ai kịp phát hiện trước khi gây hậu quả.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Vendor từ chối cung cấp chi tiết cụ thể về dữ liệu dùng để huấn luyện model gốc, chỉ trả lời chung chung — đây là RỦI RO THẬT (Bias không thể đánh giá trước): thiếu minh bạch về nguồn dữ liệu huấn luyện khiến Toolshop không thể tự đánh giá được model có khả năng thiên lệch ở nhóm/tình huống nào trước khi triển khai cho cả team.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "Vendor công khai changelog mô tả thay đổi hành vi đáng chú ý mỗi khi cập nhật phiên bản model — đây là ĐIỂM MẠNH: giúp Toolshop biết chính xác thời điểm cần re-verify lại các gợi ý cũ khi model thay đổi hành vi, giảm rủi ro Hallucination 'âm thầm' xuất hiện sau một lần cập nhật model mà không ai để ý.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

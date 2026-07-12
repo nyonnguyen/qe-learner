@@ -1,0 +1,48 @@
+{
+  "id": "5.1.4",
+  "order": 4,
+  "title": "Xây dựng AI Testing Playbook",
+  "track": "both",
+  "objective": [
+    "Nêu được cấu trúc một AI Testing Playbook chuẩn hoá cấp team — gồm 4 phần: Mục tiêu & phạm vi / Quy trình sử dụng AI trong QE / Tiêu chuẩn chất lượng đầu ra AI / Metric đo lường hiệu quả — tổng hợp NHIỀU quyết định đã học xuyên suốt khoá học (khi nào nên dùng AI, khi nào cần verify độc lập, rủi ro Hallucination/Bias/Security nào cần cảnh giác) thành một quy trình tái sử dụng được.",
+    "Soạn được một playbook mẫu đầy đủ 4 phần cho một team QE giả định, phản ánh đúng các nguyên tắc đã học (verify độc lập trước khi tin AI, khung 3 loại rủi ro, chỉ số đo lường cụ thể) — không mâu thuẫn, không chung chung."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ nhiều bài học rời rạc đến MỘT quy trình chuẩn hoá\n\nXuyên suốt khoá học, bạn đã học rất nhiều quyết định riêng lẻ về việc dùng AI trong QE: khi nào automation đáng đầu tư (Module 4.2.1), luôn verify độc lập kết quả AI trước khi tin (nhiều module ở Hành Tinh 2-3), khung 3 loại rủi ro Hallucination/Bias/Security (Module 3.2.4), cách thẩm định vendor trước khi mua (Module 5.1.2). Vấn đề: nếu mỗi quyết định này chỉ tồn tại trong đầu MỘT vài cá nhân, mỗi thành viên mới gia nhập team sẽ phải tự học lại từ đầu, và các quyết định sẽ không NHẤT QUÁN giữa các thành viên. Giải pháp: viết TẤT CẢ những quyết định này thành MỘT tài liệu chuẩn hoá cấp team — **AI Testing Playbook** — để bất kỳ ai trong team cũng làm đúng theo cùng một quy trình.\n\n## 4 phần của một AI Testing Playbook\n\n### 1. Mục tiêu & phạm vi\nPlaybook áp dụng cho những hoạt động QE CỤ THỂ nào — sinh test case, phân tích log lỗi, viết prompt, review code do AI hỗ trợ? Phạm vi phải RÕ RÀNG, không phải \"áp dụng cho mọi việc dùng AI\" — một playbook ôm đồm mọi thứ sẽ không ai đọc hết và không ai tuân theo được.\n\n### 2. Quy trình sử dụng AI trong QE\nCác bước CỤ THỂ: khi nào một thành viên được phép dùng AI hỗ trợ, và — quan trọng nhất — khi nào BẮT BUỘC phải verify độc lập kết quả AI (đối chiếu spec thật, tái hiện lỗi thật) TRƯỚC KHI áp dụng/merge, không được tự động tin ngay chỉ vì AI trình bày tự tin.\n\n### 3. Tiêu chuẩn chất lượng đầu ra AI\nDùng lại ĐÚNG khung 3 loại rủi ro đã học — Hallucination, Bias, Security — làm TIÊU CHUẨN kiểm tra trước khi chấp nhận một output AI: output có khả năng bị bịa thông tin (Hallucination) không, có bỏ sót nhóm/trường hợp nào do thiên lệch dữ liệu huấn luyện (Bias) không, dữ liệu gửi cho AI có được sanitize trước khi gửi để tránh lộ thông tin nhạy cảm (Security) không.\n\n### 4. Metric đo lường hiệu quả\nCụ thể, đo được — không phải \"AI giúp team hiệu quả hơn\", mà là những con số kiểm chứng được: % output AI cần sửa tay trước khi dùng, thời gian trung bình tiết kiệm được cho một loại tác vụ, số sự cố Hallucination/Bias/Security được phát hiện và xử lý đúng quy trình mỗi quý.\n\n## Playbook không phải để \"đọc một lần rồi cất tủ\"\n\nMột playbook tốt được XEM LẠI định kỳ (vd mỗi quý) dựa trên dữ liệu từ chính metric đo lường hiệu quả của nó — nếu tỷ lệ output cần sửa tay vẫn cao sau nhiều tháng, đó là tín hiệu quy trình verify hoặc tiêu chuẩn chất lượng cần điều chỉnh lại, không phải một tài liệu tĩnh viết một lần là xong mãi mãi."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.1.4-a1",
+      "type": "reading",
+      "title": "Playbook mơ hồ, và playbook có thể tuân theo được",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 bản playbook dưới đây rồi bấm Tiếp tục — bạn sẽ tự soạn một playbook mẫu đầy đủ 4 phần cho một team QE giả định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai bản \"AI Testing Playbook\" cho cùng một team\n\n### ❌ Yếu (Weak) — mơ hồ, không ai biết áp dụng thế nào\n\n> \"Playbook dùng AI của team: hãy dùng AI một cách có trách nhiệm, luôn kiểm tra kỹ trước khi tin, và cố gắng dùng AI để làm việc hiệu quả hơn.\"\n\nBản này nghe đúng về mặt tinh thần, nhưng hoàn toàn KHÔNG THỂ TUÂN THEO: \"có trách nhiệm\" là như thế nào, \"kiểm tra kỹ\" là kiểm tra CÁI GÌ, \"hiệu quả hơn\" đo bằng CON SỐ nào? Hai thành viên khác nhau đọc xong bản playbook này sẽ hành động theo hai cách hoàn toàn khác nhau — vì nó không có bất kỳ tiêu chuẩn CỤ THỂ nào.\n\n### ✅ Mạnh (Strong) — 4 phần rõ ràng, có thể tuân theo và đo lường được\n\n> \"**Mục tiêu & phạm vi:** playbook này áp dụng cho việc dùng AI sinh test case regression và phân tích log lỗi production.\n> **Quy trình:** mọi test case do AI sinh PHẢI được một thành viên khác (không phải người viết prompt) review lại trước khi merge vào bộ regression chính; mọi kết luận root cause từ AI phân tích log PHẢI được xác minh bằng cách tái hiện lỗi thật trước khi đóng ticket.\n> **Tiêu chuẩn chất lượng:** mỗi output AI được kiểm tra theo khung 3 loại rủi ro — có khả năng Hallucination (bịa thông tin) không, có Bias (bỏ sót nhóm người dùng/locale) không, dữ liệu gửi cho AI đã được sanitize (ẩn danh) trước khi gửi để tránh rủi ro Security chưa.\n> **Metric:** đo tỷ lệ test case AI sinh cần sửa tay trước khi merge (mục tiêu dưới 20%), số giờ tiết kiệm được mỗi sprint so với viết tay hoàn toàn, số sự cố Hallucination/Bias được phát hiện và xử lý đúng quy trình mỗi quý.\"\n\n### Vì sao bản Mạnh vượt trội?\n\nBản Mạnh biến mọi khái niệm mơ hồ (\"có trách nhiệm\", \"kiểm tra kỹ\") thành HÀNH ĐỘNG cụ thể (\"phải được review bởi người khác\", \"phải tái hiện lỗi thật\") và THƯỚC ĐO cụ thể (\"dưới 20%\", \"số giờ tiết kiệm\") — bất kỳ thành viên nào trong team, kể cả người mới gia nhập, đều biết chính xác phải làm gì. Ở bài thực hành tiếp theo, bạn sẽ tự soạn một playbook tương tự cho một team QE giả định."
+      }
+    },
+    {
+      "id": "5.1.4-a2",
+      "type": "prompt-writer",
+      "title": "Nhiệm vụ: Soạn AI Testing Playbook cho team QE của Toolshop",
+      "xp": 80,
+      "prompt": "Team QE của Toolshop (6 thành viên) hiện đang dùng AI rời rạc để sinh test case và phân tích log lỗi, nhưng chưa có quy trình chuẩn hoá nào — mỗi người tự quyết định khi nào tin kết quả AI, không ai đo lường hiệu quả thực tế. Hãy soạn một AI TESTING PLAYBOOK đầy đủ 4 phần cho team này: Mục tiêu & phạm vi, Quy trình sử dụng AI trong QE, Tiêu chuẩn chất lượng đầu ra AI, Metric đo lường hiệu quả. Playbook PHẢI có bước verify độc lập rõ ràng trước khi một kết quả AI được áp dụng chính thức, PHẢI tham chiếu đúng khung 3 loại rủi ro Hallucination/Bias/Security đã học làm tiêu chuẩn chất lượng, và PHẢI có metric đo lường CỤ THỂ (có con số/ngưỡng), không được viết chung chung kiểu 'dùng AI có trách nhiệm'.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 4 phần theo template (Mục tiêu & phạm vi, Quy trình sử dụng AI trong QE, Tiêu chuẩn chất lượng đầu ra AI, Metric đo lường hiệu quả), không bỏ trống phần nào", "weight": 0.15 },
+          { "criterion": "Mục tiêu & phạm vi cụ thể, giới hạn rõ hoạt động QE nào playbook áp dụng — không phải 'áp dụng cho mọi việc dùng AI'", "weight": 0.15 },
+          { "criterion": "Quy trình có bước VERIFY ĐỘC LẬP rõ ràng, bắt buộc trước khi một kết quả AI được áp dụng/merge chính thức — không tự động tin ngay kết quả AI", "weight": 0.25 },
+          { "criterion": "Tiêu chuẩn chất lượng đầu ra AI tham chiếu ĐÚNG khung 3 loại rủi ro đã học (Hallucination/Bias/Security), mô tả cách kiểm tra từng loại — không chỉ nhắc tên suông mà không giải thích cách áp dụng", "weight": 0.25 },
+          { "criterion": "Metric đo lường hiệu quả cụ thể, đo được (có con số/ngưỡng rõ ràng, vd tỷ lệ %, số giờ, số sự cố mỗi quý) — không chung chung kiểu 'AI giúp hiệu quả hơn' hay 'dùng AI có trách nhiệm'", "weight": 0.2 }
+        ]
+      },
+      "template": ["Mục tiêu & phạm vi", "Quy trình sử dụng AI trong QE", "Tiêu chuẩn chất lượng đầu ra AI", "Metric đo lường hiệu quả"]
+    }
+  ]
+}

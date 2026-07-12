@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 HOÀN TẤT 100%. Tiếp theo: Hành Tinh 5. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 HOÀN TẤT 100%. Hành Tinh 5: Level 5.1 xong, tiếp tục Level 5.2. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -103,9 +103,21 @@
 - [x] Level 4.3 "Performance & Scalability Architecture" (4 module: 4.3.1-4.3.4) — xong 2026-07-12 (`docs/DESIGN.md` §36). Phát hiện trùng lặp thật với `3.1.1` trong chính tài liệu gốc (cùng Load/Stress/Spike/Soak) — quyết định KHÔNG lặp lại, `4.3.1` nâng tầm lên chiến lược test kiến trúc phân tán nhiều service (callback `4.1.1` Observability/Controllability). Không checkpoint/badge. Verify thật đầy đủ: xp cuối 5710 khớp công thức.
 - [x] Huy hiệu Hành Tinh 4 — xong 2026-07-12 (`docs/DESIGN.md` §37). Tài liệu gốc chỉ đặt tên ĐÚNG 1 huy hiệu cho 3 Level (🏗️ "Kiến trúc sư") — gắn vào module cuối cùng (`4.3.4`, cuối cả hành tinh), Level 4.1/4.2 không có huy hiệu riêng. Verify thật: badge đúng thời điểm, xp không đổi (5710). **Hành Tinh 4 hoàn tất 100% (nội dung + huy hiệu).**
 
+## Hành Tinh 5 "AI Chuyển Đổi & Innovation" (Phần 2, vai trò Principal QE/AI Innovator) `[~]`
+- [x] Level 5.1 "AI Strategy & Governance" (4 module: 5.1.1-5.1.4) — xong 2026-07-12 (`docs/DESIGN.md` §38). Planet thứ 5 của dự án, 100% nội dung mới. Phát hiện chồng lấn (không trùng hoàn toàn) với `3.2.4`: `5.1.2` dùng lại khung Hallucination/Bias/Security đã học nhưng ở góc độ GOVERNANCE (thẩm định vendor TRƯỚC KHI ký hợp đồng) thay vì phản ứng sự cố đã xảy ra. `5.1.3` dùng `decision-table` 16 rule (4 điều kiện) so sánh Test.ai/Mabl/Functionize — mô tả ở mức đặc điểm dòng sản phẩm ổn định, không khẳng định feature/giá cụ thể dễ lỗi thời. Không checkpoint/badge. Verify thật đầy đủ: content loader nạp đúng planet thứ 5, `5.1.1` AVAILABLE ngay cho user mới, xp cuối 1790 khớp công thức.
+- [ ] Level 5.2 "Xây dựng AI Tooling nội bộ" (4 module) — chưa làm.
+- [ ] Level 5.3 "Metrics & Measurement 4.0" (3 module) — chưa làm.
+- [ ] Huy hiệu Hành Tinh 5 — chưa thiết kế (sau khi đủ cả 3 Level).
+
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — bắt đầu Hành Tinh 5, Level 5.1 xong): Planet thứ 5 của dự án (`docs/DESIGN.md` §38) — "Phần 2: Hành Trình Kiến Trúc Sư", vai trò Principal QE/AI Innovator. Không có nguồn tham khảo (`QE-AI-analysis.md` không có gì về AI strategy/governance/tooling nội bộ) — 100% nội dung mới. Phát hiện quan trọng TRƯỚC khi soạn: `5.1.2` chồng lấn khung khái niệm với `3.2.4` (cùng dùng Hallucination/Bias/Security) nhưng KHÔNG trùng lặp hoàn toàn (khác `4.3.1`/`3.1.1`) — `3.2.4` phản ứng 1 sự cố cụ thể ĐÃ XẢY RA, còn `5.1.2` là GOVERNANCE: thẩm định hồ sơ rủi ro của 1 vendor AI testing TRƯỚC KHI ký hợp đồng (chính sách dữ liệu, minh bạch bias, audit log, khả năng override) — dùng lại tên 3 loại rủi ro làm callback nhưng tình huống hoàn toàn mới, không lặp case nào của `3.2.4`.
+  - `5.1.1` Chiến lược AI cấp tổ chức (`prompt-writer`, workshop soạn chiến lược 4 phần với lộ trình theo giai đoạn có mốc thời gian, không phải wishlist). `5.1.2` Quản trị rủi ro khi chọn vendor (`case-study`, hồ sơ "TestGenie AI" — tự soát kỹ không để scenario/issues mâu thuẫn, bài học rút ra từ lỗi đã gặp ở `4.3.1`). `5.1.3` Đánh giá & chọn công cụ AI Testing (`decision-table` 16 rule, 4 điều kiện × 4 hành động — Test.ai/Mabl/Functionize mô tả ở mức đặc điểm dòng sản phẩm ổn định, không khẳng định feature/giá cụ thể dễ lỗi thời). `5.1.4` AI Testing Playbook (`prompt-writer`, tổng hợp nhiều quyết định đã học — automation ROI/verify độc lập/khung rủi ro — thành 1 quy trình chuẩn hoá cấp team).
+  - `validate-content.mjs`: 83/83 OK. `npm run check` (711/711, không đổi) + `build` PASS. Tự soát lại toàn bộ 4 module: rubric weights đều = 1.0, 16 rule `decision-table` khớp đúng quy trình quyết định trong lý thuyết, `case-study` scenario/issues nhất quán — không phát hiện lỗi (khác lần trước ở `4.3.1` có phát hiện 1 mâu thuẫn cần tự sửa).
+  - Verify thật qua server standalone + Postgres thật: content loader nạp đúng planet thứ 5, `5.1.1` AVAILABLE ngay cho user hoàn toàn mới (không gate liên-planet). Chơi hết 8 activity, cả 4 module COMPLETED, `xp` cuối **1790** khớp đúng công thức `390 (activity xp: 100+90+100+100) + 400 (4×100 module-bonus) + 1000 (level-completion) = 1790`. `/planet/hanh-tinh-5` hiện đúng tên cả 4 module. Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-5/{planet,level-5.1/*}.json`, `docs/DESIGN.md` §38, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 5.2 "Xây dựng AI Tooling nội bộ".
 - **2026-07-12** (Main — huy hiệu Hành Tinh 4, hoàn tất 100% Hành Tinh 4): áp dụng đúng tiền lệ §29/§33 — `initial-document.md` §7.1 chỉ đặt tên ĐÚNG 1 huy hiệu cho Hành Tinh 4 (🏗️ "Kiến trúc sư") dù có 3 Level, khác Hành Tinh 2/3 (2 huy hiệu/3 Level). Vì chỉ có 1 huy hiệu, gắn vào module cuối cùng của Level cuối cùng (`4.3.4`, cũng là module cuối cả hành tinh) — mirror cách "ai-orchestrator"/"senior-qe" đại diện cho việc hoàn thành TOÀN BỘ hành trình, không phải 1 kỹ năng đơn lẻ. Level 4.1/4.2 không có huy hiệu riêng.
   - `validate-content.mjs`: 77/77 OK (không đổi số file). `npm run check` (711/711) + `build` PASS.
   - Verify thật qua server standalone + Postgres thật: 1 user chơi hết cả 3 Level Hành Tinh 4 (28 activity) → nhận đúng `kien-truc-su` ngay khi `4.3.4` COMPLETED, `xp` không đổi (5710) so với lúc chưa gắn badge. Dọn user test sau khi verify.

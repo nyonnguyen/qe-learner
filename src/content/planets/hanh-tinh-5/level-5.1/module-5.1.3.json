@@ -1,0 +1,62 @@
+{
+  "id": "5.1.3",
+  "order": 3,
+  "title": "Đánh giá và Lựa chọn Công cụ AI Testing",
+  "track": "both",
+  "objective": [
+    "Nêu được các tiêu chí THẬT SỰ quyết định việc chọn một công cụ AI testing — loại ứng dụng cần test (Web UI hay API), nhu cầu codeless, mức độ ưu tiên self-healing locator, và ngân sách doanh nghiệp — thay vì chọn theo tên tuổi/trào lưu.",
+    "Áp dụng đúng các tiêu chí đó để chọn được công cụ phù hợp nhất (Test.ai/Mabl/Functionize, hoặc không cần công cụ AI UI chuyên biệt cho trường hợp API) cho một tổ hợp yêu cầu dự án cụ thể."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Cùng là \"công cụ AI testing\" — nhưng không có một lựa chọn đúng cho MỌI dự án\n\nThị trường công cụ AI testing hiện có nhiều cái tên được nhắc đến thường xuyên — Test.ai, Mabl, Functionize là ba ví dụ minh hoạ cho các DÒNG SẢN PHẨM khác nhau. Lưu ý quan trọng: các công cụ thương mại này thay đổi tính năng/giá cả liên tục theo thời gian, nên nội dung dưới đây mô tả các công cụ này ở mức ĐẶC ĐIỂM DÒNG SẢN PHẨM ổn định lâu dài (định vị thị trường, mức độ codeless, mức độ self-healing, quy mô phù hợp) — không khẳng định chi tiết feature/giá cụ thể tại một thời điểm, vì thông tin đó có thể đã thay đổi. Điều bạn cần học ở đây là QUY TRÌNH RA QUYẾT ĐỊNH dựa trên tiêu chí dự án, không phải học thuộc một bảng feature cố định.\n\n## 4 tiêu chí quyết định\n\n1. **Loại ứng dụng cần test:** Web UI hay API thuần? Nếu chỉ cần test API (không có giao diện người dùng nào), các công cụ AI UI testing chuyên biệt (Test.ai/Mabl/Functionize) đều KHÔNG PHÙ HỢP — nên ưu tiên framework/automation truyền thống dành riêng cho API (đã học ở Module 4.2.2).\n2. **Nhu cầu codeless:** team có thành viên không biết code (vd BA, tester thủ công) cần TỰ THAO TÁC được với công cụ, hay toàn bộ team đều có khả năng viết code automation?\n3. **Mức độ ưu tiên self-healing locator:** UI của sản phẩm có thay đổi thường xuyên không? Nếu có, khả năng self-healing (công cụ tự thích ứng khi selector/locator đổi, giảm test flaky do đổi UI) là một tiêu chí RẤT quan trọng.\n4. **Ngân sách doanh nghiệp:** tổ chức có đủ ngân sách cho license enterprise-scale hay cần một lựa chọn nhẹ, dễ tiếp cận hơn?\n\n## Định vị dòng sản phẩm (ổn định theo thời gian, không phải feature chi tiết)\n\n| Công cụ | Định vị dòng sản phẩm |\n|---|---|\n| **Test.ai** | Lựa chọn NHẸ, dễ tiếp cận — phù hợp khi chưa cần các tính năng self-healing chuyên sâu và ngân sách còn hạn chế. |\n| **Mabl** | Cân bằng giữa codeless VÀ self-healing locator — phù hợp khi cần cả hai, ngân sách ở mức vừa phải tới khá lớn, nhưng chưa cần tới quy mô tích hợp enterprise sâu nhất. |\n| **Functionize** | Định vị enterprise-scale — self-healing sâu, tích hợp quy mô lớn, phù hợp khi ngân sách đủ lớn và/hoặc cần năng lực enterprise vượt ra ngoài nhu cầu codeless đơn thuần. |\n\n## Quy trình quyết định\n\n1. Chỉ cần test API, không có UI? → KHÔNG cần công cụ AI UI testing nào ở trên — dùng framework/automation truyền thống cho API, bất kể các tiêu chí còn lại.\n2. Có UI cần test, VÀ ưu tiên self-healing locator, VÀ ngân sách đủ lớn? → **Functionize** (self-healing sâu + quy mô enterprise).\n3. Có UI cần test, ưu tiên self-healing locator, nhưng ngân sách vừa/hạn chế? → **Mabl** (self-healing + codeless, dễ tiếp cận hơn Functionize).\n4. Có UI cần test, KHÔNG ưu tiên self-healing, ngân sách lớn, nhưng team không cần codeless (có thể tự viết code)? → **Functionize** (tận dụng năng lực tích hợp enterprise-scale dù không cần self-healing).\n5. Có UI cần test, KHÔNG ưu tiên self-healing, ngân sách lớn, VÀ cần codeless? → **Mabl** (giao diện codeless dễ dùng, đủ mạnh cho ngân sách lớn mà chưa cần tới quy mô Functionize).\n6. Có UI cần test, KHÔNG ưu tiên self-healing, ngân sách hạn chế (dù có cần codeless hay không)? → **Test.ai** (lựa chọn nhẹ, phù hợp khi chưa cần tính năng chuyên sâu)."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.1.3-a1",
+      "type": "reading",
+      "title": "Chọn công cụ AI testing vì demo đẹp — và cái giá phải trả",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng 4 tiêu chí đã học để điền một bảng quyết định chọn công cụ AI testing ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: chọn công cụ vì \"demo nhìn rất đẹp\"\n\nMột team QE xem một buổi demo của một công cụ AI testing nổi tiếng, thấy giao diện đẹp và AI sinh test case rất nhanh, liền quyết định mua ngay license enterprise cho toàn bộ dự án — mà không kiểm tra kỹ yêu cầu thực tế. Ba tháng sau, hai vấn đề lộ ra: (1) một phần lớn hệ thống của họ là các API nội bộ THUẦN, không có giao diện nào — nhưng công cụ vừa mua chỉ chuyên về UI testing, hoàn toàn không giúp ích gì cho phần API; (2) phần UI còn lại tuy được công cụ hỗ trợ tốt, nhưng team lại không cần tới các tính năng enterprise-scale đắt tiền mà họ đã trả tiền cho — vì UI sản phẩm của họ khá ổn định, ít đổi, và ngân sách thực tế của dự án nhỏ hơn nhiều so với license enterprise họ vừa ký.\n\nVấn đề không nằm ở việc công cụ đó tệ — vấn đề nằm ở việc chọn theo ẤN TƯỢNG từ demo, thay vì theo ĐÚNG các tiêu chí của dự án: loại ứng dụng cần test (UI hay API), nhu cầu codeless thật sự, mức độ cần self-healing, và ngân sách thực tế. Ở bài tập tiếp theo, bạn sẽ tự áp dụng đúng 4 tiêu chí này qua một bảng quyết định đầy đủ."
+      }
+    },
+    {
+      "id": "5.1.3-a2",
+      "type": "decision-table",
+      "title": "Decision Matrix: Chọn công cụ AI Testing phù hợp",
+      "xp": 80,
+      "prompt": "Dưới đây là 4 điều kiện về yêu cầu dự án, đã cho sẵn tổ hợp điều kiện của từng rule. Hãy điền đúng công cụ nào (Test.ai/Mabl/Functionize/Không cần công cụ AI UI chuyên biệt) được đề xuất cho mỗi rule, dựa trên đúng quy trình quyết định đã học ở phần lý thuyết.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "conditions": [
+        "Cần test Web UI (không chỉ API thuần)?",
+        "Cần khả năng codeless (không yêu cầu biết code)?",
+        "Ưu tiên self-healing locator (tự thích ứng khi UI đổi)?",
+        "Ngân sách doanh nghiệp đủ lớn cho license enterprise?"
+      ],
+      "actions": ["Đề xuất Test.ai", "Đề xuất Mabl", "Đề xuất Functionize", "Đề xuất không cần công cụ AI UI chuyên biệt (dùng framework truyền thống)"],
+      "rules": [
+        { "id": "rule-1", "conditionValues": [false, false, false, false], "actionValues": [false, false, false, true] },
+        { "id": "rule-2", "conditionValues": [false, false, false, true], "actionValues": [false, false, false, true] },
+        { "id": "rule-3", "conditionValues": [false, false, true, false], "actionValues": [false, false, false, true] },
+        { "id": "rule-4", "conditionValues": [false, false, true, true], "actionValues": [false, false, false, true] },
+        { "id": "rule-5", "conditionValues": [false, true, false, false], "actionValues": [false, false, false, true] },
+        { "id": "rule-6", "conditionValues": [false, true, false, true], "actionValues": [false, false, false, true] },
+        { "id": "rule-7", "conditionValues": [false, true, true, false], "actionValues": [false, false, false, true] },
+        { "id": "rule-8", "conditionValues": [false, true, true, true], "actionValues": [false, false, false, true] },
+        { "id": "rule-9", "conditionValues": [true, false, false, false], "actionValues": [true, false, false, false] },
+        { "id": "rule-10", "conditionValues": [true, false, false, true], "actionValues": [false, false, true, false] },
+        { "id": "rule-11", "conditionValues": [true, false, true, false], "actionValues": [false, true, false, false] },
+        { "id": "rule-12", "conditionValues": [true, false, true, true], "actionValues": [false, false, true, false] },
+        { "id": "rule-13", "conditionValues": [true, true, false, false], "actionValues": [true, false, false, false] },
+        { "id": "rule-14", "conditionValues": [true, true, false, true], "actionValues": [false, true, false, false] },
+        { "id": "rule-15", "conditionValues": [true, true, true, false], "actionValues": [false, true, false, false] },
+        { "id": "rule-16", "conditionValues": [true, true, true, true], "actionValues": [false, false, true, false] }
+      ]
+    }
+  ]
+}
