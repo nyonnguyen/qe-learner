@@ -859,3 +859,17 @@ Thêm 2 entry `badges.json` (`security-guardian` 🛡️, `senior-qe` 🎖️) +
 Verify thật qua server standalone + Postgres thật + Claude thật: 1 user chơi hết Level 3.1 → nhận đúng `security-guardian` ngay khi `3.1.4` COMPLETED; hết Level 3.2 → vẫn chỉ 1 badge (đúng, không có badge Level 3.2); hết Level 3.3 → nhận thêm đúng `senior-qe`, badges cuối = `["security-guardian", "senior-qe"]`, `xp` không đổi so với lúc chưa gắn badge. Dọn user test sau khi verify.
 
 **Hành Tinh 3 coi như hoàn tất 100% (nội dung + huy hiệu).**
+
+## 34. Hành Tinh 4 "Kiến Trúc Hệ Thống" — Level 4.1 kickoff (thiết kế, 2026-07-12)
+
+### 34.1 Bắt đầu "Phần 2: Hành Trình Kiến Trúc Sư"
+`initial-document.md` §5 đánh dấu đây là ranh giới lớn trong roadmap ("NEXT STAGE") — nội dung chuyển từ "thực hành QE" sang "kiến trúc hệ thống cho khả năng kiểm thử". Không có nguồn tham khảo (đã grep xác nhận `QE-AI-analysis.md` không có gì về testability/test double/contract testing) — soạn 100% mới.
+
+### 34.2 5 module Level 4.1 "Thiết kế cho khả năng kiểm thử" — ánh xạ activity type
+- `4.1.1` Testability (Observability/Controllability, "Interactive: Đánh giá testability của 1 kiến trúc microservices"): dạy 2 trụ cột của testability — Observability (có quan sát được trạng thái/hành vi nội bộ hệ thống từ bên ngoài không — logs/metrics/traces) và Controllability (có điều khiển được trạng thái/input hệ thống để tạo ra tình huống cần test không — seed data, feature flag, time-travel). Activity: `reading` + `case-study` (mô tả 1 kiến trúc microservices, đánh giá từng đặc điểm CÓ/KHÔNG hỗ trợ testability tốt).
+- `4.1.2` Test Hooks & Feature Toggles ("Case study: Thêm API endpoint `/test/reset-db`"): dạy cách thiết kế hệ thống có "cửa sau" AN TOÀN dành riêng cho test (endpoint reset state, feature toggle bật/tắt tính năng cho môi trường test) — kèm cảnh báo bảo mật: các hook này TUYỆT ĐỐI không được lộ ra production thật (mirror đúng tinh thần cảnh báo `ENABLE_DEV_LOGIN` đã ghi trong chính dự án này — một minh hoạ thực tế ngay trong hạ tầng QE-Learner). Activity: `reading` + `case-study`.
+- `4.1.3` Test Double — Stub/Mock/Fake/Spy ("Game: Chọn Test Double phù hợp"): dạy phân biệt 4 loại (Stub: trả về giá trị cố định, không assert cách gọi; Mock: assert được CÁCH nó bị gọi — bao nhiêu lần, tham số gì; Fake: cài đặt thật nhưng đơn giản hoá — vd DB in-memory; Spy: ghi lại lời gọi thật trong khi vẫn cho hành vi thật chạy qua). Activity: `reading` + `quiz-match` (ghép mỗi tình huống cần test với đúng loại Test Double phù hợp nhất).
+- `4.1.4` Contract Testing — Pact ("Thực hành: Viết contract test cho 1 service"): dạy vấn đề contract testing giải quyết (2 service độc lập deploy, integration test đầy đủ giữa chúng chậm/giòn — contract test xác minh "hợp đồng" giao tiếp mà không cần cả 2 service chạy cùng lúc, consumer-driven contract). Activity: `reading` + `testcase-writer` (mô tả 1 contract test giữa 2 service Toolshop giả định — KHÔNG thực thi qua sandbox, vì Pact cần 2 tiến trình + broker, vượt phạm vi harness đơn giản đã thiết kế cho `code-sandbox` ở §27.2).
+- `4.1.5` (📌 bổ sung "Thiết kế hệ thống test data pipeline"): dạy pipeline sinh dữ liệu test tự động cho staging/production-like (nối lại đúng bài học `2.1.3` generating-test-data — 6 nhóm coverage — nay ở tầm HỆ THỐNG/pipeline, không phải 1 lần sinh thủ công). Activity: `reading` + `prompt-writer`.
+
+Không checkpoint (bảng gốc Level 4.1 không có cột Checkpoint — mirror Hành Tinh 3). Không badge (Hành Tinh 4 chưa thiết kế huy hiệu).
