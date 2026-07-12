@@ -1,0 +1,85 @@
+{
+  "id": "3.3.2",
+  "order": 2,
+  "title": "Capstone: Bộ sản phẩm kiểm thử hoàn chỉnh",
+  "track": "both",
+  "objective": [
+    "Biến một test charter (Module 3.3.1) thành các sản phẩm kiểm thử cụ thể, thực thi được: bộ test case positive/negative/boundary bám đúng rủi ro đã xác định, một automation test THỰC THI THẬT trong sandbox chứng minh bắt được bug, và một bug report đầy đủ cho một lỗi thật trên cùng tính năng.",
+    "Tự phản tư một cách CỤ THỂ (không chung chung) về việc dùng AI để tăng hiệu suất xuyên suốt một dự án capstone — nêu rõ việc nào AI hỗ trợ, kết quả nào cần tự kiểm chứng lại, và ước lượng được thời gian/công sức tiết kiệm."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ chiến lược tới sản phẩm thật\n\nBạn đã có test charter cho Wishlist (Danh sách Yêu thích) ở Module 3.3.1 — biết rủi ro nào ưu tiên, phạm vi nào bị cắt. Module này (dài nhất của cả khoá học, 4 bài chấm điểm) biến charter đó thành 4 SẢN PHẨM THẬT, đúng yêu cầu gốc của một đồ án capstone: **Test Case**, **Automation Script**, **Bug Report**, và một bản **phản tư về việc dùng AI để tăng hiệu suất**.\n\n## Không có 'gần đúng' ở automation test\n\nKhác với các bài lý thuyết trước, automation test ở bài 2 của module này được CHẠY THẬT trong sandbox — callback trực tiếp Module 2.3.1: bài chỉ đạt khi test của bạn thật sự PASS với implementation đúng VÀ FAIL với implementation có bug đã biết trước. Không có cách nào 'mô tả suông' để qua bài này — đúng tinh thần một test không bao giờ đỏ là vô giá trị, bất kể nó đọc có vẻ chặt chẽ tới đâu.\n\n## Mỗi sản phẩm phải bám đúng charter đã soạn\n\nTest case ở bài 1 PHẢI xuất phát từ chính rủi ro bạn đã xếp hạng ở 3.3.1 — không phải một bộ test case chung chung áp được cho bất kỳ tính năng nào. Đây là lúc mọi kỹ năng phân tán suốt Hành Tinh 1-3 (thiết kế test, viết test case chuẩn, viết test tự động chứng minh được, phân tích bug, dùng AI hiệu quả) hội tụ vào MỘT bộ sản phẩm cụ thể, nhất quán, có thể đưa vào review thật."
+  },
+  "xp": 400,
+  "activities": [
+    {
+      "id": "3.3.2-a1",
+      "type": "testcase-writer",
+      "title": "Capstone: Viết bộ test case cho Wishlist (Positive/Negative/Boundary)",
+      "xp": 100,
+      "prompt": "Dựa trên các rủi ro đã xác định ở test charter 3.3.1, hãy viết 3 test case hoàn chỉnh cho tính năng Wishlist (Danh sách Yêu thích) của Toolshop — mỗi ô bên dưới là MỘT test case đầy đủ (gồm ID, Tiêu đề, Các bước thực hiện, Kết quả mong đợi), đúng cấu trúc chuẩn đã học ở Module 1.3.1: (1) một case POSITIVE (happy path) — khách đã đăng nhập thêm 1 sản phẩm còn hàng vào wishlist; (2) một case NEGATIVE — hành vi khi khách CHƯA đăng nhập bấm nút yêu thích; (3) một case BOUNDARY — thêm sản phẩm mới khi wishlist đã ở ĐÚNG giới hạn tối đa cho phép (giả định giới hạn là 20 sản phẩm/tài khoản — đây phải là rủi ro đã xuất hiện trong charter của bạn). Mỗi test case phải đủ cụ thể để một tester khác thực thi lại y hệt, không mơ hồ.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ 3 test case, MỖI case có đủ 4 thành phần (ID, Tiêu đề, Các bước thực hiện, Kết quả mong đợi) — không thiếu thành phần nào ở bất kỳ case nào", "weight": 0.25 },
+          { "criterion": "Case Positive dùng dữ liệu cụ thể (sản phẩm còn hàng, tài khoản đã đăng nhập cụ thể), Kết quả mong đợi kiểm chứng được, không mơ hồ kiểu 'wishlist hoạt động tốt'", "weight": 0.2 },
+          { "criterion": "Case Negative đúng TRỌNG TÂM rủi ro 'khách chưa đăng nhập' — không lạc sang một case khác không liên quan tới trạng thái đăng nhập", "weight": 0.25 },
+          { "criterion": "Case Boundary đúng GIÁ TRỊ BIÊN thật sự (đúng tại giới hạn tối đa, ví dụ sản phẩm thứ 21 khi đã có 20, không phải một con số ngẫu nhiên xa giới hạn), nêu rõ kỳ vọng hệ thống chặn/báo lỗi cụ thể", "weight": 0.3 }
+        ]
+      },
+      "template": ["Test case 1 — Positive (happy path)", "Test case 2 — Negative (chưa đăng nhập)", "Test case 3 — Boundary (đạt giới hạn tối đa)"]
+    },
+    {
+      "id": "3.3.2-a2",
+      "type": "code-sandbox",
+      "title": "Capstone: Automation test thật cho điều kiện thêm vào Wishlist",
+      "xp": 120,
+      "prompt": "Viết 1 test nhắm vào hàm subjectUnderTest bên dưới — hàm quyết định một sản phẩm CÓ ĐƯỢC PHÉP thêm vào Wishlist hay không. Hệ thống sẽ TỰ chạy test của bạn với 2 phiên bản thật của hàm này (1 đúng, 1 có bug) — bài chỉ ĐẠT khi test của bạn PASS với phiên bản đúng VÀ FAIL với phiên bản có bug (tức bắt được đúng lỗi thật, đúng tinh thần Module 2.3.1).",
+      "grading": { "mode": "sandbox-exec", "passingScore": 70 },
+      "language": "javascript",
+      "subjectDescription": "Viết một hàm kiểm tra xem một sản phẩm CÓ ĐƯỢC PHÉP thêm vào Wishlist (Danh sách Yêu thích) của khách hay không. Hàm nhận vào `currentWishlist` (mảng các productId đã có sẵn trong wishlist của khách), `productId` (sản phẩm khách muốn thêm), và `maxItems` (số lượng sản phẩm tối đa được phép lưu trong 1 wishlist). Hàm trả về `true` nếu được phép thêm, `false` nếu KHÔNG được phép. KHÔNG được phép thêm khi: (1) `productId` đã tồn tại sẵn trong `currentWishlist` (tránh trùng lặp), HOẶC (2) `currentWishlist` đã đạt ĐÚNG `maxItems` sản phẩm (đã đầy).",
+      "subjectCorrectImpl": "function subjectUnderTest(currentWishlist, productId, maxItems) {\n  if (currentWishlist.includes(productId)) {\n    return false;\n  }\n  if (currentWishlist.length >= maxItems) {\n    return false;\n  }\n  return true;\n}",
+      "subjectBuggyImpl": "function subjectUnderTest(currentWishlist, productId, maxItems) {\n  if (currentWishlist.includes(productId)) {\n    return false;\n  }\n  return true;\n}",
+      "starterCode": "// Hàm cần test: subjectUnderTest(currentWishlist, productId, maxItems)\n// Dùng assert(dieu_kien, \"thong_bao_loi\") để viết test — throw nghĩa là FAIL.\n\n// 1) Case bình thường — wishlist còn chỗ trống, sản phẩm chưa có trong wishlist:\nassert(subjectUnderTest([\"p1\", \"p2\"], \"p3\", 5) === true, \"Còn chỗ trống và chưa trùng thì phải được phép thêm\");\n\n// 2) Case biên quan trọng — wishlist đã ĐẦY đúng maxItems.\n// Một sản phẩm MỚI (chưa từng có trong wishlist) có được phép thêm vào không khi wishlist đã đầy?\n// assert(subjectUnderTest([\"p1\", \"p2\", \"p3\"], \"p4\", 3) === ???, \"...\");\n"
+    },
+    {
+      "id": "3.3.2-a3",
+      "type": "bug-report",
+      "title": "Capstone: Báo cáo bug lỗi 500 khi thêm sản phẩm hết hàng vào Wishlist",
+      "xp": 100,
+      "prompt": "Log lỗi sau (đã khử nhạy cảm) xuất hiện khi một khách ĐÃ đăng nhập bấm biểu tượng trái tim (♡) để thêm một sản phẩm ĐANG HẾT HÀNG (out of stock) vào Wishlist:\n\n```\nTypeError: Cannot read properties of undefined (reading 'stockStatus')\n  at WishlistService.addItem (wishlist.service.js:54)\n  at WishlistController.addToWishlist (wishlist.controller.js:29)\nStatus: 500\nRequest: POST /api/wishlist/add\nBody: { \"userId\": \"u_4471\", \"productId\": \"prod_9102\" }\n```\n\nBạn đã tự tái hiện và XÁC NHẬN: lỗi xảy ra 100% các lần khi thêm một sản phẩm ĐANG hết hàng (do một tiến trình đồng bộ tồn kho riêng biệt xoá field `inventory` khỏi bản ghi sản phẩm khi hết hàng, thay vì set về 0) — không xảy ra khi thêm sản phẩm còn hàng, dù sản phẩm đó có giá 0đ hay đang giảm giá sâu. Hãy viết một bug report đầy đủ CHỈ dựa trên nguyên nhân đã xác nhận này — bạn có thể nêu ngắn gọn 1-2 giả thuyết khác đã bị bạn loại trừ trong lúc điều tra (vd lỗi do productId không tồn tại, lỗi do userId sai định dạng) để thể hiện bạn đã xem xét nhiều khả năng trước khi kết luận.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Tiêu đề cụ thể, nêu rõ chức năng (Wishlist) + hiện tượng (lỗi 500 khi thêm sản phẩm hết hàng) — không chung chung", "weight": 0.15 },
+          { "criterion": "Bước tái hiện cụ thể, đúng thứ tự, tối thiểu, có tính xác định (deterministic) — bất kỳ ai theo đúng bước cũng ra lỗi giống hệt", "weight": 0.2 },
+          { "criterion": "Kết quả mong đợi và Kết quả thực tế viết tách bạch, khớp đúng hiện tượng: mong đợi hệ thống báo sản phẩm hết hàng/không cho thêm vào wishlist một cách rõ ràng, thực tế hệ thống crash 500 không rõ nguyên nhân", "weight": 0.2 },
+          { "criterion": "Có bằng chứng RÕ RÀNG cho thấy người viết đã xem xét/loại trừ ít nhất 1-2 giả thuyết khác trước khi khẳng định root cause là field inventory bị xoá (không set về 0) khi sản phẩm hết hàng khiến addItem đọc stockStatus trên undefined", "weight": 0.3 },
+          { "criterion": "Mức độ nghiêm trọng hợp lý dựa trên TÁC ĐỘNG (chặn hoàn toàn một thao tác hợp lệ cho MỌI sản phẩm hết hàng, không chỉ 1 trường hợp hiếm), không nhầm lẫn Severity với Priority", "weight": 0.15 }
+        ]
+      },
+      "requiredFields": ["Tiêu đề", "Bước tái hiện", "Kết quả mong đợi", "Kết quả thực tế", "Mức độ nghiêm trọng"]
+    },
+    {
+      "id": "3.3.2-a4",
+      "type": "prompt-writer",
+      "title": "Capstone: Phản tư — Dùng AI để tăng hiệu suất xuyên suốt đồ án",
+      "xp": 80,
+      "prompt": "Nhìn lại toàn bộ quá trình bạn vừa làm capstone trên tính năng Wishlist (charter ở 3.3.1; test case, automation test, bug report ở 3.3.2) — hãy mô tả CỤ THỂ cách bạn đã dùng AI (hoặc sẽ dùng nếu làm lại) để tăng hiệu suất, không viết chung chung kiểu 'AI giúp tôi nhanh hơn'. Nêu rõ: việc CỤ THỂ nào AI hỗ trợ (vd gợi ý thêm rủi ro cho charter, sinh khung test case, viết nháp bug report từ log...); kết quả AI đưa ra cần được BẠN kiểm chứng lại ở đâu (và bạn đã phát hiện AI sai/thiếu gì, nếu có); và ước tính thời gian/công sức tiết kiệm được so với làm hoàn toàn thủ công.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Nêu được việc CỤ THỂ AI hỗ trợ, gắn với ĐÚNG một sản phẩm/artifact thật của capstone (charter/test case/automation test/bug report ở 3.3.1-3.3.2), không phải một câu chung chung áp dụng được cho bất kỳ dự án nào", "weight": 0.35 },
+          { "criterion": "Chỉ ra CỤ THỂ nơi kết quả AI cần được kiểm chứng lại (và lý tưởng là một trường hợp AI thực sự sai/thiếu sót được người viết tự phát hiện), không khẳng định suông 'AI luôn đúng' hay bỏ qua bước kiểm chứng", "weight": 0.35 },
+          { "criterion": "Ước tính thời gian/công sức tiết kiệm được có CĂN CỨ hợp lý (so sánh với cách làm thủ công), không phải một con số bịa không giải thích", "weight": 0.15 },
+          { "criterion": "Toàn bộ câu trả lời tránh được các cụm từ chung chung, sáo rỗng (vd 'AI giúp tôi nhanh và hiệu quả hơn') mà không đi kèm chi tiết cụ thể nào", "weight": 0.15 }
+        ]
+      },
+      "template": ["Việc nào dùng AI hỗ trợ", "Kết quả AI cần kiểm chứng lại ở đâu", "Thời gian/công sức tiết kiệm được ước tính"]
+    }
+  ]
+}

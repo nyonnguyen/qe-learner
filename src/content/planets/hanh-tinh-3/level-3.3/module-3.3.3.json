@@ -1,0 +1,49 @@
+{
+  "id": "3.3.3",
+  "order": 3,
+  "title": "📌 Xây dựng Skill mới",
+  "track": "both",
+  "objective": [
+    "Phân biệt được việc ĐÓNG GÓI một kỹ thuật đã có sẵn (Module 2.3.4) với việc TỰ RÚT RA một kỹ thuật hoàn toàn mới từ chính kinh nghiệm cá nhân — và giải thích được vì sao đây mới là phần thể hiện đúng tinh thần 'tốt nghiệp' của một đồ án capstone.",
+    "Viết được một định nghĩa skill mini (tên gerund, description theo khung Use when.../Not for..., nguyên tắc cốt lõi) cho một kỹ thuật KHÔNG trùng với bất kỳ skill nào đã dạy trong khoá học."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Callback Module 2.3.4 — nhưng đảo ngược yêu cầu\n\nỞ Module 2.3.4, bạn đã học quy trình 6 bước đóng gói MỘT kỹ thuật QE ĐÃ ĐƯỢC DẠY trong khoá học (vd nhận diện test luôn xanh, test charter theo ma trận rủi ro...) thành 1 skill — và bài thực hành ở đó cho phép bạn CHỌN từ danh sách kỹ thuật đã học. Module bổ sung 📌 này yêu cầu điều NGƯỢC LẠI và khó hơn nhiều: viết một skill cho một kỹ thuật/quan sát của RIÊNG BẠN, thứ bạn tự rút ra được trong lúc tự làm đồ án capstone (Module 3.3.1/3.3.2) hoặc từ bất kỳ kinh nghiệm QE cá nhân nào khác — một điều CHƯA từng được dạy sẵn ở bất kỳ module nào trong khoá học này.\n\n## Vì sao đây mới là phần 'tốt nghiệp' thật sự\n\nMột đồ án tốt nghiệp không chỉ chứng minh bạn NHỚ và ÁP DỤNG LẠI được những gì đã dạy — nó phải chứng minh bạn có khả năng TỰ TẠO RA điều mới từ kinh nghiệm thực hành của chính mình. Toàn bộ khung tên/description/nguyên tắc cốt lõi vẫn giữ nguyên như Module 2.3.4 (một skill tốt vẫn phải là tài liệu tham khảo tái dùng được, không phải một câu chuyện kể lại 1 lần cụ thể) — điều duy nhất thay đổi là NGUỒN GỐC của kỹ thuật: từ 'đã học' sang 'tự khám phá'.\n\n## Một vài ví dụ (KHÔNG được dùng lại nguyên xi)\n\nĐể tránh nhầm lẫn, dưới đây là các kỹ thuật ĐÃ được dạy trong khoá học — skill bạn viết ở bài thực hành sau KHÔNG được là một trong số này hay một biến thể diễn đạt lại của chúng: nhận diện test luôn xanh/chứng minh test có thể fail (2.3.1), xây test charter theo ma trận rủi ro likelihood × impact (2.2.1), phân tích giá trị biên BVA (1.2.2), cấu trúc prompt 5 phần Role/Context/Task/Format/Constraints, khử nhạy cảm log trước khi gửi AI (2.3.2), xếp hạng nhiều giả thuyết root cause rồi xác minh bằng tái hiện (2.3.2). Kỹ thuật của bạn phải là một quan sát KHÁC, nảy sinh từ chính trải nghiệm cá nhân bạn có được khi tự tay làm capstone."
+  },
+  "xp": 140,
+  "activities": [
+    {
+      "id": "3.3.3-a1",
+      "type": "reading",
+      "title": "Chặng cuối của Hành Tinh 3 — chưa phải chặng cuối của cuộc hành trình",
+      "xp": 20,
+      "prompt": "Đọc kỹ khung cảnh dưới đây rồi bấm Tiếp tục — bài thực hành ngay sau đây yêu cầu bạn tự viết 1 skill hoàn toàn mới, không có sẵn trong khoá học.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Chặng cuối của Hành Tinh 3 — chưa phải chặng cuối của cuộc hành trình\n\nĐây là hoạt động cuối cùng của Level 3.3, khép lại Hành Tinh 3 'Chuyên Sâu & Dự Án'. Wishlist, risk matrix, test charter, test case, automation sandbox, bug report — toàn bộ những kỹ năng bạn rèn luyện xuyên suốt Hành Tinh 1-3 đã hội tụ vào đồ án capstone vừa hoàn thành. Nhưng đây KHÔNG phải là chặng cuối của cả cuộc hành trình: phía trước vẫn còn những Hành Tinh khác đang chờ (Kiến trúc Hệ thống, AI Chuyển đổi & Innovation, Lãnh đạo & Tư vấn...) — con đường từ 'thực hành QE vững vàng' tới 'kiến trúc sư/lãnh đạo QE' vẫn còn dài phía trước.\n\n## Callback Module 2.3.4 — nhưng lần này KHÔNG được chọn từ danh sách có sẵn\n\nỞ Module 2.3.4, bạn đã học cách đóng gói MỘT kỹ thuật QE ĐÃ ĐƯỢC DẠY trong khoá học (vd nhận diện test luôn xanh, test charter theo rủi ro...) thành 1 skill, được chọn tự do từ danh sách kỹ thuật đã học. Bài thực hành tiếp theo yêu cầu điều NGƯỢC LẠI và khó hơn: chọn một kỹ thuật/quan sát của RIÊNG BẠN — thứ bạn tự rút ra được trong lúc tự làm đồ án capstone (hoặc từ bất kỳ kinh nghiệm QE cá nhân nào), CHƯA từng được dạy sẵn ở bất kỳ module nào trong khoá học này. Đây chính là phần 'bổ sung' 📌 đúng nghĩa của một đồ án tốt nghiệp: không phải chứng minh bạn nhớ bài, mà chứng minh bạn tự tạo ra được điều mới."
+      }
+    },
+    {
+      "id": "3.3.3-a2",
+      "type": "prompt-writer",
+      "title": "Capstone: Viết 1 skill QE hoàn toàn mới của riêng bạn",
+      "xp": 120,
+      "prompt": "Trong lúc tự làm capstone (Module 3.3.1/3.3.2) — hoặc từ bất kỳ kinh nghiệm QE cá nhân nào của riêng bạn — hãy nghĩ lại: có quan sát/kỹ thuật/thói quen nào bạn tự rút ra được mà KHÔNG PHẢI là một kỹ thuật đã được dạy sẵn trong khoá học này (không phải: nhận diện test luôn xanh, xây test charter theo ma trận rủi ro, phân tích giá trị biên BVA, cấu trúc prompt 5 phần, khử nhạy cảm log trước khi gửi AI, xếp hạng nhiều giả thuyết root cause, hay bất kỳ skill nào khác đã xuất hiện xuyên suốt khoá học)? Viết một định nghĩa skill mini cho kỹ thuật ĐÓ — của riêng bạn — gồm: tên (dạng hành động/gerund, viết-thường-gạch-ngang), description theo khung 'Use when... / Not for...', và nguyên tắc cốt lõi trong đúng 1 câu. Đây chính là tinh thần thật sự của một đồ án tốt nghiệp: đóng góp lại một điều MỚI, không lặp lại điều đã học.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Tên skill là một HÀNH ĐỘNG (gerund), viết-thường-gạch-ngang, không phải danh từ chung/tên mơ hồ", "weight": 0.15 },
+          { "criterion": "Description nêu rõ ĐIỀU KIỆN KÍCH HOẠT (khi nào dùng — 'Use when...'), không chỉ tóm tắt skill làm gì", "weight": 0.2 },
+          { "criterion": "Vế 'Not for...' loại trừ RÕ RÀNG một trường hợp cụ thể, hợp lý dễ nhầm (không để trống hoặc viết mơ hồ)", "weight": 0.15 },
+          { "criterion": "Kỹ thuật được chọn thực sự lặp lại/không hiển nhiên (không phải một việc quá đơn giản, ai cũng tự biết làm ngay không cần skill riêng)", "weight": 0.1 },
+          { "criterion": "Nguyên tắc cốt lõi được viết trong ĐÚNG 1 câu, súc tích, nắm được ý chính của kỹ thuật", "weight": 0.1 },
+          { "criterion": "Kỹ thuật KHÔNG PHẢI là một biến thể/diễn đạt lại của bất kỳ skill nào đã dạy trong khoá học (vd: nhận diện test luôn xanh/chứng minh test có thể fail — 2.3.1, xây test charter theo ma trận rủi ro — 2.2.1, phân tích giá trị biên BVA — 1.2.2, cấu trúc prompt 5 phần Role/Context/Task/Format/Constraints, khử nhạy cảm log trước khi gửi AI — 2.3.2) — phải là một quan sát/kỹ thuật CỦA RIÊNG học viên, không trùng lặp", "weight": 0.3 }
+        ]
+      },
+      "template": ["Tên skill (gerund, viết-thường-gạch-ngang)", "Use when... / Not for...", "Nguyên tắc cốt lõi (1 câu)"]
+    }
+  ]
+}

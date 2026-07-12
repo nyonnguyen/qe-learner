@@ -1,0 +1,47 @@
+{
+  "id": "3.3.1",
+  "order": 1,
+  "title": "Capstone: Thiết kế Chiến lược Test cho Toolshop",
+  "track": "both",
+  "objective": [
+    "Áp dụng đúng kỹ năng xây ma trận rủi ro và soạn test charter (đã học ở Module 2.2.1) cho MỘT tính năng Toolshop hoàn toàn mới — chưa từng dùng làm ví dụ xuyên suốt khoá học — để chứng minh kỹ năng này thật sự tái dùng được cho bất kỳ tính năng nào, không chỉ cho ví dụ đã quen thuộc (Giỏ hàng, Thanh toán, Tìm kiếm sản phẩm).",
+    "Xác định đúng vai trò 'nền móng' của charter trong một đồ án capstone: mọi rủi ro được ưu tiên và mọi phần bị CẮT ở module này sẽ trực tiếp định hướng test case, automation test và bug report bạn viết ở Module 3.3.2 — một charter mơ hồ ở bước này sẽ khiến toàn bộ các bước sau thiếu căn cứ."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Áp dụng lại, không học lại\n\nBạn đã học đủ 6 thành phần của một test charter tốt (Mission, Scope in/out, Risks & rating, Test types, Test ideas, Oracle) và ma trận rủi ro likelihood × impact ở Module 2.2.1. Module này KHÔNG dạy lại lý thuyết đó — nó kiểm tra xem bạn có THẬT SỰ áp dụng được kỹ năng ấy cho một tính năng HOÀN TOÀN MỚI hay không, một tính năng bạn chưa từng thấy ví dụ mẫu nào trong khoá học (khác với Giỏ hàng, Thanh toán, Tìm kiếm sản phẩm, mã giảm giá, đăng nhập/guest checkout — những tính năng đã dùng đi dùng lại nhiều lần).\n\n## Tính năng capstone: Wishlist (Danh sách Yêu thích)\n\nToolshop vừa thêm tính năng: khách bấm biểu tượng trái tim (♡) trên trang sản phẩm để lưu sản phẩm vào một danh sách riêng, xem lại sau mà không cần thêm ngay vào giỏ hàng. Đây là tính năng bạn sẽ TEST XUYÊN SUỐT cả 3 module capstone của Level 3.3 — không đổi sang tính năng khác giữa chừng, đúng tinh thần một đồ án tốt nghiệp thật sự đi từ đầu đến cuối trên MỘT phạm vi cụ thể, thay vì mỗi bài tập một ví dụ rời rạc.\n\n## Một chiến lược tốt vẫn phải CẮT\n\nGhi nhớ nguyên tắc cốt lõi: một test charter tốt là quyết định test gì TRƯỚC và chủ động bỏ qua gì — không phải một bản kiểm kê liệt kê mọi thứ có thể test. Với Wishlist, những câu hỏi còn mơ hồ trong yêu cầu nghiệp vụ (khách CHƯA đăng nhập bấm 'yêu thích' thì sao? wishlist có giới hạn số lượng tối đa không? sản phẩm trong wishlist bị hết hàng/ngừng bán thì hiển thị thế nào?) chính là nơi bạn cần brainstorm rủi ro cụ thể, xếp hạng theo likelihood × impact, rồi chủ động CẮT bớt phần ưu tiên thấp — kèm lý do rõ ràng."
+  },
+  "xp": 200,
+  "activities": [
+    {
+      "id": "3.3.1-a1",
+      "type": "reading",
+      "title": "Đồ án Tốt nghiệp: 3 chặng, MỘT tính năng duy nhất",
+      "xp": 20,
+      "prompt": "Đọc kỹ lộ trình 3 module capstone dưới đây rồi bấm Tiếp tục — bài thực hành ngay sau đây yêu cầu bạn soạn test charter đầu tiên cho tính năng bạn sẽ theo đuổi xuyên suốt cả Level 3.3.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Đồ án Tốt nghiệp: 3 chặng, MỘT tính năng duy nhất\n\nĐây là module ĐẦU TIÊN trong 3 module capstone khép lại Level 3.3 — và cả 3 module đều làm việc trên đúng MỘT tính năng: **Wishlist (Danh sách Yêu thích)** của Toolshop. Không đổi ví dụ giữa chừng — một đồ án tốt nghiệp thật sự đi từ chiến lược tới sản phẩm cụ thể trên cùng một phạm vi, không phải một chuỗi bài tập rời rạc.\n\n- **3.3.1 (module này):** tổng hợp lại kỹ năng thiết kế chiến lược test/ma trận rủi ro (Module 2.2.1) — bạn soạn một test charter hoàn chỉnh cho Wishlist.\n- **3.3.2:** từ chính charter đó, bạn viết test case thật (positive/negative/boundary), một automation test THỰC THI THẬT trong sandbox (callback trực tiếp Module 2.3.1 — phải chứng minh test bắt được bug thật, không phải chỉ mô tả suông), một bug report từ một lỗi 'tìm được' trên Wishlist, và tự phản tư cách bạn đã dùng AI để tăng hiệu suất xuyên suốt cả quá trình.\n- **3.3.3:** đóng góp lại một điều mới — viết 1 skill QE của riêng bạn, đúc kết từ chính kinh nghiệm cá nhân có được khi làm capstone này (không phải một kỹ thuật đã dạy sẵn trong khoá học).\n\nMọi quyết định bạn đưa ra ở module này (rủi ro nào ưu tiên, phạm vi nào bị CẮT) sẽ là căn cứ trực tiếp cho các bài ở 3.3.2 — hãy viết charter đủ cụ thể để 'người ở tương lai' (chính là bạn, vài phút nữa) có thể dựa thẳng vào đó viết test case, không cần đoán lại từ đầu."
+      }
+    },
+    {
+      "id": "3.3.1-a2",
+      "type": "prompt-writer",
+      "title": "Capstone: Soạn test charter cho Wishlist (Danh sách Yêu thích)",
+      "xp": 180,
+      "prompt": "Toolshop vừa thêm tính năng 'Wishlist' (Danh sách Yêu thích): khách bấm biểu tượng trái tim (♡) trên trang sản phẩm để lưu sản phẩm vào một danh sách riêng, xem lại sau mà không cần thêm ngay vào giỏ hàng. Yêu cầu nghiệp vụ còn khá mơ hồ: chưa rõ wishlist có giới hạn số lượng sản phẩm tối đa hay không, chưa rõ điều gì xảy ra khi khách CHƯA đăng nhập bấm 'yêu thích' (có được lưu tạm không, hay bắt đăng nhập ngay?), và chưa rõ cách hệ thống xử lý khi một sản phẩm đang nằm trong wishlist bị hết hàng hoặc ngừng bán. Hãy soạn MỘT test charter hoàn chỉnh (≤1 trang) cho tính năng này, đủ 5 phần Mission/Scope/Risks/Test types/Oracle — Scope PHẢI có ít nhất một câu 'CẮT' rõ ràng (điều gì bạn chủ động KHÔNG test ở giai đoạn này, kèm lý do). Đây là NỀN TẢNG cho toàn bộ bài tập ở Module 3.3.2 — hãy viết đủ cụ thể để có thể dựa thẳng vào charter này viết test case ở bài sau, không cần đoán lại.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Mission, Scope, Risks, Test types, Oracle), không bỏ trống phần nào", "weight": 0.25 },
+          { "criterion": "Risks được XẾP HẠNG theo likelihood × impact cụ thể, không chỉ liệt kê suông không có mức độ", "weight": 0.25 },
+          { "criterion": "Có một câu 'CẮT'/phạm vi ngoài (scope out) rõ ràng và cụ thể, không chung chung", "weight": 0.25 },
+          { "criterion": "Oracle cụ thể — nêu rõ CÁCH nhận biết một hành vi quan sát được là bug, không mơ hồ chung chung", "weight": 0.25 }
+        ]
+      },
+      "template": ["Mission", "Scope", "Risks", "Test types", "Oracle"]
+    }
+  ]
+}
