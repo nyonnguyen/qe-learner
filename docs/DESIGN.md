@@ -894,3 +894,8 @@ Bảng gốc ghi `4.2.3` "Thiết kế Test Framework từ đầu" — "Code san
 - `4.2.5` Parallel Execution & Grid Testing ("Mô phỏng: Cấu hình Selenium Grid"): dạy khái niệm chạy test song song (giảm tổng thời gian CI) + rủi ro cần tránh (test không cô lập/chia sẻ state sẽ FLAKY khi chạy song song — đúng bài học đã có ở `writing-automation-tests`/checklist). Activity: `reading` + `prompt-writer`.
 
 Không checkpoint (bảng gốc Level 4.2 không có cột Checkpoint). Không badge (chưa thiết kế).
+
+### 35.3 Implement + verify thật
+`qe-content` soạn xong. `4.2.2` dùng `decision-table` (3 điều kiện × 4 hành động, 8 rule) đúng bản chất "Decision Tree" của bảng gốc. `4.2.4-a2` (`code-sandbox` thật) viết đúng harness contract — tự trace tay xác nhận cả 2 chiều đều đúng trước khi báo cáo. `validate-content.mjs`: 72/72 OK. `npm run check` (711/711, không đổi) + `build` PASS.
+
+Verify thật qua server standalone + Postgres thật + Claude thật + Docker sandbox thật: hoàn thành Level 4.1 rồi 4.2. `code-sandbox` (`4.2.4-a2`) verify CẢ 2 chiều thật giống hệt cách đã làm ở `3.3.2`: bài đầy đủ (2 assert, bao gồm case trùng email) → sandbox thật PASS đúng impl đúng (dedupe giữ 1 bản ghi) + FAIL đúng impl có bug (không dedupe, giữ cả 2) → COMPLETED; bài chỉ có case không-trùng → sandbox thật trả KHÔNG ĐẠT (cả 2 impl đều PASS, đúng — chưa chứng minh được gì về khả năng dedupe). `xp` cuối: **3960** — khớp đúng công thức `1940 (sau Level 4.1) + 520 (tổng activity xp 5 module: 100+100+100+120+100) + 500 (5×MODULE_COMPLETION_XP) + 1000 (LEVEL_COMPLETION_XP) = 3960`. `/planet/hanh-tinh-4` hiện đúng tên cả 5 module. Dọn user test sau khi verify.

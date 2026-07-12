@@ -1,0 +1,53 @@
+{
+  "id": "4.2.2",
+  "order": 2,
+  "title": "Chọn Framework phù hợp (Selenium, Cypress, Playwright, RestAssured)",
+  "track": "both",
+  "objective": [
+    "Nêu được các tiêu chí THẬT SỰ quyết định việc chọn framework automation — mục tiêu test (API hay UI), ngôn ngữ/kỹ năng sẵn có của team, nhu cầu hỗ trợ đa trình duyệt, tốc độ/độ ổn định, và độ trưởng thành của cộng đồng/tài liệu — thay vì chọn theo trào lưu hay sở thích cá nhân.",
+    "Áp dụng đúng các tiêu chí đó để chọn được framework phù hợp nhất (Selenium/Cypress/Playwright cho UI, RestAssured cho API) cho một tổ hợp yêu cầu dự án cụ thể."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không có framework 'tốt nhất' — chỉ có framework PHÙ HỢP NHẤT với dự án của bạn\n\nMột sai lầm thường gặp: chọn framework automation theo \"framework nào đang hot nhất\" hoặc \"framework tôi từng dùng ở công ty cũ\", thay vì theo ĐÚNG yêu cầu của dự án hiện tại. Có 5 tiêu chí thực sự phân biệt các framework:\n\n1. **Mục tiêu test: API hay UI?** — Đây là câu hỏi ĐẦU TIÊN cần trả lời. Nếu chỉ cần test API thuần (không có giao diện người dùng nào cả), một framework UI như Selenium/Cypress/Playwright là THỪA THÃI và phức tạp không cần thiết.\n2. **Ngôn ngữ/kỹ năng sẵn có của team** — team quen JavaScript/TypeScript sẽ tiếp cận Cypress/Playwright nhanh hơn nhiều so với việc học một ngôn ngữ mới; team quen Java lại phù hợp với Selenium hoặc RestAssured (cho API).\n3. **Nhu cầu hỗ trợ đa trình duyệt** — có cần test trên CẢ Safari/WebKit (không chỉ Chrome) không? Đây là điểm khác biệt lớn giữa các framework UI.\n4. **Tốc độ & độ ổn định (ít flaky)** — framework chạy nhanh hơn, ít bị timeout/flaky hơn sẽ tiết kiệm rất nhiều thời gian CI về lâu dài.\n5. **Cộng đồng/tài liệu trưởng thành** — một framework có cộng đồng lớn, tài liệu đầy đủ giúp team tự giải quyết vấn đề nhanh hơn, ít phụ thuộc vào 1-2 chuyên gia nội bộ.\n\n## Đặc điểm thực tế của từng công cụ\n\n| Công cụ | Mục tiêu | Đặc điểm nổi bật | Hạn chế cần biết |\n|---|---|---|---|\n| **Selenium** | UI | Hỗ trợ TRÌNH DUYỆT + NGÔN NGỮ rộng nhất (Java, Python, C#, JavaScript, Ruby...), hệ sinh thái lâu đời nhất, tương thích ngược tốt với hạ tầng legacy | Code thường VERBOSE hơn (nhiều boilerplate), lịch sử hay bị FLAKY hơn (do cơ chế chờ/synchronize kém hiện đại hơn) nếu không cấu hình cẩn thận |\n| **Cypress** | UI | Tốc độ nhanh, trải nghiệm dev (DX) rất tốt (debug trực quan, auto-reload), dễ học với team JavaScript | Lịch sử giới hạn ở SAME-ORIGIN/một tab trình duyệt tại một thời điểm, hỗ trợ đa trình duyệt (đặc biệt Safari/WebKit) kém hơn Playwright |\n| **Playwright** | UI | Hiện đại, nhanh, auto-wait thông minh (giảm flaky đáng kể), hỗ trợ ĐA TRÌNH DUYỆT thật sự tốt (Chromium, Firefox, VÀ WebKit — dùng để giả lập Safari), hệ sinh thái đang phát triển nhanh | Cộng đồng/tài liệu tuy đang lớn mạnh nhanh nhưng vẫn trẻ hơn Selenium |\n| **RestAssured** | API (KHÔNG dùng cho UI) | Thư viện Java chuyên biệt cho API testing, cú pháp gọn (fluent/BDD-style: given/when/then), tích hợp tốt với hệ sinh thái Java/JVM có sẵn | Chỉ dành cho team đã dùng Java; hoàn toàn không có khả năng test giao diện người dùng |\n\n## Quy trình quyết định 3 bước\n\n1. Test API thuần, không có UI? → chọn ngay **RestAssured** (nếu team dùng Java) — không cần cân nhắc framework UI nào cả.\n2. Có UI cần test, team quen JavaScript/TypeScript? → giữa **Cypress** và **Playwright**: nếu cần hỗ trợ đa trình duyệt rộng (đặc biệt Safari/WebKit), ưu tiên **Playwright**; nếu không, cả hai đều ổn, Cypress vẫn là lựa chọn nhanh/DX tốt.\n3. Có UI cần test nhưng team KHÔNG chỉ dùng JavaScript (cần đa ngôn ngữ) hoặc cần hỗ trợ trình duyệt/nền tảng RỘNG HƠN những gì Playwright/Cypress đáp ứng (vd trình duyệt cũ, nền tảng desktop đặc thù)? → **Selenium** vẫn là lựa chọn có phạm vi hỗ trợ rộng nhất."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "4.2.2-a1",
+      "type": "reading",
+      "title": "Chọn framework theo trào lưu — và cái giá phải trả",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng các tiêu chí đã học để tự quyết định framework phù hợp qua một bảng quyết định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: chọn framework vì 'thấy công ty khác dùng'\n\nMột team automation mới thành lập nghe nói Cypress đang rất hot, thấy nhiều bài blog khen tốc độ và trải nghiệm dev tuyệt vời, nên quyết định dùng Cypress cho TOÀN BỘ automation của dự án — mà không kiểm tra kỹ yêu cầu thực tế. Ba tháng sau, hai vấn đề lớn xuất hiện: (1) một phần đáng kể khách hàng doanh nghiệp của họ dùng Safari trên macOS, nhưng team phát hiện ra Cypress hỗ trợ WebKit/Safari kém hơn nhiều so với Chrome — một loạt bug chỉ xảy ra trên Safari không hề được test tự động phát hiện; (2) một phần khác của hệ thống là các API nội bộ THUẦN, không có bất kỳ giao diện nào — nhưng team vẫn cố viết test cho các API này BẰNG Cypress (vốn là công cụ UI), khiến test API trở nên phức tạp và chậm hơn hẳn so với việc dùng một thư viện API testing chuyên biệt.\n\nVấn đề không nằm ở việc Cypress là công cụ tồi — Cypress vẫn là lựa chọn rất tốt cho ĐÚNG tình huống của nó (team JavaScript, UI testing, không cần hỗ trợ WebKit sâu). Vấn đề nằm ở việc chọn công cụ theo TRÀO LƯU thay vì theo ĐÚNG các tiêu chí của dự án: mục tiêu test (API hay UI), nhu cầu đa trình duyệt thực tế, và ngôn ngữ/kỹ năng sẵn có của team."
+      }
+    },
+    {
+      "id": "4.2.2-a2",
+      "type": "decision-table",
+      "title": "Xây bảng quyết định: Chọn Framework Automation phù hợp",
+      "xp": 80,
+      "prompt": "Dưới đây là 3 điều kiện về yêu cầu dự án, đã cho sẵn tổ hợp điều kiện của từng rule. Hãy điền đúng framework nào (RestAssured/Playwright/Cypress/Selenium) được đề xuất cho mỗi rule, dựa trên đúng các tiêu chí đã học ở phần lý thuyết.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "conditions": [
+        "Cần test API thuần, không có UI?",
+        "Team chỉ biết JavaScript/TypeScript?",
+        "Cần hỗ trợ đa trình duyệt kể cả Safari/WebKit?"
+      ],
+      "actions": ["Đề xuất RestAssured", "Đề xuất Playwright", "Đề xuất Cypress", "Đề xuất Selenium"],
+      "rules": [
+        { "id": "rule-1", "conditionValues": [true, true, true], "actionValues": [true, false, false, false] },
+        { "id": "rule-2", "conditionValues": [true, true, false], "actionValues": [true, false, false, false] },
+        { "id": "rule-3", "conditionValues": [true, false, true], "actionValues": [true, false, false, false] },
+        { "id": "rule-4", "conditionValues": [true, false, false], "actionValues": [true, false, false, false] },
+        { "id": "rule-5", "conditionValues": [false, true, true], "actionValues": [false, true, false, false] },
+        { "id": "rule-6", "conditionValues": [false, true, false], "actionValues": [false, false, true, false] },
+        { "id": "rule-7", "conditionValues": [false, false, true], "actionValues": [false, false, false, true] },
+        { "id": "rule-8", "conditionValues": [false, false, false], "actionValues": [false, false, false, true] }
+      ]
+    }
+  ]
+}

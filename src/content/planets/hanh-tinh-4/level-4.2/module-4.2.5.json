@@ -1,0 +1,48 @@
+{
+  "id": "4.2.5",
+  "order": 5,
+  "title": "Parallel Execution & Grid Testing",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao chạy test song song (parallel execution) là đòn bẩy lớn nhất để rút ngắn tổng thời gian CI (vd từ 2 giờ chạy tuần tự xuống 15 phút với 8 worker song song) — và vì sao nó đồng thời PHƠI BÀY mọi lỗi cô lập trạng thái (isolation) mà một bộ test tuần tự có thể 'che giấu' được.",
+    "Nhận diện được các nguyên nhân cụ thể khiến test trở nên FLAKY chỉ khi chạy song song (chia sẻ trạng thái database, phụ thuộc thứ tự chạy, dùng chung tài khoản test) — và biết cách khắc phục bằng cô lập dữ liệu theo từng worker."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao chạy song song là đòn bẩy lớn nhất để rút ngắn thời gian CI\n\nMột bộ regression suite lớn có thể mất HÀNG GIỜ nếu chạy TUẦN TỰ (test này xong mới tới test kia) — vd 2 giờ đồng hồ cho một bộ vài nghìn test case. Nếu chia bộ test này ra chạy SONG SONG trên 8 worker (8 tiến trình/máy chạy đồng thời), về lý thuyết tổng thời gian có thể giảm xuống còn khoảng 1/8 — từ 2 giờ xuống còn khoảng 15 phút. Đây là lý do parallel execution gần như LUÔN LÀ khoản đầu tư đáng giá nhất khi một team automation bắt đầu cảm thấy CI 'quá chậm'.\n\n## Cái giá phải trả: song song PHƠI BÀY lỗi cô lập trạng thái\n\nNhưng chạy song song không phải 'miễn phí' — nó đòi hỏi một điều kiện tiên quyết NGHIÊM NGẶT: mỗi test PHẢI được cô lập hoàn toàn (đúng tiêu chí 'trạng thái được cô lập' đã học trong checklist một test đáng tin ở Module 2.3.1 *Viết Test Tự Động với AI*). Khi chạy TUẦN TỰ, một test không cô lập tốt (vd phụ thuộc dữ liệu test trước đó để lại, hoặc dùng chung một tài khoản test với test khác) vẫn có thể 'may mắn' pass được — vì không có test nào khác đang chạy CÙNG LÚC để giẫm lên cùng một dữ liệu. Nhưng khi chạy SONG SONG, NHIỀU test cùng thao tác lên CÙNG một trạng thái dùng chung TẠI CÙNG MỘT THỜI ĐIỂM — và bug cô lập trạng thái vốn 'ẩn mình' bấy lâu sẽ lộ ra ngay lập tức dưới dạng **FLAKY test** (lúc pass lúc fail, không có quy luật rõ ràng).\n\n3 nguyên nhân cụ thể khiến test flaky CHỈ khi chạy song song:\n\n- **Chia sẻ trạng thái database:** 2 worker cùng đọc/ghi lên CÙNG một bản ghi/bảng dữ liệu tại cùng thời điểm — vd worker A đang test 'xoá sản phẩm khỏi giỏ hàng' trong khi worker B đang test 'thêm chính sản phẩm đó vào giỏ hàng' trên CÙNG một tài khoản test.\n- **Phụ thuộc thứ tự chạy:** một test giả định (ngầm, không viết ra) rằng một test KHÁC đã chạy TRƯỚC nó và để lại một trạng thái nhất định — giả định này chỉ đúng khi chạy tuần tự theo đúng thứ tự cũ, và vỡ ngay khi song song (thứ tự chạy giữa các worker không còn đảm bảo).\n- **Dùng chung/hardcode tài khoản test:** nhiều test cùng đăng nhập vào MỘT tài khoản test cố định (vd `test@toolshop.com`) — khi 2 worker cùng thao tác trên tài khoản này song song, hành động của worker này vô tình ảnh hưởng dữ liệu worker kia đang kiểm tra.\n\n## Giải pháp: CÔ LẬP DỮ LIỆU THEO TỪNG WORKER\n\nCách khắc phục triệt để là đảm bảo MỖI worker chạy song song có một 'không gian dữ liệu' HOÀN TOÀN RIÊNG — vd mỗi worker được cấp một tài khoản test RIÊNG (không chia sẻ với worker khác), hoặc một namespace/schema dữ liệu riêng, được seed độc lập TRƯỚC khi worker đó bắt đầu chạy (nối lại đúng nguyên tắc fixture/setup-teardown đã học ở Module 4.2.3, và Test Data as Code ở Module 4.2.4). Khi mỗi worker chỉ động vào dữ liệu CỦA RIÊNG NÓ, việc chạy bao nhiêu worker song song cũng không còn gây xung đột trạng thái.\n\n## Selenium Grid / cloud device farm: hạ tầng cho việc chạy song song ĐA trình duyệt/thiết bị\n\n**Selenium Grid** (và các dịch vụ cloud device farm tương tự — vd BrowserStack, Sauce Labs) là hạ tầng cho phép chạy CÙNG một bộ test SONG SONG trên NHIỀU tổ hợp trình duyệt/hệ điều hành/thiết bị khác nhau CÙNG LÚC — một máy chủ trung tâm (hub) điều phối công việc tới nhiều máy/máy ảo (node) chạy các trình duyệt/thiết bị khác nhau. Đây chính là hạ tầng biến chiến lược ưu tiên tổ hợp trình duyệt/thiết bị đã học ở Module 3.1.4 (Compatibility Testing) từ một DANH SÁCH ưu tiên trên giấy thành một bộ test THỰC SỰ chạy được đồng thời trên tất cả các tổ hợp đó, thay vì phải chạy lần lượt từng tổ hợp một cách tốn thời gian."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "4.2.5-a1",
+      "type": "reading",
+      "title": "15 phút thay vì 2 giờ — cho tới khi mọi thứ bắt đầu flaky",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ soạn một prompt thiết kế chiến lược chạy song song có cô lập dữ liệu đúng cách ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: bật song song, CI nhanh gấp 8 lần — và bắt đầu flaky ngẫu nhiên\n\nMột team automation ở Toolshop rất tự hào: bộ regression suite của họ vừa được cấu hình chạy song song trên 8 worker, giảm thời gian CI từ 2 giờ xuống còn 15 phút. Nhưng chỉ vài ngày sau, một hiện tượng lạ xuất hiện: cùng một bộ test, cùng một commit, có lần chạy PASS 100%, có lần lại có 5-10 test FAIL ngẫu nhiên — không liên quan gì tới thay đổi code thực sự.\n\nĐiều tra kỹ, team phát hiện: TOÀN BỘ 8 worker đang dùng CHUNG đúng MỘT tài khoản test cố định (`qa-account@toolshop.test`) được tạo sẵn từ rất lâu. Khi chạy tuần tự (trước khi bật song song), việc dùng chung tài khoản này chưa từng gây vấn đề gì — mỗi test chạy xong mới tới test tiếp theo, không có xung đột thời điểm nào cả. Nhưng khi 8 worker chạy CÙNG LÚC, worker số 3 đang test 'xoá toàn bộ giỏ hàng' đúng lúc worker số 6 đang test 'kiểm tra giỏ hàng có đúng 2 sản phẩm' — TRÊN CÙNG một tài khoản. Hai worker đang giẫm lên đúng cùng một dữ liệu tại cùng một thời điểm, và ai 'thắng' trước hoàn toàn ngẫu nhiên tuỳ vào worker nào chạy nhanh hơn ở lần đó.\n\nBug cô lập trạng thái này đã LUÔN TỒN TẠI trong bộ test — nó chỉ 'ẩn mình' suốt thời gian chạy tuần tự, và bị phơi bày ngay khi bật song song. Giải pháp không phải là 'tắt song song để tránh flaky' (bỏ lỡ toàn bộ lợi ích tốc độ) — mà là cấp cho MỖI worker một tài khoản test RIÊNG, không chia sẻ với worker khác."
+      }
+    },
+    {
+      "id": "4.2.5-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn prompt thiết kế chiến lược chạy song song có cô lập dữ liệu",
+      "xp": 80,
+      "prompt": "Toolshop muốn chia bộ regression suite ra chạy SONG SONG trên nhiều worker để rút ngắn thời gian CI. Hãy soạn MỘT prompt hoàn chỉnh — đủ 5 phần Role/Context/Task/Format/Constraints — nhờ AI hỗ trợ THIẾT KẾ một chiến lược chạy song song an toàn, bao gồm: cách chia (shard) test ra các worker, VÀ QUAN TRỌNG NHẤT — cơ chế đảm bảo CÔ LẬP DỮ LIỆU cho từng worker (vd mỗi worker có một tài khoản/namespace dữ liệu test RIÊNG, không dùng chung với worker khác) để tránh lặp lại đúng sự cố tài khoản test dùng chung đã học ở phần lý thuyết.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Role, Context, Task, Format, Constraints), không bỏ trống phần nào", "weight": 0.2 },
+          { "criterion": "Prompt yêu cầu RÕ RÀNG cơ chế cô lập dữ liệu THEO TỪNG WORKER (vd mỗi worker có tài khoản test/namespace dữ liệu riêng, được seed độc lập) — đây là tiêu chí quan trọng nhất, không được bỏ qua hoặc chỉ nói chung chung 'chạy song song cho nhanh'", "weight": 0.35 },
+          { "criterion": "Prompt có đề cập cách CHIA (shard) test ra các worker một cách hợp lý (vd theo module nghiệp vụ, theo thời gian chạy ước tính để cân bằng tải giữa các worker)", "weight": 0.2 },
+          { "criterion": "Prompt thể hiện đúng hiểu biết rằng vấn đề cốt lõi cần giải quyết là TRÁNH XUNG ĐỘT TRẠNG THÁI giữa các worker chạy đồng thời (không chỉ đơn thuần 'chạy nhanh hơn'), có thể tham chiếu tới rủi ro flaky nếu không cô lập đúng", "weight": 0.15 },
+          { "criterion": "Format/Constraints cụ thể, dễ kiểm chứng (vd yêu cầu output nêu rõ số lượng worker đề xuất, cơ chế namespace/tài khoản theo worker, ràng buộc không dùng chung dữ liệu giữa các worker)", "weight": 0.1 }
+        ]
+      },
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ]
+}

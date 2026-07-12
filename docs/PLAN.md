@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 HOÀN TẤT 100%. Hành Tinh 4: Level 4.1 xong, tiếp tục Level 4.2. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 HOÀN TẤT 100%. Hành Tinh 4: Level 4.1+4.2 xong, tiếp tục Level 4.3. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -99,13 +99,18 @@
 
 ## Hành Tinh 4 "Kiến Trúc Hệ Thống" (Phần 2 — "Hành Trình Kiến Trúc Sư") `[~]`
 - [x] Level 4.1 "Thiết kế cho khả năng kiểm thử" (5 module: 4.1.1-4.1.5) — xong 2026-07-12 (`docs/DESIGN.md` §34). Planet thứ 4 đầu tiên của dự án — verify thật lần đầu xác nhận content loader nạp đúng 4 planet cùng lúc, `4.1.1` AVAILABLE ngay cho user mới (không gate liên-planet). 100% nội dung mới (Observability/Controllability, Test Hooks/Feature Toggles, Test Double, Contract Testing, test-data pipeline nối lại `2.1.3`). Không checkpoint/badge. xp cuối 1940 khớp công thức.
-- [ ] Level 4.2 "Chiến lược Tự động hóa cấp doanh nghiệp" (5 module) — chưa làm.
+- [x] Level 4.2 "Chiến lược Tự động hóa cấp doanh nghiệp" (5 module: 4.2.1-4.2.5) — xong 2026-07-12 (`docs/DESIGN.md` §35). Quyết định phạm vi quan trọng: module `4.2.3` ("Code sandbox: Xây dựng framework template" theo bảng gốc) KHÔNG dùng `code-sandbox` — mô tả kiến trúc nhiều lớp/nhiều file vượt phạm vi harness đơn-hàm đã chốt cho `code-sandbox` (§27.2), xử lý bằng `testcase-writer` mô tả (mirror cách xử lý Contract Testing `4.1.4`). Ngược lại `4.2.4` (script seed CI/CD) DÙNG `code-sandbox` thật vì đúng là 1 hàm đơn lẻ testable được. Verify thật đầy đủ, gồm cả 2 chiều sandbox thật. xp cuối 3960 khớp công thức.
 - [ ] Level 4.3 "Performance & Scalability Architecture" (4 module) — chưa làm.
 - [ ] Huy hiệu Hành Tinh 4 — chưa thiết kế.
 
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — Level 4.2 xong): 5 module 100% nội dung mới (`docs/DESIGN.md` §35). Quyết định phạm vi quan trọng TRƯỚC khi soạn: bảng gốc ghi `4.2.3` là "Code sandbox: Xây dựng framework template" — dễ nhầm với `code-sandbox` đã xây, nhưng bản chất khác hẳn (mô tả kiến trúc nhiều lớp/file, không phải 1 hàm đơn lẻ harness `assert()` hiện tại chấm được) → dùng `testcase-writer` mô tả, mirror cách xử lý Contract Testing ở `4.1.4`. Ngược lại `4.2.4` (script seed CI/CD, nối lại `4.1.5`) ĐÚNG LÀ 1 hàm đơn lẻ testable → dùng `code-sandbox` THẬT (viết hàm dedupe user trùng email, chứng minh bắt được bug thật khi không dedupe). `4.2.2` dùng `decision-table` đúng bản chất "Decision Tree" của bảng gốc (3 điều kiện × 4 hành động chọn framework Selenium/Cypress/Playwright/RestAssured).
+  - `validate-content.mjs`: 72/72 OK. `npm run check` (711/711) + `build` PASS.
+  - Verify thật qua server standalone + Postgres thật + Claude thật + Docker sandbox thật: `code-sandbox` (`4.2.4-a2`) verify CẢ 2 chiều thật (bài đầy đủ → PASS đúng impl đúng + FAIL đúng impl có bug; bài thiếu case trùng email → cả 2 impl PASS, đúng — chưa chứng minh được gì). `xp` cuối: **3960**, khớp đúng công thức (520 activity + 500 module-bonus + 1000 level-completion, cộng vào 1940 sau Level 4.1). Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-4/level-4.2/*.json`, `docs/DESIGN.md` §35, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 4.3 "Performance & Scalability Architecture".
 - **2026-07-12** (Main + qe-content — bắt đầu Hành Tinh 4, Level 4.1 xong): Bước sang "Phần 2: Hành Trình Kiến Trúc Sư" của tài liệu gốc (§5) — planet thứ 4 đầu tiên của dự án. 5 module 100% nội dung mới (không nguồn tham khảo): `4.1.1` Testability (Observability/Controllability, case study đánh giá 1 kiến trúc microservices), `4.1.2` Test Hooks & Feature Toggles (kèm cảnh báo bảo mật tổng quát hoá từ chính lesson `ENABLE_DEV_LOGIN` thật của dự án này), `4.1.3` Test Double (Stub/Mock/Fake/Spy, `quiz-match` 6 cặp), `4.1.4` Contract Testing/Pact (mô tả, KHÔNG thực thi qua sandbox vì Pact cần 2 tiến trình + broker, vượt phạm vi harness đơn giản đã chốt ở `2.3.1`/§27.2), `4.1.5` bổ sung test-data pipeline (nối lại `2.1.3`, nay ở tầm hệ thống).
   - `validate-content.mjs`: 66/66 OK. `npm run check` (711/711) + `build` PASS.
   - **Verify thật đầu tiên xác nhận content loader nạp đúng 4 planet cùng lúc**: user hoàn toàn mới → `4.1.1` AVAILABLE ngay (không gate liên-planet, đúng như đã xác nhận nhiều lần với 2/3 planet trước). `quiz-match` chấm đúng 100%. `xp` cuối: **1940**, khớp đúng công thức (440 activity + 500 module-bonus + 1000 level-completion). `/map` hiện đúng "Hành Tinh 4", `/planet/hanh-tinh-4` hiện đúng tên cả 5 module. Dọn user test sau khi verify.

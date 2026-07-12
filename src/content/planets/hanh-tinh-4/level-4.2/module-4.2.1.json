@@ -1,0 +1,48 @@
+{
+  "id": "4.2.1",
+  "order": 1,
+  "title": "Đánh giá ROI của Automation",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao automation KHÔNG PHẢI là một khoản đầu tư miễn phí — nó có chi phí THẬT (viết + bảo trì lâu dài) phải được 'trả lại' bằng việc chạy đi chạy lại nhiều lần, chứ không phải một quyết định mặc định áp dụng cho MỌI test case.",
+    "Tính toán được ROI automation cho một trường hợp cụ thể dựa trên 4 yếu tố: chi phí viết + bảo trì automation, tần suất chạy lại, chi phí một lần chạy tay nhân với số lần sẽ lặp lại, và rủi ro/chi phí nếu khu vực đó gãy ở production."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Automation không phải một khoản đầu tư miễn phí\n\nMột lầm tưởng rất phổ biến (kể cả ở những team có kinh nghiệm): \"đã có automation thì cứ automate càng nhiều test case càng tốt\". Thực tế, viết một automation script chỉ là chi phí BAN ĐẦU — sau đó nó còn cần được BẢO TRÌ mãi mãi: mỗi lần UI đổi, mỗi lần API đổi field, mỗi lần môi trường test thay đổi, ai đó phải sửa lại script để nó tiếp tục chạy đúng. Một test tự động hoá không hề rẻ hơn một test thủ công ở LẦN CHẠY ĐẦU TIÊN — nó chỉ RẺ HƠN nếu được chạy lại đủ NHIỀU LẦN để bù lại chi phí viết + bảo trì đó.\n\n## Công thức tư duy: ROI automation phụ thuộc vào ĐỘ LẶP LẠI\n\nHãy tưởng tượng 2 thái cực:\n\n- **Một test case chỉ chạy ĐÚNG MỘT LẦN** (vd một bước xác minh thủ công trong đợt UAT (User Acceptance Testing) trước khi release, không bao giờ lặp lại): automate nó gần như luôn LỖ — bạn tốn thời gian viết + maintain một script mà chỉ dùng đúng 1 lần, trong khi chạy tay 1 lần vốn dĩ đã rẻ hơn viết code.\n- **Một test case chạy lại ở MỌI lần build CI, hàng trăm/hàng nghìn lần trong suốt vòng đời dự án**: automate nó gần như luôn LỜI — chi phí viết + maintain một lần được \"khấu hao\" (amortize) qua hàng trăm lần chạy, trong khi chạy tay hàng trăm lần tốn công gấp nhiều lần.\n\nGiữa 2 thái cực đó, quyết định automation hay không phải dựa trên 4 yếu tố cụ thể — không phải cảm tính:\n\n### 1. Chi phí viết + bảo trì automation\n\nBao gồm cả thời gian viết SCRIPT LẦN ĐẦU và ước tính công sức bảo trì trong suốt vòng đời sử dụng (script càng phức tạp, phụ thuộc UI càng nhiều, càng tốn bảo trì).\n\n### 2. Tần suất chạy lại\n\nMột bộ regression chạy lại MỖI lần build CI/mỗi Pull Request (hàng chục/hàng trăm lần mỗi năm) có giá trị automation RẤT CAO. Một tác vụ kiểm tra một-lần-duy-nhất (exploratory, xác minh migration dữ liệu chỉ chạy đúng 1 đợt) có giá trị automation RẤT THẤP.\n\n### 3. Chi phí một lần chạy tay × số lần sẽ lặp lại\n\nĐây là phép so sánh cốt lõi: `(Chi phí chạy tay mỗi lần) × (Số lần sẽ lặp lại)` so với `(Chi phí viết + bảo trì automation)`. Nếu vế trái LỚN HƠN NHIỀU vế phải, automation đáng đầu tư. Nếu một test chỉ chạy 1-2 lần, vế trái gần như luôn nhỏ hơn vế phải — automation không đáng.\n\n### 4. Rủi ro/chi phí nếu khu vực đó gãy ở production\n\nMột khu vực rủi ro CAO (vd luồng thanh toán — gãy thì mất tiền/mất khách ngay lập tức) vẫn đáng automate dù tần suất chạy KHÔNG cao bằng khu vực khác — vì CHI PHÍ của việc bỏ sót một lỗi ở đây là cực lớn. Ngược lại, một khu vực rủi ro thấp, ít ảnh hưởng dù có lỗi, thì dù tần suất chạy cao vẫn có thể chấp nhận ưu tiên automation thấp hơn so với khu vực rủi ro cao.\n\n## Không phải 'automate mọi thứ' — mà là 'automate ĐÚNG THỨ'\n\nMột team automation giỏi không được đánh giá bằng SỐ LƯỢNG test case đã automate, mà bằng việc đã automate ĐÚNG những luồng có ROI cao nhất — để lại những case một-lần/khám phá (exploratory) cho con người, nơi automation không mang lại giá trị tương xứng với chi phí bỏ ra."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "4.2.1-a1",
+      "type": "reading",
+      "title": "2 team, 2 cách quyết định automation cái gì",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ Yếu và Mạnh dưới đây rồi bấm Tiếp tục — bạn sẽ tự tính ROI automation cho một tình huống cụ thể ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một bộ test case, hai chiến lược automation trái ngược\n\nMột đội QE vừa hoàn thành một đợt UAT (User Acceptance Testing) lớn cho Toolshop, với hàng chục test case đã viết ra trong sprint đó. Câu hỏi đặt ra: nên automate bao nhiêu trong số đó?\n\n### ❌ Yếu (Weak) — automate mọi thứ đang có sẵn\n\n> \"Chúng ta đã có sẵn tất cả test case từ đợt UAT này rồi, cứ automate hết luôn cho chắc — kể cả mấy case chỉ dùng để xác minh dữ liệu MỘT LẦN lúc UAT (vd kiểm tra dữ liệu migrate từ hệ thống cũ sang có đúng không), automate hết cho 'đầy đủ coverage'.\"\n\nNghe có vẻ chăm chỉ, nhưng đây là một quyết định LỖ vốn: những case xác minh dữ liệu migrate CHỈ CHẠY ĐÚNG 1 LẦN (dữ liệu migrate xong là xong, không lặp lại) — automate nó nghĩa là bỏ công viết + bảo trì một script chỉ được dùng đúng MỘT LẦN, trong khi việc chạy tay 1 lần vốn dĩ đã nhanh hơn viết code. Tệ hơn, nếu script đó dùng chung hạ tầng với bộ regression chính, nó còn làm CHẬM cả bộ suite chính vì phải maintain thêm một case không bao giờ chạy lại.\n\n### ✅ Mạnh (Strong) — chỉ automate luồng chạy lại thường xuyên/rủi ro cao\n\n> \"Chúng ta sẽ automate 2 nhóm: (1) các luồng nằm trong bộ regression chạy lại MỖI lần release (vd luồng Checkout — chạy lại ~50 lần/năm theo lịch release), và (2) các luồng rủi ro cao dù tần suất chạy không cực lớn (vd luồng thanh toán — gãy là mất tiền thật). Các case xác minh dữ liệu migrate một-lần-duy-nhất, chúng ta để NGUYÊN cho một tester chạy tay ngay trong đợt UAT này, không automate.\"\n\nĐây mới là quyết định ĐÚNG chỗ: automation được dành cho nơi nó thật sự trả lại giá trị — luồng LẶP LẠI NHIỀU (Checkout) hoặc luồng RỦI RO CAO (thanh toán) — còn việc một-lần-duy-nhất được để lại đúng vị trí của nó: kiểm thử thủ công/khám phá (exploratory), nơi automation không đáng đầu tư.\n\n### Vì sao chiến lược Mạnh vượt trội?\n\nChiến lược Mạnh không đo thành công bằng SỐ LƯỢNG test case đã automate, mà bằng việc automation được đặt đúng chỗ có ROI cao nhất: tần suất chạy lại LỚN (Checkout, mỗi release) hoặc rủi ro production CAO (thanh toán) — bỏ qua đúng những case một-lần vốn dĩ sẽ LỖ nếu automate. Ở bài thực hành tiếp theo, bạn sẽ tự làm đúng phép tính này với SỐ LIỆU cụ thể, không chỉ kết luận suông."
+      }
+    },
+    {
+      "id": "4.2.1-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn prompt tính cost-benefit automation cho Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop đang cân nhắc 2 việc: (1) automate bộ regression test cho luồng CHECKOUT — luồng này được test lại ở MỌI lần release, ước tính khoảng 50 lần/năm; (2) automate một tác vụ xác minh dữ liệu MỘT LẦN DUY NHẤT sau một đợt migrate hệ thống thanh toán cũ sang mới (chỉ chạy đúng 1 lần, không lặp lại). Hãy soạn MỘT prompt hoàn chỉnh — đủ 5 phần Role/Context/Task/Format/Constraints — nhờ AI hỗ trợ TÍNH TOÁN cost-benefit cho CẢ 2 trường hợp và đưa ra khuyến nghị nên/không nên automate cho từng trường hợp. Prompt của bạn PHẢI cung cấp SỐ LIỆU giả định cụ thể (không được để AI tự bịa số) — vd số giờ ước tính để viết automation, số giờ một lần chạy tay, số lần dự kiến sẽ chạy lại, chi phí bảo trì ước tính mỗi năm.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Role, Context, Task, Format, Constraints), không bỏ trống phần nào", "weight": 0.2 },
+          { "criterion": "Prompt cung cấp SỐ LIỆU giả định cụ thể cho cả 2 trường hợp (vd số giờ viết automation, số giờ 1 lần chạy tay, số lần lặp lại dự kiến, chi phí bảo trì ước tính) — không yêu cầu AI tự bịa số hay chỉ đưa ra kết luận chung chung không có căn cứ", "weight": 0.3 },
+          { "criterion": "Prompt dẫn tới kết luận ĐÚNG bản chất: luồng Checkout (chạy lại ~50 lần/năm) có ROI automation CAO vì tần suất chạy lại lớn; tác vụ xác minh migrate một-lần có ROI automation THẤP vì không lặp lại — không đảo ngược 2 kết luận này", "weight": 0.25 },
+          { "criterion": "Prompt yêu cầu tính CẢ chi phí bảo trì automation (không chỉ chi phí viết lần đầu) như một phần của phép so sánh cost-benefit", "weight": 0.15 },
+          { "criterion": "Format/Constraints cụ thể, dễ kiểm chứng (vd yêu cầu trình bày phép tính rõ ràng, có khuyến nghị cuối cùng rõ ràng cho từng trường hợp)", "weight": 0.1 }
+        ]
+      },
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ]
+}

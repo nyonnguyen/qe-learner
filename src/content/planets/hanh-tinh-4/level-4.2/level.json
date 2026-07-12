@@ -1,0 +1,6 @@
+{
+  "id": "4.2",
+  "order": 2,
+  "title": "Chiến lược Tự động hóa cấp doanh nghiệp",
+  "objective": "Ra quyết định automation ở tầm doanh nghiệp: biết KHI NÀO nên automation (ROI thật, không phải automate-mọi-thứ), chọn đúng framework, thiết kế cấu trúc framework bền vững, quản lý dữ liệu test như code trong CI/CD, và chạy test song song an toàn ở quy mô lớn."
+}

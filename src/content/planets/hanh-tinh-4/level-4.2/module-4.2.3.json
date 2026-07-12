@@ -1,0 +1,47 @@
+{
+  "id": "4.2.3",
+  "order": 3,
+  "title": "Thiết kế Test Framework từ đầu",
+  "track": "both",
+  "objective": [
+    "Liệt kê và giải thích được vai trò của 4 thành phần tối thiểu bắt buộc phải có trong một automation framework thật: Page Object base class, cấu hình đa môi trường, cơ chế fixture/setup-teardown, và cấu trúc thư mục tổ chức theo module nghiệp vụ.",
+    "Mô tả được đủ chi tiết, cụ thể cấu trúc của một framework automation tối thiểu cho Toolshop — đủ để một dev khác triển khai đúng theo mô tả, không mơ hồ."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Một framework automation KHÔNG phải chỉ là 'một đống test case'\n\nMột lỗi rất phổ biến khi một team mới bắt đầu automation: viết ngay các test case đầu tiên mà KHÔNG hề nghĩ tới cấu trúc — mỗi file test tự khai báo selector riêng, tự set base URL cứng (hardcode) trong từng file, không có cách nào seed dữ liệu nhất quán trước mỗi test. Kết quả: sau vài tháng, bộ test trở thành một mớ hỗn độn, sửa 1 selector phải sửa ở hàng chục file, không ai dám refactor vì sợ vỡ. Một framework automation THẬT được thiết kế NGAY TỪ ĐẦU với 4 thành phần tối thiểu sau:\n\n## 1. Page Object base class\n\nNối lại đúng nguyên tắc Page Object Model (POM) đã học ở Module 2.3.1 (checkpoint `checkpoint-pom-selectors`) — nhưng ở tầm FRAMEWORK, ta cần một **base class** chung mà mọi Page Object cụ thể (LoginPage, CartPage, CheckoutPage...) đều kế thừa. Base class này chứa những gì DÙNG CHUNG cho MỌI trang: cách khởi tạo page object với một `page`/`driver` instance, các helper thao tác chung (vd `waitForVisible(selector)`, `clickAndWait(selector)`), và một chuẩn đặt tên selector nhất quán. Mỗi Page Object cụ thể chỉ cần khai báo SELECTOR riêng của trang đó + các hành động (action) đặc thù của trang đó (vd `CartPage.addToCart(productId)`), kế thừa toàn bộ phần chung từ base class — tránh lặp code, và khi cách thao tác chung cần đổi (vd đổi cách chờ phần tử), chỉ cần sửa MỘT chỗ.\n\n## 2. Cấu hình đa môi trường (environment-based config)\n\nMột framework thật KHÔNG BAO GIỜ hardcode base URL, tài khoản test, hay bất kỳ giá trị nào PHỤ THUỘC MÔI TRƯỜNG ngay trong code test. Thay vào đó, có một lớp CONFIG tách biệt theo từng môi trường (`dev`, `staging`, `production`-like) — mỗi môi trường có file/biến môi trường riêng định nghĩa base URL, tài khoản test tương ứng, timeout mặc định... Test code chỉ đọc từ config hiện hành (thường qua một biến môi trường như `TEST_ENV=staging`), không bao giờ tự viết chết một URL hay mật khẩu cụ thể vào file test.\n\n## 3. Cơ chế fixture/setup-teardown\n\nMỗi test cần một trạng thái dữ liệu NHẤT QUÁN trước khi chạy (vd một tài khoản test đã tồn tại sẵn, giỏ hàng đang rỗng) — và cần được DỌN DẸP sau khi chạy xong để không ảnh hưởng tới test tiếp theo. Đây chính là vai trò của **fixture** (thiết lập dữ liệu/trạng thái chuẩn bị sẵn trước mỗi test) kết hợp với **setup/teardown** (chạy trước/sau mỗi test hoặc mỗi nhóm test). Thiếu cơ chế này, các test sẽ dần dần PHỤ THUỘC LẪN NHAU theo thứ tự chạy — một rủi ro lớn khi mở rộng ra chạy song song (nối tới bài học Module 4.2.5).\n\n## 4. Cấu trúc thư mục theo MODULE NGHIỆP VỤ (không phải theo loại test)\n\nMột sai lầm thường gặp: tổ chức thư mục theo LOẠI kỹ thuật (`e2e/`, `smoke/`, `regression/`) khiến việc tìm test liên quan tới một tính năng cụ thể (vd Checkout) trở nên rất khó — phải tìm rải rác ở nhiều thư mục loại khác nhau. Cách tổ chức TỐT HƠN: theo MODULE NGHIỆP VỤ — mỗi thư mục ứng với một khu vực chức năng thật của sản phẩm (`checkout/`, `cart/`, `search/`, `wishlist/`...), bên trong mỗi thư mục đó mới chứa cả Page Object, test case, và fixture liên quan tới ĐÚNG module đó. Cách này giúp bất kỳ ai (kể cả người mới) tìm đúng test của một tính năng CHỈ trong vài giây, và khi một tính năng bị xoá/archive, toàn bộ test liên quan nằm gọn trong một thư mục để xoá theo."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "4.2.3-a1",
+      "type": "reading",
+      "title": "Từ 'một đống test case' tới một framework thật",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ mô tả cấu trúc một framework automation tối thiểu cho Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: framework 'mọc tự nhiên' và cái giá 6 tháng sau\n\nMột team automation viết test rất nhanh trong 2 tháng đầu — mỗi khi cần test một tính năng mới, họ mở một file JavaScript mới, viết thẳng selector CSS, hardcode base URL của môi trường staging ngay trong code, và tạo tài khoản test mới bằng tay mỗi lần cần. Ai cũng thấy 'chạy được ngay', không ai dừng lại thiết kế cấu trúc.\n\nSáu tháng sau: base URL staging đổi domain — phải sửa base URL ở HÀNG CHỤC file khác nhau, sót vài file thì test lặng lẽ chạy nhắm vào môi trường CŨ mà không ai biết cho tới khi có người thắc mắc sao bug đã fix vẫn 'fail'. Một selector CSS đổi vì redesign UI — vì selector được viết TRỰC TIẾP trong hàng chục file test (không qua Page Object nào cả), phải tìm-và-sửa thủ công ở khắp nơi. Và khi team thử chạy test song song để rút ngắn thời gian CI, một loạt test bắt đầu fail ngẫu nhiên — vì nhiều test đang dùng CHUNG một tài khoản test được tạo thủ công từ đầu, giờ 2 test chạy song song cùng sửa dữ liệu của tài khoản đó cùng lúc.\n\nKhông có lỗi kỹ thuật đơn lẻ nào gây ra chuyện này — nguyên nhân là việc THIẾU cấu trúc framework ngay từ đầu: không Page Object base class (selector rải rác), không config đa môi trường (base URL hardcode), không fixture/setup-teardown (tài khoản test dùng chung), không cấu trúc thư mục theo module (không ai biết sửa ở đâu). Ở bài tập tiếp theo, bạn sẽ tự mô tả một cấu trúc framework TRÁNH được cả 4 vấn đề này ngay từ đầu."
+      }
+    },
+    {
+      "id": "4.2.3-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Mô tả cấu trúc Framework Automation tối thiểu cho Toolshop",
+      "xp": 80,
+      "prompt": "Hãy mô tả cấu trúc của một automation framework TỐI THIỂU dựa trên Playwright cho Toolshop, đủ cụ thể để một dev khác có thể triển khai ĐÚNG theo mô tả của bạn (không mơ hồ kiểu 'tổ chức thư mục hợp lý'). Điền đủ 4 mục dưới đây.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Mô tả Page Object base class CỤ THỂ: nêu rõ base class chứa gì dùng chung cho mọi trang (vd cách khởi tạo với page instance, các helper thao tác chung như wait/click), và mỗi Page Object cụ thể (vd CartPage, CheckoutPage) kế thừa từ đó chỉ cần khai báo selector/action riêng — không chỉ nói chung chung 'có Page Object'", "weight": 0.25 },
+          { "criterion": "Mô tả cấu hình đa môi trường CỤ THỂ: nêu rõ có ít nhất 2-3 môi trường tách biệt (vd dev/staging/production-like) với base URL và tài khoản test RIÊNG cho từng môi trường, cách chọn môi trường khi chạy (vd biến môi trường TEST_ENV), khẳng định KHÔNG hardcode giá trị phụ thuộc môi trường trong code test", "weight": 0.25 },
+          { "criterion": "Mô tả cơ chế fixture/setup-teardown CỤ THỂ: nêu rõ điều gì được thiết lập TRƯỚC mỗi test (vd tài khoản test/giỏ hàng ở trạng thái sạch) và điều gì được dọn dẹp SAU mỗi test, không chỉ nói chung chung 'có setup'", "weight": 0.25 },
+          { "criterion": "Mô tả cấu trúc thư mục CỤ THỂ, tổ chức theo MODULE NGHIỆP VỤ (vd checkout/, cart/, search/, wishlist/ — mỗi thư mục chứa Page Object + test + fixture riêng của module đó), không tổ chức theo loại test kỹ thuật (e2e/, smoke/...)", "weight": 0.25 }
+        ]
+      },
+      "template": ["Page Object base class", "Cấu hình đa môi trường", "Fixture/setup-teardown", "Cấu trúc thư mục"]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "4.2.4",
+  "order": 4,
+  "title": "Quản lý dữ liệu test trong CI/CD (Test Data as Code)",
+  "track": "both",
+  "objective": [
+    "Giải thích được nguyên tắc Test Data as Code: script seed dữ liệu test được VIẾT VÀ QUẢN LÝ PHIÊN BẢN cùng với code (version-controlled), chạy TỰ ĐỘNG trong pipeline CI/CD trước khi bộ test suite chạy — nối lại đúng khái niệm pipeline đã học ở Module 4.1.5, nay cụ thể hoá thành MỘT SCRIPT THẬT thay vì một thiết kế trừu tượng.",
+    "Viết được một hàm validate/dedupe dữ liệu seed và tự chứng minh (chạy thật trong sandbox) rằng test của mình bắt được lỗi thật khi hàm sinh dữ liệu seed có bug — đúng nguyên tắc 'chứng minh test có thể FAIL' đã học ở Module 2.3.1."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Test Data as Code: seed script là CODE, không phải thao tác tay\n\nỞ Module 4.1.5, bạn đã thiết kế Ở TẦM Ý TƯỞNG một pipeline sinh dữ liệu test tự động cho staging. **Test Data as Code** là nguyên tắc cụ thể hoá điều đó: script seed dữ liệu (tạo user mẫu, sản phẩm mẫu, đơn hàng mẫu...) được viết dưới dạng CODE THẬT, lưu trong CÙNG repository với code ứng dụng, được REVIEW qua pull request giống như mọi thay đổi code khác, và chạy TỰ ĐỘNG như một BƯỚC trong pipeline CI/CD — thường là bước chạy TRƯỚC khi bộ test suite chính bắt đầu, để đảm bảo staging luôn có sẵn đúng bộ dữ liệu cần thiết.\n\n## Vì sao seed script cần được TEST giống như mọi code khác?\n\nMột seed script có bug cũng nguy hiểm như bất kỳ bug nào khác trong hệ thống — thậm chí nguy hiểm hơn, vì nó ảnh hưởng tới TOÀN BỘ các test chạy SAU nó. Một lỗi rất thường gặp trong thực tế: script seed sinh ra dữ liệu bị TRÙNG LẶP (vd chạy pipeline nhiều lần cộng dồn, hoặc generator vô tình tạo 2 user cùng email) — nếu không được validate/dedupe trước khi insert vào database, dữ liệu trùng lặp có thể khiến các test SAU đó fail vì các lý do KHÔNG LIÊN QUAN gì tới bug thật đang cần tìm (vd 1 test assert 'chỉ có đúng 1 user với email này' bỗng fail vì seed script đã âm thầm tạo ra 2 bản ghi trùng email).\n\n## Áp dụng đúng nguyên tắc Module 2.3.1 cho seed script\n\nGiống hệt nguyên tắc đã học ở Module 2.3.1 (một test không bao giờ đỏ là vô giá trị), một hàm validate dữ liệu seed cũng CẦN được tự chứng minh có bắt được lỗi thật hay không — bằng cách chạy nó với một implementation ĐÚNG (phải loại bỏ đúng dữ liệu trùng lặp) và một implementation CÓ BUG đã biết trước (vd generator quên dedupe hoàn toàn) để xác nhận hàm validate thực sự phát hiện được sự khác biệt. Bài thực hành tiếp theo áp dụng chính xác quy trình này cho một hàm seed-data validation thật, chạy THẬT trong sandbox — không phải mô tả suông."
+  },
+  "xp": 120,
+  "activities": [
+    {
+      "id": "4.2.4-a1",
+      "type": "reading",
+      "title": "Khi seed script tự cộng dồn dữ liệu trùng lặp",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự viết và chứng minh một hàm validate dữ liệu seed ở bài thực hành tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: staging đầy user trùng lặp, không ai để ý cho tới khi test bắt đầu fail lạ\n\nToolshop có một script seed dữ liệu chạy TỰ ĐỘNG mỗi đêm trong pipeline CI/CD để nạp lại một bộ user mẫu cho môi trường staging (đúng nguyên tắc Test Data as Code — script này nằm trong repository, được review qua pull request như mọi code khác). Script này được viết để sinh ra 500 user mẫu với email theo một pattern cố định.\n\nMột lần, do một thay đổi nhỏ trong logic sinh số ngẫu nhiên của script, 2 lần chạy pipeline liên tiếp (không bị dọn dữ liệu cũ giữa 2 lần chạy do một thay đổi khác trong hạ tầng) đã tạo ra HÀNG CHỤC user với email TRÙNG NHAU. Không ai để ý ngay — cho tới khi một loạt test bắt đầu fail với thông báo lỗi hoàn toàn không liên quan tới tính năng đang được test (vd một test kiểm thử tính năng 'quên mật khẩu' fail vì hệ thống trả về NHIỀU HƠN 1 user khớp với email được nhập, khiến logic gửi email đặt lại mật khẩu không biết gửi cho user nào).\n\nVấn đề gốc rễ không nằm ở tính năng 'quên mật khẩu' — nó nằm ở việc script seed KHÔNG CÓ bước validate/dedupe dữ liệu trước khi insert vào database. Nếu script seed có một bước kiểm tra tự động (giống một pipeline gate) chặn lại/loại bỏ các bản ghi trùng lặp TRƯỚC khi dữ liệu được ghi vào staging, sự cố này đã không bao giờ lan sang các test khác không liên quan. Ở bài thực hành tiếp theo, bạn sẽ tự viết đúng bước validate đó — và tự chứng minh nó thật sự bắt được lỗi trùng lặp, không phải một hàm 'trông có vẻ đúng'."
+      }
+    },
+    {
+      "id": "4.2.4-a2",
+      "type": "code-sandbox",
+      "title": "Thực hành: Viết test chứng minh hàm validate dữ liệu seed bắt được trùng lặp",
+      "xp": 100,
+      "prompt": "Viết 1 test nhắm vào hàm subjectUnderTest bên dưới. Hệ thống sẽ TỰ chạy test của bạn với 2 phiên bản thật của hàm này (1 đúng, 1 có bug) — bài chỉ ĐẠT khi test của bạn PASS với phiên bản đúng VÀ FAIL với phiên bản có bug (tức bắt được đúng lỗi thật).",
+      "grading": { "mode": "sandbox-exec", "passingScore": 70 },
+      "language": "javascript",
+      "subjectDescription": "Viết một hàm dùng trong bước validate của một pipeline seed dữ liệu test cho staging: hàm nhận vào `users` — một mảng các bản ghi user CẦN SEED vào database, mỗi bản ghi có ít nhất field `email` (chuỗi). Vì script sinh dữ liệu seed đôi khi vô tình tạo ra các bản ghi TRÙNG EMAIL (do bug trong generator hoặc do pipeline chạy nhiều lần cộng dồn dữ liệu cũ), hàm phải LỌC BỎ các bản ghi trùng lặp TRƯỚC KHI dữ liệu được insert vào database staging — CHỈ GIỮ LẠI bản ghi ĐẦU TIÊN xuất hiện cho mỗi email, bỏ qua mọi bản ghi xuất hiện SAU đó với CÙNG email. Hàm trả về một mảng MỚI, chỉ chứa các bản ghi có email DUY NHẤT, giữ nguyên thứ tự xuất hiện ban đầu trong mảng đầu vào.",
+      "subjectCorrectImpl": "function subjectUnderTest(users) {\n  var seenEmails = new Set();\n  var uniqueUsers = [];\n  for (var i = 0; i < users.length; i++) {\n    var user = users[i];\n    if (!seenEmails.has(user.email)) {\n      seenEmails.add(user.email);\n      uniqueUsers.push(user);\n    }\n  }\n  return uniqueUsers;\n}",
+      "subjectBuggyImpl": "function subjectUnderTest(users) {\n  return users.slice();\n}",
+      "starterCode": "// Hàm cần test: subjectUnderTest(users)\n// Dùng assert(dieu_kien, \"thong_bao_loi\") để viết test — throw nghĩa là FAIL.\n\n// 1) Case bình thường — danh sách KHÔNG có email trùng lặp, phải giữ nguyên cả 2 bản ghi:\nvar noDup = [\n  { id: \"u1\", email: \"a@toolshop.test\" },\n  { id: \"u2\", email: \"b@toolshop.test\" }\n];\nassert(subjectUnderTest(noDup).length === 2, \"Không trùng lặp thì phải giữ nguyên cả 2 bản ghi\");\n\n// 2) Case biên quan trọng — 2 bản ghi CÙNG email (trùng lặp, vd do seed script chạy cộng dồn).\n// Kết quả trả về còn lại BAO NHIÊU bản ghi cho email đó? Hoàn thành assert() dưới đây:\n// var withDup = [\n//   { id: \"u3\", email: \"c@toolshop.test\" },\n//   { id: \"u4\", email: \"c@toolshop.test\" }\n// ];\n// assert(subjectUnderTest(withDup).length === ???, \"...\");\n"
+    }
+  ]
+}
