@@ -1,0 +1,76 @@
+{
+  "id": "3.1.3",
+  "order": 3,
+  "title": "Kiểm thử Khả năng truy cập (Accessibility Testing)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao accessibility testing quan trọng (đảm bảo người dùng khuyết tật thị giác/vận động/thính giác/nhận thức thực sự SỬ DỤNG ĐƯỢC sản phẩm, không chỉ 'trông ổn') và nêu được khung 4 nguyên tắc POUR của WCAG.",
+    "Nhận diện đúng các vi phạm accessibility phổ biến cho người khiếm thị trong một mô tả giao diện cụ thể — alt text, contrast ratio, keyboard-only navigation, focus indicator, label cho input."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao accessibility testing quan trọng?\n\n**Accessibility testing** (kiểm thử khả năng truy cập) kiểm tra xem người dùng khuyết tật — thị giác, vận động, thính giác, nhận thức — có thực sự SỬ DỤNG ĐƯỢC sản phẩm hay không. Đây KHÔNG phải là việc kiểm tra \"giao diện có trông ổn không\" — một trang có thể trông rất đẹp trên màn hình nhưng hoàn toàn vô dụng với một khách hàng dùng screen reader (phần mềm đọc màn hình cho người khiếm thị) nếu ảnh sản phẩm không có mô tả, hoặc vô dụng với một khách hàng không dùng được chuột (vì lý do vận động) nếu nút bấm không thể điều khiển bằng bàn phím.\n\n## WCAG và 4 nguyên tắc POUR\n\n**WCAG (Web Content Accessibility Guidelines)** là bộ tiêu chuẩn ngành cho accessibility trên web, do W3C ban hành. Bạn không cần thuộc lòng từng tiêu chí chi tiết của WCAG — chỉ cần biết nó TỒN TẠI như tiêu chuẩn tham chiếu, và được tổ chức quanh **4 nguyên tắc POUR**:\n\n- **Perceivable (Có thể cảm nhận được):** thông tin phải được trình bày theo cách mọi giác quan có thể tiếp nhận được (vd văn bản thay thế cho ảnh, để screen reader đọc được cho người khiếm thị).\n- **Operable (Có thể thao tác được):** mọi thành phần giao diện phải điều khiển được, kể cả không dùng chuột.\n- **Understandable (Có thể hiểu được):** nội dung và cách vận hành giao diện phải rõ ràng, dễ đoán.\n- **Robust (Đủ vững chắc):** nội dung phải tương thích tốt với nhiều công nghệ hỗ trợ (assistive technology) khác nhau, kể cả những công nghệ ra đời sau này.\n\n## Những điều cụ thể cần kiểm tra cho người khiếm thị\n\nModule này tập trung thực hành trên nhóm người dùng khiếm thị (visually-impaired) — nhóm mà lỗi accessibility thường gặp và dễ kiểm chứng nhất:\n\n- **Alt text trên ảnh:** mọi ảnh mang thông tin (vd ảnh sản phẩm) phải có thuộc tính `alt` mô tả đúng nội dung. Thiếu `alt` = screen reader hoàn toàn KHÔNG CÓ GÌ để đọc lên cho người dùng — với họ, ảnh đó coi như không tồn tại.\n- **Tỉ lệ tương phản màu sắc (color contrast ratio):** WCAG AA yêu cầu tỉ lệ tương phản tối thiểu **4.5:1** giữa màu chữ và màu nền cho văn bản thường (3:1 cho văn bản lớn) — chữ mờ nhạt trên nền tương tự khiến người khiếm thị một phần (low vision) không đọc nổi.\n- **Điều hướng chỉ bằng bàn phím (keyboard-only navigation):** MỌI phần tử tương tác (nút, link, input, dropdown...) phải có thể được TIẾP CẬN (focus bằng phím Tab) và KÍCH HOẠT (Enter/Space) mà không cần chuột — nhiều người khiếm thị hoàn toàn không dùng chuột, chỉ điều hướng bằng bàn phím hoặc thiết bị hỗ trợ tương đương.\n- **Focus indicator (chỉ báo đang focus) rõ ràng:** khi Tab qua từng phần tử, phải có dấu hiệu thị giác rõ ràng (vd viền sáng quanh phần tử) cho biết đang ở đâu — nếu không, người dùng low vision di chuyển bằng bàn phím sẽ hoàn toàn mất phương hướng.\n- **Label thật cho input, không chỉ dựa vào placeholder:** mỗi ô nhập liệu cần một thẻ `<label>` gắn đúng (hoặc `aria-label` tương đương) — `placeholder` KHÔNG thay thế được label thật, vì nó biến mất ngay khi người dùng bắt đầu gõ, và không phải screen reader nào cũng công bố (announce) nội dung placeholder một cách đáng tin cậy."
+  },
+  "xp": 60,
+  "activities": [
+    {
+      "id": "3.1.3-a1",
+      "type": "reading",
+      "title": "\"Trông ổn\" và \"dùng được\" là hai chuyện khác nhau",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng các tiêu chí này ở bài quiz nhận diện vi phạm tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một trang \"đẹp\" vẫn có thể hoàn toàn vô dụng với một khách hàng\n\nToolshop vừa ra mắt giao diện trang sản phẩm mới — đội thiết kế rất tự hào vì nó \"đẹp và hiện đại\". Nhưng hãy thử hình dung trải nghiệm của chị Lan, một khách hàng khiếm thị dùng screen reader để mua sắm online:\n\n- Chị mở trang sản phẩm — screen reader đọc tên sản phẩm, giá tiền... rồi im lặng khi tới ảnh sản phẩm, vì ảnh không có `alt` text. Chị không biết sản phẩm trông như thế nào, và cũng không có cách nào biết được.\n- Chị dùng phím Tab để tới nút \"Thêm vào giỏ hàng\" — nhưng nút này chỉ bắt sự kiện `onclick` của chuột, hoàn toàn không thể focus bằng bàn phím. Với chị, nút này không hề tồn tại.\n- Ở form thanh toán, ô nhập email chỉ có `placeholder=\"Nhập email\"` mà không có label thật — ngay khi chị bắt đầu gõ, dòng chữ gợi ý đó biến mất, và chị không chắc mình đang gõ vào đúng ô nào.\n\nGiao diện này có thể được cả team thiết kế lẫn PM đánh giá là \"đẹp, hiện đại, sẵn sàng release\" — vì với một người dùng chuột, nhìn thấy màu sắc và bố cục bình thường, mọi thứ đều \"trông ổn\". Nhưng với chị Lan, sản phẩm này gần như KHÔNG THỂ SỬ DỤNG được. Đây chính là lý do accessibility testing không thể chỉ là \"nhìn qua giao diện có ổn không\" — nó đòi hỏi kiểm tra CỤ THỂ từng tiêu chí (alt text, contrast, keyboard nav, focus indicator, label) độc lập với việc giao diện có đẹp mắt hay không."
+      }
+    },
+    {
+      "id": "3.1.3-a2",
+      "type": "quiz-mcq",
+      "title": "Nhận diện vi phạm accessibility cho người khiếm thị",
+      "xp": 40,
+      "prompt": "Dưới đây là các mô tả cách triển khai giao diện khác nhau của Toolshop. Chọn TẤT CẢ những mô tả là VI PHẠM accessibility thật sự đối với người dùng khiếm thị.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Ảnh sản phẩm trên trang chi tiết không có thuộc tính `alt`, chỉ có `src` trỏ tới file ảnh.",
+          "correct": true,
+          "explanation": "Vi phạm — thiếu alt text nghĩa là screen reader hoàn toàn không có gì để đọc lên cho người dùng khiếm thị, ảnh coi như không tồn tại với họ."
+        },
+        {
+          "id": "opt-2",
+          "text": "Nút \"Thêm vào giỏ hàng\" chỉ bắt sự kiện `onclick` của chuột, không thể focus bằng phím Tab và không phản hồi khi nhấn Enter/Space.",
+          "correct": true,
+          "explanation": "Vi phạm — vi phạm nguyên tắc Operable (POUR): người dùng khiếm thị điều hướng bằng bàn phím sẽ không bao giờ dùng được nút này."
+        },
+        {
+          "id": "opt-3",
+          "text": "Input email ở form đăng ký chỉ dùng `placeholder=\"Nhập email\"` thay cho việc gắn một thẻ `<label>` thật cho input.",
+          "correct": true,
+          "explanation": "Vi phạm — placeholder biến mất khi người dùng bắt đầu gõ và không được mọi screen reader công bố đáng tin cậy; input cần một label thật gắn đúng."
+        },
+        {
+          "id": "opt-4",
+          "text": "Màu chữ `#767676` trên nền trắng `#FFFFFF` đạt tỉ lệ tương phản 4.54:1 — đáp ứng chuẩn WCAG AA cho văn bản thường (yêu cầu tối thiểu 4.5:1).",
+          "correct": false,
+          "explanation": "KHÔNG vi phạm — tỉ lệ tương phản này đáp ứng đúng chuẩn WCAG AA, người dùng low vision vẫn đọc được rõ ràng."
+        },
+        {
+          "id": "opt-5",
+          "text": "Toàn bộ phần tử tương tác trên trang (nút, link, input) đều hiển thị viền sáng rõ ràng (focus ring) khi được focus bằng phím Tab.",
+          "correct": false,
+          "explanation": "KHÔNG vi phạm — đây là cách triển khai ĐÚNG của focus indicator, giúp người dùng bàn phím/low vision biết rõ đang ở phần tử nào."
+        },
+        {
+          "id": "opt-6",
+          "text": "Màu chữ ghi chú `#CCCCCC` trên nền trắng `#FFFFFF` chỉ đạt tỉ lệ tương phản khoảng 1.6:1, thấp hơn nhiều so với ngưỡng tối thiểu 4.5:1 của WCAG AA.",
+          "correct": true,
+          "explanation": "Vi phạm — tỉ lệ tương phản quá thấp khiến người dùng low vision không đọc nổi nội dung, không đạt chuẩn WCAG AA."
+        }
+      ]
+    }
+  ]
+}

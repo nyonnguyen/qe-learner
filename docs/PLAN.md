@@ -4,8 +4,8 @@
 > Ký hiệu: `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (đã qua DEV→QA→PM khi là tính năng) · `[!]` blocked.
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
-**Cập nhật lần cuối:** 2026-07-11
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 HOÀN TẤT 100% (nội dung + huy hiệu). Tiếp theo: Hành Tinh 3. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Cập nhật lần cuối:** 2026-07-12
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 HOÀN TẤT 100%. Hành Tinh 3: Level 3.1 xong, tiếp tục Level 3.2. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -89,11 +89,22 @@
 - [x] Level 2.2 "Chiến lược & Audit với AI" (3 module: 2.2.1-2.2.3) — nội dung xong + verify thật đầy đủ 2026-07-11 (xem nhật ký, `docs/DESIGN.md` §25.4/§25.5). Thêm 2 checkpoint mới (`checkpoint-risk-based-testing`, `checkpoint-testing-pyramid`) — phát hiện + giải quyết 1 bất nhất trong `initial-document.md` §4 (checkpoint "Risk-Based Testing" trỏ nhầm module, xem `docs/DESIGN.md` §25.1).
 - [x] Level 2.3 "Automation & Tool Building với AI" (5 module: 2.3.1-2.3.5) — HOÀN TẤT 2026-07-11. Docker code sandbox thật (`docs/DESIGN.md` §27, hướng "Docker sandbox tự host" do người dùng chọn) + module 2.3.1. 4 module còn lại (2.3.2-2.3.5, không cần sandbox — dùng lại activity type có sẵn) + 2 checkpoint mới (`checkpoint-bug-lifecycle-logs`, `checkpoint-api-restful`) xong + verify thật đầu-cuối cả Level (`docs/DESIGN.md` §28). **Hành Tinh 2 nội dung coi như hoàn tất (3/3 Level, 12 module).**
 - [x] Huy hiệu Hành Tinh 2 — xong 2026-07-11 (`docs/DESIGN.md` §29). `prompt-master` (cuối Level 2.1) + `ai-orchestrator` (cuối Level 2.3/cuối hành tinh) — tài liệu gốc chỉ đặt tên đúng 2 huy hiệu cho 3 Level, quyết định: Level 2.2 không có huy hiệu riêng (không bịa thêm cho đủ 3). Verify thật: badge đúng thời điểm, xp không đổi (5500). **Hành Tinh 2 hoàn tất 100% (nội dung + huy hiệu).**
-- [ ] Hành Tinh 3-6 — chưa bắt đầu.
+- [~] Hành Tinh 3-6 — Hành Tinh 3 đang làm (xem mục riêng dưới), 4-6 chưa bắt đầu.
+
+## Hành Tinh 3 "Chuyên Sâu & Dự Án" `[~]`
+- [x] Level 3.1 "Kiểm thử Phi chức năng" (4 module: 3.1.1-3.1.4) — xong 2026-07-11 (`docs/DESIGN.md` §30). 100% nội dung mới (không có nguồn tham khảo — QE-AI-analysis.md tự xác nhận gap này). Không checkpoint/badge (đúng cấu trúc bảng gốc). Verify thật đầy đủ: user hoàn toàn mới (chưa chạm Hành Tinh 1/2) vẫn chơi được ngay (đúng logic không-gate-liên-planet), xp cuối 1700 khớp công thức.
+- [ ] Level 3.2 "Quản lý & Chiến lược nâng cao" (4 module) — chưa làm.
+- [ ] Level 3.3 "Đồ án Tốt nghiệp (Capstone)" (3 module, cần cơ chế peer review + AI review — hạ tầng MỚI, chưa có) — chưa làm.
+- [ ] Huy hiệu Hành Tinh 3 — chưa thiết kế.
 
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — bắt đầu Hành Tinh 3, Level 3.1 xong): `docs/reference-analysis/QE-AI-analysis.md` §7 tự xác nhận non-functional testing (performance/security/accessibility/compatibility) chưa từng được dạy sâu ở repo tham khảo — Level 3.1 soạn 100% nội dung mới từ kiến thức ISTQB/ngành phổ quát, giống cách Hành Tinh 1 được soạn (`docs/DESIGN.md` §30). 4 module: `3.1.1` Performance (đào sâu đúng phần đã gieo hạt ở module `2.2.3`: Load/Stress/Spike/Soak + cấu trúc JMeter), `3.1.2` Security (OWASP Top 10 + SQLi/XSS, case study phân biệt "trông đáng ngờ" vs "thật sự khai thác được"), `3.1.3` Accessibility (WCAG/POUR, kiểm thử cho người khiếm thị), `3.1.4` Compatibility (áp tư duy risk-based Level 2.2 vào việc chọn môi trường test). Không module nào cần checkpoint/badge/hạ tầng mới — đúng cấu trúc bảng gốc (Level 3.1 không có cột Checkpoint, khác Hành Tinh 2).
+  - `validate-content.mjs`: 50/50 OK. `npm run check` (711/711, không đổi) + `build` PASS.
+  - Verify thật qua server standalone + Postgres thật + Claude thật, 1 user HOÀN TOÀN MỚI (chưa chạm Hành Tinh 1/2): `3.1.1` AVAILABLE ngay từ đầu (đúng — không gate liên-planet, không checkpoint). `prompt-writer` (kịch bản Black Friday, đúng chọn cả Load+Spike test) chấm bởi Claude thật **90/100 PASS**. Chơi hết cả 4 module → `xp:1700`, khớp đúng công thức (300 activity xp + 400 module-bonus + 1000 level-completion). `/map`+`/planet/hanh-tinh-3` hiện đúng tên cả 4 module. Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-3/{planet,level-3.1/*}.json`, `docs/DESIGN.md` §30, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 3.2 "Quản lý & Chiến lược nâng cao".
 - **2026-07-11** (Main — huy hiệu Hành Tinh 2, hoàn tất 100% Hành Tinh 2): `initial-document.md` §7.1 chỉ đặt tên đúng 2 huy hiệu cho Hành Tinh 2 (🤖 "AI Orchestrator", "Prompt Master") dù có 3 Level — khác Hành Tinh 1 (3 Level ↔ 3 huy hiệu 1:1). Quyết định (`docs/DESIGN.md` §29.1): `prompt-master` gắn cuối Level 2.1 (khớp ngữ nghĩa "làm chủ prompt"), `ai-orchestrator` gắn cuối Level 2.3 (cũng là module cuối cả hành tinh — "điều phối AI" xuyên suốt cả 3 Level), Level 2.2 KHÔNG có huy hiệu riêng — không bịa thêm huy hiệu thứ 3 để khớp đủ số Level như Hành Tinh 1.
   - Thêm 2 entry `badges.json` + gắn `badgeId` vào `module-2.1.4.json`/`module-2.3.5.json`. `validate-content.mjs`: 44/44 OK, `npm run check` (711/711) + `build` PASS.
   - Verify thật qua server standalone + Postgres thật + Claude thật: chơi hết Level 2.1 → có đúng `prompt-master`; hết Level 2.2 → vẫn chỉ 1 badge (đúng, không có badge Level 2.2); hết Level 2.3 → có thêm đúng `ai-orchestrator`, `xp:5500` không đổi so với lúc chưa gắn badge. Dọn user test sau khi verify.

@@ -1,0 +1,78 @@
+{
+  "id": "3.1.2",
+  "order": 2,
+  "title": "Kiểm thử Bảo mật (Security Testing)",
+  "track": "both",
+  "objective": [
+    "Nêu được OWASP Top 10 là gì và kể tên được một vài hạng mục phổ biến bên cạnh SQL Injection/XSS (vd Broken Access Control, Broken Authentication) ở mức nhận diện.",
+    "Phân biệt được một input THẬT SỰ khai thác được lỗ hổng SQL Injection/XSS với một input chỉ trông đáng ngờ nhưng thực chất vô hại, dựa trên việc dữ liệu có được xử lý an toàn (parameterized query, output encoding) hay không."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## OWASP Top 10 là gì?\n\n**OWASP Top 10** (Open Worldwide Application Security Project) là danh mục tham chiếu tiêu chuẩn ngành, liệt kê 10 rủi ro bảo mật ứng dụng web phổ biến/nghiêm trọng nhất, được cập nhật định kỳ dựa trên dữ liệu thực tế từ hàng ngàn hệ thống. Ở module này, bạn chỉ cần biết TÊN và nhận diện sơ lược một vài hạng mục ngoài SQL Injection/XSS — không cần học sâu từng loại:\n\n- **Broken Access Control:** người dùng truy cập được tài nguyên/chức năng mà lẽ ra họ KHÔNG có quyền (vd sửa URL để xem đơn hàng của người khác).\n- **Broken Authentication:** cơ chế đăng nhập/quản lý phiên (session) có lỗ hổng cho phép giả mạo danh tính người dùng khác.\n- Và còn nhiều hạng mục khác (Security Misconfiguration, Sensitive Data Exposure...) — bạn sẽ gặp lại chúng nếu đi sâu vào một hành tinh chuyên về bảo mật sau này.\n\nModule này đào sâu **2 ví dụ cụ thể, dễ minh hoạ nhất**: SQL Injection và XSS — vì đây là 2 loại phổ biến nhất và giúp bạn hình thành đúng tư duy \"khi nào input THẬT SỰ khai thác được, khi nào chỉ trông đáng ngờ\".\n\n## SQL Injection (SQLi)\n\n**SQL Injection** xảy ra khi dữ liệu đầu vào KHÔNG ĐÁNG TIN (do người dùng nhập) bị **nối trực tiếp (concatenate)** vào câu lệnh SQL, khiến kẻ tấn công có thể LÀM THAY ĐỔI Ý NGHĨA/CẤU TRÚC của câu lệnh đó — không chỉ đơn thuần chèn dữ liệu vào, mà biến dữ liệu thành một PHẦN CỦA CÂU LỆNH.\n\nVí dụ kinh điển — form đăng nhập build câu lệnh bằng nối chuỗi:\n\n```\nSELECT * FROM users WHERE username = '<input>' AND password = '<input>'\n```\n\nNếu kẻ tấn công nhập username là `' OR '1'='1`, câu lệnh thực thi thực tế trở thành:\n\n```\nSELECT * FROM users WHERE username = '' OR '1'='1' AND password = '...'\n```\n\n`'1'='1'` LUÔN đúng, khiến điều kiện WHERE gần như luôn thoả — kẻ tấn công có thể đăng nhập được mà không cần biết mật khẩu đúng.\n\n**Vì sao \"escape dấu nháy\" không phải là cách sửa đúng?** Escape một số ký tự đặc biệt có thể chặn được VÀI biến thể tấn công đơn giản, nhưng vẫn để lại dữ liệu và code lẫn vào cùng một chuỗi câu lệnh — kẻ tấn công tinh vi hơn vẫn có thể tìm được cách bypass. Cách sửa ĐÚNG là **parameterized query / prepared statement**: giá trị người dùng nhập được truyền vào như một THAM SỐ RÀNG BUỘC tách biệt hoàn toàn khỏi cấu trúc câu lệnh — driver database đảm bảo tham số đó CHỈ được hiểu là một GIÁ TRỊ DỮ LIỆU thuần tuý, không thể nào biến thành một phần cú pháp SQL, bất kể nội dung bên trong nó là gì.\n\n## XSS — Cross-Site Scripting\n\n**XSS** xảy ra khi dữ liệu đầu vào không đáng tin được RENDER (hiển thị) vào HTML/JavaScript của trang mà KHÔNG qua bước mã hoá đầu ra (output encoding) phù hợp — cho phép kẻ tấn công chèn được mã script THỰC THI trong trình duyệt của MỘT NGƯỜI DÙNG KHÁC (không phải trình duyệt của chính kẻ tấn công).\n\nHai dạng phổ biến:\n\n- **Reflected XSS:** mã độc nằm ngay trong request (vd query string của URL) và được phản chiếu (reflect) lại thẳng vào response HTML ngay lập tức, không lưu trữ lại — kẻ tấn công thường phải lừa nạn nhân bấm vào một đường link độc hại.\n- **Stored XSS:** mã độc được LƯU LẠI vào hệ thống (vd trong một bình luận, một hồ sơ người dùng) và tự động chạy lại với MỌI người xem trang đó sau này — nguy hiểm hơn Reflected vì không cần lừa từng nạn nhân bấm link riêng lẻ.\n\n**Cách sửa đúng:** **output encoding** — mã hoá các ký tự đặc biệt (`<`, `>`, `\"`, `'`...) thành HTML entity (vd `<` thành `&lt;`) TẠI ĐÚNG NGỮ CẢNH hiển thị, để trình duyệt hiểu đó là VĂN BẢN THUẦN TUÝ cần hiển thị, không phải mã HTML/JavaScript cần thực thi. Nhiều framework hiện đại (React, Vue...) tự động encode mặc định khi render dữ liệu động — đây là lý do một ứng dụng dùng đúng cách các framework này thường ít bị Stored XSS hơn code thuần thao tác `innerHTML` trực tiếp. **Content Security Policy (CSP)** là lớp phòng thủ bổ sung — một header HTTP giới hạn trình duyệt chỉ được chạy script từ những nguồn được khai báo trước, giảm thiệt hại nếu vẫn lỡ có một điểm XSS lọt qua.\n\n## Nguyên tắc chung khi audit: KHÔNG PHẢI mọi input trông đáng ngờ đều thật sự khai thác được\n\nMột input chứa `' OR '1'='1` hay `<script>` chỉ THẬT SỰ là lỗ hổng nếu backend/frontend xử lý nó theo cách để dữ liệu biến thành CẤU TRÚC (câu lệnh SQL thật thi/mã script thật thi) — nếu hệ thống đã dùng đúng parameterized query (cho SQLi) hoặc output encoding mặc định của framework (cho XSS), input đó chỉ được xử lý như MỘT CHUỖI VĂN BẢN THUẦN TUÝ và hoàn toàn vô hại, dù nhìn bề ngoài trông rất đáng ngờ."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "3.1.2-a1",
+      "type": "reading",
+      "title": "Dữ liệu biến thành mã lệnh — khi nào và vì sao?",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng cách phân biệt \"trông đáng ngờ\" vs \"thật sự khai thác được\" ở case study tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Vì sao cùng một chuỗi ký tự, có nơi nguy hiểm chết người, có nơi vô hại?\n\nHãy tưởng tượng chuỗi `<script>alert(1)</script>` được gửi vào 2 ô nhập liệu khác nhau của cùng một ứng dụng Toolshop. Ở ô thứ nhất, backend chèn thẳng chuỗi này vào `innerHTML` của trang để hiển thị lại — trình duyệt của MỌI người xem trang sau đó sẽ THỰC THI đoạn script này. Ở ô thứ hai, cùng chuỗi đó được hiển thị qua cơ chế render mặc định của React (`{value}` trong JSX) — React tự động encode `<` thành `&lt;`, nên trình duyệt chỉ hiển thị dòng chữ `<script>alert(1)</script>` y nguyên như VĂN BẢN, không có gì được thực thi cả.\n\nCùng một input, hai kết quả hoàn toàn khác nhau — vì lỗ hổng không nằm ở BẢN THÂN chuỗi ký tự, mà nằm ở CÁCH hệ thống XỬ LÝ chuỗi đó. Đây chính xác là kỹ năng bạn cần rèn khi audit bảo mật: đừng hoảng sợ chỉ vì thấy một input \"trông giống\" payload tấn công — hãy luôn hỏi tiếp \"vậy hệ thống này XỬ LÝ giá trị đó như thế nào?\" trước khi kết luận có lỗ hổng thật hay không. Ở bài case study tiếp theo, bạn sẽ thực hành đúng kỹ năng này trên nhiều tình huống nhập liệu khác nhau của Toolshop."
+      }
+    },
+    {
+      "id": "3.1.2-a2",
+      "type": "case-study",
+      "title": "Case study: Input nào thật sự khai thác được ở Toolshop?",
+      "xp": 70,
+      "prompt": "Đọc kỹ mô tả các cách xử lý input dưới đây (3 khu vực nhập liệu của Toolshop, một số khu vực có nhiều phiên bản triển khai khác nhau). Với mỗi phát biểu, hãy đánh dấu đó có phải là một LỖ HỔNG THẬT SỰ khai thác được (SQL Injection/XSS) hay KHÔNG (input chỉ trông đáng ngờ nhưng được xử lý an toàn).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Audit bảo mật 3 khu vực nhập liệu của Toolshop\n\n### A. Ô tìm kiếm sản phẩm (`GET /search?q=...`)\n\n- **Cách 1 (phiên bản cũ, sắp thay thế):** backend build câu query bằng NỐI CHUỖI trực tiếp: `\"SELECT * FROM products WHERE name LIKE '%\" + q + \"%'\"`.\n- **Cách 2 (phiên bản mới, đã refactor):** backend dùng PREPARED STATEMENT với tham số ràng buộc: `db.query(\"SELECT * FROM products WHERE name LIKE ?\", [\"%\" + q + \"%\"])` — giá trị `q` không bao giờ được nối trực tiếp vào chuỗi câu lệnh.\n- **Giao diện kết quả:** dòng chữ \"Kết quả tìm kiếm cho: \" + giá trị `q` được CHÈN THẲNG vào HTML của trang kết quả, không qua bước encode nào, ngay phía trên danh sách sản phẩm.\n- Ô tìm kiếm giới hạn tối đa 100 ký tự bằng JavaScript ở phía client (có thể bị tắt/bypass nếu tắt JS trình duyệt).\n\n### B. Form đăng nhập (`POST /login`)\n\n- Backend build câu query xác thực bằng NỐI CHUỖI trực tiếp: `\"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"`.\n\n### C. Ô bình luận đánh giá sản phẩm (product review)\n\n- **Phiên bản 1 (trang sản phẩm cũ):** nội dung bình luận được lưu vào database, sau đó hiển thị lại y nguyên cho mọi khách xem trang thông qua `element.innerHTML = comment`, không qua bước encode nào.\n- **Phiên bản 2 (trang sản phẩm mới, dùng React):** nội dung bình luận cũng được lưu vào cùng database đó, nhưng hiển thị qua `<p>{comment}</p>` trong JSX — React tự động encode mọi ký tự đặc biệt thành HTML entity trước khi render."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Ô tìm kiếm Cách 1 (nối chuỗi trực tiếp) cho phép kẻ tấn công gửi `q=' OR '1'='1` để trả về TOÀN BỘ sản phẩm trong bảng bất kể từ khoá tìm kiếm thật — đây là SQL Injection thật sự khai thác được.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Ô tìm kiếm Cách 2 (prepared statement) vẫn có nguy cơ bị SQL Injection y hệt Cách 1, vì giá trị `q` do người dùng nhập tự do vẫn được truyền vào câu query.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Form đăng nhập nối chuỗi trực tiếp username/password vào câu query cho phép kẻ tấn công nhập username `admin'--` để bỏ qua toàn bộ điều kiện kiểm tra mật khẩu (phần sau bị comment) và đăng nhập được vào tài khoản admin mà không cần biết mật khẩu — đây là SQL Injection nghiêm trọng, cho phép bypass xác thực.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Ô bình luận Phiên bản 1 (`innerHTML`, không encode) cho phép kẻ tấn công gửi bình luận chứa `<script>` để đánh cắp session cookie của MỌI khách hàng khác xem trang sản phẩm đó sau này — vì mã độc được LƯU LẠI trong database và tự chạy lại mỗi lần trang được tải, đây là Stored XSS thật sự khai thác được.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Ô bình luận Phiên bản 2 (React, `{comment}` trong JSX) cũng bị Stored XSS y như Phiên bản 1, vì nội dung bình luận đều do người dùng tự do nhập và được lưu vào cùng một database.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Dòng chữ \"Kết quả tìm kiếm cho: \" chèn thẳng giá trị `q` vào HTML không qua encode cho phép kẻ tấn công gửi link tìm kiếm chứa `q=<script>...</script>` để lừa nạn nhân bấm vào và đánh cắp cookie — vì mã độc chỉ tồn tại trong chính request đó, không lưu vào database, đây là Reflected XSS thật sự khai thác được.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-7",
+          "text": "Việc ô tìm kiếm giới hạn 100 ký tự bằng JavaScript phía client là một lỗ hổng SQL Injection, vì kẻ tấn công có thể tắt JavaScript trình duyệt để gửi chuỗi dài hơn 100 ký tự tới server.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "3.1",
+  "order": 1,
+  "title": "Kiểm thử Phi chức năng (Non-functional Testing)",
+  "objective": "Làm chủ 4 loại kiểm thử phi chức năng cốt lõi — hiệu năng, bảo mật, khả năng truy cập và tương thích — để đánh giá một hệ thống không chỉ 'đúng' mà còn 'tốt' trong thực tế."
+}

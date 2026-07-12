@@ -1,0 +1,44 @@
+{
+  "id": "3.1.4",
+  "order": 4,
+  "title": "Kiểm thử Tương thích (Compatibility Testing)",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao compatibility testing về bản chất là một BÀI TOÁN ƯU TIÊN (không thể test hết mọi tổ hợp trình duyệt/thiết bị), áp dụng đúng tư duy risk-based đã học ở Level 2.2 nhưng lần này cho việc CHỌN môi trường cần test thay vì chọn tính năng.",
+    "Xếp hạng đúng thứ tự ưu tiên test một tập hợp tổ hợp trình duyệt/thiết bị, dựa trên dữ liệu sử dụng thực tế (usage analytics) và mức độ ảnh hưởng kinh doanh, thay vì theo cảm tính/sở thích cá nhân."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Compatibility testing là gì?\n\n**Compatibility testing** (kiểm thử tương thích) xác minh ứng dụng hoạt động ĐÚNG trên các môi trường thực tế khác nhau mà người dùng thật đang sử dụng — trình duyệt (Chrome, Safari, Firefox...), hệ điều hành, loại thiết bị (desktop, mobile, tablet), và kích thước màn hình. Vấn đề cốt lõi: số lượng tổ hợp trình duyệt × hệ điều hành × thiết bị × độ phân giải là GẦN NHƯ VÔ HẠN — không có đội QE nào đủ thời gian/nguồn lực để test HẾT mọi tổ hợp. Vì vậy, compatibility testing về bản chất **không phải là một checklist cần hoàn thành đầy đủ, mà là một BÀI TOÁN ƯU TIÊN** — đúng loại tư duy risk-based bạn đã học ở Level 2.2 (module *Thiết kế Chiến lược Test*), chỉ khác là lần này áp dụng cho việc CHỌN MÔI TRƯỜNG cần test, thay vì chọn TÍNH NĂNG cần test.\n\n## Ưu tiên tổ hợp nào trước? 3 yếu tố quyết định\n\n- **Dữ liệu sử dụng thực tế (real usage analytics):** yếu tố quan trọng nhất — luôn ưu tiên theo % NGƯỜI DÙNG THẬT đang dùng tổ hợp đó (lấy từ Google Analytics hay công cụ tương đương của chính hệ thống), KHÔNG phải theo cảm tính/sở thích cá nhân của người trong team (vd một dev thích dùng Firefox không có nghĩa Firefox đáng được ưu tiên test trước nếu đa số khách hàng thật dùng Chrome).\n- **Mức độ ảnh hưởng kinh doanh (business impact):** một tổ hợp có usage-share thấp nhưng gắn với nhóm khách hàng giá trị cao (vd khách doanh nghiệp lớn chỉ dùng đúng 1 trình duyệt nội bộ công ty) có thể vẫn cần ưu tiên cao hơn con số % thuần tuý gợi ý — cũng như một tổ hợp từng có LỊCH SỬ lỗi thật (bug đã xảy ra) mang rủi ro cao hơn một tổ hợp chưa từng có vấn đề gì.\n- **Chi phí/độ khó để test tổ hợp đó:** một tổ hợp có usage-share tương đương nhưng dễ setup/test hơn (vd có sẵn công cụ test tự động) nên được ưu tiên thực hiện sớm hơn so với tổ hợp khó test hơn ở mức ưu tiên ngang nhau.\n\n## Ví dụ áp dụng: quyết định KHÔNG test tổ hợp lỗi thời\n\nGiống như bước \"CẮT\" trong test charter (Level 2.2), compatibility testing cũng cần một quyết định tương tự: chủ động dừng test những tổ hợp không còn xứng đáng đầu tư thời gian — vd một trình duyệt đã ngừng được hỗ trợ chính thức và chiếm dưới 1% traffic thực tế không đáng để đưa vào bộ test thường xuyên, dù về mặt kỹ thuật vẫn có thể còn một vài người dùng cực kỳ hiếm hoi trên đó."
+  },
+  "xp": 50,
+  "activities": [
+    {
+      "id": "3.1.4-a1",
+      "type": "reading",
+      "title": "Không thể test hết — vậy test cái gì trước?",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng cách ưu tiên này ở bài tập xếp hạng tổ hợp trình duyệt/thiết bị tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một danh sách trình duyệt, hai cách quyết định thứ tự test\n\nToolshop có ngân sách hạn chế, chỉ đủ thời gian test kỹ 2-3 tổ hợp trình duyệt/thiết bị trước mỗi lần release, dù thực tế khách hàng dùng tới hàng chục tổ hợp khác nhau.\n\n### ❌ Yếu (Weak) — chọn theo cảm tính\n\n> Trưởng nhóm QE quyết định: \"Mình test kỹ Firefox trước, vì cả team dev đều dùng Firefox để code hằng ngày nên quen thuộc nhất.\" Không ai tra cứu xem KHÁCH HÀNG THẬT của Toolshop đang dùng trình duyệt gì.\n\nVấn đề: sở thích/thói quen của đội ngũ nội bộ hoàn toàn không phản ánh trình duyệt khách hàng THẬT đang dùng để mua hàng. Nếu Firefox chỉ chiếm 8% traffic thực tế trong khi Chrome chiếm 45%, quyết định này đã ưu tiên SAI — một lỗi nghiêm trọng trên Chrome sẽ ảnh hưởng gấp nhiều lần số khách hàng so với cùng lỗi đó trên Firefox.\n\n### ✅ Mạnh (Strong) — chọn theo dữ liệu thật\n\n> Trưởng nhóm QE kéo báo cáo Google Analytics của chính website Toolshop, xác định chính xác % người dùng thật theo từng trình duyệt/thiết bị trong 3 tháng gần nhất, rồi cộng thêm yếu tố lịch sử bug đã từng xảy ra (nếu một tổ hợp từng có bug thật dù usage-share không cao nhất, nó vẫn đáng cảnh giác hơn). Từ đó xếp hạng: tổ hợp usage-share cao nhất VÀ/HOẶC từng có lịch sử lỗi thật được test trước tiên.\n\n### Vì sao cách Mạnh vượt trội?\n\nCách Mạnh dùng đúng nguyên tắc risk-based đã học: quyết định dựa trên DỮ LIỆU THẬT (không phải cảm tính), cân nhắc cả mức độ ảnh hưởng (số lượng khách hàng bị tác động nếu có lỗi) lẫn tín hiệu rủi ro bổ sung (lịch sử bug), thay vì chọn theo sự quen thuộc hay tiện lợi cá nhân của người trong team."
+      }
+    },
+    {
+      "id": "3.1.4-a2",
+      "type": "order-dnd",
+      "title": "Xếp hạng ưu tiên test trình duyệt/thiết bị cho Toolshop",
+      "xp": 30,
+      "prompt": "Toolshop chuẩn bị release một bản cập nhật giao diện lớn. Dưới đây là 5 tổ hợp trình duyệt/thiết bị kèm % người dùng thật và ghi chú liên quan. Hãy kéo-thả (hoặc dùng bàn phím) để sắp xếp chúng theo đúng THỨ TỰ ƯU TIÊN TEST — tổ hợp cần test TRƯỚC (usage-share cao nhất/rủi ro thực tế cao nhất) xếp lên đầu danh sách.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "items": [
+        { "id": "combo-chrome-desktop", "label": "Chrome Desktop — 45% người dùng thật của Toolshop trong 3 tháng gần nhất" },
+        { "id": "combo-safari-ios", "label": "Safari iOS — 25% người dùng thật, giỏ hàng từng có bug layout thật xảy ra trên tổ hợp này" },
+        { "id": "combo-samsung-android", "label": "Samsung Internet Android — 15% người dùng thật, chưa từng được đưa vào bộ test trước đây" },
+        { "id": "combo-firefox-desktop", "label": "Firefox Desktop — 8% người dùng thật" },
+        { "id": "combo-ie11", "label": "Internet Explorer 11 — dưới 1% người dùng thật, công ty đã chính thức ngừng hỗ trợ" }
+      ]
+    }
+  ]
+}
