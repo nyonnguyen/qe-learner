@@ -1,0 +1,6 @@
+{
+  "id": "5.2",
+  "order": 2,
+  "title": "Xây dựng AI Tooling nội bộ",
+  "objective": "Thiết kế được kế hoạch fine-tune một LLM cho tác vụ QE đặc thù, mô tả được kiến trúc một agent AI hỗ trợ tự động hóa test có guardrail an toàn, thiết kế được một RAG pipeline tra cứu tri thức nội bộ (Jira tickets), và đánh giá cân bằng được ưu/nhược điểm của autonomous testing."
+}

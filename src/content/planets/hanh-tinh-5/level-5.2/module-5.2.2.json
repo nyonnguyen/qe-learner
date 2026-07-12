@@ -1,0 +1,48 @@
+{
+  "id": "5.2.2",
+  "order": 2,
+  "title": "Xây dựng Agent AI cho tự động hóa test",
+  "track": "both",
+  "objective": [
+    "Mô tả được kiến trúc tối thiểu của một agent AI hỗ trợ automation test — tập hợp TOOL agent được phép gọi (mỗi tool là 1 hành động cụ thể, có giới hạn rõ ràng, không phải 'toàn quyền truy cập hệ thống') và vòng lặp quyết định (agent tự chọn tool dựa trên trạng thái hiện tại và mục tiêu, có thể gọi nhiều tool tuần tự).",
+    "Nhận diện và thiết kế được GUARDRAIL bắt buộc cho agent AI: hành động rủi ro cao (deploy code, xoá dữ liệu production, gửi email thật cho khách hàng) luôn cần con người duyệt trước, không bao giờ để agent tự ý thực hiện — mirror đúng tinh thần cảnh báo an toàn đã học ở Module 4.1.2."
+    ],
+  "theory": {
+    "source": "inline",
+    "value": "## Agent AI QE: một kiến trúc CÓ GIỚI HẠN, không phải \"AI toàn quyền\"\n\nMột agent AI hỗ trợ automation test KHÔNG phải là một AI \"thông minh vô hạn\" tự quyết định làm bất cứ gì nó thấy hợp lý. Một agent AI QE cơ bản có 3 thành phần bắt buộc:\n\n## 1. Tập hợp TOOL agent được phép gọi — mỗi tool là 1 hành động CỤ THỂ, có GIỚI HẠN rõ ràng\n\nAgent không có \"toàn quyền truy cập hệ thống\" — nó chỉ có một danh sách TOOL cụ thể, mỗi tool là MỘT hành động rõ ràng, có phạm vi giới hạn. Ví dụ cho một agent hỗ trợ automation test của Toolshop:\n\n- `runTestSuite(suiteName)` — chạy MỘT test suite cụ thể theo tên, không được chạy \"mọi thứ trên hệ thống\".\n- `readLatestErrorLog(serviceName)` — đọc log lỗi GẦN NHẤT của một service cụ thể, chỉ đọc (read-only), không có quyền sửa/xoá log.\n- `createDraftBugTicket(title, description, severity)` — tạo một bug ticket ở trạng thái NHÁP (draft), chưa gửi/assign cho ai, cần con người xem lại trước khi chính thức mở ticket.\n\nMỗi tool có một RANH GIỚI rõ ràng về việc nó ĐƯỢC làm gì và KHÔNG được làm gì — đây là điểm khác biệt cốt lõi so với việc cho AI \"quyền truy cập hệ thống\" chung chung.\n\n## 2. Vòng lặp quyết định (decision loop)\n\nAgent hoạt động theo một vòng lặp: quan sát TRẠNG THÁI hiện tại (vd \"test suite Checkout vừa fail\") → đối chiếu với MỤC TIÊU được giao (vd \"tìm nguyên nhân và tạo ticket nháp nếu là lỗi thật\") → TỰ CHỌN tool nào cần gọi tiếp theo dựa trên trạng thái đó (vd trước tiên gọi `readLatestErrorLog`, sau khi đọc log xong mới quyết định có cần `createDraftBugTicket` hay không) → thực hiện tool đó → quan sát kết quả mới → lặp lại cho tới khi đạt mục tiêu hoặc chạm giới hạn (vd số bước tối đa). Agent có thể gọi NHIỀU tool TUẦN TỰ trong một vòng lặp như vậy, tự quyết định thứ tự dựa trên những gì nó quan sát được ở mỗi bước — đây là điểm khác một pipeline cố định chạy y hệt mỗi lần.\n\n## 3. GUARDRAIL bắt buộc — hành động rủi ro cao LUÔN cần con người duyệt\n\nĐây là phần QUAN TRỌNG NHẤT, và nối lại đúng tinh thần cảnh báo an toàn đã học ở Module 4.1.2 (test hook/feature toggle không bao giờ được lộ ra production mà không kiểm soát): một agent AI hỗ trợ automation test KHÔNG BAO GIỜ được có quyền TỰ Ý thực hiện các hành động RỦI RO CAO mà không qua con người duyệt trước — cụ thể:\n\n- KHÔNG được tự động DEPLOY code lên production.\n- KHÔNG được tự động XOÁ dữ liệu production (kể cả khi agent \"tin chắc\" đó là dữ liệu rác).\n- KHÔNG được tự động GỬI EMAIL thật cho khách hàng.\n\nBất kỳ hành động nào thuộc nhóm rủi ro cao này PHẢI dừng lại ở bước \"đề xuất\", chờ một con người XEM XÉT và DUYỆT tường minh trước khi thực thi — đúng như một test hook không được để mặc định BẬT ở production, một agent AI không được để mặc định có quyền tự thực hiện hành động rủi ro cao mà không qua gate con người."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.2.2-a1",
+      "type": "reading",
+      "title": "Agent 'tiện lợi' tự ý xoá dữ liệu — và cái giá phải trả",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 cách thiết kế quyền hạn agent dưới đây rồi bấm Tiếp tục — bạn sẽ tự mô tả kiến trúc một agent AI có guardrail rõ ràng ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai agent AI QE, hai cách thiết kế quyền hạn khác hẳn nhau\n\n### ❌ Yếu (Weak) — agent có toàn quyền, không guardrail\n\nMột đội xây một agent AI để 'tự động hoá hoàn toàn' việc dọn dẹp môi trường test: agent được cấp quyền TRUY CẬP TRỰC TIẾP vào database staging, có thể tự ý XOÁ bất kỳ bảng dữ liệu nào nó 'đánh giá' là không cần thiết, và tự động GỬI EMAIL thông báo cho khách hàng thử nghiệm khi nó phát hiện một luồng nghi ngờ có lỗi — không có bước duyệt nào của con người ở giữa, vì đội tin rằng 'agent đủ thông minh để tự quyết định'. Một ngày, agent hiểu nhầm một bảng dữ liệu ĐANG được một team khác dùng để test một tính năng mới là 'dữ liệu rác không cần thiết' và XOÁ SẠCH nó — gây mất dữ liệu và một ngày làm việc của team đó.\n\n### ✅ Mạnh (Strong) — guardrail rõ ràng cho hành động rủi ro cao\n\nMột đội khác xây agent với chính xác cùng MỤC TIÊU (dọn dẹp môi trường test, phát hiện lỗi) — nhưng agent chỉ có tool `flagStaleDataForReview(tableName, reason)` (ĐỀ XUẤT một bảng có thể là dữ liệu cũ, kèm lý do, KHÔNG tự xoá) và `createDraftBugTicket(...)` (tạo ticket NHÁP, không tự gửi cho khách hàng). Mọi đề xuất xoá dữ liệu hay mọi ticket nháp đều phải được MỘT CON NGƯỜI xem lại và bấm duyệt trước khi thực thi thật. Agent này có khả năng 'phát hiện vấn đề' y hệt agent Yếu — chỉ khác ở việc nó KHÔNG BAO GIỜ tự thực thi hành động rủi ro cao một mình.\n\n### Bài học\n\nMột agent AI hữu ích và một agent AI nguy hiểm có thể có CÙNG khả năng 'phát hiện vấn đề' — sự khác biệt nằm hoàn toàn ở việc nó có được phép TỰ THỰC THI hành động rủi ro cao hay phải dừng lại chờ con người duyệt. Ở bài tập tiếp theo, bạn sẽ tự thiết kế một agent luôn có bước duyệt đó."
+      }
+    },
+    {
+      "id": "5.2.2-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Mô tả kiến trúc Agent AI hỗ trợ automation test cho Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop muốn xây một agent AI hỗ trợ automation test — mục tiêu: khi một test suite fail trên CI, agent tự điều tra và đề xuất hành động phù hợp. Hãy MÔ TẢ (không thực thi — xây agent AI thật cần một runtime đa bước gọi tool thật, có thể gọi ra hệ thống bên ngoài, vượt phạm vi bài tập này) kiến trúc của agent này, đủ chi tiết để một kỹ sư khác triển khai đúng theo mô tả. Điền đủ 3 mục dưới đây.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Liệt kê tool CỤ THỂ agent được phép gọi, mỗi tool là một hành động rõ ràng có giới hạn cụ thể (không phải 'toàn quyền truy cập hệ thống' chung chung)", "weight": 0.25 },
+          { "criterion": "Mô tả vòng lặp quyết định cụ thể: agent dựa vào trạng thái hiện tại và mục tiêu để tự chọn tool tiếp theo, có thể gọi nhiều tool tuần tự cho tới khi đạt mục tiêu hoặc chạm giới hạn", "weight": 0.2 },
+          { "criterion": "Guardrail bắt buộc rõ ràng: liệt kê cụ thể hành động rủi ro cao (vd deploy code, xoá dữ liệu production, gửi email thật cho khách hàng) và khẳng định các hành động này LUÔN cần con người duyệt trước, agent không được tự ý thực hiện", "weight": 0.3 },
+          { "criterion": "Không thiết kế agent có toàn quyền/không giới hạn ở bất kỳ tool hay bước nào trong kiến trúc", "weight": 0.15 },
+          { "criterion": "Không nhầm lẫn: mô tả kiến trúc thiết kế, không tự nhận là đã xây dựng/chạy agent thật", "weight": 0.1 }
+        ]
+      },
+      "template": ["Danh sách tool agent được phép gọi (giới hạn cụ thể)", "Vòng lặp quyết định", "Guardrail bắt buộc trước hành động rủi ro cao"]
+    }
+  ]
+}

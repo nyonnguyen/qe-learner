@@ -1,0 +1,73 @@
+{
+  "id": "5.2.4",
+  "order": 4,
+  "title": "Autonomous Testing — Ưu và Nhược điểm",
+  "track": "both",
+  "objective": [
+    "Giải thích được khái niệm autonomous testing (AI tự khám phá UI/API của ứng dụng, tự phát hiện luồng nghiệp vụ, tự sinh và tự chạy test mà không cần con người viết script trước) — khác biệt với agent AI có mục tiêu/tool do con người định nghĩa đã học ở Module 5.2.2.",
+    "Đánh giá CÂN BẰNG được ưu điểm THẬT (phát hiện luồng người viết script không nghĩ tới, tốc độ setup ban đầu nhanh) và nhược điểm THẬT (không hiểu Ý ĐỊNH nghiệp vụ — dễ báo PASS cho hành vi sai theo spec, khó kiểm soát/audit quyết định 'test cái gì' của AI) của autonomous testing trong một tình huống cụ thể."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Autonomous Testing: khi AI tự khám phá, tự sinh, tự chạy test — KHÔNG cần con người viết script trước\n\nXuyên suốt các module trước (kể cả agent AI ở Module 5.2.2), luôn có một con người định nghĩa RÕ mục tiêu, tool, và giới hạn cho AI. **Autonomous testing** đẩy tự động hoá xa hơn một bước: một công cụ AI tự KHÁM PHÁ giao diện (UI) hoặc API của một ứng dụng — không cần ai cung cấp danh sách luồng cần test trước — tự PHÁT HIỆN các luồng nghiệp vụ tồn tại (vd bằng cách 'đi lang thang' qua các màn hình, thử các hành động khả dĩ), rồi tự SINH và tự CHẠY test cho những luồng đó.\n\n## Ưu điểm THẬT\n\n- **Phát hiện luồng mà người viết script không nghĩ tới** — vì chính người viết automation thủ công cũng KHÔNG BIẾT TRƯỚC người dùng thật sự thao tác theo cách nào; một công cụ tự khám phá có thể tìm ra những đường đi bất ngờ mà không kịch bản thủ công nào từng bao phủ.\n- **Tốc độ setup ban đầu rất nhanh** — so với việc một đội phải viết Page Object, test case, fixture cho từng luồng theo cách thủ công (như Module 4.2.3 đã học), một công cụ autonomous có thể bắt đầu khám phá và sinh test chỉ sau vài giờ cấu hình.\n\n## Nhược điểm THẬT\n\n- **Không hiểu Ý ĐỊNH nghiệp vụ thật** — đây là giới hạn nghiêm trọng nhất: công cụ autonomous chỉ biết 'luồng này chạy hết, không có lỗi kỹ thuật (crash, exception)', nhưng KHÔNG biết đâu là hành vi ĐÚNG theo yêu cầu nghiệp vụ. Nó có thể báo 'PASS' cho một luồng thực ra đang tính SAI một con số quan trọng (vd sai phí xử lý thanh toán), vì luồng đó không hề bị lỗi kỹ thuật — chỉ SAI theo spec mà công cụ không hề biết spec đó là gì.\n- **Khó kiểm soát/audit lại quyết định của AI** — con người khó truy lại được CHÍNH XÁC vì sao công cụ chọn test luồng A mà bỏ qua luồng B, hay dựa trên tiêu chí gì để coi một luồng là 'đã bao phủ đủ' — thiếu một bản ghi rõ ràng để giải trình khi cần.\n\n## Đánh giá CÂN BẰNG, không chỉ ca ngợi hay chỉ trích một chiều\n\nAutonomous testing không phải 'tương lai sẽ thay thế mọi automation thủ công', cũng không phải 'chỉ là trò phù phiếm không đáng tin' — nó là một CÔNG CỤ BỔ SUNG có giá trị thật (khám phá luồng lạ, tốc độ setup) đi kèm giới hạn thật (không hiểu ý định nghiệp vụ, khó audit). Một QE giỏi cần đánh giá được CẢ HAI mặt cho từng tình huống cụ thể, không tin tưởng mù quáng cũng không bác bỏ hoàn toàn."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "5.2.4-a1",
+      "type": "reading",
+      "title": "AI tự tìm ra luồng lạ — nhưng có thật sự hiểu nó đúng hay sai không?",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự đánh giá một báo cáo pilot autonomous testing cụ thể ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: một công cụ tự tìm ra luồng không ai nghĩ tới — và một cái bẫy đi kèm\n\nMột đội QE thử nghiệm một công cụ autonomous testing trên một ứng dụng thương mại điện tử tương tự Toolshop. Chỉ sau vài giờ cấu hình, công cụ đã tự khám phá và phát hiện một luồng thật sự tồn tại nhưng chưa từng được viết script: người dùng có thể thêm một mã giảm giá SAU KHI đã hoàn tất một phần thanh toán, khiến hệ thống tính lại tổng tiền theo một cách không ai trong đội automation từng nghĩ tới khi thiết kế kịch bản thủ công. Đây là một phát hiện GIÁ TRỊ THẬT — đúng ưu điểm lớn nhất của autonomous testing: tìm ra điều người viết kịch bản không biết trước.\n\nNhưng cùng lúc đó, công cụ báo 'PASS' cho toàn bộ luồng này — kể cả phần tổng tiền cuối cùng SAI theo đúng chính sách giảm giá thật của công ty (giảm giá lẽ ra chỉ áp dụng cho phí sản phẩm, không áp dụng cho phí vận chuyển, nhưng hệ thống đã trừ luôn cả phí vận chuyển). Công cụ không hề biết chính sách giảm giá THẬT là gì — nó chỉ xác nhận luồng chạy hết, không crash, không lỗi kỹ thuật. Không có kỹ sư nào review kỹ luồng này vì báo cáo pilot chỉ tổng hợp số 'PASS' mà không có ai đọc lại chi tiết logic tính tiền.\n\nCâu chuyện này minh hoạ đúng bản chất của autonomous testing: một công cụ CÓ THỂ vừa mang lại giá trị thật (tìm ra luồng lạ), vừa che giấu một rủi ro thật (không hiểu ý định nghiệp vụ, dễ báo PASS nhầm) — trong CÙNG một lần chạy. Ở bài tập tiếp theo, bạn sẽ đọc một báo cáo pilot khác và tự phân biệt từng phát biểu là một RỦI RO THẬT cần cân nhắc hay một LỢI ÍCH THẬT."
+      }
+    },
+    {
+      "id": "5.2.4-a2",
+      "type": "case-study",
+      "title": "Case study: Đánh giá báo cáo Pilot Autonomous Testing cho Toolshop",
+      "xp": 70,
+      "prompt": "Đọc kỹ báo cáo pilot dưới đây. Với mỗi phát biểu, hãy đánh dấu đó là một RỦI RO THẬT cần cân nhắc nghiêm túc, hay một LỢI ÍCH THẬT của autonomous testing.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Báo cáo Pilot: Autonomous Testing Tool cho Toolshop\n\nĐội QE Toolshop chạy thử một công cụ autonomous testing (AI tự khám phá UI, tự phát hiện luồng nghiệp vụ, tự sinh và chạy test) trong 2 tuần trên môi trường staging. Báo cáo pilot ghi lại các quan sát sau:\n\n1. Trong tuần đầu, công cụ tự phát hiện một luồng ít người biết nhưng THẬT SỰ tồn tại: người dùng có thể thêm sản phẩm vào wishlist rồi mua trực tiếp ngay từ trang wishlist (bỏ qua hẳn trang chi tiết sản phẩm) — một luồng mà đội automation thủ công chưa từng viết script vì không ai từng nghĩ người dùng thật sự thao tác theo cách đó.\n2. Thời gian thiết lập ban đầu để công cụ bắt đầu tự khám phá và sinh lô test đầu tiên chỉ mất khoảng 2 giờ, trong khi viết một bộ automation thủ công bao phủ tương đương ước tính cần khoảng 3 tuần công của một kỹ sư.\n3. Công cụ báo 'PASS' cho luồng thanh toán trả góp mới, dù khoản phí xử lý thực tế đã bị tính THIẾU 2% so với đúng công thức trong tài liệu yêu cầu nghiệp vụ — công cụ không có cách nào biết con số ĐÚNG theo tài liệu yêu cầu là bao nhiêu, nó chỉ xác nhận luồng chạy hết không phát sinh lỗi kỹ thuật (crash/exception).\n4. Khi được hỏi 'công cụ đã quyết định sinh bao nhiêu test case cho mỗi luồng, dựa trên tiêu chí nào để chọn luồng cần test và luồng nào bỏ qua', nhóm vận hành không thể trả lời chi tiết — công cụ không cung cấp bất kỳ bản ghi nào giải thích rõ lý do lựa chọn đó.\n5. Pilot giúp phát hiện thêm 3 lỗi hiển thị nhỏ (các phần tử bị lệch vị trí) trên trang giỏ hàng ở một vài độ phân giải màn hình cụ thể — những lỗi này chưa từng được bộ automation thủ công hiện có chạm tới, vì không nằm trong bất kỳ kịch bản nào từng được viết trước.\n6. Báo cáo pilot kết luận: vì công cụ 'đủ thông minh để tự phát hiện lỗi', đội có thể AN TÂM giảm bớt các buổi review thủ công định kỳ đối với test case hiện có, vì bản chất autonomous testing đã tự đảm bảo đúng ý định nghiệp vụ của sản phẩm."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Việc công cụ tự phát hiện luồng 'mua trực tiếp từ trang wishlist' — một luồng thật sự tồn tại mà đội automation thủ công chưa từng viết script — là một LỢI ÍCH THẬT: đúng ưu điểm cốt lõi của autonomous testing, phát hiện được luồng mà người viết kịch bản không nghĩ tới vì không biết trước.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Thời gian thiết lập ban đầu chỉ khoảng 2 giờ so với 3 tuần công viết automation thủ công tương đương là một LỢI ÍCH THẬT: tốc độ setup ban đầu nhanh hơn hẳn cách viết automation thủ công truyền thống.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Việc công cụ báo 'PASS' cho luồng thanh toán trả góp dù phí xử lý bị tính sai so với đúng tài liệu yêu cầu nghiệp vụ là một RỦI RO THẬT: minh chứng rõ nhất cho giới hạn autonomous testing không hiểu Ý ĐỊNH nghiệp vụ thật — nó chỉ xác nhận không có lỗi kỹ thuật, không biết đâu là con số ĐÚNG theo spec.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Việc nhóm vận hành không thể giải thích tiêu chí công cụ đã dùng để chọn luồng nào cần test, luồng nào bỏ qua là một RỦI RO THẬT: minh hoạ đúng khó khăn kiểm soát/audit lại quyết định 'test cái gì và vì sao' của autonomous testing.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Việc pilot phát hiện thêm 3 lỗi hiển thị nhỏ trên trang giỏ hàng mà bộ automation thủ công hiện có chưa từng chạm tới là một LỢI ÍCH THẬT: minh hoạ khả năng phát hiện những trường hợp nằm ngoài phạm vi kịch bản đã viết trước.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Kết luận của báo cáo pilot rằng đội có thể AN TÂM giảm review thủ công vì autonomous testing 'đã tự đảm bảo đúng ý định nghiệp vụ' là một RỦI RO THẬT: đây chính là sự HIỂU NHẦM nguy hiểm nhất về autonomous testing — công cụ KHÔNG hiểu ý định nghiệp vụ thật (như phát biểu 3 trong báo cáo đã cho thấy), nên việc giảm review dựa trên niềm tin sai này sẽ khiến các lỗi sai theo spec nhưng không lỗi kỹ thuật trôi qua mà không ai phát hiện.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

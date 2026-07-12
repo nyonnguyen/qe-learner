@@ -1,0 +1,48 @@
+{
+  "id": "5.2.3",
+  "order": 3,
+  "title": "RAG (Retrieval-Augmented Generation) cho QE",
+  "track": "both",
+  "objective": [
+    "Giải thích được vấn đề RAG giải quyết: LLM (kể cả đã fine-tune) không tự biết dữ liệu nội bộ/riêng tư của tổ chức thay đổi liên tục (vd ticket Jira mới mỗi ngày) — RAG cho phép LLM tra cứu dữ liệu đó ngay trước khi trả lời, thay vì phải fine-tune lại mỗi khi dữ liệu đổi.",
+    "Mô tả được cấu trúc một RAG pipeline áp dụng cho dữ liệu tri thức (Jira tickets) — nối lại khái niệm pipeline dữ liệu đã học ở Module 4.1.5: ingest + chunk ticket → embedding → vector store → truy vấn tương đồng → ghép context vào prompt trước khi gọi LLM."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## RAG giải quyết vấn đề gì: LLM không tự biết dữ liệu NỘI BỘ luôn thay đổi\n\nMột LLM — kể cả một model ĐÃ được fine-tune như ở Module 5.2.1 — vẫn có một giới hạn cố hữu: nó chỉ 'biết' những gì đã có trong dữ liệu training tại một THỜI ĐIỂM CỤ THỂ. Nhưng dữ liệu NỘI BỘ/RIÊNG TƯ của một tổ chức — vd lịch sử bug ticket trên Jira — thay đổi LIÊN TỤC, mỗi ngày có ticket mới. Nếu muốn một trợ lý AI luôn trả lời ĐÚNG dựa trên ticket MỚI NHẤT, fine-tune lại model MỖI KHI có ticket mới là không khả thi — vừa tốn kém, vừa không kịp thời.\n\n**RAG (Retrieval-Augmented Generation)** giải quyết đúng vấn đề này: thay vì 'nhồi' toàn bộ tri thức vào bên trong model qua training, RAG cho phép LLM 'TRA CỨU' dữ liệu tri thức NGAY TRƯỚC KHI trả lời — mỗi lần có câu hỏi, hệ thống tìm những đoạn dữ liệu liên quan NHẤT tại THỜI ĐIỂM HIỆN TẠI, rồi mới đưa cho LLM dùng để trả lời.\n\n## Khi nào chọn Fine-tune (5.2.1), khi nào chọn RAG?\n\nĐây là câu hỏi dễ nhầm lẫn nhất — và là điểm khác biệt cốt lõi cần nhớ:\n\n- **Fine-tune** phù hợp khi cần thay đổi HÀNH VI của model một cách ỔN ĐỊNH, LÂU DÀI (vd dạy model luôn phân loại bug report theo ĐÚNG taxonomy nội bộ — taxonomy này ít khi đổi).\n- **RAG** phù hợp khi cần TRA CỨU dữ liệu LUÔN THAY ĐỔI (vd lịch sử bug ticket Jira — có ticket mới mỗi ngày, không thể fine-tune lại liên tục theo kịp).\n\nHai kỹ thuật này KHÔNG loại trừ nhau — một hệ thống thật có thể dùng CẢ HAI: model đã fine-tune để phân loại đúng taxonomy, kết hợp RAG để tra cứu ticket lịch sử tương tự khi cần.\n\n## Nối lại khái niệm PIPELINE dữ liệu — nhưng cho TRI THỨC, không phải TEST DATA\n\nỞ Module 4.1.5, bạn đã học một test-data PIPELINE tự động ở tầm hệ thống (không phải một yêu cầu sinh dữ liệu thủ công một lần) — RAG áp dụng ĐÚNG tư duy 'pipeline tự động' đó, nhưng cho dữ liệu TRI THỨC (Jira tickets) thay vì dữ liệu TEST. Giống hệt lý do một test-data pipeline không thể là thao tác thủ công 'nhớ chạy lại', một RAG pipeline cũng phải tự động cập nhật khi có ticket MỚI — không phải một lần 'ingest' dữ liệu rồi thôi.\n\n## Cấu trúc một RAG pipeline\n\n1. **Ingest + Chunk** — nạp ticket vào hệ thống, CHIA NHỎ mỗi ticket dài thành các đoạn (chunk) VỪA ĐỦ ngữ nghĩa — không quá dài (khó tìm chính xác đoạn liên quan) cũng không quá ngắn (mất ngữ cảnh).\n2. **Embedding** — chuyển mỗi đoạn text thành một VECTOR số (embedding) đại diện cho Ý NGHĨA ngữ nghĩa của đoạn đó.\n3. **Vector store** — lưu các vector này vào một CƠ SỞ DỮ LIỆU VECTOR chuyên dụng, cho phép tìm kiếm theo ĐỘ TƯƠNG ĐỒNG ngữ nghĩa (không phải tìm kiếm từ khoá thông thường).\n4. **Truy vấn & ghép context** — khi có câu hỏi mới (vd 'bug tương tự đã từng gặp chưa?'), hệ thống chuyển câu hỏi thành vector, TÌM các đoạn ticket có vector TƯƠNG ĐỒNG NHẤT trong vector store, rồi GHÉP các đoạn đó vào CONTEXT của prompt TRƯỚC KHI gọi LLM — để LLM trả lời DỰA TRÊN dữ liệu ticket thật, không phải chỉ dựa vào những gì nó đã học từ lâu."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.2.3-a1",
+      "type": "reading",
+      "title": "Trợ lý AI trả lời sai vì không biết ticket mới nhất",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 cách xây trợ lý AI tra cứu lịch sử bug dưới đây rồi bấm Tiếp tục — bạn sẽ tự thiết kế một RAG pipeline cho Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách xây trợ lý AI tra cứu lịch sử bug — một cách lỗi thời ngay khi vừa ra mắt\n\n### ❌ Yếu (Weak) — nhồi tri thức một lần qua fine-tune, không cập nhật\n\nMột đội xây trợ lý AI trả lời câu hỏi 'bug tương tự đã từng gặp chưa' bằng cách fine-tune một model trên TOÀN BỘ ticket Jira lịch sử tính tới thời điểm train. Trợ lý hoạt động tốt trong tuần đầu — nhưng chỉ 2 tuần sau, có hàng chục ticket MỚI phát sinh mà trợ lý HOÀN TOÀN không biết, vì nó chỉ 'nhớ' đúng những gì đã thấy lúc train. Muốn trợ lý biết ticket mới, đội phải fine-tune LẠI TOÀN BỘ model — một quy trình tốn hàng giờ, không thể chạy MỖI KHI có ticket mới.\n\n### ✅ Mạnh (Strong) — RAG, tra cứu real-time trước khi trả lời\n\nMột đội khác xây trợ lý dựa trên RAG: mọi ticket Jira (kể cả ticket MỚI TẠO 5 phút trước) được ingest, chunk, và embedding vào vector store LIÊN TỤC. Mỗi khi có câu hỏi, trợ lý TÌM các ticket tương đồng ngữ nghĩa NHẤT tại THỜI ĐIỂM HỎI (bao gồm cả ticket mới nhất), ghép vào prompt rồi mới trả lời — không cần train lại model, chỉ cần vector store LUÔN được cập nhật.\n\n### Bài học\n\nVấn đề không phải chất lượng model dùng để trả lời — mà là CÁCH tri thức được đưa vào hệ thống: một lần (qua fine-tune) hay LIÊN TỤC, TRA CỨU tại thời điểm hỏi (qua RAG). Với dữ liệu THAY ĐỔI HÀNG NGÀY như ticket Jira, RAG là lựa chọn phù hợp hơn hẳn. Ở bài tập tiếp theo, bạn sẽ tự thiết kế một RAG pipeline như vậy cho Toolshop."
+      }
+    },
+    {
+      "id": "5.2.3-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Mô tả RAG pipeline tra cứu lịch sử bug Jira cho Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop muốn xây một trợ lý AI giúp QE tra cứu nhanh 'bug tương tự đã từng gặp chưa' dựa trên TOÀN BỘ lịch sử ticket Jira (luôn có ticket mới mỗi ngày). Hãy MÔ TẢ (không thực thi — RAG pipeline thật cần vector database + embedding service thật, vượt phạm vi bài tập này) một RAG pipeline cho tình huống này, đủ chi tiết để một kỹ sư khác triển khai đúng theo mô tả. Điền đủ 4 mục dưới đây.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Giải thích đúng vì sao cần RAG thay vì chỉ fine-tune cho tình huống này — vì dữ liệu Jira thay đổi liên tục, không thể/không nên fine-tune lại mỗi khi có ticket mới", "weight": 0.3 },
+          { "criterion": "Chiến lược chunk ticket cụ thể: chia ticket dài thành đoạn vừa đủ ngữ nghĩa, không quá dài (khó tìm chính xác) cũng không quá ngắn (mất ngữ cảnh)", "weight": 0.2 },
+          { "criterion": "Mô tả cụ thể embedding và vector store: chuyển đoạn text thành vector đại diện ngữ nghĩa, lưu vào vector store cho phép tìm kiếm theo độ tương đồng ngữ nghĩa", "weight": 0.25 },
+          { "criterion": "Mô tả cụ thể cách ghép các đoạn ticket tương đồng nhất vào context của prompt TRƯỚC KHI gọi LLM trả lời", "weight": 0.15 },
+          { "criterion": "Không nhầm lẫn RAG với việc train lại model — chỉ mô tả pipeline tra cứu, không tự nhận là đã thực thi/xây pipeline thật", "weight": 0.1 }
+        ]
+      },
+      "template": ["Vì sao cần RAG thay vì chỉ fine-tune (dữ liệu thay đổi liên tục)", "Chiến lược chunk ticket", "Embedding & vector store", "Cách ghép kết quả truy vấn vào prompt trước khi gọi LLM"]
+    }
+  ]
+}

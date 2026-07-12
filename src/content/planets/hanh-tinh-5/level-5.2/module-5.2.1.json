@@ -1,0 +1,48 @@
+{
+  "id": "5.2.1",
+  "order": 1,
+  "title": "Fine-tune LLM cho tác vụ QE đặc thù",
+  "track": "both",
+  "objective": [
+    "Giải thích được khi nào fine-tune một LLM thực sự ĐÁNG làm — khác với prompt engineering thông thường: chỉ khi tác vụ quá ĐẶC THÙ của tổ chức và LẶP LẠI đủ nhiều lần khiến cấu trúc prompt 5-phần (Role/Context/Task/Format/Constraints) không còn đủ để chuẩn hoá độ chính xác ổn định theo thời gian.",
+    "Mô tả được cấu trúc dataset cần chuẩn bị cho fine-tune (cặp input-output THẬT từ dữ liệu lịch sử của chính tổ chức, không phải dữ liệu tổng hợp) và cách đánh giá model sau fine-tune bằng so sánh số liệu cụ thể với baseline trên một tập test giữ riêng."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Prompt engineering giỏi tới đâu cũng có giới hạn\n\nXuyên suốt Hành Tinh 2, bạn đã thành thạo cấu trúc prompt 5-phần (Role/Context/Task/Format/Constraints) — và với đại đa số tác vụ QE, một prompt được viết tốt là ĐỦ. Nhưng có một lớp bài toán mà dù prompt có viết khéo tới đâu, độ chính xác vẫn không ổn định qua thời gian: khi tác vụ vừa quá ĐẶC THÙ của riêng tổ chức bạn, vừa phải lặp lại HÀNG NGHÌN LẦN theo cùng một khuôn mẫu.\n\nVí dụ cụ thể: Toolshop cần phân loại MỌI bug report mới theo một taxonomy category/severity riêng của công ty (vd `category: Payment-Gateway-Timeout`, `severity: P1-Revenue-Blocking`) — một hệ thống phân loại không hề tồn tại ở bất kỳ tài liệu công khai nào mà model đã học. Prompt có thể mô tả taxonomy này trong phần Context, nhưng với hàng nghìn bug report mỗi tháng, độ chính xác phân loại qua prompt dần trở nên KHÔNG ỔN ĐỊNH — mỗi report một chút khác biệt về cách diễn đạt khiến model đôi khi hiểu sai ranh giới giữa các category gần giống nhau. Đây chính là tình huống fine-tune ĐÁNG cân nhắc: dạy model 'ghi nhớ' chính xác cách phân loại theo taxonomy CỦA RIÊNG tổ chức, thay vì mỗi lần gọi lại phải giải thích lại toàn bộ taxonomy qua prompt.\n\n## Cấu trúc dataset: PHẢI là dữ liệu THẬT của chính tổ chức\n\nMột sai lầm nghiêm trọng khi chuẩn bị fine-tune: dùng dữ liệu tổng hợp (synthetic) hoặc dữ liệu tổng quát tải về từ nguồn công khai để 'cho nhanh'. Fine-tune CHỈ có giá trị khi dataset là các cặp INPUT-OUTPUT THẬT, đã được gắn nhãn ĐÚNG, lấy từ chính LỊCH SỬ của tổ chức — vd hàng nghìn bug report thật của Toolshop, mỗi report đã được một QE lead gắn đúng category/severity theo taxonomy thật đang dùng. Dữ liệu tổng hợp/tổng quát không phản ánh đúng cách diễn đạt, thuật ngữ, và các trường hợp biên THẬT của tổ chức — model fine-tune trên dữ liệu đó sẽ học sai lệch ngay từ đầu.\n\n## Đánh giá: BẮT BUỘC so sánh với baseline trên tập test giữ riêng\n\nSau khi fine-tune xong, câu hỏi quan trọng nhất KHÔNG phải 'nhìn kết quả có vẻ tốt hơn không' — mà là một quy trình đánh giá NGHIÊM NGẶT:\n\n1. **Giữ riêng một tập test** (held-out test set) — một phần dữ liệu KHÔNG được dùng để train, chỉ dùng để đánh giá sau cùng.\n2. **So sánh với baseline** — chạy CẢ model đã fine-tune LẪN model CHƯA fine-tune (chỉ dùng prompt) trên CÙNG tập test đó.\n3. **Đo bằng số liệu cụ thể** — accuracy, precision, recall... trên tập test giữ riêng — không phải cảm quan 'nhìn có vẻ ổn hơn' của một người xem qua vài ví dụ.\n\nMột model fine-tune KHÔNG so sánh với baseline trên tập test giữ riêng là một model KHÔNG THỂ CHỨNG MINH được nó thực sự tốt hơn — nó có thể chỉ đang 'học thuộc lòng' đúng những gì đã thấy trong tập train, mà không tổng quát hoá được cho bug report MỚI chưa từng gặp."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.2.1-a1",
+      "type": "reading",
+      "title": "Fine-tune xong, nhìn có vẻ tốt hơn — nhưng có THẬT không?",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 cách đánh giá model fine-tune dưới đây rồi bấm Tiếp tục — bạn sẽ tự mô tả một kế hoạch fine-tune đầy đủ ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai đội cùng fine-tune model phân loại bug report — hai cách đánh giá khác hẳn nhau\n\n### ❌ Yếu (Weak) — tự đánh giá bằng mắt, không có tập test riêng\n\nMột đội fine-tune một model nhỏ trên 2000 bug report lịch sử đã gắn nhãn category/severity, dùng TOÀN BỘ 2000 report đó để train — không giữ lại report nào để test riêng. Sau khi train xong, họ thử model với vài chục bug report MỚI chọn ngẫu nhiên, thấy kết quả 'nhìn có vẻ đúng hầu hết', và kết luận fine-tune THÀNH CÔNG, triển khai ngay vào quy trình phân loại tự động. Ba tháng sau, một QE lead phát hiện tỷ lệ phân loại sai trên bug report thật đang tăng dần — không ai từng đo được con số CHÍNH XÁC model tốt hơn hay kém hơn cách dùng prompt trước đó bao nhiêu, vì chưa từng có phép so sánh nào bằng số liệu.\n\n### ✅ Mạnh (Strong) — tập test riêng, so sánh số liệu cụ thể với baseline\n\nMột đội khác, trước khi train, TÁCH RIÊNG 300 trong số 2300 bug report lịch sử làm tập test — CHẮC CHẮN không dùng 300 report này để train. Sau khi fine-tune xong trên 2000 report còn lại, họ chạy CẢ model đã fine-tune LẪN model gốc (chỉ dùng prompt mô tả taxonomy) trên ĐÚNG 300 report giữ riêng đó, đo được: model fine-tune đạt accuracy 91% trên tập test, model gốc (chỉ prompt) đạt 76% trên CÙNG tập test đó — một con số CỤ THỂ, có thể trình bày lại cho bất kỳ ai, và có thể đo lại định kỳ khi có thêm dữ liệu mới.\n\n### Bài học\n\nSự khác biệt không nằm ở việc train model 'giỏi' cỡ nào — mà ở việc đội Mạnh có một QUY TRÌNH ĐÁNH GIÁ đáng tin: tập test giữ riêng KHÔNG lẫn với tập train, và một phép so sánh CÓ SỐ LIỆU với baseline. Ở bài tập tiếp theo, bạn sẽ tự mô tả một kế hoạch fine-tune áp dụng đúng quy trình này."
+      }
+    },
+    {
+      "id": "5.2.1-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Mô tả kế hoạch Fine-tune model phân loại bug report theo severity cho Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop muốn fine-tune một LLM để tự động phân loại MỌI bug report mới theo đúng mức SEVERITY nội bộ riêng (vd P1-Revenue-Blocking, P2-Major-Feature-Broken, P3-Minor-Cosmetic...) — một taxonomy không tồn tại ở bất kỳ tài liệu công khai nào. Hãy MÔ TẢ (không thực thi — fine-tune cần hạ tầng GPU + training pipeline thật, vượt phạm vi bài tập này) một kế hoạch fine-tune đủ chi tiết để một kỹ sư ML khác triển khai đúng theo mô tả của bạn. Điền đủ 4 mục dưới đây.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Giải thích đúng vì sao cần fine-tune thay vì chỉ prompt engineering cho tình huống cụ thể này (task quá đặc thù của tổ chức — taxonomy severity riêng — và lặp lại đủ nhiều lần khiến prompt khó chuẩn hoá độ chính xác ổn định)", "weight": 0.2 },
+          { "criterion": "Mô tả cụ thể nguồn dataset là cặp input-output THẬT từ lịch sử tổ chức (vd bug report thật đã được gắn nhãn severity đúng bởi QE lead), không phải dữ liệu tổng hợp/tổng quát, kèm cấu trúc cặp input-output rõ ràng", "weight": 0.25 },
+          { "criterion": "Có một tập test GIỮ RIÊNG (held-out), khẳng định rõ tập này KHÔNG được dùng để train", "weight": 0.25 },
+          { "criterion": "Tiêu chí đánh giá là SO SÁNH VỚI BASELINE (model chưa fine-tune, chỉ dùng prompt) trên cùng tập test giữ riêng, bằng số liệu cụ thể (vd accuracy/precision) — không chấp nhận cách đánh giá bằng cảm quan kiểu 'nhìn có vẻ tốt hơn'", "weight": 0.2 },
+          { "criterion": "Không nhầm lẫn: bài tập chỉ mô tả kế hoạch fine-tune, không tự nhận là đã thực thi/train model thật", "weight": 0.1 }
+        ]
+      },
+      "template": ["Vì sao cần fine-tune (không chỉ prompt)", "Nguồn & cấu trúc dataset", "Tập test giữ riêng để đánh giá", "Tiêu chí đánh giá so với baseline"]
+    }
+  ]
+}
