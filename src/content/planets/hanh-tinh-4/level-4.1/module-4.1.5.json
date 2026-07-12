@@ -1,0 +1,48 @@
+{
+  "id": "4.1.5",
+  "order": 5,
+  "title": "📌 Thiết kế hệ thống test data pipeline",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao một yêu cầu sinh dữ liệu test MỘT LẦN (Module 2.1.3) không đủ ở tầm hệ thống — cần một PIPELINE tự động, chạy định kỳ/theo trigger, tích hợp vào hạ tầng, không phải một thao tác thủ công.",
+    "Soạn được một prompt yêu cầu AI hỗ trợ thiết kế test data pipeline, bao phủ đủ 3 yêu cầu bổ sung: tần suất/trigger chạy, cơ chế giữ synthetic dù schema production thay đổi, và tự động tái bao phủ đủ 6 nhóm coverage đã học ở Module 2.1.3."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ \"1 lần sinh dữ liệu\" tới \"1 pipeline sinh dữ liệu tự động\"\n\nỞ Module 2.1.3, bạn đã học cách yêu cầu AI sinh MỘT bộ dữ liệu test bao phủ đủ 6 nhóm coverage (Valid, Boundary, Invalid, Unicode & ký tự đặc biệt, Bulk volume, Relational integrity) — nhưng đó là một YÊU CẦU THỦ CÔNG, một lần, cho một lần test cụ thể. Ở tầm kiến trúc hệ thống, câu hỏi đặt ra khác hẳn: **làm sao để môi trường staging LUÔN CÓ SẴN dữ liệu test đạt chuẩn, MỌI LÚC, mà không ai phải nhớ chạy lại prompt thủ công?**\n\nCâu trả lời là xây dựng một **test data pipeline** — một quy trình TỰ ĐỘNG, chạy ĐỊNH KỲ (hoặc theo trigger), được TÍCH HỢP vào hạ tầng (CI/CD, infrastructure-as-code), không phải một thao tác thủ công.\n\n## 3 yêu cầu bổ sung khi scale từ \"1 lần\" lên \"pipeline\"\n\n### 1. Tần suất & trigger\n\nPipeline phải chạy theo LỊCH (vd mỗi đêm) hoặc gắn vào một SỰ KIỆN cụ thể (vd mỗi lần deploy staging, mỗi lần một schema migration mới được áp dụng) — không phải \"khi nào nhớ thì chạy tay\".\n\n### 2. Luôn synthetic dù schema production LIÊN TỤC thay đổi\n\nĐây là điểm dễ bị bỏ sót nhất: khi schema production đổi (thêm field mới, đổi kiểu dữ liệu), pipeline phải TỰ CẬP NHẬT cách sinh dữ liệu theo schema MỚI NHẤT — không được \"tiện tay\" lấy tạm dữ liệu production thật rồi che (mask) vài field nhạy cảm để đỡ phải cập nhật generator. Che dữ liệu thật (data masking) KHÔNG đồng nghĩa với synthetic thật sự — dữ liệu bị che vẫn có nguy cơ rò rỉ thông tin gián tiếp qua các trường liên quan chưa được che hết. Nguyên tắc bất di bất dịch từ Module 2.1.3 vẫn áp dụng nguyên vẹn ở tầm pipeline: KHÔNG BAO GIỜ dùng dữ liệu thật/PII, dù đã \"che\" đi.\n\n### 3. Tự động tái bao phủ 6 nhóm coverage — không phải rà soát tay mỗi lần\n\nMột pipeline tốt có một bước KIỂM TRA TỰ ĐỘNG (tương tự một linter/validator) xác nhận bộ dữ liệu vừa sinh ra vẫn bao phủ đủ 6 nhóm (Valid/Boundary/Invalid/Unicode/Bulk volume/Relational integrity) — nếu thiếu nhóm nào, pipeline phải BÁO LỖI/CHẶN LẠI, không âm thầm cho qua một bộ dữ liệu thiếu sót. Đây chính là sự khác biệt cốt lõi so với Module 2.1.3: ở đó con người tự rà soát một lần; ở tầm pipeline, việc rà soát đó phải được TỰ ĐỘNG HOÁ và LẶP LẠI mỗi lần pipeline chạy."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "4.1.5-a1",
+      "type": "reading",
+      "title": "Khi \"nhớ chạy lại prompt\" không còn là một chiến lược đáng tin",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ soạn một prompt thiết kế pipeline (không phải 1 lần sinh dữ liệu thủ công) ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Khi \"nhớ chạy lại prompt\" không còn là một chiến lược đáng tin\n\nMột đội QE ở Toolshop từng dùng đúng kỹ thuật ở Module 2.1.3 rất tốt: mỗi lần cần dữ liệu test mới cho staging, một bạn trong team lại mở AI lên, dán schema, yêu cầu sinh đủ 6 nhóm coverage — và nó hoạt động tốt trong vài tháng đầu. Rồi mọi chuyện bắt đầu trục trặc: một lần schema bảng `users` đổi (thêm field `loyaltyTier`), nhưng prompt cũ vẫn được tái sử dụng y nguyên — dữ liệu sinh ra thiếu hẳn field mới, khiến một loạt test ở staging fail vì dữ liệu không khớp schema thật. Một lần khác, đúng vào tuần bận rộn nhất, không ai nhớ chạy lại prompt trước khi release — staging chạy với dữ liệu cũ, thiếu hẳn các case boundary/invalid mới cần cho tính năng vừa thêm.\n\nVấn đề không nằm ở kỹ thuật viết prompt (đội vẫn áp dụng đúng 6 nhóm coverage) — vấn đề nằm ở việc TOÀN BỘ quy trình vẫn phụ thuộc vào một CON NGƯỜI nhớ chạy đúng lúc, với đúng schema mới nhất. Đây chính xác là lý do cần nâng cấp từ \"một yêu cầu thủ công, lặp lại mỗi khi cần\" lên \"một pipeline tự động, luôn chạy đúng lúc, luôn theo đúng schema mới nhất, và tự kiểm tra lại chính nó\"."
+      }
+    },
+    {
+      "id": "4.1.5-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn prompt thiết kế Test Data Pipeline cho staging Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop cần một TEST DATA PIPELINE tự động cho môi trường staging (không phải một yêu cầu sinh dữ liệu một lần như Module 2.1.3). Hãy soạn MỘT prompt hoàn chỉnh — đủ 5 phần Role/Context/Task/Format/Constraints — để nhờ AI hỗ trợ THIẾT KẾ pipeline này, bao phủ: tần suất/trigger chạy, cơ chế giữ dữ liệu 100% synthetic dù schema production thay đổi, và cơ chế tự động tái bao phủ đủ 6 nhóm coverage mỗi lần chạy.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Role, Context, Task, Format, Constraints), không bỏ trống phần nào", "weight": 0.25 },
+          { "criterion": "Prompt yêu cầu rõ tần suất/trigger chạy của pipeline (vd lịch định kỳ hoặc gắn vào bước deploy staging/schema migration), không phải yêu cầu sinh dữ liệu một lần thủ công", "weight": 0.2 },
+          { "criterion": "Prompt yêu cầu rõ cơ chế đảm bảo dữ liệu luôn 100% synthetic/không chứa PII dù schema production thay đổi theo thời gian (vd tự sinh theo schema mới nhất, không dùng data masking từ dữ liệu thật)", "weight": 0.25 },
+          { "criterion": "Prompt yêu cầu pipeline tự động tái bao phủ đủ 6 nhóm coverage (Valid/Boundary/Invalid/Unicode/Bulk volume/Relational integrity) mỗi lần chạy, kèm cơ chế báo lỗi/chặn lại nếu thiếu nhóm nào — không cần rà soát thủ công lại từ đầu", "weight": 0.2 },
+          { "criterion": "Format/Constraints cụ thể, dễ kiểm chứng (định dạng output pipeline mong muốn, ràng buộc cần tuân thủ)", "weight": 0.1 }
+        ]
+      },
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ]
+}

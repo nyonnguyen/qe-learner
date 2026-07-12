@@ -1,0 +1,69 @@
+{
+  "id": "4.1.3",
+  "order": 3,
+  "title": "Test Double: Stub, Mock, Fake, Spy — khi nào dùng cái gì?",
+  "track": "both",
+  "objective": [
+    "Phân biệt được 4 loại Test Double (Stub, Mock, Fake, Spy) dựa trên đúng 2 tiêu chí: dependency có cần HÀNH VI THẬT chạy hay không, và có cần ASSERT vào CÁCH nó được gọi hay không.",
+    "Chọn được loại Test Double phù hợp nhất cho một tình huống test cụ thể cho trước, không nhầm lẫn Stub với Mock (khác nhau ở việc có assert cách gọi) hay Fake với Spy (khác nhau ở việc là cài đặt thay thế hay bọc quanh cài đặt thật)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Test Double: 1 khái niệm chung, 4 loại khác nhau\n\nKhi test một đơn vị code (unit) phụ thuộc vào thứ gì đó khác (một service ngoài, một database, một hàm gửi email...), ta thường không muốn phụ thuộc vào bản THẬT của thứ đó trong lúc test — chậm, không ổn định (flaky), tốn chi phí, hoặc gây tác dụng phụ thật (gửi email thật, tính phí thật). Ta thay thế nó bằng một **Test Double** — một \"diễn viên đóng thế\" cho dependency đó. Có 4 loại Test Double, khác nhau ở CÁCH chúng hành xử và bạn dùng chúng để làm gì:\n\n| Loại | Hành vi | Bạn quan tâm gì khi dùng |\n|---|---|---|\n| **Stub** | Trả về một giá trị CỐ ĐỊNH/giả định khi được gọi | Chỉ cần một input dự đoán được cho code đang test — KHÔNG assert cách nó bị gọi |\n| **Mock** | Giống Stub (trả giá trị định trước), nhưng bạn ASSERT được CÁCH nó bị gọi | Xác minh một TƯƠNG TÁC đã xảy ra đúng — gọi bao nhiêu lần, với tham số gì |\n| **Fake** | Một cài đặt THẬT, hoạt động ĐÚNG, nhưng ĐƠN GIẢN HOÁ | Cần hành vi thật (đọc/ghi thật hoạt động), chỉ không cần \"cấp production\" |\n| **Spy** | BỌC quanh một cài đặt THẬT để hành vi thật vẫn chạy, đồng thời ghi lại lời gọi | Vừa cần hành vi thật xảy ra, vừa cần verify nó được gọi đúng cách |\n\n### Phân biệt dễ nhầm nhất: Stub vs Mock\n\nCả hai đều trả về giá trị giả định trước — khác biệt DUY NHẤT nằm ở việc bạn có ASSERT vào CÁCH nó được gọi hay không. Nếu test của bạn chỉ dùng giá trị trả về để tiếp tục luồng code, đó là Stub. Nếu test của bạn có một bước kiểm tra kiểu \"hàm này đã được gọi đúng 1 lần, với đúng tham số X\", đó là Mock.\n\n### Phân biệt dễ nhầm thứ 2: Fake vs Spy\n\nCả hai đều để HÀNH VI THẬT xảy ra — khác biệt nằm ở việc đó là một cài đặt THAY THẾ đơn giản hoá (Fake, vd một database in-memory thay cho database thật) hay là BỌC quanh chính cài đặt PRODUCTION THẬT, không thay đổi gì hành vi của nó cả (Spy).\n\n## Nguyên tắc chọn loại phù hợp\n\nHỏi 2 câu hỏi liên tiếp:\n\n1. Tôi có cần HÀNH VI THẬT của dependency này xảy ra không? → Không → Stub/Mock. Có → Fake/Spy.\n2. Tôi có cần ASSERT vào CÁCH nó được gọi không? → Không → Stub/Fake. Có → Mock/Spy."
+  },
+  "xp": 60,
+  "activities": [
+    {
+      "id": "4.1.3-a1",
+      "type": "reading",
+      "title": "4 diễn viên đóng thế, 4 vai trò khác nhau",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ dùng đúng 2 tiêu chí phân loại này để ghép mỗi tình huống với Test Double phù hợp ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Đừng hỏi \"cái nào giả hơn\" — hãy hỏi đúng 2 câu\n\nNgười mới học Test Double thường cố ghi nhớ 4 định nghĩa tách rời rồi đoán mò. Cách chắc chắn hơn nhiều là luôn tự hỏi đúng 2 câu theo thứ tự:\n\n**Câu 1 — Tôi có cần hành vi THẬT xảy ra không?**\nNếu code đang test của bạn chỉ cần MỘT giá trị đầu vào dự đoán được để tiếp tục chạy (vd \"giả sử service tỷ giá trả về 24.000\"), bạn không cần hành vi thật — dùng Stub hoặc Mock. Nếu bạn cần dữ liệu thật sự được lưu/đọc/tính toán đúng logic (vd giỏ hàng phải thực sự cộng dồn khi thêm sản phẩm), bạn cần hành vi thật — dùng Fake hoặc Spy.\n\n**Câu 2 — Tôi có cần assert vào CÁCH nó được gọi không?**\nNếu bạn chỉ cần lấy giá trị trả về rồi đi tiếp, không quan tâm gì thêm — Stub (nếu không cần hành vi thật) hoặc Fake (nếu cần hành vi thật). Nếu phần quan trọng nhất của test chính là VIỆC GỌI đó có xảy ra đúng cách hay không (đúng số lần, đúng tham số) — Mock (nếu không cần hành vi thật) hoặc Spy (nếu cần hành vi thật vẫn chạy song song).\n\n2 câu hỏi này chia 4 loại Test Double thành đúng 4 ô trong một bảng 2x2 — không có vùng xám, không cần đoán mò."
+      }
+    },
+    {
+      "id": "4.1.3-a2",
+      "type": "quiz-match",
+      "title": "Ghép mỗi tình huống với đúng loại Test Double",
+      "xp": 40,
+      "prompt": "Ghép mỗi tình huống test dưới đây với loại Test Double phù hợp nhất và lý do vì sao.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "pairs": [
+        {
+          "id": "pair-stub",
+          "left": "Cần test hàm gửi email xác nhận đơn hàng mà KHÔNG thực sự gửi email thật trong lúc test, chỉ cần trả về thành công giả định để logic tiếp theo chạy được.",
+          "right": "Stub — chỉ cần hàm gửi EMAIL trả về kết quả thành công giả định để logic đặt hàng tiếp tục chạy, không cần assert cách nó bị gọi."
+        },
+        {
+          "id": "pair-mock",
+          "left": "Cần xác minh hàm `sendOrderConfirmation()` được gọi ĐÚNG 1 LẦN với đúng địa chỉ email của khách sau khi đặt hàng thành công.",
+          "right": "Mock — trọng tâm là verify TƯƠNG TÁC (số lần gọi, tham số), không chỉ giá trị trả về."
+        },
+        {
+          "id": "pair-fake",
+          "left": "Cần test logic query phức tạp trên database mà không muốn phụ thuộc một database thật chạy trong CI, nhưng vẫn cần hành vi query/insert/update thật hoạt động đúng.",
+          "right": "Fake — một cài đặt in-memory ĐƠN GIẢN HOÁ nhưng vẫn thực sự đọc/ghi đúng như database thật."
+        },
+        {
+          "id": "pair-spy",
+          "left": "Cần bọc quanh một API tính giá THẬT (logic nghiệp vụ phức tạp, muốn giữ nguyên hành vi thật) nhưng đồng thời ghi lại xem nó có được gọi với tham số đúng hay không.",
+          "right": "Spy — BỌC quanh cài đặt thật để hành vi thật vẫn chạy, song song ghi lại lời gọi để verify."
+        },
+        {
+          "id": "pair-stub-2",
+          "left": "Cần test logic tính tổng tiền giỏ hàng phụ thuộc vào một service ngoài tính PHÍ VẬN CHUYỂN — chỉ cần service đó luôn trả về một mức phí cố định, không quan tâm nó được gọi bao nhiêu lần hay với tham số gì.",
+          "right": "Stub — chỉ cần service tính PHÍ VẬN CHUYỂN trả về một mức phí cố định để test tiếp logic tính tổng tiền, không cần assert cách gọi."
+        },
+        {
+          "id": "pair-fake-2",
+          "left": "Cần test toàn bộ luồng thêm/xoá sản phẩm khỏi giỏ hàng mà không muốn phụ thuộc một Redis thật đang chạy trong CI, nhưng vẫn cần hành vi set/get/expire hoạt động đúng như Redis thật.",
+          "right": "Fake — một cài đặt cache in-memory ĐƠN GIẢN HOÁ nhưng vẫn thực sự hoạt động đúng như Redis thật."
+        }
+      ]
+    }
+  ]
+}

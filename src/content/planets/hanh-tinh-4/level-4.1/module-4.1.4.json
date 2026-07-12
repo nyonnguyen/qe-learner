@@ -1,0 +1,48 @@
+{
+  "id": "4.1.4",
+  "order": 4,
+  "title": "Contract Testing (Pact) trong kiến trúc microservices",
+  "track": "both",
+  "objective": [
+    "Giải thích được vấn đề contract testing giải quyết: integration test đầy đủ giữa 2 service độc lập deploy vừa chậm vừa giòn (flaky) và đòi cả 2 service phải chạy cùng lúc, trong khi contract test xác minh 'hợp đồng' giao tiếp giữa chúng một cách độc lập.",
+    "Giải thích được nguyên tắc consumer-driven contract: hợp đồng do CONSUMER (bên gọi API) định nghĩa dựa trên nhu cầu thật của nó, không phải do provider tự đoán consumer cần gì."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vấn đề: Integration test đầy đủ giữa 2 service độc lập deploy rất CHẬM và GIÒN\n\nTrong kiến trúc microservices, Service A (consumer, vd Checkout Service) gọi API của Service B (provider, vd Payment Service). Muốn test ĐẦY ĐỦ luồng tích hợp giữa 2 service này, cách \"hiển nhiên\" là dựng CẢ HAI service lên cùng lúc rồi test end-to-end — nhưng cách này có nhiều vấn đề:\n\n- **Chậm:** phải khởi động 2 (hoặc nhiều) service + hạ tầng phụ thuộc (database, message queue...) chỉ để test 1 tương tác.\n- **Giòn (flaky):** bất kỳ service nào trong chuỗi — kể cả service KHÔNG liên quan trực tiếp tới thứ đang test — gặp sự cố cũng làm test fail.\n- **Phụ thuộc lịch deploy của người khác:** Checkout Service không thể tự test độc lập nếu Payment Service đang bảo trì/chưa deploy phiên bản mới.\n\n## Giải pháp: Contract Testing\n\n**Contract test** xác minh rằng 2 service tuân thủ đúng một \"hợp đồng giao tiếp\" (contract) — mà KHÔNG cần cả 2 service chạy CÙNG LÚC. Ý tưởng cốt lõi:\n\n1. **Consumer** (Checkout Service) định nghĩa rõ nó KỲ VỌNG gì từ **Provider** (Payment Service) — request nó sẽ gửi, response nó mong nhận lại — dưới dạng một \"hợp đồng\" (thường là một file có cấu trúc chuẩn, vd JSON).\n2. Hợp đồng này được xác minh (verify) độc lập ở PHÍA PROVIDER: Payment Service chạy hợp đồng đó lên chính cài đặt thật của mình, xác nhận nó THỰC SỰ trả về đúng như những gì consumer kỳ vọng.\n3. Cả 2 phía có thể test HOÀN TOÀN ĐỘC LẬP, không cần chạy cùng lúc — miễn là cả 2 đều \"pass\" cùng một bản hợp đồng, ta có sự tin tưởng hợp lý rằng khi tích hợp thật, chúng sẽ nói đúng \"ngôn ngữ\" của nhau.\n\n**Pact** là công cụ phổ biến nhất triển khai mô hình này (có một \"Pact Broker\" trung gian lưu trữ + chia sẻ hợp đồng giữa các team, để mỗi bên verify độc lập theo lịch riêng của mình).\n\n## Consumer-driven contract: ai QUYẾT ĐỊNH nội dung hợp đồng?\n\nĐiểm khác biệt quan trọng nhất: hợp đồng được ĐỊNH NGHĨA bởi CONSUMER (Checkout Service) — vì consumer mới biết CHÍNH XÁC nó cần field gì, format gì, tình huống lỗi nào nó phải xử lý — chứ KHÔNG phải do provider tự đoán \"chắc consumer cần cái này\". Điều này đảo ngược so với cách tiếp cận truyền thống (provider viết tài liệu API rồi consumer phải \"đoán\" theo) — giúp hợp đồng luôn bám sát nhu cầu THẬT của bên gọi, không dư thừa cũng không thiếu.\n\n## Contract test KHÔNG thay thế hoàn toàn integration test/E2E test\n\nContract test xác minh \"2 bên có nói đúng ngôn ngữ của nhau không\" ở mức CẤU TRÚC giao tiếp — nó KHÔNG xác minh toàn bộ luồng nghiệp vụ end-to-end (vd \"sau khi thanh toán thành công, đơn hàng có thực sự chuyển sang trạng thái đã xác nhận không\" vẫn cần một số lượng nhỏ E2E test riêng). Contract test là lớp bổ sung giúp GIẢM số lượng integration test tốn kém cần thiết, không phải xoá bỏ hoàn toàn."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "4.1.4-a1",
+      "type": "reading",
+      "title": "Khi response của service khác đổi mà không ai báo trước",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng tư duy consumer-driven contract để mô tả một contract test cụ thể ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: response đổi format, không ai biết cho tới khi lên production\n\nTeam phụ trách Checkout Service và team phụ trách Payment Service làm việc độc lập, deploy theo lịch riêng của mỗi team. Một hôm, team Payment Service đổi field `amount` (kiểu số, vd `199000`) thành `amountFormatted` (kiểu chuỗi có định dạng, vd `\"199.000đ\"`) để phục vụ một màn hình hiển thị khác — họ test kỹ mọi thứ TRONG PHẠM VI service của mình, mọi unit test đều pass, và deploy lên production.\n\nKhông ai trong team Payment Service biết rằng Checkout Service đang đọc trực tiếp field `amount` (kiểu số) để CỘNG DỒN vào tổng đơn hàng. Ngay khi Payment Service deploy xong, luồng thanh toán ở Checkout Service vỡ hoàn toàn ở production — không có integration test nào bắt được lỗi này TRƯỚC KHI deploy, vì 2 team chưa từng chạy test tích hợp thật giữa 2 service (quá chậm/tốn công để chạy thường xuyên), và cũng không có bất kỳ \"hợp đồng\" nào được ghi lại rõ ràng để cả 2 bên cùng đối chiếu.\n\nĐây chính là tình huống contract testing được sinh ra để giải quyết: nếu Checkout Service (consumer) đã định nghĩa rõ một hợp đồng \"tôi kỳ vọng field `amount` là kiểu số\", và Payment Service (provider) BẮT BUỘC phải verify hợp đồng đó TRƯỚC MỖI lần deploy, sự cố này đã bị chặn lại ngay trong pipeline CI của Payment Service — trước khi kịp lên production."
+      }
+    },
+    {
+      "id": "4.1.4-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Mô tả 1 Contract Test giữa Checkout Service và Payment Service",
+      "xp": 80,
+      "prompt": "Toolshop (ứng dụng thực hành của bạn) có Checkout Service (consumer) gọi API `POST /payments` của Payment Service (provider) để xử lý thanh toán đơn hàng. Hãy MÔ TẢ (không thực thi — contract testing cần một broker + 2 tiến trình chạy thật, vượt phạm vi bài tập này) một contract test consumer-driven giữa 2 service này. Điền đủ các mục dưới đây, càng cụ thể càng tốt.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Xác định đúng chiều consumer-driven: Checkout Service là consumer định nghĩa hợp đồng, Payment Service là provider phải verify theo đúng kỳ vọng của consumer — không đảo ngược vai trò", "weight": 0.2 },
+          { "criterion": "Mô tả cụ thể request shape mà Checkout Service kỳ vọng gửi tới Payment Service (method, endpoint, các field bắt buộc trong body, vd orderId/amount/paymentMethod)", "weight": 0.25 },
+          { "criterion": "Mô tả cụ thể response shape/status code mà Checkout Service kỳ vọng nhận lại cho trường hợp thanh toán THÀNH CÔNG (field cụ thể, kiểu dữ liệu cụ thể, không chung chung)", "weight": 0.25 },
+          { "criterion": "Bao phủ ít nhất 1 edge case cụ thể (vd thanh toán bị từ chối/declined, sai dữ liệu đầu vào, timeout) kèm response/status code mong đợi tương ứng cho edge case đó", "weight": 0.2 },
+          { "criterion": "Không nhầm lẫn contract test với việc thực thi tích hợp đầy đủ 2 service chạy cùng lúc — mô tả đúng bản chất xác minh 'hợp đồng' độc lập, không yêu cầu cả 2 service phải chạy song song", "weight": 0.1 }
+        ]
+      },
+      "template": ["Consumer", "Provider", "Request kỳ vọng", "Response kỳ vọng (thành công)", "Edge case & response kỳ vọng tương ứng"]
+    }
+  ]
+}

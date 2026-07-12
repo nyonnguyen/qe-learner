@@ -1,0 +1,73 @@
+{
+  "id": "4.1.2",
+  "order": 2,
+  "title": "Thiết kế Test Hooks & Feature Toggles",
+  "track": "both",
+  "objective": [
+    "Giải thích được test-only API endpoint (test hook) và feature toggle là gì, và vì sao chúng là hiện thân trực tiếp của Controllability (Module 4.1.1).",
+    "Nhận diện được, trong một cách triển khai cụ thể, một test hook/feature toggle có được gate/kiểm soát AN TOÀN hay đang tiềm ẩn nguy cơ lộ ra production thật — dựa trên 3 nguyên tắc phòng vệ: environment-gating mặc định tắt, xác thực ngay cả ở non-prod, và không phụ thuộc giả định/trí nhớ con người."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Test Hooks & Feature Toggles: \"cửa sau\" AN TOÀN dành cho test\n\nTestability tốt (Module 4.1.1) thường đòi hỏi bạn phải mở ra vài \"lối tắt\" chỉ dành cho test — nhưng lối tắt này CHỈ có giá trị nếu nó thật sự AN TOÀN. Module này dạy 2 kỹ thuật phổ biến nhất, và — quan trọng hơn — cách làm chúng an toàn.\n\n### Test-only API endpoint (test hook)\n\nMột endpoint CHỈ tồn tại để phục vụ test — vd `/test/reset-db` (xoá sạch + nạp lại dữ liệu mẫu), `/test/seed-order` (tạo sẵn một đơn hàng ở trạng thái cụ thể), `/test/advance-clock` (tua đồng hồ hệ thống). Đây chính là hiện thân trực tiếp của Controllability — nó cho phép test tạo ra CHÍNH XÁC tình huống cần, thay vì đợi may rủi.\n\n### Feature toggle (feature flag)\n\nMột cờ cấu hình cho phép BẬT/TẮT một tính năng mà KHÔNG cần deploy lại code — theo môi trường (chỉ bật ở staging), hoặc theo từng user cụ thể (canary release — bật cho một nhóm nhỏ người dùng thật để thử nghiệm trước khi bật đại trà). Cho phép test một tính năng CHƯA hoàn thiện/CHƯA sẵn sàng ra mắt mà không ảnh hưởng người dùng thật.\n\n## ⚠️ CẢNH BÁO AN TOÀN QUAN TRỌNG NHẤT CỦA MODULE NÀY\n\n**Một test hook/feature toggle không được kiểm soát chặt chẽ CHÍNH LÀ một lỗ hổng bảo mật nghiêm trọng — không phải \"rủi ro lý thuyết\", mà là loại lỗi THẬT đã từng xảy ra.**\n\nNgay trong hạ tầng của chính dự án QE-Learner mà bạn đang học, đã từng ghi nhận một sự cố thuộc đúng lớp rủi ro này: một cờ cấu hình chỉ dành cho dev (`ENABLE_DEV_LOGIN` — cho phép đăng nhập bằng bất kỳ email nào mà không cần mật khẩu, để dev test nhanh) bị để MẶC ĐỊNH BẬT (`\"1\"`) ngay trong file cấu hình mẫu. Vì cách đóng gói ứng dụng tái sử dụng file cấu hình đó ở MỌI lần triển khai, cửa hậu này \"sống sót\" ở MỌI môi trường, kể cả production — bất kể biến môi trường `NODE_ENV` là gì. Bất kỳ ai biết email của một tài khoản thật (kể cả tài khoản OAuth) đều có thể đăng nhập thẳng vào tài khoản đó mà không cần mật khẩu.\n\nMột test-only endpoint như `/test/reset-db` hay một feature toggle bật một tính năng chưa kiểm duyệt kỹ, nếu để hở ra production, thuộc ĐÚNG lớp rủi ro tổng quát này — chỉ khác chi tiết cụ thể (xoá dữ liệu thật thay vì chiếm tài khoản). Nguyên tắc phòng vệ áp dụng chung cho cả 2 trường hợp:\n\n### 3 nguyên tắc phòng vệ bắt buộc\n\n1. **Environment-gating — mặc định TẮT, không phải mặc định BẬT.** Test hook chỉ được hoạt động khi một biến môi trường/cờ cấu hình được set TƯỜNG MINH (vd `ENABLE_TEST_HOOKS=true`), và giá trị MẶC ĐỊNH (khi không set gì) phải luôn là TẮT — không bao giờ được để mặc định là bật \"cho tiện\", dù chỉ ở file cấu hình mẫu.\n2. **Xác thực/kiểm soát truy cập ngay cả ở môi trường KHÔNG PHẢI production.** Chỉ gate bằng biến môi trường thôi CHƯA ĐỦ nếu môi trường staging/test vẫn truy cập được từ internet công khai — hook vẫn cần một lớp xác thực riêng (vd secret header/token) để không phải \"ai gọi cũng được\" chỉ vì đang ở staging.\n3. **Không để lộ ra ngoài \"do vô tình\".** Không dựa vào các giả định mong manh kiểu \"URL này không public nên chắc không ai biết\", \"có ghi TODO nhắc tắt trước khi lên production rồi\" — phải có một cơ chế CHẶN CỨNG (build-time hoặc runtime check), không phụ thuộc trí nhớ con người hay việc \"route bí mật\" không bị đoán ra."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "4.1.2-a1",
+      "type": "reading",
+      "title": "Một cờ cấu hình, một cửa hậu chiếm cả tài khoản",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng 3 nguyên tắc phòng vệ để rà soát một hệ thống test hook/feature toggle cụ thể ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một \"tiện ích cho dev\" âm thầm trở thành cửa hậu\n\nMột đội ngũ dev thêm một cờ cấu hình để việc đăng nhập lúc phát triển được nhanh hơn: chỉ cần nhập một email bất kỳ, hệ thống tự tạo/đăng nhập vào tài khoản đó mà không cần mật khẩu. Rất tiện — khi đang code trên máy cá nhân. Nhưng file cấu hình mẫu dùng để khởi tạo mọi môi trường lại đặt sẵn giá trị MẶC ĐỊNH của cờ này là BẬT, và vì cách đóng gói ứng dụng tái sử dụng đúng file đó ở mọi lần triển khai, cờ này vẫn BẬT ở production — nơi có hàng nghìn tài khoản người dùng thật.\n\nHậu quả: bất kỳ ai biết (hoặc đoán) được email của một tài khoản thật đều có thể đăng nhập thẳng vào tài khoản đó, kế thừa toàn bộ dữ liệu/quyền hạn, mà không cần biết mật khẩu. Một \"tiện ích chỉ dành cho dev\" — nếu không được gate đúng cách — biến thành một trong những lỗ hổng nghiêm trọng nhất có thể có: chiếm quyền tài khoản hàng loạt.\n\nBài học rút ra không nằm ở chi tiết \"đăng nhập\" cụ thể — mà ở NGUYÊN TẮC tổng quát: bất kỳ cơ chế nào được thêm vào \"chỉ để tiện cho dev/test\" đều phải được coi là một lỗ hổng bảo mật TIỀM NĂNG cho tới khi nó được chứng minh là gate đúng cách. Ở bài tập tiếp theo, bạn sẽ áp dụng đúng tư duy này để rà soát một test hook và vài feature toggle khác."
+      }
+    },
+    {
+      "id": "4.1.2-a2",
+      "type": "case-study",
+      "title": "Case study: Rà soát an toàn của /test/reset-db và các feature toggle",
+      "xp": 70,
+      "prompt": "Một đội đang thêm endpoint `/test/reset-db` và 2 feature toggle mới cho một hệ thống bán dụng cụ trực tuyến (tương tự Toolshop). Đọc kỹ từng cách triển khai dưới đây và đánh dấu đó có phải là một VẤN ĐỀ an toàn thật sự hay là một cách làm AN TOÀN.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Endpoint `/test/reset-db` và 2 feature toggle mới\n\n**Endpoint `/test/reset-db`** (xoá sạch + nạp lại dữ liệu mẫu cho môi trường test):\n\n- Cách triển khai A: endpoint chỉ hoạt động khi biến môi trường `ENABLE_TEST_HOOKS=true` VÀ chỉ chấp nhận request có header `X-Test-Secret` khớp đúng giá trị bí mật đã cấu hình — nếu thiếu 1 trong 2 điều kiện, trả về 404.\n- Cách triển khai B (một service khác trong cùng hệ thống): endpoint không kiểm tra bất kỳ biến môi trường hay header xác thực nào cả, chỉ dựa vào việc URL `/test/reset-db` \"không được công bố công khai nên chắc không ai gọi nhầm\".\n- Đội dev có để lại một dòng comment `// TODO: nhớ tắt route này trước khi deploy production` ngay phía trên khai báo route của Cách triển khai B, thay vì gate bằng cấu hình thật.\n\n**Feature toggle 1** (bật tính năng thanh toán trả góp thử nghiệm): giá trị được đọc từ một file cấu hình JSON commit thẳng vào repository công khai trên GitHub, với giá trị mặc định là `true` (bật) cho MỌI môi trường, kể cả production.\n\n**Feature toggle 2** (bật giao diện checkout mới): mặc định là `false` ở mọi môi trường; chỉ được bật thủ công qua một biến môi trường RIÊNG cho từng môi trường (vd chỉ set `true` ở staging/canary), giá trị bật không hề được commit vào code."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Cách triển khai A của `/test/reset-db` (gate bằng `ENABLE_TEST_HOOKS=true` VÀ yêu cầu header bí mật riêng) là một cách làm AN TOÀN, không phải vấn đề.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Cách triển khai B của `/test/reset-db` (không kiểm tra biến môi trường/header nào, chỉ dựa vào việc URL 'không công khai') là một vấn đề an toàn thật sự — dựa vào giả định mong manh thay vì một cơ chế chặn cứng.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Việc chỉ để lại comment TODO nhắc tắt route trước khi deploy production (thay vì gate bằng cấu hình thật) là một vấn đề an toàn thật sự — phụ thuộc hoàn toàn vào trí nhớ con người, không có cơ chế chặn cứng.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Feature toggle 1 (đọc từ file JSON commit công khai, mặc định BẬT ở mọi môi trường kể cả production) là một vấn đề an toàn thật sự — vi phạm nguyên tắc mặc định phải TẮT, và giá trị bật lộ công khai cho bất kỳ ai xem repository.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Feature toggle 2 (mặc định tắt ở mọi môi trường, chỉ bật qua biến môi trường riêng từng môi trường, không commit giá trị bật vào code) là một cách làm AN TOÀN, không phải vấn đề.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Cách triển khai A yêu cầu cả biến môi trường lẫn header bí mật là một vấn đề an toàn thật sự, vì việc kiểm tra 2 điều kiện cùng lúc khiến endpoint trở nên phức tạp và khó bảo trì hơn.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

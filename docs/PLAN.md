@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 HOÀN TẤT 100% (nội dung + huy hiệu). Tiếp theo: Hành Tinh 4 "Kiến Trúc Hệ Thống". Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 HOÀN TẤT 100%. Hành Tinh 4: Level 4.1 xong, tiếp tục Level 4.2. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -97,9 +97,20 @@
 - [x] Level 3.3 "Đồ án Tốt nghiệp (Capstone)" (3 module: 3.3.1-3.3.3) — xong 2026-07-12 (`docs/DESIGN.md` §32). Quyết định phạm vi: AI review dùng hạ tầng `rubric-ai` có sẵn, **peer review dời sang tương lai** (cần hạ tầng xã hội hoàn toàn mới — matching/notification/review UI — chưa có gì trong app hiện tại, không tương xứng phạm vi hiện tại). Cả 3 module dùng lại activity type có sẵn, xuyên suốt 1 tính năng Wishlist duy nhất; `3.3.2` callback trực tiếp `2.3.1` bằng `code-sandbox` thật (không mô tả suông). Verify thật đầy đủ, gồm verify CẢ 2 chiều của sandbox (bài đủ → PASS đúng cả 2 impl; bài thiếu case biên → FAIL đúng, không được gì). xp cuối 5520 khớp công thức. **Hành Tinh 3 hoàn tất nội dung (3/3 Level, 11 module).**
 - [x] Huy hiệu Hành Tinh 3 — xong 2026-07-12 (`docs/DESIGN.md` §33). `security-guardian` (cuối Level 3.1) + `senior-qe` (cuối Level 3.3/cuối hành tinh) — áp dụng đúng tiền lệ §29: tài liệu gốc chỉ đặt tên 2 huy hiệu cho 3 Level, Level 3.2 không có huy hiệu riêng. Verify thật: badge đúng thời điểm, xp không đổi (5520). **Hành Tinh 3 hoàn tất 100% (nội dung + huy hiệu).**
 
+## Hành Tinh 4 "Kiến Trúc Hệ Thống" (Phần 2 — "Hành Trình Kiến Trúc Sư") `[~]`
+- [x] Level 4.1 "Thiết kế cho khả năng kiểm thử" (5 module: 4.1.1-4.1.5) — xong 2026-07-12 (`docs/DESIGN.md` §34). Planet thứ 4 đầu tiên của dự án — verify thật lần đầu xác nhận content loader nạp đúng 4 planet cùng lúc, `4.1.1` AVAILABLE ngay cho user mới (không gate liên-planet). 100% nội dung mới (Observability/Controllability, Test Hooks/Feature Toggles, Test Double, Contract Testing, test-data pipeline nối lại `2.1.3`). Không checkpoint/badge. xp cuối 1940 khớp công thức.
+- [ ] Level 4.2 "Chiến lược Tự động hóa cấp doanh nghiệp" (5 module) — chưa làm.
+- [ ] Level 4.3 "Performance & Scalability Architecture" (4 module) — chưa làm.
+- [ ] Huy hiệu Hành Tinh 4 — chưa thiết kế.
+
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — bắt đầu Hành Tinh 4, Level 4.1 xong): Bước sang "Phần 2: Hành Trình Kiến Trúc Sư" của tài liệu gốc (§5) — planet thứ 4 đầu tiên của dự án. 5 module 100% nội dung mới (không nguồn tham khảo): `4.1.1` Testability (Observability/Controllability, case study đánh giá 1 kiến trúc microservices), `4.1.2` Test Hooks & Feature Toggles (kèm cảnh báo bảo mật tổng quát hoá từ chính lesson `ENABLE_DEV_LOGIN` thật của dự án này), `4.1.3` Test Double (Stub/Mock/Fake/Spy, `quiz-match` 6 cặp), `4.1.4` Contract Testing/Pact (mô tả, KHÔNG thực thi qua sandbox vì Pact cần 2 tiến trình + broker, vượt phạm vi harness đơn giản đã chốt ở `2.3.1`/§27.2), `4.1.5` bổ sung test-data pipeline (nối lại `2.1.3`, nay ở tầm hệ thống).
+  - `validate-content.mjs`: 66/66 OK. `npm run check` (711/711) + `build` PASS.
+  - **Verify thật đầu tiên xác nhận content loader nạp đúng 4 planet cùng lúc**: user hoàn toàn mới → `4.1.1` AVAILABLE ngay (không gate liên-planet, đúng như đã xác nhận nhiều lần với 2/3 planet trước). `quiz-match` chấm đúng 100%. `xp` cuối: **1940**, khớp đúng công thức (440 activity + 500 module-bonus + 1000 level-completion). `/map` hiện đúng "Hành Tinh 4", `/planet/hanh-tinh-4` hiện đúng tên cả 5 module. Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-4/{planet,level-4.1/*}.json`, `docs/DESIGN.md` §34, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 4.2 "Chiến lược Tự động hóa cấp doanh nghiệp".
 - **2026-07-12** (Main — huy hiệu Hành Tinh 3, hoàn tất 100% Hành Tinh 3): áp dụng đúng tiền lệ §29 (Hành Tinh 2) — `initial-document.md` §7.1 chỉ đặt tên 2 huy hiệu cho Hành Tinh 3 (🛡️ "Senior QE", "Security Guardian") dù có 3 Level. `security-guardian` gắn cuối Level 3.1 (khớp module Security Testing `3.1.2`), `senior-qe` gắn cuối Level 3.3/cuối hành tinh (xứng đáng nhất với việc hoàn thành trọn 1 đồ án tốt nghiệp). Level 3.2 không có huy hiệu riêng.
   - Thêm 2 entry `badges.json` + gắn `badgeId` vào `module-3.1.4.json`/`module-3.3.3.json`. `validate-content.mjs`: 59/59 OK, `npm run check` (711/711) + `build` PASS.
   - Verify thật qua server standalone + Postgres thật + Claude thật + Docker sandbox thật: chơi hết Level 3.1 → có đúng `security-guardian`; hết Level 3.2 → vẫn chỉ 1 badge; hết Level 3.3 (gồm 1 lần gọi `code-sandbox` thật) → có thêm đúng `senior-qe`, `xp:5520` không đổi. Dọn user test sau khi verify.

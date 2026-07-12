@@ -1,0 +1,6 @@
+{
+  "id": "4.1",
+  "order": 1,
+  "title": "Thiết kế cho khả năng kiểm thử (Design for Testability)",
+  "objective": "Nhận diện và áp dụng các nguyên tắc kiến trúc giúp một hệ thống dễ quan sát, dễ điều khiển và dễ kiểm thử tự động — từ 2 trụ cột testability cơ bản, test hook/feature toggle an toàn, 4 loại test double, contract testing giữa các service độc lập, đến thiết kế pipeline dữ liệu test ở tầm hệ thống."
+}

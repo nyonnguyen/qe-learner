@@ -1,0 +1,73 @@
+{
+  "id": "4.1.1",
+  "order": 1,
+  "title": "Testability là gì? — Observability & Controllability",
+  "track": "both",
+  "objective": [
+    "Định nghĩa được testability là một THUỘC TÍNH KIẾN TRÚC (không phải thứ thêm vào sau) gồm 2 trụ cột: Observability (quan sát được trạng thái/hành vi nội bộ từ bên ngoài) và Controllability (điều khiển được trạng thái/input để tạo ra đúng tình huống cần test).",
+    "Đánh giá được, với một đặc điểm cụ thể của một kiến trúc microservices cho trước, đặc điểm đó là một ĐIỂM MẠNH hay một VẤN ĐỀ thật sự về testability, và thuộc trụ cột nào (observability hay controllability)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Testability không phải \"thêm vào sau\" — mà là thiết kế NGAY TỪ ĐẦU\n\n**Testability (khả năng kiểm thử)** là mức độ dễ dàng bạn có thể kiểm thử một hệ thống — không chỉ \"chạy test được\", mà là chạy test NHANH, ĐÁNG TIN CẬY (ít flaky), và khi có lỗi thì CHẨN ĐOÁN được nguyên nhân nhanh chóng. Một kiến trúc sư giỏi không đợi tester \"tự xoay xở\" với một hệ thống hộp đen — họ THIẾT KẾ sẵn các đường quan sát và điều khiển ngay trong kiến trúc, giống như một chiếc xe hơi tốt có sẵn cổng OBD để thợ máy cắm máy chẩn đoán, chứ không phải tháo cả động cơ ra mỗi lần muốn biết vì sao đèn báo lỗi sáng.\n\nTestability đứng trên 2 trụ cột:\n\n## Trụ cột 1: Observability (Khả năng quan sát)\n\nObservability trả lời câu hỏi: **\"Từ bên ngoài, tôi có nhìn đủ vào bên trong hệ thống để biết nó đang hoạt động ĐÚNG hay SAI, và nếu sai thì SAI Ở ĐÂU, mà không cần gắn debugger hay đoán mò?\"**\n\nThành phần cụ thể tạo nên observability tốt:\n\n- **Structured logs (log có cấu trúc):** log dạng JSON có field rõ ràng (không phải một câu văn tự do), để có thể lọc/tra cứu chính xác.\n- **Correlation ID / Trace ID:** một mã định danh duy nhất đi theo SUỐT hành trình của 1 request qua nhiều service, cho phép nối lại toàn bộ câu chuyện của 1 giao dịch cụ thể.\n- **Metrics:** số liệu đo lường theo thời gian (tỷ lệ lỗi, độ trễ, throughput) để phát hiện bất thường mà không cần đọc từng dòng log.\n- **Structured error response:** khi có lỗi, API trả về mã lỗi + thông điệp cụ thể (không phải \"Internal Server Error\" chung chung cho MỌI tình huống).\n\nThiếu observability, một tester (hoặc một kỹ sư vận hành lúc 2 giờ sáng) chỉ còn cách \"đoán mò\" hoặc yêu cầu tái hiện lỗi thủ công — cực kỳ tốn thời gian và rủi ro bỏ sót.\n\n## Trụ cột 2: Controllability (Khả năng điều khiển)\n\nControllability trả lời câu hỏi: **\"Tôi có thể CHỦ ĐỘNG tạo ra chính xác tình huống mình cần test không, hay phải PHỤ THUỘC vào bất kỳ trạng thái nào tình cờ đang tồn tại?\"**\n\nThành phần cụ thể tạo nên controllability tốt:\n\n- **Seed data theo yêu cầu:** có cách nạp sẵn dữ liệu test cụ thể (không phải mò trong dữ liệu có sẵn xem có case nào khớp).\n- **Feature toggle:** bật/tắt 1 tính năng theo môi trường (hoặc theo user) mà không cần deploy lại.\n- **Time-travel / giả lập thời gian:** \"tua\" đồng hồ hệ thống để test logic phụ thuộc thời gian (vd đơn hàng tự huỷ sau 24h) mà không cần chờ thật 24 giờ trôi qua.\n- **Ép buộc điều kiện lỗi (fault injection):** chủ động làm 1 dependency trả lỗi/timeout để test khả năng chịu lỗi, thay vì chờ nó tự nhiên hỏng ngoài đời thật.\n\n## Ví dụ: cùng một dạng kiến trúc microservices, 2 mức testability trái ngược\n\nHãy tưởng tượng một hệ thống xử lý đơn hàng (order-processing) điển hình.\n\n**❌ Testability KÉM (cả 2 trục):** một service chỉ ghi log dạng văn bản tự do như \"Đã xử lý xong\" — không trace ID, không dữ liệu kèm theo. Khi có khiếu nại từ khách hàng, không ai tra được log đó ứng với giao dịch nào (observability kém). Đồng thời service này KHÔNG có cách nào để nạp sẵn một trạng thái dữ liệu cụ thể cho test — muốn test case \"hết hàng\", đội test phải tự tay mua sạch một sản phẩm thật trong môi trường staging trước (controllability kém).\n\n**✅ Testability TỐT (cả 2 trục):** một service khác ghi log dạng JSON có cấu trúc, kèm `orderId` + `traceId` xuyên suốt mọi bước xử lý — chỉ cần lọc theo một `traceId`, ta thấy được toàn bộ hành trình request đi qua bao nhiêu service, dừng ở đâu (observability tốt). Service này còn cung cấp sẵn một endpoint CHỈ DÀNH CHO TEST để set thẳng số lượng tồn kho về 0, không cần đi qua luồng mua hàng thật (controllability tốt).\n\n## Vì sao đây là chuyện của QE, không chỉ của dev/kiến trúc sư?\n\nNếu bạn chỉ tham gia SAU KHI kiến trúc đã \"chốt\", bạn sẽ phải SỐNG CHUNG với testability kém suốt vòng đời dự án — mọi test bạn viết sau này đều chậm hơn, giòn hơn, khó bảo trì hơn. Một QE giỏi ở tầm kiến trúc sư biết LÊN TIẾNG sớm: yêu cầu structured logging, trace ID, test hook ngay từ giai đoạn thiết kế — không đợi tới lúc viết test mới phát hiện ra hệ thống \"không cho mình nhìn vào\" hay \"không cho mình điều khiển được gì\"."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "4.1.1-a1",
+      "type": "reading",
+      "title": "2 giờ sáng, một đơn hàng \"biến mất\"",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng 2 trụ cột Observability/Controllability để đánh giá một kiến trúc microservices cụ thể ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: 2 giờ sáng, một đơn hàng \"biến mất\"\n\nMột khách hàng gọi điện khiếu nại: tiền đã bị trừ nhưng đơn hàng không hề xuất hiện trong lịch sử mua hàng. Kỹ sư trực (on-call) mở log hệ thống lên — thứ duy nhất tìm thấy là một dòng log \"Payment processed\" xuất hiện hàng nghìn lần mỗi phút, không kèm theo mã đơn hàng, không mã giao dịch, không thời gian chính xác đến giây. Không có cách nào để lọc ra ĐÚNG dòng log ứng với giao dịch của khách hàng này giữa hàng nghìn dòng giống hệt nhau.\n\nTệ hơn, để tái hiện lại lỗi và tìm nguyên nhân, kỹ sư cần một đơn hàng đang ở đúng trạng thái \"đã thanh toán nhưng chưa xác nhận\" — nhưng hệ thống không có cách nào để TẠO RA trạng thái đó theo ý muốn. Cách duy nhất là đặt một đơn hàng thật, thao tác thời điểm sao cho đúng lúc một dependency bị chậm — và hy vọng lỗi lặp lại.\n\nĐây chính là hậu quả trực tiếp của một kiến trúc thiếu cả 2 trụ cột testability: **không quan sát được** (log không đủ thông tin để tra cứu — thiếu observability) và **không điều khiển được** (không thể chủ động tạo ra tình huống cần điều tra — thiếu controllability). Ở bài tập tiếp theo, bạn sẽ đóng vai kiến trúc sư/QE được mời rà soát một hệ thống xử lý đơn hàng tương tự — và chỉ ra chính xác đặc điểm nào đang lặp lại sai lầm này, đặc điểm nào đã làm đúng."
+      }
+    },
+    {
+      "id": "4.1.1-a2",
+      "type": "case-study",
+      "title": "Case study: Rà soát testability của hệ thống xử lý đơn hàng",
+      "xp": 70,
+      "prompt": "Đọc kỹ mô tả kiến trúc microservices xử lý đơn hàng dưới đây. Với mỗi phát biểu về một đặc điểm cụ thể, hãy đánh dấu đó có phải là một VẤN ĐỀ testability thật sự (quan sát/điều khiển kém) hay một ĐIỂM MẠNH testability (không phải vấn đề).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Kiến trúc: Hệ thống xử lý đơn hàng (Order Processing)\n\nHệ thống gồm 3 service độc lập giao tiếp qua một **event bus** dùng chung:\n\n- **Order Service:** quản lý vòng đời đơn hàng (tạo, xác nhận, huỷ). Đơn hàng tự động chuyển sang trạng thái \"đã huỷ\" nếu không được thanh toán trong vòng 24 giờ.\n- **Payment Service:** xử lý thanh toán, gọi ra một cổng thanh toán (payment gateway) bên thứ ba.\n- **Inventory Service:** quản lý tồn kho, trừ số lượng khi đơn hàng được xác nhận.\n- **Event bus:** mọi service publish/subscribe sự kiện (vd `OrderCreated`, `PaymentCompleted`, `StockReserved`) qua đây thay vì gọi trực tiếp lẫn nhau.\n\n### Đặc điểm quan sát được khi rà soát:\n\n1. Payment Service chỉ ghi log dòng \"Payment processed\" duy nhất cho mỗi giao dịch, không kèm request ID, order ID hay số tiền.\n2. Payment Service không có môi trường sandbox/test riêng cho cổng thanh toán bên thứ ba — mọi request, kể cả ở staging, đều đi qua cổng thanh toán THẬT.\n3. Inventory Service cung cấp sẵn một endpoint chỉ dùng cho test, cho phép set thẳng số lượng tồn kho của một sản phẩm về giá trị bất kỳ mà không cần đi qua luồng mua hàng thật.\n4. Inventory Service trả về đúng một thông điệp lỗi chung chung \"Internal Server Error\" cho mọi loại lỗi khác nhau (hết hàng, sai mã sản phẩm, mất kết nối database).\n5. Mọi sự kiện trên event bus đều mang theo một `traceId` chung, được cả 3 service ghi lại xuyên suốt — cho phép tra cứu toàn bộ hành trình của một đơn hàng cụ thể qua công cụ tổng hợp log chỉ bằng một `traceId` duy nhất.\n6. Order Service không có cách nào để \"tua\" đồng hồ hệ thống hay giả lập một thời điểm trong tương lai khi test — muốn kiểm thử logic \"đơn hàng tự huỷ sau 24 giờ không thanh toán\", đội test buộc phải chờ thật 24 giờ trôi qua."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Payment Service chỉ ghi log 'Payment processed' không kèm request ID/order ID/số tiền — đây là vấn đề testability thật sự (observability kém): không thể tra ra log này ứng với giao dịch cụ thể nào.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Payment Service không có sandbox riêng, mọi request test đều đi qua cổng thanh toán thật — đây là vấn đề testability thật sự (controllability kém): không thể chủ động tạo tình huống test (vd giả lập thanh toán bị từ chối) mà không ảnh hưởng hệ thống thanh toán thật.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Endpoint chỉ-dành-cho-test của Inventory Service cho phép set thẳng tồn kho không qua luồng mua hàng thật — đây là một ĐIỂM MẠNH testability (controllability tốt), không phải vấn đề.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Inventory Service trả 'Internal Server Error' chung chung cho mọi loại lỗi khác nhau — đây là vấn đề testability thật sự (observability kém): không phân biệt được nguyên nhân lỗi qua response.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "traceId chung xuyên suốt cả 3 service trên event bus, cho phép tra cứu toàn bộ hành trình 1 đơn hàng bằng 1 mã duy nhất — đây là một ĐIỂM MẠNH testability (observability tốt), không phải vấn đề.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Order Service không có cách giả lập thời gian, buộc đội test phải chờ thật 24 giờ để kiểm thử logic tự huỷ đơn hàng — đây là vấn đề testability thật sự (controllability kém): không thể chủ động tạo ra tình huống phụ thuộc thời gian.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}
