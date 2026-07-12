@@ -1,0 +1,73 @@
+{
+  "id": "4.3.1",
+  "order": 1,
+  "title": "Chiến lược Kiểm thử Hiệu năng cho Hệ thống Phân tán",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao test tải TỪNG SERVICE riêng lẻ có thể 'xanh' (đạt throughput/response time mục tiêu) mà hệ thống THẬT vẫn sập khi tải đồng thời dồn qua nhiều service + message queue + database dùng chung — và vì sao phải test performance Ở ĐÚNG TẦNG phản ánh luồng nghiệp vụ thật (end-to-end đa service), không chỉ từng service cô lập.",
+    "Đánh giá được, với một kiến trúc microservices cho trước (mỗi service đã load test riêng lẻ và đều 'xanh'), những rủi ro thật ẩn ở tầng TƯƠNG TÁC giữa các service khi tải đồng thời — liên hệ đúng 2 trụ cột testability Observability/Controllability đã học ở Module 4.1.1."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Bạn đã biết Load/Stress/Spike/Soak — nhưng đó mới chỉ là MỘT service\n\nỞ Module 3.1.1 (*Kiểm thử Hiệu năng*), bạn đã học 4 loại test hiệu năng — Load, Stress, Spike, Soak — và cách đọc một lượt chạy JMeter nhắm vào MỘT endpoint cụ thể (vd `POST /api/checkout`). Đó là kiến thức đúng và vẫn cần thiết — nhưng nó trả lời câu hỏi \"MỘT service/MỘT endpoint có chịu được tải không?\", chứ CHƯA trả lời câu hỏi khó hơn nhiều mà một kiến trúc sư QE ở tầm hệ thống phân tán phải trả lời: **\"Cả HỆ THỐNG — gồm nhiều service, message queue, database dùng chung — có chịu được tải THẬT khi mọi thứ cùng hoạt động một lúc không?\"**\n\n## Cái bẫy nguy hiểm nhất: \"mỗi service đều xanh\" không có nghĩa là \"hệ thống chịu được tải\"\n\nMột kiến trúc microservices điển hình có nhiều service độc lập (vd Order Service, Payment Service, Inventory Service, Notification Service), mỗi service có thể được đội phụ trách load test RIÊNG LẺ và đạt đúng chỉ tiêu — throughput đủ, response time p95 đủ thấp, error rate 0%. Báo cáo hiện lên toàn màu xanh. Nhưng đây chính là chỗ hệ thống THẬT vẫn có thể sập, vì 3 lý do mà việc test riêng lẻ từng service KHÔNG BAO GIỜ phát hiện được:\n\n- **Tài nguyên dùng CHUNG bị cộng dồn:** nhiều service có thể chia sẻ CÙNG một connection pool tới database, hoặc cùng ghi vào cùng vài bảng. Khi test riêng lẻ, mỗi service chỉ dùng một phần nhỏ của giới hạn tài nguyên chung đó — không bao giờ chạm ngưỡng. Khi CẢ HỆ THỐNG chạy thật, nhiều service cùng giành tài nguyên chung TẠI CÙNG MỘT THỜI ĐIỂM, và giới hạn bị chạm tới nhanh hơn nhiều so với dự đoán từ các lượt test riêng lẻ.\n- **Message queue/event bus là điểm nghẽn ẩn:** một service publish sự kiện nhanh hơn tốc độ mà service khác (subscriber) có thể xử lý — khi test từng service riêng, subscriber thường được test bằng cách bơm message ở một tốc độ giả định, không phải tốc độ THẬT mà các service khác cùng publish khi tải cao điểm thật. Hàng đợi (queue) có thể phình to không kiểm soát trong vận hành thật dù báo cáo test riêng của từng service vẫn xanh.\n- **Dependency bên ngoài dùng bản giả lập (stub) khi test riêng:** một service gọi ra một hệ thống bên thứ ba (vd cổng thanh toán) thường được test riêng lẻ bằng một bản giả lập luôn phản hồi nhanh — che giấu hoàn toàn giới hạn tốc độ (rate limit) THẬT của dependency đó khi tải thật dồn tới.\n\n## Bài học kiến trúc: test Ở ĐÚNG TẦNG phản ánh luồng nghiệp vụ thật\n\nGiải pháp không phải là \"test riêng từng service kỹ hơn nữa\" — mà là bổ sung thêm một tầng test HOÀN TOÀN KHÁC: **load test END-TO-END**, mô phỏng đúng luồng nghiệp vụ thật (vd toàn bộ hành trình duyệt sản phẩm → đặt hàng → thanh toán → trừ kho → gửi thông báo) chạy XUYÊN SUỐT các service THẬT (không dùng stub), qua message queue THẬT, ở đúng mức độ tải đồng thời kỳ vọng thực tế. Test riêng từng service vẫn cần thiết (giúp cô lập lỗi nhanh khi có vấn đề), nhưng KHÔNG THỂ THAY THẾ cho một lượt test end-to-end phản ánh đúng cách hệ thống vận hành thật — tổng của nhiều phần \"xanh riêng lẻ\" không đảm bảo bức tranh tổng thể cũng \"xanh\".\n\n## Callback tới Module 4.1.1: không có Observability, bạn test end-to-end mà KHÔNG BIẾT nghẽn ở đâu\n\nGiả sử bạn đã làm đúng — chạy được một lượt load test end-to-end và phát hiện latency tăng vọt. Câu hỏi tiếp theo: **nghẽn ở service nào?** Nếu kiến trúc thiếu Observability (đã học ở Module 4.1.1 — structured logs, traceId xuyên suốt nhiều service, metrics theo thời gian), bạn sẽ hoàn toàn không có cách nào trả lời câu hỏi này ngoài việc đoán mò hoặc rà soát thủ công từng service một. Một traceId đi theo suốt hành trình 1 request qua toàn bộ chuỗi service là điều kiện TIÊN QUYẾT để một lượt test tải end-to-end thật sự có ích — nếu không, bạn chỉ biết \"hệ thống chậm\" mà không biết CHẬM Ở ĐÂU."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "4.3.1-a1",
+      "type": "reading",
+      "title": "Mỗi service đều xanh — và hệ thống vẫn sập đúng lúc cao điểm",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ rà soát một kiến trúc microservices tương tự để tìm đúng rủi ro thật ẩn ở tầng tương tác giữa các service, ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: 4 báo cáo load test xanh, và một buổi sáng Black Friday sập hoàn toàn\n\nToolshop chuẩn bị cho đợt Black Friday sắp tới. Bốn team phụ trách bốn service — Order, Payment, Inventory, Notification — đều tự tin báo cáo: \"Service của chúng tôi đã load test kỹ, đạt 500 request/giây, p95 dưới 300ms, error rate 0%.\" Ban lãnh đạo yên tâm: cả 4 service đều xanh, hệ thống chắc chắn sẵn sàng.\n\nĐúng 0h Black Friday, hàng nghìn khách hàng cùng đặt hàng một lúc. Order Service vẫn phản hồi nhanh — nhưng Inventory Service bắt đầu timeout hàng loạt. Điều tra sau đó phát hiện: Order Service, Payment Service và Inventory Service đều dùng CHUNG một connection pool tới database (giới hạn 100 connection). Khi test riêng lẻ, mỗi service chỉ cần tối đa 30-40 connection để đạt 500 request/giây — không bao giờ chạm ngưỡng 100. Nhưng khi CẢ BA service cùng nhận tải cao điểm thật CÙNG MỘT LÚC, tổng nhu cầu connection vượt xa 100 — connection pool cạn kiệt, và mọi service phụ thuộc vào nó bắt đầu timeout, bất kể mỗi service RIÊNG LẺ vẫn hoàn toàn có khả năng xử lý 500 request/giây nếu được cấp đủ connection.\n\nKhông một báo cáo load test riêng lẻ nào của 4 team \"nói dối\" — mỗi con số đều đúng với ĐIỀU KIỆN nó được đo (chỉ một service chịu tải, tài nguyên chia sẻ không bị cộng dồn). Vấn đề nằm ở việc KHÔNG CÓ lượt test nào mô phỏng đúng điều kiện THẬT: nhiều service cùng giành tài nguyên chung tại cùng một thời điểm. Ở bài tập tiếp theo, bạn sẽ đóng vai QE rà soát một kiến trúc tương tự và chỉ ra chính xác rủi ro nào là thật, rủi ro nào chỉ là suy đoán sai."
+      }
+    },
+    {
+      "id": "4.3.1-a2",
+      "type": "case-study",
+      "title": "Case study: Rà soát chiến lược performance test của kiến trúc Toolshop",
+      "xp": 70,
+      "prompt": "Đọc kỹ mô tả kiến trúc microservices và các lượt load test đã thực hiện dưới đây. Với mỗi phát biểu, hãy đánh dấu đó có phải một RỦI RO THẬT (hidden risk chỉ lộ ra khi tải đồng thời dồn qua toàn hệ thống) hay KHÔNG PHẢI (kết luận sai hoặc một điểm mạnh thực sự về chiến lược test).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Kiến trúc: Luồng Checkout của Toolshop\n\nHệ thống gồm 4 service giao tiếp qua một **message queue** dùng chung:\n\n- **Order Service:** tạo đơn hàng, publish sự kiện `OrderCreated`.\n- **Payment Service:** xử lý thanh toán, gọi ra một **cổng thanh toán bên thứ ba** có giới hạn tốc độ (rate limit) 200 request/giây.\n- **Inventory Service:** subscribe sự kiện thanh toán thành công, trừ tồn kho trong CÙNG một database với Order Service (chia sẻ một connection pool 100 connection).\n- **Notification Service:** subscribe sự kiện `OrderConfirmed` từ message queue, gửi email xác nhận cho khách hàng.\n\n### Các lượt test đã thực hiện, được rà soát:\n\n1. Cả 4 service đều đã load test RIÊNG LẺ, mỗi service đạt throughput/response time mục tiêu, báo cáo hiển thị PASS.\n2. Payment Service khi load test riêng lẻ dùng một bản giả lập (stub) cổng thanh toán bên thứ ba, luôn phản hồi trong 50ms — không phải cổng thanh toán thật.\n3. Notification Service khi load test riêng lẻ được bơm thẳng message vào queue ở tốc độ ổn định thấp hơn nhiều so với tốc độ Order Service + Payment Service cùng publish khi tải cao điểm thật.\n4. Đội QE còn tổ chức thêm MỘT lượt load test end-to-end mô phỏng đúng luồng nghiệp vụ thật (đặt hàng → thanh toán → trừ kho → gửi thông báo), chạy xuyên suốt cả 4 service THẬT (không dùng stub) và message queue thật, ở đúng mức tải đồng thời kỳ vọng.\n5. Không có traceId/correlation ID nào xuyên suốt khi một request đi qua cả 4 service — mỗi service chỉ ghi log riêng lẻ, không thể nối lại thành một hành trình.\n6. Inventory Service được cấp một connection pool RIÊNG (không chia sẻ với Order/Payment Service), kích thước được tính toán dựa trên đúng tải kỳ vọng của chính nó."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Cả 4 service đều load test riêng lẻ và đều PASS — nhưng Order Service và Inventory Service dùng CHUNG một connection pool 100 connection, còn mỗi lượt test riêng lẻ chỉ dùng một phần nhỏ của giới hạn đó. Đây là rủi ro thật: tải đồng thời thật qua cả 2 service có thể cộng dồn vượt quá 100 connection mà không lượt test riêng lẻ nào phát hiện được.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Payment Service test riêng bằng stub cổng thanh toán luôn phản hồi 50ms — trong khi cổng thật có giới hạn 200 request/giây. Đây là rủi ro thật: khi tải thật vượt ngưỡng 200 request/giây, Payment Service sẽ bị cổng thanh toán từ chối hàng loạt, điều mà lượt test riêng lẻ (dùng stub) không bao giờ mô phỏng được.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Notification Service test riêng ở tốc độ bơm message thấp hơn nhiều so với tốc độ publish thật khi tải cao điểm — đây là rủi ro thật: hàng đợi (queue) có thể phình to không kiểm soát khi vận hành thật, dù báo cáo test riêng của Notification Service vẫn PASS.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Lượt load test end-to-end mô phỏng đúng luồng nghiệp vụ thật, chạy xuyên suốt 4 service thật (không dùng stub) qua message queue thật — đây là một ĐIỂM MẠNH đúng chiến lược test 'ở đúng tầng phản ánh luồng nghiệp vụ thật', không phải một rủi ro.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-5",
+          "text": "Không có traceId xuyên suốt 4 service — đây là rủi ro thật: nếu lượt test end-to-end phát hiện latency tăng vọt, đội ngũ sẽ không có cách nào xác định CHÍNH XÁC request đó bị chậm ở service nào (thiếu Observability đã học ở Module 4.1.1).",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "Notification Service không dùng chung connection pool database với Order/Inventory Service — nó chỉ subscribe message từ queue rồi gửi email, không chạm vào connection pool 100 connection đó — đây là một ĐIỂM MẠNH về kiến trúc (không góp phần vào rủi ro cạn kiệt tài nguyên chung), không phải rủi ro.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

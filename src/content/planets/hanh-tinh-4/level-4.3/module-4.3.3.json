@@ -1,0 +1,73 @@
+{
+  "id": "4.3.3",
+  "order": 3,
+  "title": "Giám sát Ứng dụng Production — APM & Distributed Tracing",
+  "track": "both",
+  "objective": [
+    "Giải thích được APM (Application Performance Monitoring) là gì — giám sát LIÊN TỤC hiệu năng ứng dụng THẬT ở production (không chỉ trong lúc chủ động chạy performance test) — và vì sao một hệ thống 'khỏe' lúc load test vẫn cần giám sát liên tục sau khi lên production, vì tải thật luôn khác tải giả lập và có thể suy giảm dần theo thời gian.",
+    "Đọc đúng một distributed trace (dấu vết một request xuyên qua nhiều service, chia thành nhiều 'span') để xác định CHÍNH XÁC service nào đang là điểm nghẽn thật — dựa trên tỷ lệ thời gian mỗi span chiếm trong tổng thời gian request, không dựa vào vị trí của service trong chuỗi gọi hay giả định chủ quan."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## APM là gì — và vì sao performance test một mình là chưa đủ\n\n**APM (Application Performance Monitoring)** là các công cụ (phổ biến nhất: **Datadog, New Relic, Dynatrace**) giám sát **LIÊN TỤC** hiệu năng của một ứng dụng THẬT đang chạy ở production — 24/7, không chỉ trong một khung giờ bạn chủ động chạy load test. Đây là điểm khác biệt cốt lõi so với những gì bạn đã học ở Module 3.1.1 và 4.3.2: performance test (JMeter, load test có kiểm soát) trả lời câu hỏi \"hệ thống có chịu được một mức tải MÔ PHỎNG cụ thể không?\" TRƯỚC KHI release — còn APM trả lời câu hỏi \"hệ thống đang thực sự vận hành ra sao NGAY LÚC NÀY, với tải THẬT từ người dùng THẬT?\" SAU KHI đã release.\n\nMột hệ thống có thể vượt qua mọi lượt load test trước khi release (tải giả lập, có kiểm soát), nhưng vẫn suy giảm hiệu năng dần theo thời gian ở production vì những lý do mà load test không mô phỏng được: dữ liệu thật tăng trưởng theo thời gian (một bảng có 10 triệu bản ghi sau 1 năm vận hành khác hẳn 10.000 bản ghi lúc test), một pattern sử dụng thật bất ngờ (nhiều người dùng thao tác theo cách không ai lường trước khi thiết kế kịch bản test), hay một rò rỉ tài nguyên (memory leak) chỉ lộ ra sau nhiều ngày/tuần chạy liên tục ở production thật. Đây là lý do APM không phải là 'phiên bản production của load test' mà là một tầng giám sát HOÀN TOÀN BỔ SUNG, cần thiết SONG SONG với performance test, không thay thế cho nhau.\n\n## Distributed Tracing: theo dấu MỘT request xuyên qua NHIỀU service\n\nNối lại đúng khái niệm **traceId/correlation ID** đã học ở Module 4.1.1 (trụ cột Observability), **distributed tracing** là kỹ thuật cụ thể hoá traceId đó thành một bức tranh trực quan: mỗi request đi qua hệ thống được gán MỘT `traceId` duy nhất, và hành trình của nó qua từng service được chia thành nhiều **span** — mỗi span ghi lại: service nào xử lý, bắt đầu lúc nào, kéo dài bao lâu. Khi ghép tất cả span của cùng một `traceId` lại, ta có được TOÀN BỘ 'câu chuyện' của một request cụ thể: nó đi qua bao nhiêu service, và MỖI service tốn bao nhiêu thời gian trong tổng thời gian phản hồi.\n\nĐây chính là công cụ giải quyết đúng bài toán khó nhất của kiến trúc phân tán (đã đặt ra ở Module 4.3.1): khi một request end-to-end chậm, distributed tracing cho biết CHÍNH XÁC service nào đang chiếm phần lớn thời gian đó — thay vì phải đoán mò hay rà soát log rời rạc của từng service một cách thủ công.\n\n## Đọc đúng một trace: dựa vào TỶ LỆ THỜI GIAN, không dựa vào vị trí hay giả định\n\nMột sai lầm phổ biến khi đọc trace: nghi ngờ service nào đó chỉ vì nó \"gọi ra hệ thống bên ngoài\" hoặc \"đứng gần cuối chuỗi gọi\" — mà không nhìn vào số liệu thời gian THẬT của từng span. Cách đọc ĐÚNG: so sánh thời gian của MỖI span với TỔNG thời gian toàn bộ request — span nào chiếm tỷ lệ lớn NHẤT (thường trên 50-70% tổng thời gian) chính là bottleneck thật của request ĐÓ. Một service gọi async/fire-and-forget (không chặn phản hồi trả về người dùng, vd gửi thông báo nền) dù chậm bao nhiêu cũng KHÔNG ảnh hưởng tới latency mà người dùng cảm nhận, nên không tính là bottleneck của trải nghiệm người dùng dù nó vẫn xuất hiện trong trace.\n\n## Alert theo ngưỡng — phát hiện vấn đề TRƯỚC KHI người dùng phàn nàn\n\nAPM cho phép cấu hình **alert (cảnh báo) tự động** khi một chỉ số vượt ngưỡng đã định trước — vd cảnh báo ngay khi p95 latency vượt 1 giây liên tục trong 5 phút, hoặc error rate vượt 5% — gửi thẳng tới đội trực (on-call) để xử lý TRƯỚC KHI lượng lớn người dùng bị ảnh hưởng và bắt đầu phàn nàn. Đây là khác biệt căn bản so với việc chỉ dựa vào báo cáo từ khách hàng: alert theo ngưỡng biến việc phát hiện sự cố từ THỤ ĐỘNG (đợi ai đó báo lỗi) thành CHỦ ĐỘNG (hệ thống tự cảnh báo đúng lúc vấn đề mới bắt đầu)."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "4.3.3-a1",
+      "type": "reading",
+      "title": "Xanh lúc load test, đỏ lúc 2 giờ sáng 3 tháng sau",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự đọc một distributed trace để xác định đúng service nào là điểm nghẽn thật ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: hệ thống vượt qua mọi load test — rồi chậm dần không lý do rõ ràng\n\nToolshop đã làm đúng mọi thứ trước khi release phiên bản mới: load test end-to-end (đúng bài học Module 4.3.1), phân tích kỹ throughput/latency/error rate (đúng bài học Module 4.3.2) — mọi chỉ số đều đạt mục tiêu, hệ thống được release với sự tự tin cao.\n\nBa tháng sau, một khiếu nại bắt đầu xuất hiện: \"Trang chi tiết sản phẩm load chậm hẳn so với trước.\" Không có thay đổi code nào gần đây, không có lượt tải bất thường nào được ghi nhận. Đội vận hành không có cách nào để trả lời \"chậm ở đâu, từ khi nào\" nếu chỉ dựa vào lượt load test đã chạy 3 tháng trước — vì lượt test đó mô phỏng dữ liệu và tải của THỜI ĐIỂM ĐÓ, không phản ánh được 3 tháng dữ liệu thật đã tích luỹ thêm, hay một pattern sử dụng thật đã âm thầm thay đổi.\n\nMay mắn, đội vận hành có một hệ thống APM giám sát liên tục — biểu đồ latency theo thời gian cho thấy rõ latency đã tăng dần đều suốt 3 tháng qua, không phải một cú sốc đột ngột. Distributed tracing cho một request chậm gần đây nhất chỉ thẳng vào MỘT service cụ thể chiếm phần lớn thời gian phản hồi. Ở bài tập tiếp theo, bạn sẽ đóng vai người đọc chính trace đó để xác định đúng service nào là thủ phạm thật — và tại sao một vài 'nghi phạm' hiển nhiên KHÔNG phải là nguyên nhân."
+      }
+    },
+    {
+      "id": "4.3.3-a2",
+      "type": "case-study",
+      "title": "Case study: Đọc distributed trace để tìm điểm nghẽn thật",
+      "xp": 70,
+      "prompt": "Đọc kỹ mô tả distributed trace cho một request 'Xem chi tiết sản phẩm' của Toolshop dưới đây. Với mỗi phát biểu, hãy đánh dấu 'Mâu thuẫn' nếu đó là một BOTTLENECK/VẤN ĐỀ THẬT SỰ (dựa đúng vào tỷ lệ thời gian span so với tổng request), hoặc 'Không mâu thuẫn' nếu KHÔNG PHẢI bottleneck thật — dù vì phát biểu đó đúng khi kết luận 'không phải vấn đề', hay vì lập luận trong phát biểu đó sai (suy đoán chủ quan, không dựa vào số liệu span thật).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Trace: Request 'Xem chi tiết sản phẩm' — Tổng thời gian phản hồi: 2.400ms\n\nTrace được chia thành các span theo thứ tự request đi qua:\n\n- **API Gateway:** 15ms — xác thực token, chuyển tiếp request.\n- **Order Service** (kiểm tra lịch sử đã mua để hiển thị 'Bạn đã mua sản phẩm này'): 40ms.\n- **Payment Service** (kiểm tra chương trình khuyến mãi đang áp dụng, có gọi ra cổng thanh toán bên thứ ba): 180ms.\n- **Inventory Service** (kiểm tra số lượng tồn kho hiển thị trên trang, thực hiện một truy vấn database thiếu index): 2.100ms.\n- **Notification Service** (ghi log sự kiện 'đã xem sản phẩm' để phục vụ gợi ý sau này — gọi kiểu bất đồng bộ, fire-and-forget, KHÔNG chặn phản hồi trả về người dùng): 5ms."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Tổng thời gian phản hồi của request này là 2.400ms, trong đó riêng Inventory Service chiếm 2.100ms (~87% tổng thời gian) do một truy vấn database thiếu index — đây chính là điểm nghẽn (bottleneck) THẬT của request này.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Payment Service chiếm 180ms (~8% tổng 2.400ms) và có gọi ra một cổng thanh toán bên thứ ba — dù có gọi ra hệ thống bên ngoài, tỷ lệ thời gian này quá nhỏ để coi là điểm nghẽn chính của request cụ thể này.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Vì Payment Service là service DUY NHẤT trong trace này gọi ra một hệ thống bên ngoài, nó chắc chắn là điểm nghẽn chính của request — bất kể tỷ lệ thời gian nó thực sự chiếm trong tổng 2.400ms là bao nhiêu.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Notification Service chỉ chiếm 5ms và được gọi bất đồng bộ (fire-and-forget, không chặn phản hồi trả về người dùng) — dù có chậm đi chăng nữa, nó cũng không ảnh hưởng tới thời gian phản hồi mà người dùng thực sự cảm nhận được.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-5",
+          "text": "Nguyên nhân gốc rễ khiến span của Inventory Service kéo dài 2.100ms là một truy vấn database THIẾU INDEX phù hợp trên điều kiện lọc đang dùng — đây là một vấn đề thật sự cần khắc phục, không đơn thuần 'service này vốn chậm'.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "API Gateway đứng ĐẦU chuỗi xử lý, được gọi trước tất cả service khác — vị trí 'đầu chuỗi' này khiến nó luôn là nơi tích luỹ độ trễ nhiều nhất, nên cũng cần coi là điểm nghẽn chính của request này dù span của nó chỉ chiếm 15ms.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

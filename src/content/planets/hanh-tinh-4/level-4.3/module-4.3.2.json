@@ -1,0 +1,76 @@
+{
+  "id": "4.3.2",
+  "order": 2,
+  "title": "Phân tích Kết quả Performance Test — Tìm Bottleneck từ Số liệu",
+  "track": "both",
+  "objective": [
+    "Đọc đúng ý nghĩa của 3 chỉ số cốt lõi — Throughput, Latency, Error Rate — qua NHIỀU giai đoạn tải tăng dần, và giải thích được vì sao chỉ nhìn một con số 'Average' duy nhất tại MỘT thời điểm là không đủ để kết luận hệ thống ổn hay có vấn đề.",
+    "Xác định đúng VỊ TRÍ (bottleneck) trong hệ thống dựa trên cách 3 chỉ số biến đổi qua các giai đoạn tải — nhận ra đúng 'chữ ký' của một điểm nghẽn: throughput NGỪNG TĂNG (plateau) trong khi latency TĂNG VỌT, dù số người dùng đồng thời vẫn tiếp tục tăng."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## 3 chỉ số cốt lõi — và vì sao phải đọc CẢ 3 cùng lúc, qua NHIỀU giai đoạn\n\nBạn đã biết p95/p99 response time, throughput, concurrent users từ Module 3.1.1. Ở đây, ta tập trung vào kỹ năng khó hơn: **đọc một báo cáo performance test qua NHIỀU giai đoạn tải tăng dần để tìm ra CHÍNH XÁC bottleneck nằm ở đâu**, thay vì chỉ nhìn một lượt chạy đơn lẻ.\n\n- **Throughput (thông lượng):** số request hệ thống xử lý được mỗi giây. Khi tải tăng (nhiều người dùng đồng thời hơn), throughput CŨNG PHẢI tăng tương ứng — nếu hệ thống còn dư sức chịu tải.\n- **Latency (độ trễ):** thời gian phản hồi một request, nên đọc theo phân vị (percentile — p95/p99), KHÔNG đọc theo Average (giá trị trung bình có thể bị 'che' bởi phần lớn request nhanh, trong khi một tỷ lệ nhỏ request rất chậm vẫn đang tồn tại).\n- **Error Rate (tỷ lệ lỗi):** phần trăm request thất bại (timeout, lỗi 5xx...). Một hệ thống khỏe mạnh giữ error rate gần 0% ngay cả khi tải tăng cao — error rate bắt đầu tăng là dấu hiệu hệ thống đã vượt quá khả năng chịu đựng.\n\n## \"Chữ ký\" của một bottleneck: throughput PLATEAU + latency TĂNG VỌT\n\nĐây là kỹ năng đọc dữ liệu quan trọng nhất của bài học này. Hãy tưởng tượng một bảng số liệu qua 4 giai đoạn tải tăng dần (100 → 200 → 400 → 800 người dùng đồng thời):\n\n| Giai đoạn | Người dùng đồng thời | Throughput (req/giây) | Latency p95 (ms) | Error Rate |\n|---|---|---|---|---|\n| 1 | 100 | 95 | 120 | 0% |\n| 2 | 200 | 190 | 130 | 0% |\n| 3 | 400 | 210 | 850 | 2% |\n| 4 | 800 | 205 | 2.100 | 15% |\n\nTừ giai đoạn 1 → 2, mọi chỉ số đều 'khỏe mạnh': throughput tăng gần gấp đôi đúng như tải tăng gấp đôi, latency gần như không đổi. Đây là vùng hệ thống còn dư sức chịu tải.\n\nNhưng từ giai đoạn 2 → 3, dù số người dùng đồng thời tăng gấp đôi (200 → 400), **throughput gần như không tăng thêm** (190 → 210 req/giây) trong khi **latency p95 tăng vọt gần 7 lần** (130ms → 850ms). Đây chính là 'chữ ký' kinh điển của một bottleneck: hệ thống đã CHẠM TRẦN khả năng xử lý ngay ở khoảng tải này — mọi request vượt quá khả năng xử lý phải XẾP HÀNG CHỜ, làm latency tăng vọt trong khi throughput không thể tăng thêm được nữa (vì tài nguyên bị nghẽn đã cạn).\n\nỞ giai đoạn 4, throughput còn GIẢM NHẸ (210 → 205) dù tải đầu vào tăng gấp đôi tiếp — kèm error rate nhảy vọt lên 15%. Đây là dấu hiệu hệ thống đã vượt qua điểm bão hoà và bắt đầu THOÁI LUI (request timeout/thất bại tăng), không đơn thuần là 'không tăng thêm được nữa'.\n\n## Từ 'có bottleneck' tới 'bottleneck ở ĐÂU' — cần thêm dữ liệu breakdown\n\nBiết THỜI ĐIỂM bottleneck xuất hiện (giữa giai đoạn 2 và 3, quanh mốc ~200 req/giây) mới là bước đầu. Để biết CHÍNH XÁC VỊ TRÍ — service nào, tài nguyên nào — cần đối chiếu thêm dữ liệu breakdown theo từng thành phần tại đúng thời điểm đó: CPU của service ứng dụng có tăng theo không? Thời gian một truy vấn database cụ thể có tăng đúng lúc throughput plateau không? Nếu CPU service ứng dụng vẫn thấp (vd 35%) nhưng thời gian một truy vấn DB cụ thể tăng vọt đúng lúc đó, bằng chứng chỉ thẳng vào tầng DATABASE, không phải tầng ứng dụng — đây chính là kỹ năng bạn sẽ luyện tập ở bài quiz tiếp theo, và cách giám sát liên tục để có được dữ liệu breakdown này (APM) sẽ được học ở Module 4.3.3."
+  },
+  "xp": 70,
+  "activities": [
+    {
+      "id": "4.3.2-a1",
+      "type": "reading",
+      "title": "\"Average vẫn ổn\" — trong khi 2% khách hàng đang chờ 3 giây",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự đọc một bộ số liệu qua nhiều giai đoạn tải để xác định đúng VỊ TRÍ bottleneck ở bài quiz tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một báo cáo, hai cách đọc rất khác nhau\n\nSau một lượt load test, đội vận hành Toolshop mở báo cáo lên xem có nên tiếp tục tăng tải hay dừng lại.\n\n### ❌ Yếu (Weak) — chỉ nhìn đúng một con số 'Average'\n\n> \"Average response time đang là 180ms, thấp hơn ngưỡng 500ms tụi mình đặt ra — hệ thống vẫn ổn, cứ tiếp tục tăng tải lên xem sao.\"\n\nVấn đề: con số Average 180ms có thể đang 'che' một sự thật khác hoàn toàn — trong khi phần lớn request vẫn nhanh, một tỷ lệ nhỏ (vd 5-10%) request đang mất tới 2-3 GIÂY, và tỷ lệ đó đang TĂNG DẦN qua mỗi giai đoạn tải. Chỉ nhìn Average, đội vận hành hoàn toàn không thấy được throughput đã ngừng tăng dù tải vẫn tăng — dấu hiệu SỚM NHẤT và rõ ràng nhất của một bottleneck sắp bộc lộ toàn diện.\n\n### ✅ Mạnh (Strong) — đọc CẢ 3 chỉ số, qua NHIỀU giai đoạn, không chỉ một con số tại một thời điểm\n\n> \"Từ giai đoạn 200 lên 400 người dùng đồng thời, throughput gần như đứng yên (190 → 210 req/giây) trong khi p95 latency tăng gần 7 lần (130ms → 850ms). Đây là dấu hiệu hệ thống đã chạm trần khả năng xử lý ngay ở khoảng tải này — cần dừng tăng tải, đối chiếu dữ liệu breakdown (CPU từng service, thời gian từng truy vấn DB) để xác định CHÍNH XÁC vị trí nghẽn, trước khi quyết định tiếp tục hay tối ưu.\"\n\n### Vì sao cách Mạnh vượt trội?\n\nCách Mạnh không dừng lại ở một con số duy nhất tại một thời điểm — nó so sánh xu hướng của CẢ 3 chỉ số (throughput, latency p95, error rate) QUA NHIỀU giai đoạn tải liên tiếp, và nhận ra đúng 'chữ ký' của một bottleneck (throughput plateau + latency tăng vọt) ngay khi nó vừa xuất hiện — thay vì đợi tới khi error rate cao mới coi là có vấn đề, lúc đó thiệt hại thực tế (khách hàng gặp lỗi/timeout) đã xảy ra rồi."
+      }
+    },
+    {
+      "id": "4.3.2-a2",
+      "type": "quiz-mcq",
+      "title": "Đọc bảng số liệu 4 giai đoạn tải — xác định đúng vị trí bottleneck",
+      "xp": 50,
+      "prompt": "Toolshop vừa chạy một lượt load test cho luồng checkout, tăng dần số người dùng đồng thời qua 4 giai đoạn. Dưới đây là bảng số liệu đầy đủ, kèm dữ liệu breakdown bổ sung:\n\n| Giai đoạn | Người dùng đồng thời | Throughput (req/giây) | Latency p95 (ms) | Error Rate | CPU Order Service | Thời gian trung bình truy vấn 'kiểm tra tồn kho' |\n|---|---|---|---|---|---|---|\n| 1 | 100 | 95 | 120 | 0% | 30% | 20ms |\n| 2 | 200 | 190 | 130 | 0% | 33% | 25ms |\n| 3 | 400 | 210 | 850 | 2% | 35% | 780ms |\n| 4 | 800 | 205 | 2.100 | 15% | 35% | 1.900ms |\n\nDựa trên bảng số liệu này, chọn TẤT CẢ kết luận ĐÚNG về vị trí và bản chất của bottleneck.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Từ giai đoạn 200 → 400 người dùng đồng thời, throughput gần như không tăng (190 → 210 req/giây) trong khi Latency p95 tăng vọt gần 7 lần (130ms → 850ms) — đây là dấu hiệu kinh điển của một bottleneck: hệ thống đã chạm trần khả năng xử lý ở khoảng tải này.",
+          "correct": true,
+          "explanation": "Đúng — throughput plateau kèm latency tăng vọt là đúng 'chữ ký' của một điểm nghẽn đã học ở phần lý thuyết."
+        },
+        {
+          "id": "opt-2",
+          "text": "Vì Error Rate ở giai đoạn 400 người dùng vẫn ở mức thấp (2%), có thể kết luận hệ thống chưa có vấn đề gì đáng lo ngại tại giai đoạn này.",
+          "correct": false,
+          "explanation": "Sai — dù error rate còn thấp, throughput đã plateau và latency đã tăng vọt gấp nhiều lần, đây chính là dấu hiệu SỚM của bottleneck; không nên đợi tới khi error rate cao mới coi là có vấn đề."
+        },
+        {
+          "id": "opt-3",
+          "text": "Thời gian trung bình của truy vấn 'kiểm tra tồn kho' tăng từ 25ms lên 780ms đúng ở giai đoạn throughput bắt đầu plateau (200 → 400 người dùng) — đây là bằng chứng cụ thể chỉ ra VỊ TRÍ bottleneck nằm ở tầng truy vấn cơ sở dữ liệu này.",
+          "correct": true,
+          "explanation": "Đúng — thời điểm truy vấn DB tăng vọt trùng khớp chính xác với thời điểm throughput plateau/latency tăng vọt, đây là bằng chứng breakdown chỉ đúng vị trí nghẽn."
+        },
+        {
+          "id": "opt-4",
+          "text": "CPU của Order Service chỉ tăng nhẹ (30% → 35%) trong suốt cả 4 giai đoạn tải — cho thấy bottleneck KHÔNG nằm ở tầng tính toán (CPU) của service ứng dụng, càng củng cố việc bottleneck nằm ở tầng dữ liệu/database.",
+          "correct": true,
+          "explanation": "Đúng — CPU service ứng dụng vẫn thấp trong khi latency tăng vọt loại trừ khả năng bottleneck ở tầng tính toán của service, và trỏ về tầng truy vấn DB."
+        },
+        {
+          "id": "opt-5",
+          "text": "Ở giai đoạn 800 người dùng, throughput còn giảm nhẹ so với giai đoạn 400 (210 → 205 req/giây) dù tải đầu vào tăng gấp đôi — đây là dấu hiệu hệ thống đã vượt qua điểm bão hoà và đang THOÁI LUI (error rate nhảy từ 2% lên 15%), không đơn thuần là 'không tăng thêm được nữa'.",
+          "correct": true,
+          "explanation": "Đúng — throughput giảm kèm error rate tăng vọt là dấu hiệu hệ thống đã vượt ngưỡng chịu tải, không chỉ dừng ở mức bão hoà."
+        },
+        {
+          "id": "opt-6",
+          "text": "Vì Latency p95 tăng, giải pháp đúng ngay lập tức là tăng thêm phần cứng (scale) cho Order Service.",
+          "correct": false,
+          "explanation": "Sai — dữ liệu chỉ ra bottleneck nằm ở tầng truy vấn DB (kiểm tra tồn kho), không phải ở Order Service; CPU của Order Service vẫn thấp (35%) nên scale thêm phần cứng cho service ứng dụng sẽ không giải quyết được vấn đề thật."
+        }
+      ]
+    }
+  ]
+}

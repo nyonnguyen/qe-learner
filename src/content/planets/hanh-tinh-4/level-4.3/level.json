@@ -1,0 +1,6 @@
+{
+  "id": "4.3",
+  "order": 3,
+  "title": "Performance & Scalability Architecture",
+  "objective": "Thiết kế đúng chiến lược kiểm thử hiệu năng cho hệ thống phân tán nhiều service, đọc đúng 3 chỉ số throughput/latency/error rate để định vị điểm nghẽn, hiểu vai trò giám sát APM liên tục ở production, và chọn đúng kỹ thuật tối ưu (caching/indexing) dựa trên bằng chứng thay vì suy đoán."
+}
