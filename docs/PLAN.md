@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — **TOÀN BỘ 6 HÀNH TINH của roadmap chính (`initial-document.md` §5, trước các DLC mở rộng) đã HOÀN TẤT 100% (nội dung + huy hiệu).** Còn lại: DLC 1/2/3 (tuỳ chọn, theo nhu cầu — xem `initial-document.md` §5 "DLC mở rộng"), và Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — **TOÀN BỘ 6 HÀNH TINH của roadmap chính (`initial-document.md` §5, trước các DLC mở rộng) đã HOÀN TẤT 100% (nội dung + huy hiệu).** Phase 5: tag `v0.1.0` xong (local), GitHub public để người dùng tự làm, OAuth e2e hoãn lại bổ sung sau. Đang bắt đầu DLC (theo yêu cầu người dùng 2026-07-12).
 
 ---
 
@@ -75,10 +75,10 @@
 ## Phase 5 — Nghiệm thu & Release v0.1 `[~]`
 - [x] `qe-pm` review toàn bộ Hành tinh 1 feature-by-feature theo yêu cầu gốc (`initial-document.md`) — **APPROVE_FOR_RELEASE 2026-07-11** (xem nhật ký). Không must-fix; 3 nice-to-have đã xử lý (lint warning, XP thực hành, ghi nhận thêm loading indicator cho rubric-AI — chưa làm, không chặn).
 - [x] Dockerize + docker-compose chạy thật — xong 2026-07-11. Build + **run thật** (không chỉ build) phát hiện + fix 2 bug thật (quyền ghi Prisma dưới `USER` non-root, OpenSSL engine mismatch giữa build stage) — xem `docs/DESIGN.md` §23.2. Verify đầy đủ qua container thật: auth redirect đúng, content thật hiển thị, rubric-AI gọi được AI thật qua container. **CI hardening (§23.5):** job `docker-build` trong `ci.yml` giờ thật sự `docker run` + curl + kiểm tra container không crash-loop (trước đây chỉ `docker build`, không bắt được cả 3 bug runtime đã gặp) — từ nay tự động phát hiện lớp bug này ở mọi PR/push.
-- [ ] Tag v0.1.0 + tạo GitHub repo public — **CHỜ XÁC NHẬN người dùng** trước khi thực hiện (hành động công khai/khó đảo ngược, đã ghi rõ từ trước; không tự động thực hiện dù các mục khác của Phase 5 đã tự động tiếp tục).
+- [x] Tag `v0.1.0` — xong 2026-07-12 (git tag annotated, LOCAL ONLY, chưa push). Việc tạo GitHub repo public + push tag — **người dùng xác nhận tự làm** (main không có `gh` auth trên máy này; hành động công khai/khó đảo ngược, để người dùng chủ động thực hiện).
 - [x] Fix `trustHost`/redirect dùng `0.0.0.0` thay vì Host thật — **resolved 2026-07-11**. Set `AUTH_URL` (env, không phải code) — xác nhận bằng curl thật (có/không có biến này). Thêm e2e mới `tests/e2e/auth-real-redirect.spec.ts` bấm nút thật (không gọi API tắt) — phát hiện bug này VÔ HÌNH với toàn bộ test suite cũ vì mọi test đều tự điều hướng thủ công thay vì để browser theo redirect thật (xem lesson).
 - [x] Document cơ chế forced-logout/ban dưới JWT-only session — xong 2026-07-11, `docs/DESIGN.md` §8 "Forced-logout/ban dưới session JWT-only" (chưa implement, chỉ tài liệu hoá cách làm đúng cho Phase 6+ khi cần: `User.bannedAt` + query lại DB mỗi request, hoặc `User.sessionVersion` nhúng vào JWT claim để "revoke" hàng loạt).
-- [ ] E2E coverage cho OAuth Google/GitHub thật — **BLOCKED, cần người dùng cung cấp** OAuth app credentials thật (Google Cloud Console/GitHub Developer Settings) — main không tự tạo được (cần tài khoản/console bên ngoài).
+- [ ] E2E coverage cho OAuth Google/GitHub thật — **hoãn lại, bổ sung sau** (xác nhận với người dùng 2026-07-12, không còn BLOCKED chờ trả lời — người dùng chủ động chọn để dành cho sau). Rào cản kỹ thuật đã ghi nhận rõ để tham khảo khi quay lại: cần OAuth app credentials thật (Google Cloud Console/GitHub Developer Settings); Google chủ động chặn đăng nhập tự động hoá (captcha/verification challenge khi phát hiện automation), GitHub khả thi hơn nhưng cần lưu mật khẩu 1 tài khoản test thật làm secret CI.
 - [x] Note từ PM: "code sandbox cho automation" — đã thêm placeholder rõ ràng vào bảng Phase 6+ ở trên (Level 2.3, module 4.2.3), không để rơi rụng.
 
 ## Phase 6+ — Hành Tinh 2 "Thực Chiến Cùng AI" `[~]`
