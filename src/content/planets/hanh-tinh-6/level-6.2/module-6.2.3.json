@@ -1,0 +1,45 @@
+{
+  "id": "6.2.3",
+  "order": 3,
+  "title": "Vendor Management — Thuê ngoài Test, Chọn Vendor",
+  "track": "both",
+  "objective": [
+    "Nêu được 4 điều khoản CẦN đàm phán khi thuê ngoài (outsource) dịch vụ testing cho một vendor bên ngoài — SLA (Service Level Agreement) đo lường được cụ thể, quyền AUDIT chất lượng công việc định kỳ, điều khoản báo cáo defect rõ ràng (tần suất/định dạng), và điều khoản THOÁT hợp đồng nếu vendor không đạt SLA cam kết.",
+    "Đàm phán được với một đại diện vendor đang cố chốt hợp đồng nhanh bằng điều khoản mơ hồ có lợi cho vendor — giữ vững yêu cầu về SLA đo được, quyền audit, báo cáo defect rõ ràng, và điều khoản thoát hợp đồng, không nhượng bộ chỉ vì bị thúc ép."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao hợp đồng outsource testing thường thất bại — không phải vì vendor kém, mà vì hợp đồng MƠ HỒ\n\nKhi một tổ chức thuê ngoài (outsource) dịch vụ testing cho một vendor bên ngoài, rủi ro lớn nhất thường không nằm ở việc vendor thiếu năng lực kỹ thuật — mà nằm ở việc HỢP ĐỒNG không đủ RÕ RÀNG để đo lường và bảo vệ tổ chức mình. Một vendor có thể hoàn toàn \"đúng cam kết\" trên giấy trong khi chất lượng thực tế lại tệ — nếu bản cam kết đó chưa bao giờ được viết cụ thể ra thành con số đo được.\n\n## 4 điều khoản CẦN đàm phán trước khi ký\n\n### 1. SLA (Service Level Agreement) đo lường được CỤ THỂ\n\nMột SLA tốt phải có CON SỐ kiểm chứng được — vd \"phát hiện tối thiểu 90% bug nghiêm trọng (Critical/High) trước khi release\", \"thời gian phản hồi báo lỗi tối đa 4 giờ trong giờ làm việc\". Một SLA mơ hồ kiểu \"đảm bảo chất lượng cao\", \"nỗ lực tối đa\" KHÔNG PHẢI là một SLA thật — nó không thể dùng để đánh giá vendor có vi phạm hợp đồng hay không, vì không có ngưỡng nào để so sánh.\n\n### 2. Quyền AUDIT chất lượng công việc định kỳ\n\nTổ chức thuê ngoài cần có quyền được kiểm tra ĐỊNH KỲ (không chỉ khi có sự cố) cách vendor thực sự làm việc — vd xem lại một mẫu test case đã viết, quy trình test thực tế, log thực thi test — để xác nhận vendor đang làm đúng như cam kết, không chỉ tin vào báo cáo tự vendor đưa ra.\n\n### 3. Điều khoản báo cáo defect RÕ RÀNG\n\nHợp đồng cần quy định cụ thể: TẦN SUẤT báo cáo (hàng ngày/hàng tuần), ĐỊNH DẠNG báo cáo (mẫu chuẩn, các trường bắt buộc), và kênh báo cáo. Nếu điều khoản này mơ hồ, vendor có thể trì hoãn hoặc báo cáo sơ sài mà không vi phạm hợp đồng theo câu chữ.\n\n### 4. Điều khoản THOÁT hợp đồng nếu vendor không đạt SLA\n\nĐây là điều khoản BẢO VỆ cuối cùng: nếu vendor liên tục không đạt SLA đã cam kết (vd 2 kỳ báo cáo liên tiếp dưới ngưỡng), tổ chức thuê ngoài phải có QUYỀN chấm dứt hợp đồng mà không bị ràng buộc phạt vi phạm nặng nề. Không có điều khoản này, tổ chức có thể bị \"mắc kẹt\" với một vendor kém chất lượng trong suốt thời hạn hợp đồng.\n\n## Ví dụ: hai bản hợp đồng cho cùng một dịch vụ\n\n### ❌ Yếu (Weak) — chấp nhận SLA mơ hồ để chốt hợp đồng nhanh\n\n> \"Vendor cam kết đảm bảo chất lượng cao, sẽ báo cáo lỗi khi cần thiết.\"\n\nKhông có con số nào để đo — nếu vendor bỏ sót nhiều bug nghiêm trọng, tổ chức không có căn cứ hợp đồng nào để khiếu nại, vì \"chất lượng cao\" chưa bao giờ được định nghĩa cụ thể.\n\n### ✅ Mạnh (Strong) — SLA đo được, có audit, có báo cáo rõ ràng, có lối thoát\n\n> \"Vendor cam kết phát hiện tối thiểu 90% bug nghiêm trọng (Critical/High) trước khi release, báo cáo defect hàng tuần theo mẫu chuẩn kèm mức độ nghiêm trọng và bước tái hiện. Tổ chức thuê ngoài có quyền audit ngẫu nhiên 10% test case đã viết mỗi quý. Nếu vendor không đạt SLA trong 2 kỳ báo cáo liên tiếp, tổ chức có quyền chấm dứt hợp đồng mà không chịu phạt vi phạm.\"\n\n### Bài học\n\nMột vendor thúc ép chốt hợp đồng NHANH bằng lý do \"tin tưởng lẫn nhau, không cần chi tiết hoá mọi thứ\" thường là dấu hiệu cần CẢNH GIÁC hơn, chứ không phải lý do để nhượng bộ. Ở bài tập tiếp theo, bạn sẽ trực tiếp đàm phán với một đại diện vendor đang cố chốt hợp đồng nhanh theo hướng có lợi cho họ."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.2.3-a1",
+      "type": "reading",
+      "title": "SLA mơ hồ vs SLA đo được — hai bản hợp đồng outsource testing",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ Yếu và Mạnh dưới đây rồi bấm Tiếp tục — bạn sẽ trực tiếp đàm phán hợp đồng với một đại diện vendor ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai bản cam kết hợp đồng cho cùng một dịch vụ outsource testing\n\n### ❌ Yếu (Weak) — SLA mơ hồ, không có audit, không có lối thoát\n\n> \"Vendor cam kết đảm bảo chất lượng cao, sẽ báo cáo lỗi khi cần thiết. Hai bên tin tưởng lẫn nhau trong suốt quá trình hợp tác.\"\n\nKhông một con số nào trong bản cam kết này có thể dùng để xác nhận vendor có vi phạm hay không — nếu chất lượng thực tế tệ, tổ chức thuê ngoài không có căn cứ hợp đồng nào để khiếu nại hay chấm dứt hợp đồng.\n\n### ✅ Mạnh (Strong) — SLA đo được, có audit định kỳ, có báo cáo rõ ràng, có lối thoát\n\n> \"Vendor cam kết phát hiện tối thiểu 90% bug nghiêm trọng (Critical/High) trước khi release, báo cáo defect hàng tuần theo mẫu chuẩn. Tổ chức có quyền audit ngẫu nhiên 10% test case mỗi quý. Nếu vendor không đạt SLA trong 2 kỳ liên tiếp, tổ chức có quyền chấm dứt hợp đồng không chịu phạt.\"\n\n### Bài học\n\nMột vendor thúc ép \"chốt nhanh, không cần chi tiết hoá\" là dấu hiệu cần CẢNH GIÁC, không phải lý do để nhượng bộ. Ở bài tập tiếp theo, bạn sẽ đàm phán trực tiếp với một đại diện vendor như vậy — hãy giữ vững 4 điều khoản đã học: SLA đo được, quyền audit, báo cáo defect rõ ràng, và điều khoản thoát hợp đồng."
+      }
+    },
+    {
+      "id": "6.2.3-a2",
+      "type": "roleplay-ai",
+      "title": "Đóng vai: Đàm phán hợp đồng thuê ngoài dịch vụ testing cho Toolshop",
+      "xp": 80,
+      "prompt": "Bạn là Trưởng nhóm QA của Toolshop, đang trong buổi đàm phán hợp đồng thuê ngoài (outsource) dịch vụ testing với đại diện kinh doanh của một vendor. Hãy đàm phán để đạt được SLA đo lường được cụ thể, quyền audit định kỳ, điều khoản báo cáo defect rõ ràng, và điều khoản thoát hợp đồng nếu vendor không đạt cam kết — không chấp nhận điều khoản mơ hồ chỉ vì vendor thúc ép chốt nhanh. Khi thấy hội thoại đã đạt được mục tiêu, bấm \"Kết thúc hội thoại\".",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "persona": "Một đại diện kinh doanh (sales) của vendor outsource testing, đang cố gắng chốt hợp đồng CÀNG NHANH CÀNG TỐT với các điều khoản có lợi cho vendor — đề xuất SLA mơ hồ kiểu 'đảm bảo chất lượng cao', tránh né khi được hỏi về quyền audit hay điều khoản thoát hợp đồng, liên tục thúc giục 'ký sớm để kịp lịch triển khai' và nhấn mạnh 'hai bên nên tin tưởng nhau, không cần chi tiết hoá quá mức'. Không hoàn toàn vô lý hay thù địch — nếu bị chất vấn kiên định và hợp lý, dần dần sẽ chấp nhận đàm phán lại các điều khoản cụ thể hơn.",
+      "scenario": "Buổi đàm phán hợp đồng thuê ngoài dịch vụ testing cho Toolshop. Trưởng nhóm QA (người học) đang làm việc với đại diện vendor để chốt các điều khoản hợp đồng trước khi ký, nhằm bảo vệ lợi ích của Toolshop trong toàn bộ thời hạn hợp tác.",
+      "goals": [
+        "Đàm phán được một SLA đo lường được cụ thể (có con số/ngưỡng rõ ràng, vd tỷ lệ phát hiện bug nghiêm trọng tối thiểu), không chấp nhận SLA mơ hồ kiểu 'đảm bảo chất lượng cao'",
+        "Yêu cầu và giữ vững quyền AUDIT chất lượng công việc của vendor định kỳ (không chỉ khi có sự cố xảy ra)",
+        "Yêu cầu điều khoản báo cáo defect rõ ràng về tần suất và định dạng báo cáo",
+        "Đàm phán được điều khoản THOÁT hợp đồng nếu vendor không đạt SLA cam kết, không nhượng bộ chỉ vì bị vendor thúc ép ký nhanh"
+      ]
+    }
+  ]
+}

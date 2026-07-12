@@ -1,0 +1,48 @@
+{
+  "id": "6.2.4",
+  "order": 4,
+  "title": "Tối ưu hoá Test Automation Cost",
+  "track": "both",
+  "objective": [
+    "Phân biệt được góc nhìn TÀI CHÍNH về chạy test song song (chi phí cloud/hoá đơn hạ tầng CI/CD) với góc nhìn KỸ THUẬT/CHẤT LƯỢNG đã học ở Module 4.2.5 (khái niệm flaky test do thiếu cô lập trạng thái) — module này KHÔNG dạy lại khái niệm flaky test, mà tối ưu chi phí trên đúng hạ tầng đó.",
+    "Đề xuất được các biện pháp cụ thể để giảm chi phí cloud cho pipeline CI/CD chạy test song song (dùng spot instance cho job không cần độ tin cậy tuyệt đối, cache dependency giữa các lần chạy, chỉ chạy full suite ở đúng thời điểm cần, right-size số lượng node song song) MÀ KHÔNG giảm giá trị kiểm thử thật (không cắt bớt test/coverage)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Cùng một hạ tầng, khác hẳn LĂNG KÍNH nhìn vào nó\n\nModule 4.2.5 đã dạy bạn NHÌN vào việc chạy test song song (parallel execution/Selenium Grid) qua lăng kính KỸ THUẬT: song song giúp rút ngắn thời gian CI, nhưng phơi bày lỗi cô lập trạng thái dưới dạng flaky test — và cách khắc phục là cô lập dữ liệu theo từng worker. Module này dùng LẠI đúng hạ tầng đó (CI/CD chạy test song song trên nhiều node), nhưng nhìn qua một LĂNG KÍNH HOÀN TOÀN KHÁC: **TÀI CHÍNH** — chi phí cloud tăng vọt khi chạy quá nhiều node song song không cần thiết, và làm sao giảm HOÁ ĐƠN cloud mà KHÔNG đánh đổi giá trị kiểm thử thật. Module này sẽ KHÔNG nhắc lại khái niệm flaky test hay cô lập trạng thái — đó là bài học đã xong ở 4.2.5.\n\n## Vấn đề: over-provisioning \"cho chắc\" âm thầm đốt tiền\n\nMột sai lầm phổ biến: một team automation, sau khi thấy lợi ích tốc độ của chạy song song, có xu hướng cấu hình CÀNG NHIỀU node song song CÀNG TỐT, và chạy TOÀN BỘ bộ test (full suite) ở MỌI lần commit — kể cả những commit rất nhỏ (sửa 1 dòng comment, đổi 1 chuỗi văn bản). Mỗi node song song là một tài nguyên cloud phải trả tiền theo giờ sử dụng — chạy 20 node cho một commit nhỏ khi 5 node là đủ chính là tiền bị đốt vô ích, không mang lại thêm giá trị kiểm thử tương xứng.\n\n## 4 biện pháp tối ưu chi phí cloud KHÔNG đánh đổi giá trị kiểm thử\n\n### 1. Dùng spot instance/tài nguyên giá rẻ hơn cho job KHÔNG cần độ tin cậy tuyệt đối\n\nCác nhà cung cấp cloud thường bán \"spot instance\" (tài nguyên dư thừa, giá rẻ hơn đáng kể so với instance thông thường, nhưng có thể bị thu hồi bất ngờ) — phù hợp cho các job test có thể chấp nhận bị gián đoạn/chạy lại (vd worker chạy song song một phần của bộ suite, có thể retry ở worker khác nếu bị thu hồi), KHÔNG dùng cho job cực kỳ nhạy cảm về thời gian/không được phép gián đoạn.\n\n### 2. Cache dependency giữa các lần chạy\n\nMỗi lần CI chạy từ đầu, nếu phải tải lại toàn bộ dependency (package/thư viện) từ Internet, vừa tốn THỜI GIAN vừa tốn TÀI NGUYÊN mạng/tính toán không cần thiết. Cache lại dependency đã tải giữa các lần chạy (chỉ tải lại phần thay đổi) giảm đáng kể cả thời gian chạy lẫn chi phí tài nguyên tiêu tốn cho việc build lại từ đầu.\n\n### 3. Chỉ chạy FULL test suite ở ĐÚNG thời điểm cần\n\nKhông phải MỌI commit nhỏ đều cần chạy TOÀN BỘ bộ test. Một chiến lược hợp lý: chạy một tập test NHANH/thu gọn (smoke test) cho mỗi commit nhỏ, và CHỈ chạy FULL suite ở các thời điểm thật sự cần — vd trước khi merge Pull Request vào nhánh chính (main/master), hoặc trước khi release. Điều này giảm đáng kể số lần chạy full suite (vốn tốn nhiều node song song nhất) mà vẫn đảm bảo full suite luôn chạy trước các mốc quan trọng.\n\n### 4. Right-size số lượng node song song theo đúng nhu cầu thực tế\n\n\"Càng nhiều node càng nhanh\" chỉ đúng tới một điểm giới hạn — sau điểm đó, thêm node không còn giảm đáng kể thời gian chạy (vd do overhead điều phối giữa các node), trong khi vẫn phải trả thêm tiền cho từng node. Right-size nghĩa là đo THỰC TẾ số node cần thiết để đạt thời gian chạy chấp nhận được, thay vì cấu hình số lượng lớn \"cho chắc\" mà không dựa trên số liệu đo đạc thật.\n\n## Ranh giới KHÔNG BAO GIỜ được vượt qua: không cắt giảm coverage để tiết kiệm\n\nCả 4 biện pháp trên đều tối ưu ở tầng HẠ TẦNG/LỊCH CHẠY — KHÔNG biện pháp nào đụng tới việc GIẢM SỐ LƯỢNG TEST CASE hay bỏ bớt kiểm thử thật. Một đề xuất \"tiết kiệm chi phí\" bằng cách xoá bớt test case hoặc giảm coverage KHÔNG PHẢI là tối ưu chi phí đúng nghĩa — đó là đánh đổi chất lượng lấy tiền, một sự đánh đổi không được chấp nhận trong module này.\n\n## Bài tập tiếp theo\n\nBạn sẽ đề xuất một kế hoạch tối ưu chi phí cloud cụ thể cho một pipeline CI/CD của Toolshop đang chạy quá nhiều node song song không cần thiết ở mọi lần commit."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.2.4-a1",
+      "type": "reading",
+      "title": "20 node cho một commit sửa lỗi chính tả — hoá đơn cloud tăng vọt",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự soạn một prompt đề xuất tối ưu chi phí cloud cho pipeline CI/CD của Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: mọi commit đều chạy full suite trên 20 node — kể cả khi chỉ sửa 1 dòng chữ\n\nSau khi tối ưu tốc độ CI thành công ở Module 4.2.5 (từ 2 giờ tuần tự xuống 15 phút với chạy song song), team automation của Toolshop giữ nguyên cấu hình đó cho MỌI lần commit — kể cả những commit rất nhỏ như sửa một lỗi chính tả trong tooltip hay đổi màu một nút bấm. Mỗi lần commit, hệ thống CI/CD tự động khởi động 20 node song song để chạy TOÀN BỘ bộ regression suite, tải lại TOÀN BỘ dependency từ đầu (không cache gì), và dùng loại instance cloud đắt nhất để đảm bảo 'không bao giờ bị gián đoạn'.\n\nSau 3 tháng, bộ phận tài chính phát hiện hoá đơn cloud cho CI/CD đã tăng gấp 4 lần so với trước khi tối ưu tốc độ — trong khi số lượng test case và giá trị kiểm thử thực tế không hề thay đổi. Vấn đề không nằm ở chỗ chạy song song là sai (nó vẫn đúng và cần thiết) — vấn đề là ĐANG DÙNG QUÁ MỨC CẦN THIẾT cho những tình huống không cần tới mức đó: một commit sửa lỗi chính tả không cần 20 node full suite trên instance đắt nhất, và việc tải lại dependency từ đầu mỗi lần là lãng phí hoàn toàn có thể tránh được bằng cache.\n\nGiải pháp không phải là 'giảm bớt test case cho rẻ hơn' (đánh đổi chất lượng) — mà là tối ưu ĐÚNG chỗ: right-size số node theo nhu cầu thật, cache dependency, chỉ chạy full suite khi thật sự cần (trước khi merge vào nhánh chính), và dùng loại tài nguyên cloud rẻ hơn cho các job không cần độ tin cậy tuyệt đối."
+      }
+    },
+    {
+      "id": "6.2.4-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn prompt tối ưu chi phí cloud cho pipeline CI/CD của Toolshop",
+      "xp": 80,
+      "prompt": "Pipeline CI/CD của Toolshop hiện đang khởi động 20 node song song để chạy TOÀN BỘ bộ regression suite ở MỌI lần commit (kể cả commit rất nhỏ), tải lại toàn bộ dependency từ đầu mỗi lần, và luôn dùng loại instance cloud đắt nhất. Hãy soạn MỘT prompt hoàn chỉnh — đủ 5 phần Role/Context/Task/Format/Constraints — nhờ AI đề xuất một kế hoạch tối ưu CHI PHÍ CLOUD cụ thể cho pipeline này. Prompt của bạn PHẢI yêu cầu rõ: đề xuất chỉ được tối ưu ở tầng HẠ TẦNG/LỊCH CHẠY (vd spot instance, cache dependency, chỉ chạy full suite khi cần, right-size số node) — TUYỆT ĐỐI KHÔNG được đề xuất giảm số lượng test case/coverage hay bỏ bớt kiểm thử thật để tiết kiệm chi phí, và phải giữ nguyên hoặc cải thiện tốc độ/độ tin cậy hiện tại.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Role, Context, Task, Format, Constraints), không bỏ trống phần nào", "weight": 0.2 },
+          { "criterion": "Prompt yêu cầu RÕ RÀNG ràng buộc KHÔNG được giảm số lượng test case/coverage hay bỏ bớt kiểm thử thật để tiết kiệm chi phí — đây là tiêu chí quan trọng nhất, một đề xuất vi phạm ràng buộc này coi như không đạt dù các phần khác tốt", "weight": 0.35 },
+          { "criterion": "Prompt yêu cầu đề xuất tối ưu Ở TẦNG HẠ TẦNG/LỊCH CHẠY cụ thể (vd spot instance cho job không cần độ tin cậy tuyệt đối, cache dependency giữa các lần chạy, chỉ chạy full suite ở thời điểm cần như trước khi merge vào nhánh chính, right-size số lượng node song song theo nhu cầu thực tế) — không chỉ nói chung chung 'giảm chi phí cloud'", "weight": 0.25 },
+          { "criterion": "Prompt yêu cầu giữ nguyên hoặc cải thiện tốc độ/độ tin cậy hiện tại của pipeline, không chỉ tập trung một chiều vào việc giảm chi phí mà bỏ qua yêu cầu này", "weight": 0.1 },
+          { "criterion": "Format/Constraints cụ thể, dễ kiểm chứng (vd yêu cầu output liệt kê từng biện pháp kèm ước tính mức tiết kiệm, không mơ hồ)", "weight": 0.1 }
+        ]
+      },
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ]
+}

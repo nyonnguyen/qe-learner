@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 + Hành Tinh 5 HOÀN TẤT 100%. Hành Tinh 6 (planet cuối roadmap chính): Level 6.1 xong, tiếp tục Level 6.2. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 + Hành Tinh 5 HOÀN TẤT 100%. Hành Tinh 6 (planet cuối roadmap chính): Level 6.1+6.2 xong, tiếp tục Level 6.3. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -111,13 +111,22 @@
 
 ## Hành Tinh 6 "Lãnh Đạo & Tư Vấn" (planet cuối roadmap chính, vai trò QA Manager/Architect) `[~]`
 - [x] Level 6.1 "Quality Culture & Organizational Change" (4 module: 6.1.1-6.1.4) — xong 2026-07-12 (`docs/DESIGN.md` §42). Planet thứ 6, 100% nội dung mới. `6.1.1`/`6.1.3` dùng `roleplay-ai` (lần đầu tiên tái sử dụng loại này kể từ `1.3.5` — thuyết phục CFO đầu tư QA, mentoring junior) — verify thật xác nhận persona hoạt động đúng qua Claude thật. `6.1.2` phân biệt rõ với `5.1.1`: change management là quy trình CON NGƯỜI đưa 1 chiến lược AI đã có vào vận hành, không phải nội dung chiến lược. Không checkpoint/badge. Verify thật đầy đủ: xp cuối 1800 khớp công thức.
-- [ ] Level 6.2 "Financial & Business Acumen" (4 module) — chưa làm.
+- [x] Level 6.2 "Financial & Business Acumen" (4 module: 6.2.1-6.2.4) — xong 2026-07-12 (`docs/DESIGN.md` §43). Level rủi ro trùng lặp cao nhất từ trước tới nay — 3/4 module tên nghe gần giống nội dung đã có (`3.2.3`, `4.2.1`, `6.1.1`, `4.2.5`); đã phân biệt rõ ràng trong design trước khi soạn: `6.2.1` là bài toán phân bổ NGÂN SÁCH tổ chức (khác nguyên tắc kỹ thuật cá nhân của `3.2.3`), `6.2.2` là ROI cấp TOÀN BỘ chức năng QA dạng tài liệu viết (khác ROI 1 automation của `4.2.1` và hội thoại của `6.1.1`), `6.2.4` nhìn cùng hạ tầng Selenium Grid của `4.2.5` qua lăng kính TÀI CHÍNH (không dạy lại flaky test). Verify thật đầy đủ: xp cuối 3590 khớp công thức.
 - [ ] Level 6.3 "Strategic Consulting & Roadmap" (4 module) — chưa làm.
 - [ ] Huy hiệu Hành Tinh 6 — chưa thiết kế (sau khi đủ cả 3 Level).
 
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — Level 6.2 xong): 4 module 100% nội dung mới (`docs/DESIGN.md` §43). Level RỦI RO TRÙNG LẶP CAO NHẤT từ trước tới nay — phân biệt kỹ TRƯỚC khi soạn với 3 module đã có tên/chủ đề gần giống:
+  - `6.2.1` "Tối ưu hoá Chi phí QE" (`case-study`, cắt ngân sách 30%) vs `3.2.3` (nguyên tắc kỹ thuật cá nhân "luôn verify") — `6.2.1` là bài toán PHÂN BỔ NGÂN SÁCH tổ chức có nhiều lựa chọn đúng/sai tuỳ tình huống, không phải 1 nguyên tắc bất biến.
+  - `6.2.2` "Calculating ROI of QE" (`prompt-writer`, business case) vs `4.2.1` (ROI 1 automation) và `6.1.1` (roleplay thuyết phục) — `6.2.2` là công thức ROI CẤP TOÀN BỘ CHỨC NĂNG QA, dạng TÀI LIỆU VIẾT có số liệu, khác cả quy mô lẫn hình thức đầu ra 2 module kia.
+  - `6.2.3` "Vendor Management" (`roleplay-ai`, đàm phán hợp đồng vendor outsource testing — SLA đo được/quyền audit/báo cáo defect/điều khoản thoát hợp đồng) — chủ đề hoàn toàn mới, không chồng lấn.
+  - `6.2.4` "Tối ưu hoá Test Automation Cost" (`prompt-writer`, cloud cost CI/CD) vs `4.2.5` (Parallel Execution/Grid Testing) — dùng lại đúng hạ tầng Selenium Grid nhưng qua lăng kính TÀI CHÍNH (spot instance/cache dependency/right-size node), KHÔNG dạy lại khái niệm flaky test; rubric cấm tuyệt đối đề xuất giảm coverage để tiết kiệm.
+  - `validate-content.mjs`: 103/103 OK. `npm run check` (711/711, không đổi) + `build` PASS. Tự soát lại toàn bộ 4 module: rubric weights = 1.0, `6.2.1` scenario/issues nhất quán, xác nhận không lặp lại nội dung của cả 4 module đã liệt kê ở trên — không phát hiện lỗi.
+  - Verify thật qua server standalone + Postgres thật + Claude thật: chơi hết Level 6.1 (xp=1800, khớp lần trước) → `6.2.1` AVAILABLE đúng thứ tự → gọi thật `POST /api/roleplay/chat` cho `6.2.3-a2` (persona sales vendor mơ hồ/thúc ép chốt nhanh) — đúng persona qua Claude thật → chơi hết 8 activity Level 6.2, cả 4 module COMPLETED, `xp` cuối **3590** khớp đúng công thức `1800 + 390 (activity xp: 90+100+100+100) + 400 (module-bonus) + 1000 (level-completion) = 3590`. `/planet/hanh-tinh-6` hiện đúng tên cả 4 module. Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-6/level-6.2/*.json`, `docs/DESIGN.md` §43, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 6.3 "Strategic Consulting & Roadmap".
 - **2026-07-12** (Main + qe-content — bắt đầu Hành Tinh 6, Level 6.1 xong): Planet thứ 6, CUỐI CÙNG trong roadmap chính trước các DLC mở rộng (`docs/DESIGN.md` §42), vai trò QA Manager/Architect. Không có nguồn tham khảo — 100% nội dung mới. Phát hiện quan trọng TRƯỚC khi soạn: `6.1.2` (Change Management khi áp dụng AI) chồng lấn khái niệm với `5.1.1` (chiến lược AI) nhưng khác góc độ hoàn toàn — `5.1.1` dạy NỘI DUNG chiến lược nên viết gì, `6.1.2` dạy QUY TRÌNH CON NGƯỜI để đưa 1 chiến lược đã có vào vận hành thật cho 1 team cụ thể (giao tiếp sớm/minh bạch, hỗ trợ riêng nhóm lo ngại nhất, kế hoạch đào tạo, thu thập phản hồi và điều chỉnh) — dùng lại chiến lược dạng `5.1.1` làm ĐẦU VÀO, không dạy lại nội dung đó.
   - `6.1.1` Xây dựng văn hoá chất lượng (`roleplay-ai` — thuyết phục CFO hoài nghi đầu tư QA bằng ngôn ngữ kinh doanh có số liệu, không chỉ thuật ngữ kỹ thuật). `6.1.2` Change Management (`case-study` — lộ trình triển khai AI cho team 20 người, phân biệt thực hành tốt vs rủi ro thật). `6.1.3` Mentoring & Coaching (`roleplay-ai` — hướng dẫn junior bằng câu hỏi gợi mở, không đưa đáp án làm hộ). `6.1.4` Talent Development (`prompt-writer` — competency matrix nhiều trục năng lực × Junior/Mid/Senior, tiêu chí phải là hành vi quan sát được không phải tính từ mơ hồ).
   - Đây là LẦN ĐẦU TIÊN tái sử dụng `roleplay-ai` kể từ module `1.3.5` (duy nhất trước đó trong toàn dự án) — cho 2/4 module của Level này.

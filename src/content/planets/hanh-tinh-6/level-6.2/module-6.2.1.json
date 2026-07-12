@@ -1,0 +1,73 @@
+{
+  "id": "6.2.1",
+  "order": 1,
+  "title": "Tối ưu hoá Chi phí QE",
+  "track": "both",
+  "objective": [
+    "Phân biệt được quyết định PHÂN BỔ NGÂN SÁCH cấp TỔ CHỨC (khi ngân sách QA bị cắt giảm thật, vd 30%) với nguyên tắc kỹ thuật cấp CÁ NHÂN/TÁC VỤ 'luôn giữ bước verify khi dùng AI' đã học trước đây — đây là một bài toán ưu tiên có NHIỀU lựa chọn đúng/sai khác nhau tuỳ tình huống, không phải một nguyên tắc duy nhất áp dụng máy móc cho mọi trường hợp.",
+    "Áp dụng được nguyên tắc ưu tiên dựa trên RỦI RO khi phải cắt giảm ngân sách QA thật: giữ nguyên/tăng cường bảo vệ cho vùng rủi ro cao hoặc doanh thu cao (vd luồng thanh toán, checkout), và mạnh dạn cắt giảm ở vùng ít rủi ro hơn (công cụ trùng chức năng, vùng ít người dùng/ít thay đổi, license ít dùng)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Đây KHÔNG phải bài học \"luôn luôn verify\" đã học ở Hành Tinh 2\n\nỞ Module 3.2.3, bạn đã học một nguyên tắc KỸ THUẬT áp dụng cho MỌI tình huống: dù AI có giúp tăng tốc thế nào, bước verify không bao giờ được cắt bỏ — đó là một câu trả lời ĐÚNG DUY NHẤT, không có ngoại lệ. Module này đặt ra một bài toán HOÀN TOÀN KHÁC — không phải một nguyên tắc bất biến, mà là một quyết định PHÂN BỔ NGUỒN LỰC ở tầm TỔ CHỨC, nơi câu trả lời phụ thuộc vào TỪNG TRƯỜNG HỢP CỤ THỂ: **khi ngân sách QA của cả tổ chức bị cắt giảm thật sự (vd giảm 30% so với năm trước), phải quyết định GIỮ cái gì và CẮT cái gì** — một bài toán ưu tiên có nhiều lựa chọn đúng/sai khác nhau, không phải một công thức áp dụng y hệt cho mọi hạng mục.\n\n## Sai lầm phổ biến nhất: \"cắt đều\" mọi thứ 30%\n\nPhản xạ đầu tiên của nhiều tổ chức khi bị yêu cầu cắt 30% ngân sách là cắt ĐỀU 30% ở MỌI hạng mục — 30% ở công cụ, 30% ở nhân sự, 30% ở mọi luồng test. Đây là cách tệ nhất có thể làm, vì nó đối xử với MỌI hạng mục như thể chúng có RỦI RO NGANG NHAU — trong khi thực tế, một số hạng mục bảo vệ luồng tạo ra phần lớn doanh thu (vd checkout, thanh toán), còn một số khác chỉ là công cụ trùng chức năng hoặc test cho vùng gần như không ai dùng tới.\n\n## Nguyên tắc đúng: ưu tiên dựa trên RỦI RO, không cắt đều\n\nQuyết định đúng là XẾP HẠNG các hạng mục theo mức độ RỦI RO/DOANH THU mà chúng bảo vệ, rồi phân bổ khoản cắt giảm KHÔNG ĐỀU:\n\n| Nên GIỮ nguyên hoặc tăng cường | Nên CẮT GIẢM trước tiên |\n|---|---|\n| Luồng tạo ra phần lớn doanh thu (vd thanh toán, checkout) | Công cụ trùng chức năng với công cụ khác đang dùng (vd 2 test case management tool cùng làm một việc) |\n| Luồng có lịch sử từng gây sự cố production nghiêm trọng | License phần mềm ít khi dùng tới (vd công cụ load-testing chỉ chạy 1 lần/năm) |\n| Luồng bảo mật cho dữ liệu nhạy cảm (thanh toán, thông tin cá nhân khách hàng) | Test cho vùng ít người dùng thực tế (theo số liệu analytics, không phải cảm tính) |\n| | Test cho vùng gần như không thay đổi trong thời gian dài |\n\nMấu chốt: một khoản cắt giảm ĐÚNG luôn có CĂN CỨ SỐ LIỆU đi kèm (dữ liệu doanh thu, dữ liệu traffic, lịch sử sự cố) — không phải cảm tính \"chắc cái này ít quan trọng hơn\".\n\n## Một cái bẫy dễ mắc: nhầm lẫn \"gần checkout\" với \"an toàn để cắt\"\n\nMột hạng mục có thể trông giống \"ít quan trọng hơn checkout\" nhưng thực chất nằm ngay trên đường đi TỚI checkout (vd luồng giỏ hàng — cart) — cắt giảm test ở đây vẫn có thể gây rủi ro doanh thu tương đương, vì một lỗi ở giỏ hàng khiến khách hàng không bao giờ tới được bước thanh toán. Đánh giá rủi ro phải nhìn theo TOÀN BỘ HÀNH TRÌNH khách hàng (customer journey), không chỉ riêng từng bước đơn lẻ.\n\n## Bài tập tiếp theo\n\nBạn sẽ đóng vai một Uỷ ban đánh giá ngân sách của Toolshop, xem xét 6 đề xuất cắt giảm 30% ngân sách QA cụ thể — và phân biệt đâu là CẮT GIẢM THÔNG MINH dựa trên rủi ro, đâu là CẮT GIẢM NGUY HIỂM thật sự đe doạ chất lượng."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "6.2.1-a1",
+      "type": "reading",
+      "title": "Cắt đều 30% và cắt đúng chỗ — hai công ty, hai kết quả khác hẳn",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự đánh giá một danh sách đề xuất cắt giảm ngân sách QA cụ thể của Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai công ty cùng bị cắt 30% ngân sách QA — hai cách phản ứng trái ngược\n\n### ❌ Yếu (Weak) — cắt đều 30% ở mọi hạng mục\n\nMột công ty thương mại điện tử nhận lệnh cắt 30% ngân sách QA. Ban lãnh đạo QA quyết định cách \"công bằng\" nhất: giảm đều 30% ở MỌI hạng mục — 30% giờ test cho luồng thanh toán, 30% giờ test cho trang giới thiệu công ty, 30% license mọi công cụ đang dùng. Vài tháng sau, một lỗi nhỏ ở luồng thanh toán (do giảm tần suất test) lọt ra production, gây gián đoạn thanh toán trong 3 giờ đồng hồ vào đúng đợt sale lớn — thiệt hại doanh thu ước tính lớn hơn nhiều lần so với toàn bộ số tiền tiết kiệm được từ việc cắt giảm.\n\n### ✅ Mạnh (Strong) — ưu tiên dựa trên rủi ro, cắt không đều\n\nMột công ty khác, nhận lệnh cắt giảm tương tự, làm khác hẳn: rà soát toàn bộ hạng mục ngân sách QA, xếp hạng theo RỦI RO/DOANH THU mà chúng bảo vệ. Luồng thanh toán và checkout được GIỮ NGUYÊN 100% ngân sách (thậm chí không đổi tần suất test). Bù lại, công ty huỷ license một công cụ test trùng chức năng với công cụ khác đang dùng, ngừng test cho các trình duyệt cũ chiếm dưới 0.5% traffic thực tế, và giảm ngân sách test cho một vài trang tĩnh gần như không thay đổi trong 2 năm qua. Tổng số tiền cắt được vẫn đạt đúng 30% — nhưng không có hạng mục rủi ro cao nào bị ảnh hưởng.\n\n### Bài học\n\nCùng một con số 30%, hai cách phân bổ hoàn toàn khác nhau — một cách đẩy rủi ro thật vào đúng nơi tạo ra doanh thu, một cách cắt đúng chỗ ít gây hại nhất. Ở bài tập tiếp theo, bạn sẽ tự đánh giá 6 đề xuất cắt giảm cụ thể của Toolshop theo đúng nguyên tắc này."
+      }
+    },
+    {
+      "id": "6.2.1-a2",
+      "type": "case-study",
+      "title": "Case study: Uỷ ban ngân sách Toolshop cắt giảm 30% chi phí QA",
+      "xp": 70,
+      "prompt": "Toolshop vừa nhận lệnh cắt giảm 30% ngân sách QA cho năm tới. Uỷ ban ngân sách đã đề xuất 6 hạng mục cắt giảm dưới đây. Với mỗi đề xuất, hãy đánh dấu đó là một CẮT GIẢM NGUY HIỂM (đe doạ chất lượng thật, đặc biệt ở vùng rủi ro cao/doanh thu cao) hay một CẮT GIẢM THÔNG MINH (dựa trên rủi ro thấp, có căn cứ số liệu).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## 6 đề xuất cắt giảm ngân sách QA 30% của Toolshop\n\n1. Huỷ license 1 trong 2 công cụ quản lý test case (test case management) mà đội QA đang dùng song song do hai công cụ này trùng chức năng gần như hoàn toàn — hợp nhất về dùng chung một công cụ duy nhất.\n2. Giảm tần suất chạy full regression suite cho luồng CHECKOUT/THANH TOÁN từ MỖI LẦN merge code xuống còn 1 LẦN/TUẦN để tiết kiệm giờ công QA — dù đây là luồng tạo ra hơn 80% doanh thu của Toolshop theo báo cáo tài chính quý gần nhất.\n3. Huỷ license một công cụ load-testing chuyên dụng hiện chỉ được dùng đúng 1 LẦN/NĂM (ngay trước đợt sale lớn cuối năm) — thay vào đó, thuê dịch vụ load-testing ngoài theo nhu cầu đúng thời điểm cần, thay vì trả phí license quanh năm cho một công cụ gần như không dùng tới ở các thời điểm còn lại.\n4. Cắt giảm hẳn 1 vị trí QA chuyên trách kiểm thử bảo mật (security testing) cho luồng thanh toán để tiết kiệm chi phí nhân sự, phân công lại việc kiểm thử bảo mật cho các QA còn lại kiêm nhiệm thêm dù họ chưa từng được đào tạo chuyên sâu về bảo mật.\n5. Ngừng test compatibility trên các phiên bản trình duyệt/thiết bị cũ (Internet Explorer 11 và các bản Chrome/Firefox đã lỗi thời) — theo số liệu analytics thực tế, các trình duyệt này hiện chiếm dưới 0.5% tổng traffic của Toolshop.\n6. Cắt giảm 70% ngân sách test cho luồng GIỎ HÀNG (cart) với lý do 'giỏ hàng đơn giản hơn checkout nên ít rủi ro hơn' — dù giỏ hàng là bước NGAY TRƯỚC checkout trong hành trình mua hàng, và Toolshop từng có một sự cố thật trong quá khứ khi lỗi tính sai số lượng trong giỏ hàng khiến nhiều đơn hàng bị huỷ trước khi khách kịp thanh toán."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Đề xuất 1 (hợp nhất 2 công cụ quản lý test case trùng chức năng thành 1) là một CẮT GIẢM THÔNG MINH — loại bỏ đúng phần dư thừa (2 công cụ cùng làm một việc), không ảnh hưởng tới bất kỳ vùng rủi ro/doanh thu nào.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Đề xuất 2 (giảm tần suất test luồng CHECKOUT/THANH TOÁN từ mỗi merge xuống 1 lần/tuần) là một CẮT GIẢM NGUY HIỂM — đây là luồng tạo ra hơn 80% doanh thu, giảm tần suất test đồng nghĩa một lỗi có thể tồn tại cả tuần trước khi bị phát hiện, đúng vùng rủi ro cao nhất cần được bảo vệ nghiêm ngặt nhất chứ không phải cắt giảm.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Đề xuất 3 (huỷ license công cụ load-testing chỉ dùng 1 lần/năm, chuyển sang thuê ngoài theo nhu cầu) là một CẮT GIẢM THÔNG MINH — tránh trả phí license quanh năm cho một công cụ gần như không dùng tới, mà vẫn đảm bảo có load-testing đúng thời điểm cần nhất.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Đề xuất 4 (cắt vị trí chuyên trách security testing cho luồng thanh toán, giao cho QA không có chuyên môn bảo mật kiêm nhiệm) là một CẮT GIẢM NGUY HIỂM — bảo mật cho luồng thanh toán là vùng rủi ro cực cao (dữ liệu tài chính khách hàng), giao cho người không được đào tạo chuyên sâu làm tăng đáng kể khả năng bỏ sót lỗ hổng bảo mật nghiêm trọng.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Đề xuất 5 (ngừng test compatibility cho trình duyệt cũ chiếm dưới 0.5% traffic thực tế) là một CẮT GIẢM THÔNG MINH — quyết định dựa trên SỐ LIỆU analytics thật (traffic thực tế cực thấp), không phải cảm tính, đúng nguyên tắc ưu tiên theo rủi ro/mức độ sử dụng thật.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Đề xuất 6 (cắt 70% ngân sách test giỏ hàng vì cho là 'ít rủi ro hơn checkout') là một CẮT GIẢM NGUY HIỂM — giỏ hàng nằm ngay trên đường đi tới checkout trong hành trình khách hàng, và Toolshop từng có sự cố thật (lỗi tính sai số lượng khiến đơn hàng bị huỷ) chứng minh đây không phải vùng rủi ro thấp như giả định.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

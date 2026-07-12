@@ -1,0 +1,48 @@
+{
+  "id": "6.2.2",
+  "order": 2,
+  "title": "Calculating ROI of QE",
+  "track": "both",
+  "objective": [
+    "Phân biệt được ROI cấp TỔ CHỨC cho TOÀN BỘ chức năng QA (chi phí vận hành QA hàng năm so với giá trị phòng ngừa được nhờ có QA) với ROI cấp 1 QUYẾT ĐỊNH automation đơn lẻ đã học ở Module 4.2.1, và với kỹ năng giao tiếp thuyết phục bằng hội thoại đã luyện ở Module 6.1.1 — đây là một bài toán khác cả về QUY MÔ lẫn HÌNH THỨC đầu ra.",
+    "Soạn được một business case hoàn chỉnh (dạng tài liệu viết, có công thức và số liệu có căn cứ) thuyết phục đầu tư cho toàn bộ chức năng QA — không bịa số liệu, phân biệt rõ với việc chỉ tính ROI cho 1 automation cụ thể."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Khác cả về QUY MÔ lẫn HÌNH THỨC so với 2 module đã học\n\nBạn đã gặp \"ROI\" và \"thuyết phục đầu tư QA\" ở hai module trước — module này KHÔNG lặp lại, mà mở rộng sang một bài toán khác hẳn:\n\n- **Module 4.2.1 (Đánh giá ROI của Automation):** tính ROI cho MỘT quyết định automation CỤ THỂ — có nên automate test case này hay không, dựa trên chi phí viết+bảo trì script so với chi phí chạy tay nhân số lần lặp lại. Phạm vi: 1 test case/1 luồng.\n- **Module 6.1.1 (Xây dựng Văn hoá Chất lượng):** luyện KỸ NĂNG GIAO TIẾP — thuyết phục một CFO bằng lời nói qua một cuộc hội thoại, chấm bằng việc có hoàn thành được mục tiêu hội thoại hay không, KHÔNG chấm số liệu/công thức cụ thể trong nội dung.\n- **Module 6.2.2 (module này):** tính ROI cho TOÀN BỘ chức năng QA của tổ chức (không phải 1 automation) — VÀ trình bày nó thành một TÀI LIỆU VIẾT hoàn chỉnh có công thức/số liệu rõ ràng (không phải hội thoại).\n\n## Công thức ROI cấp tổ chức cho chức năng QA\n\n```\nROI QA = (Giá trị phòng ngừa được - Chi phí vận hành QA hàng năm) / Chi phí vận hành QA hàng năm\n```\n\n### Vế 1 — Chi phí vận hành QA hàng năm\n\nTổng của: lương/chi phí nhân sự đội QA cả năm, chi phí công cụ/license testing, chi phí hạ tầng test (môi trường staging, dịch vụ cloud cho CI/CD test).\n\n### Vế 2 — Giá trị phòng ngừa được\n\n```\nGiá trị phòng ngừa được = (Số bug production ước tính TRÁNH ĐƯỢC nhờ có QA) × (Chi phí trung bình xử lý 1 bug lọt production)\n```\n\n\"Chi phí trung bình xử lý 1 bug lọt production\" KHÔNG chỉ là giờ công sửa code — nó còn bao gồm: giờ downtime hệ thống, chi phí hotfix khẩn cấp ngoài giờ, thiệt hại uy tín thương hiệu, và rủi ro mất khách hàng (đặc biệt khách hàng doanh nghiệp lớn). Số bug \"ước tính tránh được\" nên dựa trên dữ liệu LỊCH SỬ thật của tổ chức (vd tỷ lệ bug bị bắt ở giai đoạn test trước khi ra production trong các release gần đây), không phải một con số bịa ra cho đẹp báo cáo.\n\n## Số liệu PHẢI có căn cứ — không được bịa\n\nĐây là điểm phân biệt một business case THẬT với một bài phát biểu suông: MỌI con số trong công thức trên phải TRUY NGUYÊN được về một nguồn — dữ liệu nội bộ (số bug production của các release gần nhất, chi phí downtime đã từng xảy ra thật), hoặc benchmark ngành nếu tổ chức chưa có đủ dữ liệu lịch sử (và phải NÊU RÕ đây là ước tính dựa trên benchmark, không giả vờ là số liệu nội bộ chính xác). Một business case đưa ra số liệu không có căn cứ nào (vd \"QA giúp tránh 1000 bug/năm\" không kèm cách tính) sẽ mất uy tín ngay khi lãnh đạo tài chính (CFO) đặt câu hỏi ngược lại.\n\n## Bốn phần của một business case hoàn chỉnh\n\n1. **Chi phí vận hành QA hiện tại** — con số cụ thể, có breakdown (lương, công cụ, hạ tầng).\n2. **Giá trị phòng ngừa được (ước tính có căn cứ)** — số bug tránh được × chi phí trung bình 1 bug lọt production, có nêu rõ nguồn của từng con số.\n3. **Công thức ROI và kết quả tính toán** — trình bày rõ công thức, thay số vào, ra kết quả cụ thể (vd \"ROI = 250%\").\n4. **Khuyến nghị đầu tư** — kết luận hành động cụ thể (giữ nguyên/tăng ngân sách QA, kèm lý do dựa trên con số ROI vừa tính).\n\n## Bài tập tiếp theo\n\nBạn sẽ đóng vai Trưởng nhóm QA của Toolshop, soạn một business case hoàn chỉnh theo đúng 4 phần trên — cho TOÀN BỘ chức năng QA, không phải 1 automation, và là một TÀI LIỆU VIẾT có số liệu, không phải một đoạn hội thoại thuyết phục."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.2.2-a1",
+      "type": "reading",
+      "title": "ROI của 1 automation, ROI của cả đội QA — hai bài toán khác hẳn quy mô",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ dưới đây rồi bấm Tiếp tục — bạn sẽ tự soạn một business case ROI cấp tổ chức cho Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai câu hỏi ROI nghe giống nhau, nhưng khác hẳn về bản chất\n\n### Câu hỏi 1 (đã học ở Module 4.2.1): \"Có nên automate test case đăng nhập này không?\"\n\nĐây là bài toán QUY MÔ NHỎ: so sánh chi phí viết + bảo trì MỘT script automation với chi phí chạy tay MỘT test case đó nhân số lần sẽ lặp lại. Kết quả chỉ ảnh hưởng tới quyết định về ĐÚNG một test case.\n\n### Câu hỏi 2 (module này): \"Toàn bộ đội QA 10 người, chi phí 2 tỷ đồng/năm, có đáng duy trì không?\"\n\nĐây là bài toán QUY MÔ TOÀN TỔ CHỨC: so sánh TOÀN BỘ chi phí vận hành QA (lương, công cụ, hạ tầng) với giá trị phòng ngừa được từ TOÀN BỘ số bug production mà đội QA giúp tránh được trong cả năm. Câu trả lời không chỉ ảnh hưởng một test case — nó quyết định liệu cả CHỨC NĂNG QA có tồn tại/mở rộng hay bị cắt giảm.\n\n### Vì sao không thể chỉ \"cộng dồn\" ROI của từng automation lại?\n\nGiá trị của một đội QA không chỉ nằm ở các automation script — nó còn bao gồm exploratory testing, review requirement, phát hiện lỗi thiết kế sớm trước khi code được viết... những việc không có một con số ROI \"per-test-case\" rõ ràng. Đó là lý do bài toán này cần một công thức RIÊNG ở cấp tổ chức, không phải phép cộng đơn giản các ROI automation nhỏ lẻ.\n\nỞ bài tập tiếp theo, bạn sẽ soạn business case theo đúng công thức cấp tổ chức đã học ở phần lý thuyết — với số liệu có căn cứ, không bịa."
+      }
+    },
+    {
+      "id": "6.2.2-a2",
+      "type": "prompt-writer",
+      "title": "Workshop: Soạn business case ROI cho toàn bộ chức năng QA của Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop hiện có một đội QA 10 người, chi phí vận hành ước tính 2 tỷ đồng/năm (bao gồm lương, công cụ, license, hạ tầng test). Dựa trên dữ liệu 3 release gần nhất, đội QA đã giúp phát hiện và ngăn chặn trung bình 40 bug nghiêm trọng mỗi năm trước khi chúng lọt ra production. Với vai trò Trưởng nhóm QA, hãy soạn một BUSINESS CASE hoàn chỉnh theo đúng 4 phần: Chi phí vận hành QA hiện tại, Giá trị phòng ngừa được (ước tính có căn cứ), Công thức ROI và kết quả tính toán, Khuyến nghị đầu tư. Bạn PHẢI tự ước tính một con số hợp lý cho 'chi phí trung bình xử lý 1 bug lọt production' (bao gồm downtime, hotfix khẩn cấp, thiệt hại uy tín) và NÊU RÕ căn cứ/giả định của con số đó — không được để trống hoặc bịa một con số không giải thích được.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 4 phần theo template (Chi phí vận hành QA hiện tại, Giá trị phòng ngừa được, Công thức ROI và kết quả tính toán, Khuyến nghị đầu tư), không bỏ trống phần nào", "weight": 0.15 },
+          { "criterion": "Trình bày công thức ROI RÕ RÀNG ở cấp TOÀN BỘ chức năng QA (chi phí vận hành QA hàng năm so với giá trị phòng ngừa được từ số bug production tránh được) — không nhầm lẫn với việc chỉ tính ROI cho 1 automation/1 test case cụ thể", "weight": 0.3 },
+          { "criterion": "Số liệu có CĂN CỨ, không bịa: dùng đúng dữ liệu đã cho (2 tỷ đồng/năm, 40 bug/năm) và tự ước tính hợp lý cho chi phí trung bình 1 bug lọt production kèm giải thích rõ giả định (vd bao gồm downtime, hotfix, thiệt hại uy tín) — không để trống hoặc đưa số liệu không giải thích được nguồn gốc", "weight": 0.3 },
+          { "criterion": "Kết quả tính toán ROI cuối cùng được trình bày rõ ràng (ra được một con số/tỷ lệ cụ thể), và Khuyến nghị đầu tư kết nối trực tiếp với kết quả tính toán đó (không phải một kết luận chung chung không dựa trên số vừa tính)", "weight": 0.15 },
+          { "criterion": "Văn phong là một TÀI LIỆU VIẾT hoàn chỉnh (business case), không phải một đoạn hội thoại thuyết phục hay một phép tính ROI cho một automation đơn lẻ", "weight": 0.1 }
+        ]
+      },
+      "template": ["Chi phí vận hành QA hiện tại", "Giá trị phòng ngừa được (ước tính có căn cứ)", "Công thức ROI và kết quả tính toán", "Khuyến nghị đầu tư"]
+    }
+  ]
+}
