@@ -1,0 +1,6 @@
+{
+  "id": "5.3",
+  "order": 3,
+  "title": "Metrics & Measurement 4.0",
+  "objective": "Thiết kế được một bộ chỉ số đo lường hiện đại đặc thù cho thời đại AI (AI efficiency, test coverage AI-generated), đọc đúng dữ liệu thật về hiệu quả AI trong phát hiện bug mà không suy diễn quá đà, và dùng AI để phân tích một bộ metrics thật rồi đề xuất điều chỉnh chiến lược AI dựa trên bằng chứng."
+}

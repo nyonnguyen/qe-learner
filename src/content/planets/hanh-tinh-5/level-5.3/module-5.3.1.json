@@ -1,0 +1,48 @@
+{
+  "id": "5.3.1",
+  "order": 1,
+  "title": "QE Metrics hiện đại — AI Efficiency & Test Coverage AI-generated",
+  "track": "both",
+  "objective": [
+    "Định nghĩa được 2 chỉ số QE hiện đại đặc thù thời đại AI — AI efficiency (% thời gian tiết kiệm so với làm thủ công, tỷ lệ output AI được chấp nhận không cần sửa tay) và test coverage AI-generated (coverage RIÊNG của phần test do AI sinh ra) — phân biệt rõ với 4 chỉ số QA truyền thống (defect density, test coverage %, defect leakage, MTTD) đã học ở Module 3.2.2, không phải một phiên bản lặp lại của 4 chỉ số đó.",
+    "Thiết kế được một dashboard TÁCH BIỆT rõ ràng coverage của test do AI sinh ra và coverage của test do con người viết — thay vì gộp chung thành một con số duy nhất — áp dụng đúng lăng kính hoài nghi khi đọc metrics đã học ở Module 3.2.2 cho bộ chỉ số mới này."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ 4 chỉ số truyền thống tới một bộ chỉ số ĐẶC THÙ THỜI ĐẠI AI\n\nỞ Module 3.2.2, bạn đã học 4 chỉ số QA truyền thống — defect density, test coverage %, defect leakage, và Mean Time To Detect (MTTD) — cùng lăng kính hoài nghi khi đọc dashboard ('một con số đẹp không có nghĩa là chất lượng cao'). Bốn chỉ số đó ra đời TRƯỚC khi AI tham gia sâu vào quy trình QE, và chúng KHÔNG đo được 2 câu hỏi quan trọng nhất của thời đại AI: **AI có thực sự tiết kiệm thời gian không?** và **phần test do AI sinh ra có đáng tin như phần con người viết không?** Cần một NHÓM CHỈ SỐ HOÀN TOÀN KHÁC — không thay thế 4 chỉ số cũ, mà bổ sung thêm một lớp đo lường mới.\n\n## 1. AI Efficiency (Hiệu suất AI)\n\nGồm 2 thành phần đi cùng nhau:\n\n- **% thời gian tiết kiệm được** khi dùng AI so với làm THỦ CÔNG HOÀN TOÀN cho CÙNG một loại tác vụ (vd sinh test case, phân tích log lỗi) — đo bằng cách so sánh thời gian trung bình thực hiện tác vụ đó bằng tay so với có AI hỗ trợ.\n- **Tỷ lệ output AI được CHẤP NHẬN không cần sửa tay** trước khi dùng — bạn đã gặp mầm mống chỉ số này ở Module 5.1.1 (một trong các chỉ số đo lường thành công chiến lược) và Module 5.1.4 (một metric bắt buộc của AI Testing Playbook). Ở đây, nó được định nghĩa formal như một cấu phần của AI Efficiency.\n\nHai con số này PHẢI đọc cùng nhau: thời gian tiết kiệm được cao nhưng tỷ lệ cần sửa tay cũng cao nghĩa là 'tiết kiệm' đó chỉ là ảo — công sức review + sửa lại có thể ngốn hết phần thời gian tưởng như đã tiết kiệm được.\n\n## 2. Test Coverage AI-generated (tách biệt khỏi coverage người viết)\n\nĐây là chỉ số DỄ BỊ BÁO CÁO SAI nhất: coverage của phần test do AI SINH RA phải được đo và báo cáo TÁCH BIỆT khỏi coverage của phần test do CON NGƯỜI viết — không được gộp chung thành một con số coverage duy nhất.\n\nVì sao phải tách biệt? Vì 2 loại có ĐỘ TIN CẬY KHÁC NHAU: test do AI sinh ra có thể đạt coverage cao về SỐ LƯỢNG dòng/nhánh code được 'chạm tới', nhưng chưa chắc CHẤT LƯỢNG ASSERTION tương đương — một test AI sinh hoàn toàn có thể chạy qua một dòng code quan trọng nhưng chỉ assert hời hợt (vd chỉ kiểm tra status code 200, không kiểm tra đúng giá trị nghiệp vụ trả về), đúng bẫy Hallucination/Bias bạn đã học ở các module trước: AI có thể tạo ra thứ TRÔNG giống một test tốt mà không thực sự kiểm chứng đúng hành vi.\n\nNếu gộp chung 1 con số coverage tổng, một dashboard hoàn toàn có thể báo 'coverage tăng từ 80% lên 95%' — nghe như một thành tích lớn — trong khi thực chất phần tăng thêm gần như toàn bộ đến từ test AI sinh có chất lượng assertion yếu hơn hẳn, còn phần test người viết (đáng tin hơn) gần như không đổi. Tách biệt báo cáo 2 con số là cách DUY NHẤT để nhìn thấy sự thật này.\n\n## Áp dụng lại lăng kính hoài nghi từ Module 3.2.2 — cho bộ chỉ số MỚI\n\nNguyên tắc 'một con số đẹp không có nghĩa là chất lượng cao' đã học ở 3.2.2 áp dụng NGUYÊN VẸN cho 2 chỉ số mới này: AI efficiency cao không tự động nghĩa là an toàn dùng ngay (nếu tỷ lệ cần sửa tay cũng cao); coverage AI-generated cao không tự động đáng tin như coverage người viết cùng một con số. Đọc đúng bộ chỉ số mới đòi hỏi ĐÚNG mức độ hoài nghi khi đọc 4 chỉ số cũ — không phải một mức tin tưởng thấp hơn hay cao hơn chỉ vì đây là chỉ số 'mới, liên quan AI'."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.3.1-a1",
+      "type": "reading",
+      "title": "Gộp chung một con số, và tách biệt để thấy sự thật",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 dashboard dưới đây rồi bấm Tiếp tục — bạn sẽ tự thiết kế một dashboard metric mới cho Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai dashboard 'metric AI' cho cùng một team QE\n\n### ❌ Yếu (Weak) — gộp chung coverage AI-generated và người viết thành 1 con số\n\n> Dashboard hiển thị: \"Test coverage: 95% (tăng từ 80% quý trước)\" — không có bất kỳ breakdown nào cho biết bao nhiêu % trong đó tới từ test do AI sinh ra và bao nhiêu % từ test do con người viết.\n\nNhìn con số này, đội ngũ có thể tự hào \"coverage tăng 15 điểm % chỉ trong 1 quý\" — nhưng không ai biết được: phần tăng thêm đó có tới từ test AI sinh chỉ assert hời hợt (status 200) hay không, và AI efficiency thực tế đang tốt hay tệ.\n\n### ✅ Mạnh (Strong) — tách biệt rõ 2 loại coverage, kèm AI efficiency\n\n> Dashboard hiển thị: \"Test coverage do CON NGƯỜI viết: 78% (không đổi so với quý trước). Test coverage do AI SINH RA: 92% (tăng từ 40%). AI Efficiency: tiết kiệm 45% thời gian sinh test case so với viết tay hoàn toàn, nhưng chỉ 55% output AI được chấp nhận không cần sửa tay (dưới ngưỡng mục tiêu 70%).\"\n\nBản Mạnh cho thấy một bức tranh HOÀN TOÀN KHÁC: coverage người viết không đổi (đáng tin cậy ổn định), phần tăng chủ yếu đến từ AI-generated — và tỷ lệ cần sửa tay 55% (dưới ngưỡng mục tiêu) là một tín hiệu cảnh báo: coverage AI-generated cao chưa chắc đã sẵn sàng dùng ngay mà không cần review kỹ thêm.\n\n### Vì sao bản Mạnh vượt trội?\n\nBản Mạnh không cố gắng 'khoe' một con số coverage tổng đẹp — nó cho phép người đọc nhìn thấy đúng NGUỒN GỐC của sự thay đổi và đối chiếu với AI efficiency để đánh giá mức độ SẴN SÀNG DÙNG NGAY của phần coverage mới tăng thêm. Ở bài thực hành tiếp theo, bạn sẽ tự thiết kế một dashboard tương tự cho Toolshop."
+      }
+    },
+    {
+      "id": "5.3.1-a2",
+      "type": "prompt-writer",
+      "title": "Workshop: Xây dựng dashboard metric AI mới cho Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop hiện chỉ có MỘT dashboard QA metrics duy nhất (4 chỉ số truyền thống: defect density, test coverage %, defect leakage, MTTD — đã có từ Module 3.2.2). Ban lãnh đạo giao bạn — với vai trò QE Lead — THIẾT KẾ THÊM một dashboard metric MỚI đặc thù cho thời đại AI, bổ sung (không thay thế) dashboard hiện có. Hãy soạn đầy đủ 4 phần theo template: Metric AI Efficiency (định nghĩa rõ cách đo % thời gian tiết kiệm VÀ tỷ lệ output được chấp nhận không cần sửa tay), Metric Test Coverage AI-generated (tách biệt) (định nghĩa cách đo coverage RIÊNG cho phần test do AI sinh, TÁCH BIỆT khỏi coverage do người viết), Vì sao cần tách biệt thay vì gộp chung (giải thích rõ lý do không nên gộp 2 loại coverage thành 1 con số duy nhất), và Đối chiếu với 4 chỉ số truyền thống đã có (chỉ rõ dashboard mới này KHÔNG lặp lại hay thay thế 4 chỉ số cũ ở Module 3.2.2, mà bổ sung một lớp đo lường khác).",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 4 phần theo template (Metric AI Efficiency, Metric Test Coverage AI-generated (tách biệt), Vì sao cần tách biệt thay vì gộp chung, Đối chiếu với 4 chỉ số truyền thống đã có), không bỏ trống phần nào", "weight": 0.15 },
+          { "criterion": "Metric AI Efficiency mô tả đúng cả 2 thành phần: % thời gian tiết kiệm so với làm thủ công hoàn toàn, VÀ tỷ lệ output AI được chấp nhận không cần sửa tay", "weight": 0.2 },
+          { "criterion": "Metric Test Coverage AI-generated được thiết kế TÁCH BIỆT rõ ràng khỏi coverage do người viết — không gộp chung thành một con số coverage duy nhất", "weight": 0.25 },
+          { "criterion": "Giải thích đúng LÝ DO cần tách biệt: test do AI sinh có thể coverage cao về số lượng dòng/nhánh chạm tới nhưng chưa chắc chất lượng assertion tương đương với test người viết", "weight": 0.2 },
+          { "criterion": "Phân biệt rõ dashboard mới với 4 chỉ số truyền thống đã có ở Module 3.2.2 (defect density/test coverage %/defect leakage/MTTD) — không lặp lại nguyên xi hay nhầm lẫn 4 chỉ số cũ là chỉ số 'mới'", "weight": 0.2 }
+        ]
+      },
+      "template": ["Metric AI Efficiency", "Metric Test Coverage AI-generated (tách biệt)", "Vì sao cần tách biệt thay vì gộp chung", "Đối chiếu với 4 chỉ số truyền thống đã có"]
+    }
+  ]
+}

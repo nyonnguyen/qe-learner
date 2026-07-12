@@ -46,5 +46,11 @@
     "name": "Kiến trúc sư",
     "icon": "🏗️",
     "description": "Hoàn thành toàn bộ Hành Tinh 4 — từ thiết kế cho khả năng kiểm thử, chiến lược tự động hóa cấp doanh nghiệp, tới kiến trúc performance & scalability cho hệ thống phân tán."
+  },
+  {
+    "id": "nha-doi-moi-ai",
+    "name": "Nhà đổi mới AI",
+    "icon": "🧠",
+    "description": "Hoàn thành toàn bộ Hành Tinh 5 — từ chiến lược & quản trị rủi ro AI cấp tổ chức, xây dựng AI tooling nội bộ, tới đo lường hiệu quả AI và ra quyết định dựa trên dữ liệu."
   }
 ]

@@ -1,0 +1,73 @@
+{
+  "id": "5.3.2",
+  "order": 2,
+  "title": "Measuring AI Effectiveness — Tỷ lệ Bug do AI Phát hiện",
+  "track": "both",
+  "objective": [
+    "Áp dụng LẠI lăng kính hoài nghi đã học ở Module 3.2.2 cho một loại dữ liệu mới — tỷ lệ bug do AI phát hiện qua nhiều sprint — nhận diện được khi nào tỷ lệ AI phát hiện CAO là một kết luận có căn cứ về hiệu quả AI, và khi nào chỉ là ảo giác do mẫu số (nỗ lực tìm bug của con người) đã giảm.",
+    "Phân biệt được 2 nguyên nhân KHÁC NHAU có thể khiến tỷ lệ bug do AI phát hiện tăng: (1) AI thực sự phát hiện tốt hơn, hoặc (2) AI chỉ được giao chạy trên phần DỄ phát hiện trong khi con người dừng chủ động tìm bug do ỷ lại (over-reliance) vào AI."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Áp dụng lại lăng kính hoài nghi — cho một loại dữ liệu MỚI: tỷ lệ bug do AI phát hiện\n\nỞ Module 3.2.2, bạn đã học: một con số đẹp trên dashboard không tự động chứng minh chất lượng cao — luôn phải tự hỏi 'con số này có thể được giải thích bởi một nguyên nhân KHÔNG TỐT ĐẸP GÌ không, trước khi kết luận nó chứng minh điều gì đó tích cực'. Module này áp dụng NGUYÊN VẸN lăng kính đó cho một chỉ số mới thuộc thời đại AI: **tỷ lệ bug do AI phát hiện** — % số bug được TÌM RA bởi công cụ AI (thường qua quét code diff/log tự động) trên tổng số bug tìm được (AI + con người) trong một giai đoạn.\n\n## Vì sao tỷ lệ này TĂNG không tự động nghĩa là 'AI giỏi hơn con người'\n\nCó ÍT NHẤT 2 nguyên nhân khác, hoàn toàn không tốt đẹp, có thể khiến tỷ lệ bug do AI phát hiện tăng lên mà KHÔNG liên quan gì tới việc AI 'giỏi lên':\n\n### Nguyên nhân 1: AI chỉ được giao chạy trên phần DỄ phát hiện\n\nNếu AI chủ yếu quét được lỗi cú pháp/logic đơn giản ở tầng unit (dễ tự động phát hiện), trong khi con người vẫn đảm nhiệm phần khó — lỗi luồng nghiệp vụ phức tạp, lỗi tích hợp — thì tỷ lệ bug do AI phát hiện cao chỉ phản ánh SỰ PHÂN CÔNG công việc (AI được giao đúng phần dễ), không phải bằng chứng AI vượt trội con người ở việc tìm bug KHÓ.\n\n### Nguyên nhân 2: Con người DỪNG chủ động tìm bug do ỷ lại vào AI (over-reliance)\n\nĐây là nguyên nhân NGUY HIỂM hơn nhiều: nếu con người GIẢM nỗ lực chủ động tìm bug (vd giảm giờ testing khám phá — exploratory) vì tin tưởng 'đã có AI lo rồi', tỷ lệ % bug do AI phát hiện sẽ TĂNG LÊN đơn giản vì MẪU SỐ (nỗ lực con người) giảm đi — không phải vì AI tìm ra nhiều bug hơn về giá trị tuyệt đối. Tệ hơn, nếu điều này xảy ra, TỔNG SỐ BUG TÌM ĐƯỢC (AI + người, giá trị tuyệt đối) hoàn toàn có thể GIẢM DẦN qua thời gian — một số bug trước đây con người tìm ra (đặc biệt là bug nghiệp vụ phức tạp AI không phát hiện được) giờ không còn được tìm ra bởi AI HAY NGƯỜI, và chỉ 'lộ diện' khi lọt ra production.\n\n## Nguyên tắc đọc: luôn đối chiếu tỷ lệ % với TỔNG SỐ TUYỆT ĐỐI và với LOẠI bug qua nhiều giai đoạn\n\nĐọc đúng dữ liệu 'tỷ lệ bug do AI phát hiện' đòi hỏi nhìn ít nhất 3 lớp dữ liệu cùng lúc, giống hệt nguyên tắc 'đọc breakdown, không chỉ đọc con số tổng' đã học ở 3.2.2:\n\n1. Tỷ lệ % qua nhiều giai đoạn (đang tăng/giảm thế nào).\n2. TỔNG SỐ TUYỆT ĐỐI bug tìm được mỗi giai đoạn (tỷ lệ % tăng trong khi tổng tuyệt đối giảm là một tín hiệu ĐÁNG NGỜ, không phải đáng mừng).\n3. LOẠI bug mà AI và con người phát hiện có khác nhau về độ khó hay không (nếu AI chỉ tìm loại dễ, tỷ lệ cao không chứng minh AI vượt trội ở loại khó).\n\nỞ bài case study tiếp theo, bạn sẽ đọc một bộ dữ liệu thật của Toolshop qua 4 sprint và tự phân biệt đâu là kết luận có căn cứ, đâu là suy diễn quá đà."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "5.3.2-a1",
+      "type": "reading",
+      "title": "Tỷ lệ AI phát hiện 70% — mừng vội hay cần đào sâu thêm?",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 cách đọc dưới đây rồi bấm Tiếp tục — bạn sẽ tự phân tích một bộ dữ liệu thật qua 4 sprint của Toolshop ở bài case study tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách đọc cùng một con số \"AI phát hiện 70% bug\"\n\n### ❌ Yếu (Weak) — thấy tỷ lệ cao, kết luận ngay AI vượt trội\n\n> \"Tỷ lệ bug do AI phát hiện đã đạt 70% trong sprint này, tăng mạnh so với 30% ở sprint trước — rõ ràng công cụ AI của chúng ta đang ngày càng giỏi hơn con người trong việc tìm bug, có thể cân nhắc giảm bớt nhân sự QA thủ công.\"\n\nKết luận này BỎ QUA hoàn toàn khả năng: có thể vì con người đã giảm giờ testing khám phá trong sprint đó (do tin tưởng AI), hoặc vì AI chỉ được giao đúng phần lỗi dễ trong khi phần lỗi nghiệp vụ khó vẫn đang chờ con người — không ai kiểm tra lại các khả năng này trước khi kết luận.\n\n### ✅ Mạnh (Strong) — đối chiếu thêm số tuyệt đối và loại bug trước khi kết luận\n\n> \"Tỷ lệ AI phát hiện tăng từ 30% lên 70%, nhưng đồng thời: tổng số bug tìm được TUYỆT ĐỐI giảm từ 45 xuống 32 (không tăng), giờ testing khám phá thủ công giảm từ 60 xuống 20 giờ/sprint, và 100% bug AI tìm được vẫn chỉ thuộc nhóm lỗi cú pháp đơn giản. Ba tín hiệu này gợi ý: tỷ lệ % tăng chủ yếu vì con người giảm nỗ lực tìm bug (over-reliance), không phải vì AI đột nhiên giỏi hơn ở việc tìm bug nghiệp vụ khó — cần khôi phục lại giờ testing khám phá trước khi kết luận bất cứ điều gì về hiệu quả AI.\"\n\n### Vì sao cách Mạnh vượt trội?\n\nCách Mạnh không dừng lại ở một con số %, mà đối chiếu THÊM số tuyệt đối và loại bug qua thời gian — đúng nguyên tắc đọc breakdown đã học ở 3.2.2 — trước khi đưa ra bất kỳ kết luận nào về năng lực THẬT của AI. Ở bài case study tiếp theo, bạn sẽ luyện đúng kỹ năng này trên một bộ dữ liệu đầy đủ 4 sprint của Toolshop."
+      }
+    },
+    {
+      "id": "5.3.2-a2",
+      "type": "case-study",
+      "title": "Case study: 4 Sprint dữ liệu bug do AI/con người phát hiện tại Toolshop",
+      "xp": 70,
+      "prompt": "Đọc kỹ bộ dữ liệu 4 sprint dưới đây về tỷ lệ bug do AI/con người phát hiện tại Toolshop. Với mỗi phát biểu diễn giải, hãy đánh dấu đó là một KẾT LUẬN CÓ CĂN CỨ (được chứng minh trực tiếp bởi dữ liệu) hay một SUY DIỄN QUÁ ĐÀ (vượt quá những gì dữ liệu thực sự chứng minh).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Dữ liệu 4 Sprint: Tỷ lệ Bug do AI/Con người phát hiện tại Toolshop\n\nĐội QE Toolshop đưa một công cụ AI vào hỗ trợ dò bug tự động (chủ yếu bằng cách quét code diff và log lỗi để tìm lỗi cú pháp/logic đơn giản ở tầng unit) song song với hoạt động tìm bug thủ công của tester (bao gồm cả testing khám phá — exploratory — cho các luồng nghiệp vụ phức tạp). Dữ liệu ghi nhận được qua 4 sprint liên tiếp:\n\n| Sprint | Tổng số bug tìm được | Bug do AI phát hiện | Bug do con người phát hiện | Tỷ lệ AI phát hiện | Giờ testing khám phá thủ công |\n|---|---|---|---|---|---|\n| 1 | 40 | 10 | 30 | 25% | 80 giờ |\n| 2 | 42 | 15 | 27 | 36% | 65 giờ |\n| 3 | 35 | 20 | 15 | 57% | 40 giờ |\n| 4 | 28 | 22 | 6 | 79% | 15 giờ |\n\nGhi chú bổ sung: 100% bug do AI phát hiện trong cả 4 sprint đều thuộc nhóm lỗi cú pháp/logic đơn giản ở tầng unit (vd sai kiểu dữ liệu, thiếu null-check). Toàn bộ 6 bug do con người phát hiện ở Sprint 4 đều thuộc nhóm lỗi luồng nghiệp vụ phức tạp (tích hợp thanh toán, đồng bộ tồn kho) — không có bug loại này được AI phát hiện ở bất kỳ sprint nào."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Tỷ lệ bug do AI phát hiện tăng từ 25% (Sprint 1) lên 79% (Sprint 4) chứng minh AI ngày càng giỏi hơn con người trong việc tìm bug nói chung.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Tổng số bug tìm được TUYỆT ĐỐI qua 4 sprint không hề tăng ổn định (40 → 42 → 35 → 28) — thậm chí giảm dần từ Sprint 2 trở đi — trong khi tỷ lệ % AI phát hiện lại liên tục tăng; đây là một tín hiệu ĐÁNG NGỜ về năng lực phát hiện bug TỔNG THỂ của tổ chức, không phải một tín hiệu đáng mừng.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Toàn bộ bug do AI phát hiện trong cả 4 sprint đều thuộc nhóm lỗi cú pháp/logic đơn giản ở tầng unit, trong khi bug do con người phát hiện (đặc biệt ở Sprint 4) tập trung vào lỗi luồng nghiệp vụ phức tạp — dữ liệu này cho thấy tỷ lệ AI phát hiện cao một phần phản ánh SỰ PHÂN CÔNG công việc (AI được giao đúng phần dễ), không phải bằng chứng AI vượt trội con người ở việc tìm bug khó.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Giờ testing khám phá (exploratory) thủ công giảm liên tục từ 80 giờ (Sprint 1) xuống còn 15 giờ (Sprint 4) — đúng giai đoạn tỷ lệ AI phát hiện tăng vọt — là dữ liệu cho thấy khả năng con người đã GIẢM nỗ lực chủ động tìm bug do ỷ lại vào AI (over-reliance), khiến mẫu số nỗ lực con người giảm đi chứ không hẳn AI thực sự vượt trội hơn.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-5",
+          "text": "Vì AI đã phát hiện tới 79% tổng số bug ở Sprint 4, có thể kết luận CHẮC CHẮN đội có thể cắt giảm HOÀN TOÀN giờ testing khám phá thủ công ở các sprint tiếp theo mà không ảnh hưởng gì tới khả năng phát hiện bug nghiệp vụ phức tạp.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "Việc AI liên tục đóng góp phát hiện thêm bug cú pháp/logic đơn giản mỗi sprint là một giá trị THẬT — nhưng dữ liệu hiện tại CHƯA đủ căn cứ để kết luận AI đã sẵn sàng thay thế vai trò tìm bug nghiệp vụ phức tạp mà con người vẫn đang đảm nhiệm hoàn toàn (không có bug loại này từng được AI phát hiện ở bất kỳ sprint nào).",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

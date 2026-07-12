@@ -965,3 +965,27 @@ Bảng gốc §5.2 mô tả 4 hoạt động đều là "Thực hành"/"Project"
 - `5.2.4` Autonomous Testing — AI tự khám phá và test ứng dụng ("Demo + thảo luận: Ưu/nhược điểm") — khác 3 module trên (thảo luận, không xây dựng): dạy khái niệm autonomous testing (AI tự khám phá UI/API của ứng dụng, tự phát hiện luồng nghiệp vụ, tự sinh và chạy test mà không cần con người viết script trước) + đánh giá cân bằng ưu (phát hiện được luồng người viết script không nghĩ tới, tốc độ setup nhanh) và nhược (không hiểu Ý ĐỊNH nghiệp vụ thật — dễ báo "PASS" cho hành vi sai vì không biết đâu là đúng theo spec, khó kiểm soát/audit lại quyết định "test cái gì" của AI). Activity: `reading` + `case-study` (đánh giá 1 báo cáo pilot autonomous testing giả định — mỗi phát biểu là một RỦI RO THẬT cần cân nhắc hay một LỢI ÍCH THẬT).
 
 Không checkpoint/badge (mirror Level 5.1).
+
+## 40. Hành Tinh 5 Level 5.3 "Metrics & Measurement 4.0" (thiết kế, 2026-07-12)
+
+### 40.1 Phân biệt với `3.2.2` (QA Metrics truyền thống) — không trùng lặp
+`3.2.2` (§31 DESIGN.md) đã dạy 4 chỉ số QA TRUYỀN THỐNG (defect density, test coverage %, defect leakage, MTTD) với lăng kính hoài nghi khi đọc dashboard. `5.3.1`/`5.3.2` của Level này là một NHÓM CHỈ SỐ KHÁC hẳn — đặc thù cho THỜI ĐẠI AI, không tồn tại ở `3.2.2`: hiệu suất do AI mang lại (AI efficiency — thời gian tiết kiệm, tỷ lệ output cần sửa tay) và coverage/chất lượng RIÊNG của phần do AI tạo ra (test coverage AI-generated, tỷ lệ bug do AI phát hiện) — không phải bản lặp lại của defect density/MTTD. `5.3.1` callback thẳng `3.2.2` (giữ nguyên lăng kính hoài nghi khi đọc dashboard) nhưng áp dụng cho một bộ chỉ số hoàn toàn mới.
+
+### 40.2 3 module — ánh xạ activity type
+- `5.3.1` QE Metrics hiện đại — AI efficiency & test coverage AI-generated ("Workshop: Xây dựng dashboard metric mới") — dạy 1 bộ chỉ số MỚI đặc thù AI (khác hẳn 4 chỉ số truyền thống ở `3.2.2`, xem §40.1): AI efficiency (% thời gian tiết kiệm so với làm thủ công, tỷ lệ output AI cần sửa tay trước khi dùng — đã gieo mầm ở `5.1.1`/`5.1.4`) và test coverage AI-generated (coverage RIÊNG của phần test do AI sinh ra, tách biệt khỏi coverage do người viết — vì 2 loại có độ tin cậy khác nhau, không nên gộp chung 1 con số). Activity: `reading` + `prompt-writer` (workshop thiết kế 1 dashboard metric mới cho Toolshop, phải TÁCH BIỆT rõ metric AI-specific khỏi 4 chỉ số truyền thống đã có).
+- `5.3.2` Measuring AI Effectiveness — tỷ lệ bug do AI phát hiện ("Case study: Phân tích dữ liệu thực tế") — dạy cách đọc ĐÚNG một bộ dữ liệu thật về hiệu quả AI trong phát hiện bug (áp dụng lại lăng kính hoài nghi từ `3.2.2`: tỷ lệ bug do AI phát hiện CAO không tự động nghĩa là AI "giỏi" — có thể vì AI chỉ chạy trên phần dễ, hay vì con người đã dừng tự tìm bug ở khu vực đó do ỷ lại vào AI). Activity: `reading` + `case-study` (đọc 1 bộ dữ liệu thật về tỷ lệ bug do AI/con người phát hiện qua nhiều sprint, phân biệt kết luận có căn cứ vs suy diễn quá đà).
+- `5.3.3` Data-driven Decision Making trong QE ("Thực hành: Dùng AI để phân tích metrics và đề xuất chiến lược") — module TỔNG HỢP của cả Hành Tinh 5: dùng AI để phân tích 1 bộ metrics thật (kết hợp cả chỉ số truyền thống `3.2.2` và chỉ số AI-era `5.3.1`/`5.3.2`) rồi đề xuất ĐIỀU CHỈNH chiến lược AI đã soạn ở `5.1.1` dựa trên bằng chứng — đóng vòng lặp "chiến lược → đo lường → điều chỉnh dựa trên dữ liệu" đã nhắc tới ở lý thuyết `5.1.1` (Năm 3 — Đo lường ROI & tối ưu). Activity: `reading` + `prompt-writer` (soạn 1 prompt nhờ AI phân tích bộ metrics cho trước và đề xuất điều chỉnh chiến lược, PHẢI có căn cứ số liệu cụ thể, không kết luận suông).
+
+Không checkpoint (mirror Level 5.1/5.2). Không badge module/level riêng — `initial-document.md` §7.1 chỉ đặt tên ĐÚNG 1 huy hiệu cho Hành Tinh 5 (🧠 "Nhà đổi mới AI"), sẽ gắn vào module cuối cùng (`5.3.3`) sau khi xác nhận cả 3 Level hoàn tất, mirror cách xử lý huy hiệu Hành Tinh 4 (§37).
+
+## 41. Huy hiệu Hành Tinh 5 (thiết kế, 2026-07-12)
+
+### 41.1 Áp dụng đúng tiền lệ §37 (Hành Tinh 4) — 1 huy hiệu cho 3 Level
+`initial-document.md` §7.1 chỉ đặt tên ĐÚNG 1 huy hiệu cho Hành Tinh 5: 🧠 "Nhà đổi mới AI" (khớp đúng vai trò "AI Innovator" ở roadmap §5) — dù có 3 Level (5.1/5.2/5.3). Áp dụng nhất quán quyết định đã lập ở §37: gắn vào module CUỐI CÙNG của Level CUỐI CÙNG (`5.3.3`, cũng là module cuối cùng của cả Hành Tinh 5) — đại diện hoàn thành TRỌN VẸN hành trình "AI Chuyển Đổi & Innovation": từ chiến lược/quản trị (5.1) qua xây dựng tooling nội bộ (5.2) tới đo lường/data-driven decision making (5.3). Level 5.1/5.2 không có huy hiệu riêng.
+
+### 41.2 Implement + verify thật
+Thêm 1 entry `badges.json` (`nha-doi-moi-ai` 🧠) + gắn `badgeId` vào `module-5.3.3.json`. `validate-content.mjs`: 92/92 OK. `npm run check` (711/711) + `build` PASS.
+
+Verify thật qua server standalone + Postgres thật: 1 user chơi hết cả 3 Level Hành Tinh 5 (5.1+5.2+5.3, 20 activity) → nhận đúng `nha-doi-moi-ai` ngay khi `5.3.3` COMPLETED, `xp` khớp công thức. Dọn user test sau khi verify.
+
+**Hành Tinh 5 coi như hoàn tất 100% (nội dung + huy hiệu).**

@@ -1,0 +1,49 @@
+{
+  "id": "5.3.3",
+  "order": 3,
+  "title": "Data-driven Decision Making trong QE",
+  "track": "both",
+  "objective": [
+    "Tổng hợp được CẢ chỉ số QA truyền thống (defect density, test coverage %, defect leakage, MTTD — Module 3.2.2) và chỉ số đặc thù AI (AI efficiency, test coverage AI-generated, tỷ lệ bug do AI phát hiện — Module 5.3.1/5.3.2) thành MỘT bộ dữ liệu duy nhất để đánh giá hiệu quả chiến lược AI đang triển khai.",
+    "Soạn được một prompt đầy đủ 5 phần (Role/Context/Task/Format/Constraints) nhờ AI phân tích một bộ metrics thật và đề xuất ĐIỀU CHỈNH cụ thể cho chiến lược AI đã soạn ở Module 5.1.1 — đóng vòng lặp 'chiến lược → đo lường → điều chỉnh dựa trên dữ liệu' đã nhắc tới ở lý thuyết Năm 3 của Module 5.1.1, với đề xuất PHẢI có căn cứ số liệu cụ thể, không kết luận suông."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Đóng vòng lặp: chiến lược → đo lường → điều chỉnh\n\nỞ Module 5.1.1, bạn đã soạn một chiến lược AI 3 giai đoạn cho Toolshop, với Năm 3 được đặt tên \"Đo lường ROI & tối ưu\" — nghĩa là so sánh dữ liệu thật với chi phí đầu tư và ĐIỀU CHỈNH chiến lược dựa trên bằng chứng, không phải cảm tính. Tới bây giờ, bạn đã có đủ công cụ để làm chính xác việc đó: 4 chỉ số QA truyền thống (Module 3.2.2) VÀ bộ chỉ số đặc thù AI (Module 5.3.1/5.3.2). Một quyết định điều chỉnh chiến lược ĐÚNG đắn phải dựa trên CẢ HAI nhóm chỉ số này cùng lúc — không nhóm nào một mình đủ để ra quyết định:\n\n- Chỉ nhìn chỉ số truyền thống (vd coverage tổng thể tăng, defect density giảm) → có thể lầm tưởng mọi thứ đang tốt, bỏ qua rủi ro đặc thù AI (vd tỷ lệ output AI cần sửa tay còn cao, con người đang ỷ lại giảm testing khám phá).\n- Chỉ nhìn chỉ số AI-era (vd AI efficiency tăng, tỷ lệ bug do AI phát hiện tăng) → có thể lầm tưởng AI đã thành công vượt bậc, trong khi bỏ qua rằng phần lớn con số này tồn tại nhờ nỗ lực con người giảm đi (đúng bẫy đã học ở 5.3.2), không phải AI thực sự mạnh lên.\n\n## Bộ metrics thật của Toolshop sau 2 năm triển khai chiến lược AI\n\n| Chỉ số | Nhóm | Cuối Năm 1 | Cuối Năm 2 |\n|---|---|---|---|\n| Defect density (bugs/KLOC) | Truyền thống (3.2.2) | 0.25 | 0.15 |\n| Test coverage tổng thể | Truyền thống (3.2.2) | 85% | 92% |\n| Defect leakage | Truyền thống (3.2.2) | 6% | 4% |\n| MTTD (ngày) | Truyền thống (3.2.2) | 5 | 3.5 |\n| AI Efficiency — % thời gian tiết kiệm | AI-era (5.3.1) | 20% | 35% |\n| AI Efficiency — % output chấp nhận không cần sửa tay | AI-era (5.3.1) | 50% | 55% |\n| Test coverage AI-generated | AI-era (5.3.1) | 60% | 88% |\n| Test coverage do CON NGƯỜI viết | AI-era (5.3.1, tách biệt) | 80% | 70% |\n| Tỷ lệ bug do AI phát hiện | AI-era (5.3.2) | 30% | 60% |\n| Giờ testing khám phá thủ công/sprint | AI-era (5.3.2, bối cảnh) | 80 | 40 |\n\n## Từ dữ liệu tới đề xuất điều chỉnh có căn cứ — không phải kết luận suông\n\nNhìn thoáng qua, mọi con số 'tốt lên': coverage tổng thể tăng, defect leakage giảm, AI efficiency tăng, tỷ lệ bug do AI phát hiện tăng. Nhưng khi đọc kỹ theo đúng 2 lăng kính đã học ở Module 5.3.1/5.3.2:\n\n- **Test coverage do người viết GIẢM (80% → 70%)** đúng lúc coverage AI-generated TĂNG VỌT (60% → 88%) — nghĩa là phần tăng của coverage tổng thể chủ yếu tới từ AI, trong khi phần đáng tin cậy hơn (người viết) lại ĐI XUỐNG. Đây đúng bẫy đã học ở 5.3.1: không nên tự hào vì 'coverage tổng tăng' khi chưa tách biệt xem phần tăng đó tới từ đâu.\n- **Tỷ lệ bug do AI phát hiện tăng gấp đôi (30% → 60%)** đúng lúc **giờ testing khám phá thủ công giảm một nửa (80 → 40)** — đúng bẫy over-reliance đã học ở 5.3.2, cần kiểm tra thêm liệu tổng số bug tuyệt đối tìm được có thực sự tăng hay không trước khi coi đây là tín hiệu đáng mừng.\n- **% output AI chấp nhận không cần sửa tay chỉ tăng nhẹ (50% → 55%)**, còn cách xa ngưỡng mục tiêu 70% đã đặt ra trong chiến lược ở Module 5.1.1 — dù AI efficiency (thời gian tiết kiệm) tăng khá (20% → 35%), phần lớn 'thời gian tiết kiệm' này CHƯA được xác nhận là an toàn dùng ngay mà không cần review kỹ.\n\nMột đề xuất điều chỉnh chiến lược ĐÚNG cho Năm 3 phải xuất phát từ CHÍNH những tín hiệu breakdown này — không phải kết luận chung chung 'mọi thứ đang tốt, tiếp tục mở rộng theo đúng kế hoạch ban đầu'."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "5.3.3-a1",
+      "type": "reading",
+      "title": "Hai cách ra quyết định Năm 3 từ CÙNG một bộ dữ liệu",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 cách ra quyết định dưới đây rồi bấm Tiếp tục — bạn sẽ tự soạn một prompt nhờ AI phân tích bộ metrics đầy đủ của Toolshop và đề xuất điều chỉnh Năm 3 ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách ra quyết định Năm 3 từ CÙNG một bộ dữ liệu\n\n### ❌ Yếu (Weak) — chỉ nhìn số liệu tổng, tiếp tục mở rộng đúng kế hoạch cũ\n\n> \"Coverage tổng thể tăng từ 85% lên 92%, defect leakage giảm từ 6% xuống 4%, AI efficiency tăng từ 20% lên 35% — mọi chỉ số đều đi đúng hướng. Năm 3, chúng ta tiếp tục mở rộng scale AI y hệt kế hoạch ban đầu, không cần điều chỉnh gì.\"\n\nKết luận này chỉ nhìn ĐÚNG những con số tổng 'đẹp' mà bỏ qua hoàn toàn phần breakdown: coverage người viết đang GIẢM, tỷ lệ output cần sửa tay vẫn còn cách xa mục tiêu, và giờ testing khám phá thủ công đã giảm một nửa — đúng những tín hiệu cảnh báo đã học ở 5.3.1/5.3.2.\n\n### ✅ Mạnh (Strong) — đối chiếu CẢ 2 nhóm chỉ số trước khi điều chỉnh kế hoạch\n\n> \"Dù coverage tổng và AI efficiency có vẻ tăng, dữ liệu breakdown cho thấy: coverage người viết giảm (80%→70%) đúng lúc coverage AI-generated tăng vọt, và giờ exploratory giảm một nửa đúng lúc tỷ lệ AI phát hiện bug tăng gấp đôi. Đây là dấu hiệu over-reliance, không phải AI thực sự đã sẵn sàng gánh vác nhiều hơn. Năm 3, thay vì tiếp tục mở rộng scale như kế hoạch gốc, chúng ta điều chỉnh: khôi phục một mức tối thiểu giờ exploratory, đầu tư cải thiện chất lượng assertion AI-generated trước khi mở rộng thêm, và đặt mục tiêu % output chấp nhận không cần sửa tay đạt 70% (thay vì 55% hiện tại) làm điều kiện tiên quyết trước khi scale tiếp.\"\n\n### Vì sao cách Mạnh vượt trội?\n\nCách Mạnh đóng ĐÚNG vòng lặp 'chiến lược → đo lường → điều chỉnh dựa trên bằng chứng' đã nhắc ở Module 5.1.1 (Năm 3) — không tiếp tục kế hoạch cũ chỉ vì con số tổng trông đẹp, mà dùng CHÍNH bộ dữ liệu breakdown để đưa ra điều chỉnh cụ thể, có căn cứ. Ở bài thực hành tiếp theo, bạn sẽ tự soạn một prompt nhờ AI làm đúng việc phân tích và đề xuất này cho bộ dữ liệu đầy đủ của Toolshop."
+      }
+    },
+    {
+      "id": "5.3.3-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Dùng AI phân tích metrics và đề xuất điều chỉnh chiến lược Năm 3",
+      "xp": 80,
+      "prompt": "Toolshop vừa kết thúc Năm 2 của chiến lược AI 3 giai đoạn đã soạn ở Module 5.1.1 (Năm 1 — Chuẩn hoá, Năm 2 — Mở rộng tooling, Năm 3 — Đo lường ROI & tối ưu). Dưới đây là bộ metrics ĐẦY ĐỦ ghi nhận được, kết hợp CẢ chỉ số truyền thống (Module 3.2.2) và chỉ số đặc thù AI (Module 5.3.1/5.3.2):\n\n**Chỉ số truyền thống:** Defect density giảm từ 0.25 xuống 0.15 bugs/KLOC; Test coverage tổng thể tăng từ 85% lên 92%; Defect leakage giảm từ 6% xuống 4%; MTTD giảm từ 5 ngày xuống 3.5 ngày.\n\n**Chỉ số đặc thù AI:** AI Efficiency (% thời gian tiết kiệm) tăng từ 20% lên 35%; % output AI được chấp nhận không cần sửa tay chỉ tăng nhẹ từ 50% lên 55% (mục tiêu đặt ra ban đầu là 70%); Test coverage AI-generated tăng từ 60% lên 88%; Test coverage do CON NGƯỜI viết GIẢM từ 80% xuống 70%; Tỷ lệ bug do AI phát hiện tăng từ 30% lên 60%; Giờ testing khám phá thủ công mỗi sprint giảm từ 80 xuống 40 giờ.\n\nHãy soạn MỘT prompt hoàn chỉnh — đủ 5 phần Role/Context/Task/Format/Constraints — nhờ AI PHÂN TÍCH toàn bộ bộ metrics trên và ĐỀ XUẤT điều chỉnh CỤ THỂ cho Năm 3 (Đo lường ROI & tối ưu) của chiến lược AI Toolshop. Đề xuất điều chỉnh PHẢI có CĂN CỨ SỐ LIỆU cụ thể lấy từ chính bộ dữ liệu trên (không được kết luận suông kiểu 'AI đang hiệu quả, tiếp tục mở rộng' mà không trích dẫn số liệu nào).",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Role, Context, Task, Format, Constraints), không bỏ trống phần nào", "weight": 0.15 },
+          { "criterion": "Prompt yêu cầu AI dùng đúng SỐ LIỆU cụ thể đã cung cấp (cả nhóm truyền thống Module 3.2.2 và nhóm AI-era Module 5.3.1/5.3.2), không yêu cầu AI tự bịa thêm số liệu khác", "weight": 0.2 },
+          { "criterion": "Prompt yêu cầu AI đề xuất điều chỉnh CỤ THỂ cho Năm 3 của chiến lược AI đã soạn ở Module 5.1.1 — không chỉ mô tả lại số liệu mà không đưa ra hành động điều chỉnh nào", "weight": 0.25 },
+          { "criterion": "Prompt yêu cầu đề xuất PHẢI có CĂN CỨ số liệu rõ ràng cho từng khuyến nghị (không chấp nhận kết luận suông kiểu 'AI đang hiệu quả, tiếp tục mở rộng' mà không trích dẫn số liệu)", "weight": 0.25 },
+          { "criterion": "Format/Constraints cụ thể, dễ kiểm chứng (vd yêu cầu trình bày rõ số liệu nào dẫn tới khuyến nghị nào, có kết luận cuối cùng rõ ràng cho Năm 3)", "weight": 0.15 }
+        ]
+      },
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ],
+  "badgeId": "nha-doi-moi-ai"
+}
