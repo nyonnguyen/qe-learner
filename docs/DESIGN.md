@@ -843,3 +843,19 @@ Không checkpoint (bảng gốc Level 3.3 không có cột Checkpoint). Không b
 Verify thật qua server standalone + Postgres thật + Claude thật + Docker sandbox thật: hoàn thành Level 3.1+3.2 rồi Level 3.3. `prompt-writer` (`3.3.1-a2`, test charter Wishlist) chấm **82/100 PASS**. `code-sandbox` (`3.3.2-a2`) verify CẢ 2 chiều thật: nộp bài đầy đủ (2 assert) → sandbox thật trả `passed:true` (correctImplResult PASS, buggyImplResult FAIL đúng thông báo lỗi) → activity COMPLETED; nộp bài CHỈ có case đầu (case biên còn thiếu, y hệt starter gốc) → sandbox thật trả `passed:false` (cả 2 impl đều PASS, đúng — chứng minh không được gì) — xác nhận cơ chế "chứng minh test có thể FAIL" hoạt động đúng với nội dung MỚI (không phải chỉ với ví dụ gốc `2.3.1`). `prompt-writer` (`3.3.3-a2`, skill mini tự rút ra — ví dụ verify dùng "spotting-charter-scope-creep-mid-capstone", không trùng skill nào đã dạy) chấm **80/100 PASS**. `xp` cuối: **5520** — khớp đúng công thức `3480 (sau Level 3.1+3.2) + 740 (tổng activity xp 3 module: 200+400+140) + 300 (3×MODULE_COMPLETION_XP) + 1000 (LEVEL_COMPLETION_XP) = 5520`. `/planet/hanh-tinh-3` hiện đúng tên cả 3 module. Dọn user test sau khi verify.
 
 **Hành Tinh 3 "Chuyên Sâu & Dự Án" hoàn tất nội dung: 3/3 Level, 11 module. Còn lại: huy hiệu Hành Tinh 3 (để dành), rồi Hành Tinh 4-6.**
+
+## 33. Huy hiệu Hành Tinh 3 (thiết kế + implement + verify, 2026-07-12)
+
+### 33.1 Cùng bất cân xứng như Hành Tinh 2 — áp dụng đúng tiền lệ §29
+`initial-document.md` §7.1 đặt tên đúng 2 huy hiệu cho Hành Tinh 3: 🛡️ "Senior QE", "Security Guardian" — trong khi có 3 Level (3.1/3.2/3.3). Áp dụng đúng tiền lệ đã xác lập ở §29 (Hành Tinh 2): không bịa huy hiệu thứ 3.
+
+- **"Security Guardian"** → gắn cuối **Level 3.1** (`3.1.4`, module cuối) — khớp ngữ nghĩa hoàn hảo: Level 3.1 có nguyên module `3.1.2` dạy Security Testing (OWASP/SQLi/XSS), "Guardian" (người bảo vệ) phù hợp trực tiếp với kỹ năng phát hiện lỗ hổng bảo mật.
+- **"Senior QE"** → gắn cuối **Level 3.3** (`3.3.3`, module cuối CỦA CẢ HÀNH TINH — cũng là module cuối capstone) — "Senior QE" là danh xưng cấp bậc, xứng đáng nhất khi gắn với việc hoàn thành TOÀN BỘ 1 đồ án tốt nghiệp thật (chiến lược → sản phẩm cụ thể → tự đúc kết skill mới), không phải 1 kỹ năng đơn lẻ.
+- **Level 3.2 không có huy hiệu riêng** — cùng lý do đã áp dụng cho Level 2.2: tôn trọng đúng số lượng/tên huy hiệu tài liệu gốc liệt kê, không mở rộng phạm vi.
+
+### 33.2 Implement + verify thật
+Thêm 2 entry `badges.json` (`security-guardian` 🛡️, `senior-qe` 🎖️) + gắn `badgeId` vào `module-3.1.4.json`/`module-3.3.3.json`. `validate-content.mjs`: 59/59 OK (không đổi số file). `npm run check` (711/711) + `build` PASS.
+
+Verify thật qua server standalone + Postgres thật + Claude thật: 1 user chơi hết Level 3.1 → nhận đúng `security-guardian` ngay khi `3.1.4` COMPLETED; hết Level 3.2 → vẫn chỉ 1 badge (đúng, không có badge Level 3.2); hết Level 3.3 → nhận thêm đúng `senior-qe`, badges cuối = `["security-guardian", "senior-qe"]`, `xp` không đổi so với lúc chưa gắn badge. Dọn user test sau khi verify.
+
+**Hành Tinh 3 coi như hoàn tất 100% (nội dung + huy hiệu).**

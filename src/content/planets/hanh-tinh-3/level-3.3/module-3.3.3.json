@@ -45,5 +45,6 @@
       },
       "template": ["Tên skill (gerund, viết-thường-gạch-ngang)", "Use when... / Not for...", "Nguyên tắc cốt lõi (1 câu)"]
     }
-  ]
+  ],
+  "badgeId": "senior-qe"
 }

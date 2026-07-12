@@ -28,5 +28,17 @@
     "name": "AI Orchestrator",
     "icon": "🎛️",
     "description": "Hoàn thành toàn bộ Hành Tinh 2 — điều phối AI xuyên suốt vòng đời kiểm thử: từ prompt, chiến lược & audit, tới phân tích bug/log và xây dựng công cụ QE."
+  },
+  {
+    "id": "security-guardian",
+    "name": "Security Guardian",
+    "icon": "🛡️",
+    "description": "Hoàn thành Level 3.1 — thành thạo kiểm thử phi chức năng: hiệu năng, bảo mật (OWASP/SQLi/XSS), khả năng truy cập và tương thích."
+  },
+  {
+    "id": "senior-qe",
+    "name": "Senior QE",
+    "icon": "🎖️",
+    "description": "Hoàn thành toàn bộ Hành Tinh 3 — từ chiến lược/quản lý nâng cao tới một đồ án tốt nghiệp hoàn chỉnh: test charter, test case, automation test thật, bug report, và tự đúc kết một skill QE của riêng mình."
   }
 ]

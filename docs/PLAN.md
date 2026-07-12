@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 HOÀN TẤT NỘI DUNG 100%. Tiếp theo: huy hiệu Hành Tinh 3, rồi Hành Tinh 4. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 HOÀN TẤT 100% (nội dung + huy hiệu). Tiếp theo: Hành Tinh 4 "Kiến Trúc Hệ Thống". Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -95,11 +95,16 @@
 - [x] Level 3.1 "Kiểm thử Phi chức năng" (4 module: 3.1.1-3.1.4) — xong 2026-07-11 (`docs/DESIGN.md` §30). 100% nội dung mới (không có nguồn tham khảo — QE-AI-analysis.md tự xác nhận gap này). Không checkpoint/badge (đúng cấu trúc bảng gốc). Verify thật đầy đủ: user hoàn toàn mới (chưa chạm Hành Tinh 1/2) vẫn chơi được ngay (đúng logic không-gate-liên-planet), xp cuối 1700 khớp công thức.
 - [x] Level 3.2 "Quản lý & Chiến lược nâng cao" (4 module: 3.2.1-3.2.4) — xong 2026-07-12 (`docs/DESIGN.md` §31). 100% nội dung mới, nối lại bài học `2.2.2` (dashboard metrics) + tổng hợp cảnh báo AI rải rác thành khung Hallucination/Bias/Security có hệ thống. Verify thật đầy đủ: xp cuối 3480 khớp công thức.
 - [x] Level 3.3 "Đồ án Tốt nghiệp (Capstone)" (3 module: 3.3.1-3.3.3) — xong 2026-07-12 (`docs/DESIGN.md` §32). Quyết định phạm vi: AI review dùng hạ tầng `rubric-ai` có sẵn, **peer review dời sang tương lai** (cần hạ tầng xã hội hoàn toàn mới — matching/notification/review UI — chưa có gì trong app hiện tại, không tương xứng phạm vi hiện tại). Cả 3 module dùng lại activity type có sẵn, xuyên suốt 1 tính năng Wishlist duy nhất; `3.3.2` callback trực tiếp `2.3.1` bằng `code-sandbox` thật (không mô tả suông). Verify thật đầy đủ, gồm verify CẢ 2 chiều của sandbox (bài đủ → PASS đúng cả 2 impl; bài thiếu case biên → FAIL đúng, không được gì). xp cuối 5520 khớp công thức. **Hành Tinh 3 hoàn tất nội dung (3/3 Level, 11 module).**
-- [ ] Huy hiệu Hành Tinh 3 — chưa thiết kế.
+- [x] Huy hiệu Hành Tinh 3 — xong 2026-07-12 (`docs/DESIGN.md` §33). `security-guardian` (cuối Level 3.1) + `senior-qe` (cuối Level 3.3/cuối hành tinh) — áp dụng đúng tiền lệ §29: tài liệu gốc chỉ đặt tên 2 huy hiệu cho 3 Level, Level 3.2 không có huy hiệu riêng. Verify thật: badge đúng thời điểm, xp không đổi (5520). **Hành Tinh 3 hoàn tất 100% (nội dung + huy hiệu).**
 
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main — huy hiệu Hành Tinh 3, hoàn tất 100% Hành Tinh 3): áp dụng đúng tiền lệ §29 (Hành Tinh 2) — `initial-document.md` §7.1 chỉ đặt tên 2 huy hiệu cho Hành Tinh 3 (🛡️ "Senior QE", "Security Guardian") dù có 3 Level. `security-guardian` gắn cuối Level 3.1 (khớp module Security Testing `3.1.2`), `senior-qe` gắn cuối Level 3.3/cuối hành tinh (xứng đáng nhất với việc hoàn thành trọn 1 đồ án tốt nghiệp). Level 3.2 không có huy hiệu riêng.
+  - Thêm 2 entry `badges.json` + gắn `badgeId` vào `module-3.1.4.json`/`module-3.3.3.json`. `validate-content.mjs`: 59/59 OK, `npm run check` (711/711) + `build` PASS.
+  - Verify thật qua server standalone + Postgres thật + Claude thật + Docker sandbox thật: chơi hết Level 3.1 → có đúng `security-guardian`; hết Level 3.2 → vẫn chỉ 1 badge; hết Level 3.3 (gồm 1 lần gọi `code-sandbox` thật) → có thêm đúng `senior-qe`, `xp:5520` không đổi. Dọn user test sau khi verify.
+  - Files: `src/content/badges.json`, `src/content/planets/hanh-tinh-3/level-3.1/module-3.1.4.json`, `src/content/planets/hanh-tinh-3/level-3.3/module-3.3.3.json`, `docs/DESIGN.md` §33, `docs/PLAN.md`.
+  - **Hành Tinh 3 "Chuyên Sâu & Dự Án" HOÀN TẤT 100%** (nội dung + checkpoint + huy hiệu + capstone). Tiếp theo (tự động tiếp tục, không dừng): bắt đầu Hành Tinh 4 "Kiến Trúc Hệ Thống" (Phần 2 tài liệu gốc — "Hành Trình Kiến Trúc Sư").
 - **2026-07-12** (Main + qe-content — Level 3.3 Capstone xong, Hành Tinh 3 hoàn tất nội dung): Quyết định phạm vi trước khi soạn: tài liệu gốc yêu cầu "AI và peer review" cho module `3.3.2`, nhưng peer review cần hạ tầng xã hội hoàn toàn mới (matching, thông báo, UI chấm bài người khác) — không có gì tồn tại trong app hiện tại (`docs/DESIGN.md` §32.1). Quyết định: dùng `rubric-ai` có sẵn cho AI review, **peer review dời sang tương lai, ghi rõ là CHƯA XÂY** (mirror quyết định dời UI AI Mentor ở Phase 4).
   - 3 module đều dùng lại activity type có sẵn, xuyên suốt đúng 1 tính năng **Wishlist** (xác nhận qua grep — chưa từng dùng lặp lại trước đó, khác Cart/Checkout/Search đã dùng nhiều lần): `3.3.1` test charter (`prompt-writer`, callback `2.2.1`), `3.3.2` (module dài nhất dự án — 4 activity: `testcase-writer` + **`code-sandbox` thật** [callback trực tiếp `2.3.1`, không mô tả suông] + `bug-report` + `prompt-writer` phản tư dùng AI), `3.3.3` (📌 bổ sung, callback `2.3.4` nhưng ĐẢO NGƯỢC yêu cầu: viết 1 skill từ kỹ thuật TỰ RÚT RA, không phải chọn từ danh sách đã dạy).
   - `validate-content.mjs`: 59/59 OK. `npm run check` (711/711) + `build` PASS.

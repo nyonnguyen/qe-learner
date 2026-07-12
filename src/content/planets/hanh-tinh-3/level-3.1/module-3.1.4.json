@@ -40,5 +40,6 @@
         { "id": "combo-ie11", "label": "Internet Explorer 11 — dưới 1% người dùng thật, công ty đã chính thức ngừng hỗ trợ" }
       ]
     }
-  ]
+  ],
+  "badgeId": "security-guardian"
 }
