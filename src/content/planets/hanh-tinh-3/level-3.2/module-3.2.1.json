@@ -1,0 +1,47 @@
+{
+  "id": "3.2.1",
+  "order": 1,
+  "title": "Quản lý Dự án Kiểm thử (Test Management)",
+  "track": "both",
+  "objective": [
+    "Phân biệt được test charter (cấp tính năng, đã học ở Hành Tinh 2 module 2.2.1) với test plan cấp dự án (bao trùm toàn bộ release/dự án) — biết khi nào cần loại nào.",
+    "Liệt kê và áp dụng đúng 5 thành phần cốt lõi của một test plan cấp dự án: phạm vi tổng thể, resource/vai trò, lịch trình theo milestone, entry/exit criteria đo lường được, và rủi ro cấp dự án (khác rủi ro cấp tính năng)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Từ Test Charter (cấp tính năng) tới Test Plan (cấp dự án)\n\nỞ Hành Tinh 2 (module *Thiết kế Chiến lược Test với AI*), bạn đã học soạn một **test charter** — bản tóm tắt chiến lược ngắn gọn (≤1 trang) cho ĐÚNG MỘT tính năng, hoặc một phiên kiểm thử (test session) cụ thể. Một **test plan cấp dự án** là một tầng hoàn toàn khác về QUY MÔ: nó không mô tả cách test một tính năng, mà mô tả cách TOÀN BỘ hoạt động kiểm thử của một RELEASE/DỰ ÁN được tổ chức — từ ngày dự án bắt đầu tới ngày release, xuyên suốt hàng chục tính năng và hàng chục charter con.\n\n| | Test Charter (đã học ở 2.2.1) | Test Plan cấp dự án |\n|---|---|---|\n| **Phạm vi** | Một tính năng / một phiên test | Toàn bộ release / dự án |\n| **Thời hạn thường gặp** | Vài giờ tới vài ngày | Vài tuần tới vài tháng (vd dự án 6 tháng) |\n| **Ai đọc/dùng** | Người/nhóm nhỏ thực hiện phiên test đó | Toàn team QE, PM, và các stakeholder liên quan |\n| **Nội dung cốt lõi** | Mission, Scope in/out, Risks & rating, Test types, Test ideas, Oracle | Phạm vi tổng thể, Resource & vai trò, Lịch trình theo milestone, Entry/Exit criteria, Rủi ro cấp dự án |\n\nMột dự án lớn thường có NHIỀU test charter (mỗi charter cho một tính năng/phiên test cụ thể) nằm BÊN TRONG một test plan cấp dự án duy nhất — test plan là bức tranh tổng thể, charter là từng nét vẽ chi tiết bên trong bức tranh đó.\n\n## 5 thành phần cốt lõi của một test plan cấp dự án\n\n1. **Phạm vi tổng thể (Overall scope):** những module/tính năng/luồng nghiệp vụ nào nằm trong phạm vi kiểm thử của cả dự án — và quan trọng không kém, những gì KHÔNG nằm trong phạm vi (vd không cần test lại các tính năng cũ không hề bị đụng chạm bởi dự án này).\n2. **Resource & vai trò (Resourcing):** cần bao nhiêu QE, phân vai trò cụ thể ra sao (automation engineer, manual tester, security tester, test lead), có cần thuê ngoài hay nhờ team khác hỗ trợ ở giai đoạn cao điểm hay không.\n3. **Lịch trình theo milestone (Schedule tied to milestones):** hoạt động test phải GẮN VỚI các cột mốc cụ thể của dự án — vd \"bắt đầu test tích hợp ngay sau Feature Freeze (tuần 12)\", \"UAT diễn ra 2 tuần trước ngày release dự kiến\" — không phải một câu mơ hồ kiểu \"test xuyên suốt dự án\".\n4. **Entry/Exit criteria — điều kiện BẮT ĐẦU và điều kiện coi là ĐỦ để release:**\n   - **Entry criteria** (khi nào được PHÉP bắt đầu test một build): vd smoke test tự động đã pass 100%, môi trường staging đã sẵn sàng và ổn định, code đã qua unit test với coverage tối thiểu đã thoả thuận.\n   - **Exit criteria** (khi nào coi là ĐỦ để release): vd 100% test case Ưu tiên 1 đã chạy và pass, không còn bug Critical/High nào đang mở, coverage requirement đạt đúng ngưỡng đã cam kết.\n   - Cả hai đều PHẢI đo lường được bằng con số/trạng thái cụ thể — \"test kỹ\" hay \"ổn định\" không phải là entry/exit criteria hợp lệ, vì không ai biết chính xác khi nào điều kiện đó được thoả mãn.\n5. **Rủi ro cấp dự án (Project-level risks) — KHÁC HẲN rủi ro cấp tính năng đã học ở charter (2.2.1):** rủi ro trong một charter là về HÀNH VI của tính năng (vd \"khách bị trừ tiền 2 lần\"); rủi ro cấp dự án là về CHÍNH QUÁ TRÌNH thực hiện dự án — vd một thành viên team nghỉ giữa dự án khiến thiếu nhân lực, một API bên thứ 3 (cổng thanh toán mới) không sẵn sàng đúng hạn tích hợp, hoặc yêu cầu nghiệp vụ liên tục thay đổi giữa chừng khiến phạm vi bị trôi (requirement churn/scope creep). Những rủi ro này ảnh hưởng tới TIẾN ĐỘ VÀ TÍNH KHẢ THI của cả dự án, không thuộc về bất kỳ charter con nào — nên chúng phải được nêu ở tầng test plan, không phải ở tầng charter."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "3.2.1-a1",
+      "type": "reading",
+      "title": "Một câu khẩu hiệu không phải là một kế hoạch",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ Yếu và Mạnh dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng khung 5 thành phần này ở bài tập soạn test plan tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một dự án, hai bản \"kế hoạch test\" rất khác nhau\n\nToolshop chuẩn bị bắt đầu một dự án 6 tháng để xây dựng lại toàn bộ luồng Checkout với kiến trúc mới. Ban lãnh đạo yêu cầu team QE trình bày kế hoạch kiểm thử cho dự án.\n\n### ❌ Yếu (Weak) — một câu khẩu hiệu, không phải một kế hoạch\n\n> \"Chúng tôi sẽ test kỹ mọi thứ trước khi release, đảm bảo chất lượng cao nhất có thể trước khi đưa sản phẩm tới tay khách hàng.\"\n\nCâu này đọc có vẻ nghiêm túc nhưng thực chất không nói lên bất kỳ điều gì đo lường được: \"test kỹ mọi thứ\" là gì, khi nào coi là ĐỦ kỹ, ai làm việc gì, khi nào bắt đầu được phép test? Không có entry/exit criteria đo lường được, không gắn với mốc thời gian cụ thể nào của dự án, và không nêu bất kỳ rủi ro cấp dự án nào — đây không phải một kế hoạch có thể quản lý được, vì không ai biết chính xác khi nào nó thành công hay thất bại.\n\n### ✅ Mạnh (Strong) — đo lường được, gắn mốc cụ thể, rủi ro dự án rõ ràng\n\n> **Entry criteria:** bắt đầu test tích hợp ngay khi build hàng ngày pass 100% smoke test tự động và môi trường staging ổn định liên tục 24 giờ.\n> **Lịch trình:** test tích hợp từ tuần 10-14, UAT tuần 22-23, code freeze tuần 24, release dự kiến tuần 26.\n> **Exit criteria:** 100% test case Ưu tiên 1 (theo ma trận rủi ro) đã pass, 0 bug Critical/High đang mở, coverage requirement đạt tối thiểu 90%.\n> **Rủi ro dự án đã nêu:** API cổng thanh toán mới do bên thứ 3 cung cấp có khả năng chưa sẵn sàng đúng tuần 14 — đã lên phương án dự phòng dùng mock server cho tới khi API thật sẵn sàng.\n\n### Vì sao cách Mạnh vượt trội?\n\nBản Mạnh cho phép BẤT KỲ AI trong team cũng biết chính xác: bao giờ được bắt đầu (entry), bao giờ coi là xong (exit), lịch trình gắn với mốc nào của dự án, và rủi ro cấp dự án nào đang được theo dõi chủ động kèm phương án dự phòng. Bản Yếu không có bất kỳ điều nào trong số này — nó chỉ đơn thuần là một câu khẩu hiệu được diễn đạt nghiêm túc hơn."
+      }
+    },
+    {
+      "id": "3.2.1-a2",
+      "type": "prompt-writer",
+      "title": "Thực hành: Soạn khung test plan cấp dự án cho 'Rebuild Checkout' 6 tháng",
+      "xp": 80,
+      "prompt": "Toolshop chuẩn bị bắt đầu một dự án 6 tháng để xây dựng lại toàn bộ luồng Checkout (từ giỏ hàng tới xác nhận thanh toán) với kiến trúc mới. Hãy soạn một khung test plan cấp dự án (project-level test plan skeleton) cho dự án này, đủ 5 phần Scope/Resource & vai trò/Lịch trình theo milestone/Entry-Exit criteria/Rủi ro dự án — trong đó Entry/Exit criteria PHẢI đo lường được cụ thể (có con số/trạng thái rõ ràng, không mơ hồ), lịch trình PHẢI gắn với ít nhất 2-3 mốc cụ thể của dự án (không chỉ nói 'test xuyên suốt dự án'), và rủi ro dự án PHẢI là rủi ro THẬT SỰ ở cấp dự án (không lẫn rủi ro cấp tính năng vốn thuộc phạm vi của một test charter).",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 5 phần bắt buộc (Scope, Resource & vai trò, Lịch trình theo milestone, Entry/Exit criteria, Rủi ro dự án), không bỏ trống phần nào", "weight": 0.2 },
+          { "criterion": "Entry/Exit criteria đo lường được cụ thể — có con số/trạng thái rõ ràng (vd % coverage, số bug mở, kết quả smoke test), không mơ hồ chung chung kiểu 'test kỹ'/'ổn định'", "weight": 0.3 },
+          { "criterion": "Lịch trình gắn với mốc cụ thể của dự án (vd feature freeze, UAT, code freeze, ngày release), không chỉ nói 'test xuyên suốt dự án'", "weight": 0.25 },
+          { "criterion": "Rủi ro nêu ra là rủi ro THẬT SỰ ở cấp dự án (vd nhân sự, phụ thuộc bên thứ 3, requirement thay đổi giữa chừng) — không lẫn rủi ro cấp tính năng vốn thuộc phạm vi một test charter", "weight": 0.25 }
+        ]
+      },
+      "template": ["Scope", "Resource & vai trò", "Lịch trình theo milestone", "Entry/Exit criteria", "Rủi ro dự án"]
+    }
+  ]
+}

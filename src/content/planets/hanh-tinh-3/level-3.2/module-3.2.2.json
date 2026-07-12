@@ -1,0 +1,82 @@
+{
+  "id": "3.2.2",
+  "order": 2,
+  "title": "Đo lường & Báo cáo Chất lượng (QA Metrics)",
+  "track": "both",
+  "objective": [
+    "Giải thích được ý nghĩa và cách tính của 4 chỉ số QA phổ biến: defect density, test coverage %, defect leakage, và mean time to detect (MTTD).",
+    "Áp dụng đúng tư duy hoài nghi đã học ở module Audit Chất lượng Test (2.2.2) khi đọc một dashboard QA metrics — nhận diện khi nào một con số cao/thấp KHÔNG tự động chứng minh chất lượng thật."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## 4 chỉ số QA phổ biến\n\n| Chỉ số | Đo lường gì? | Công thức/cách tính phổ biến |\n|---|---|---|\n| **Defect density** | Mật độ lỗi trên một đơn vị kích thước phần mềm | Tổng số defect tìm thấy ÷ kích thước (thường tính theo KLOC — nghìn dòng code, hoặc theo số lượng tính năng/module) |\n| **Test coverage %** | Tỉ lệ code (hoặc requirement) có ÍT NHẤT MỘT test chạm tới | Số dòng/nhánh/requirement được test chạm tới ÷ tổng số dòng/nhánh/requirement, nhân 100% |\n| **Defect leakage** | Tỉ lệ lỗi LỌT ra production dù đã qua giai đoạn test | Số defect tìm thấy ở production ÷ (số defect tìm thấy ở production + số defect tìm thấy trong quá trình test), nhân 100% — càng thấp càng tốt |\n| **Mean Time To Detect (MTTD)** | Thời gian trung bình từ khi một lỗi tồn tại trong hệ thống tới khi nó được PHÁT HIỆN | Trung bình cộng thời gian phát hiện của tất cả các lỗi trong một giai đoạn quan sát |\n\n## Bẫy y hệt bài học Audit Chất lượng Test (module 2.2.2) — chỉ ở tầng dashboard\n\nBạn đã học ở module *Audit Chất lượng Test bằng AI*: **một bộ test 'xanh' và % coverage cao chỉ chứng minh test CHẠY được, không chứng minh nó TEST được gì cả.** Một dashboard QA metrics ẩn chứa ĐÚNG CÁI BẪY tương tự — chỉ ở một tầng khái quát hơn:\n\n- **Coverage % cao KHÔNG tự động nghĩa là hành vi được kiểm chứng kỹ.** 95% dòng code được 'chạm tới' vẫn có thể là 95% được chạm bởi toàn fake test (tautological, chỉ assert sự tồn tại...) — con số coverage đo được VIỆC CHẠY QUA, không đo được CHẤT LƯỢNG ASSERTION.\n- **Defect density thấp KHÔNG tự động nghĩa là chất lượng cao.** Ít bug/KLOC có thể vì code thực sự tốt — nhưng cũng có thể vì bộ test QUÁ YẾU, không đủ sức tìm ra bug đang tồn tại; ít bug tìm thấy trong quá trình test không phải luôn luôn là tin tốt.\n- **Defect leakage thấp KHÔNG tự động chứng minh QA giỏi.** Ít bug lọt ra production có thể vì test tốt bắt hết từ sớm — nhưng cũng có thể đơn giản vì CHƯA ĐỦ NGƯỜI DÙNG THẬT dùng tới tính năng đó để chạm phải bug đang ẩn; \"chưa phát hiện\" không đồng nghĩa với \"không tồn tại\".\n- **MTTD dài có thể phản ánh nhiều nguyên nhân khác nhau** — lỗi hiếm gặp/khó chạm tới, hoặc đơn giản là hệ thống giám sát (monitoring/alerting) còn yếu, không phát hiện kịp thời.\n\n**Nguyên tắc đọc metrics:** luôn tự hỏi \"con số này có thể được giải thích bởi một nguyên nhân KHÔNG TỐT ĐẸP GÌ không, trước khi tôi kết luận nó chứng minh chất lượng cao?\" — đọc một dashboard đòi hỏi ĐÚNG sự hoài nghi như khi audit trực tiếp một bộ test, không phải một mức độ tin tưởng thấp hơn chỉ vì đây là số liệu tổng hợp nghe có vẻ khách quan hơn.\n\n## Đọc breakdown, không chỉ đọc con số tổng\n\nMột con số tổng (vd coverage 95% toàn hệ thống) có thể CHE GIẤU một module cụ thể đang có coverage thấp hơn hẳn — và nếu module đó lại chính là nơi phát sinh nhiều defect leakage nhất, đây là tín hiệu đáng để điều tra ưu tiên, bất kể con số tổng trông đẹp thế nào."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "3.2.2-a1",
+      "type": "reading",
+      "title": "Một dashboard đẹp không có nghĩa là chất lượng cao",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng sự hoài nghi này khi đọc một dashboard thật ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Vì sao một con số đẹp trên dashboard có thể đánh lừa bạn?\n\nHãy tưởng tượng một dashboard CI/CD hiển thị \"Test coverage: 95%\", \"Defect density: 0.2 bugs/KLOC\" cho toàn bộ hệ thống Toolshop — hai con số này nghe rất yên tâm, gần như \"gần hoàn hảo\". Nhưng đúng như bạn đã học ở module *Audit Chất lượng Test bằng AI*: coverage đo được CÁI GÌ ĐÃ ĐƯỢC CHẠM TỚI, không đo được CÁI GÌ ĐÃ ĐƯỢC CHỨNG MINH; defect density thấp có thể vì code tốt, nhưng cũng có thể chỉ vì bộ test quá yếu để tìm ra bug đang tồn tại.\n\nMột dashboard metrics giỏi không dừng ở con số tổng — nó phải cho phép bạn NHÌN SÂU HƠN vào breakdown theo từng module, và đối chiếu nhiều chỉ số với nhau (vd coverage của MỘT module cụ thể so với số bug lọt ra production TỪ CHÍNH module đó) để tìm ra tín hiệu thật, thay vì chỉ tin vào con số tổng thể trông đẹp. Ở bài tập tiếp theo, bạn sẽ luyện đúng kỹ năng này trên một dashboard thật của Toolshop."
+      }
+    },
+    {
+      "id": "3.2.2-a2",
+      "type": "quiz-mcq",
+      "title": "Đọc đúng ý nghĩa dashboard QA metrics của Toolshop",
+      "xp": 70,
+      "prompt": "Dashboard chất lượng release tháng này của Toolshop hiển thị: **Test coverage tổng thể: 95%. Defect density: 0.2 bugs/KLOC. Defect leakage: 3 bug lọt ra production trong tháng vừa qua, cả 3 đều thuộc module Checkout — module này hiện có coverage 60% (thấp hơn hẳn coverage tổng thể 95%).** Hãy chọn TẤT CẢ những phát biểu diễn giải ĐÚNG (có căn cứ từ dữ liệu, không suy diễn quá đà) ý nghĩa của dữ liệu trên.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "multiple": true,
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Test coverage 95% có nghĩa là gần như toàn bộ hành vi nghiệp vụ của hệ thống đã được kiểm chứng đúng, nên rủi ro còn sót bug gần như bằng không.",
+          "correct": false,
+          "explanation": "Suy diễn quá đà — coverage chỉ đo dòng code đã được CHẠM TỚI trong lúc test chạy, không đo được assertion có thực sự kiểm chứng đúng hành vi nghiệp vụ hay không (đúng bẫy đã học ở module Audit Chất lượng Test)."
+        },
+        {
+          "id": "opt-2",
+          "text": "Module Checkout có coverage (60%) thấp hơn đáng kể so với coverage tổng thể (95%), và đây cũng chính là module phát sinh toàn bộ 3 bug lọt production tháng qua — đây là dấu hiệu đáng ưu tiên điều tra/bổ sung test trước các module khác.",
+          "correct": true,
+          "explanation": "Kết luận có căn cứ trực tiếp từ dữ liệu: coverage thấp hơn hẳn VÀ tập trung toàn bộ defect leakage đúng ở module đó — một tín hiệu hợp lý để ưu tiên điều tra, không phải suy diễn quá đà."
+        },
+        {
+          "id": "opt-3",
+          "text": "Defect density 0.2 bugs/KLOC chứng minh các test hiện có chất lượng cao, không cần audit lại.",
+          "correct": false,
+          "explanation": "Suy diễn quá đà — mật độ lỗi thấp có thể do code tốt, nhưng cũng có thể do bộ test yếu không đủ sức tìm ra bug đang tồn tại; con số này một mình không chứng minh được chất lượng test."
+        },
+        {
+          "id": "opt-4",
+          "text": "Việc cả 3 bug lọt ra production tháng này đều tập trung 100% ở đúng module có coverage thấp nhất trong hệ thống là dữ liệu gợi ý mối liên hệ giữa coverage thấp và defect leakage cao ở module đó, đáng để theo dõi thêm ở các release tiếp theo trước khi kết luận chắc chắn.",
+          "correct": true,
+          "explanation": "Đây là một suy luận thận trọng, đúng mức: nêu đúng tín hiệu quan sát được và đề xuất theo dõi thêm, không vội kết luận tuyệt đối chỉ từ một tháng dữ liệu."
+        },
+        {
+          "id": "opt-5",
+          "text": "Vì defect density toàn hệ thống chỉ 0.2 bugs/KLOC, có thể kết luận module Checkout (60% coverage) thực chất cũng an toàn như các module khác.",
+          "correct": false,
+          "explanation": "Sai — chính dữ liệu defect leakage (3/3 bug đều ở Checkout) mâu thuẫn trực tiếp với kết luận này; con số tổng không thể dùng để phủ nhận tín hiệu bất thường rõ ràng ở một module cụ thể."
+        },
+        {
+          "id": "opt-6",
+          "text": "Coverage 95% là số liệu TỔNG THỂ của toàn hệ thống — không đồng nghĩa mọi module đều được phủ test đều nhau; con số tổng có thể che giấu một module cụ thể (như Checkout) đang có coverage thấp hơn hẳn.",
+          "correct": true,
+          "explanation": "Đúng nguyên tắc 'đọc breakdown, không chỉ đọc con số tổng' — con số tổng 95% hoàn toàn có thể che giấu một module yếu như Checkout (60%)."
+        },
+        {
+          "id": "opt-7",
+          "text": "Chỉ vì tháng này mới ghi nhận 3 bug lọt ra production, có thể khẳng định chắc chắn hệ thống sẽ tiếp tục có ít bug lọt ra như vậy trong các tháng tới.",
+          "correct": false,
+          "explanation": "Suy diễn quá đà — một tháng dữ liệu không đủ để dự đoán chắc chắn xu hướng tương lai; đây là cỡ mẫu quá nhỏ để khẳng định."
+        }
+      ]
+    }
+  ]
+}

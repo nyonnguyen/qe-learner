@@ -1,0 +1,73 @@
+{
+  "id": "3.2.3",
+  "order": 3,
+  "title": "Tối ưu Chi phí & Thời gian với AI",
+  "track": "both",
+  "objective": [
+    "Tổng hợp lại các kỹ thuật AI-assisted đã học xuyên suốt Hành Tinh 2 (soạn prompt, sinh test case/data, viết automation, phân tích bug/log) dưới góc nhìn ROI (return on investment) — biết đo ROI thật bằng thời gian tiết kiệm được TRỪ ĐI thời gian cần bỏ ra để verify.",
+    "Nhận diện đúng ranh giới giữa việc dùng AI để tăng tốc NHƯNG vẫn giữ bước verify bắt buộc (đúng cách, bền vững) và việc dùng AI để tăng tốc bằng cách cắt bỏ bước verify (sai cách, đánh đổi chất lượng lấy tốc độ)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## AI đã giúp bạn tăng tốc ở đâu xuyên suốt Hành Tinh 2?\n\nNhìn lại toàn bộ Hành Tinh 2, AI đã hỗ trợ bạn tăng tốc ở nhiều khâu khác nhau của quy trình QE:\n\n- **Soạn prompt & sinh test case** (Level 2.1): thay vì brainstorm tay từng test case, một prompt đúng cấu trúc 5 phần giúp AI sinh ra bộ test case bao phủ biên/âm/dương nhanh hơn nhiều lần.\n- **Sinh test data:** bao gồm dữ liệu biên, dữ liệu ngẫu nhiên hợp lệ/không hợp lệ theo đúng yêu cầu, thay vì tự tay soạn từng giá trị.\n- **Viết automation script** (Level 2.3): AI có thể viết nhanh một test tự động dựa trên mô tả hành vi mong muốn.\n- **Phân tích bug/log** (Level 2.3): AI có thể đọc một log lỗi dài và đề xuất khả năng root cause nhanh hơn nhiều so với con người đọc thủ công.\n\nMỗi kỹ thuật trên đều tiết kiệm được THỜI GIAN THAO TÁC TAY thật sự — đây chính là giá trị ROI (return on investment) cốt lõi của việc dùng AI trong QE.\n\n## Nhưng ROI thật KHÔNG PHẢI chỉ là thời gian tiết kiệm được\n\nĐây là điểm dễ bị bỏ qua nhất: **ROI thật của một kỹ thuật AI-assisted = thời gian tiết kiệm được TRỪ ĐI thời gian cần bỏ ra để xác minh (verify) lại output đó.** Nếu bạn cắt luôn bước verify để tối đa hoá tốc độ, con số \"tiết kiệm 30% thời gian\" trông đẹp trên báo cáo thực chất đang che giấu một khoản nợ kỹ thuật (technical debt) sẽ phải trả giá đắt hơn về sau — dưới dạng test giả không bảo vệ được gì (đã học ở 2.2.2), automation lỗi âm thầm luôn pass (2.3.1), hoặc bug report sai root cause khiến dev sửa nhầm chỗ (2.3.2).\n\n## Bước verify tương ứng với từng kỹ thuật — KHÔNG được bỏ qua dù có AI\n\n| Kỹ thuật AI-assisted | Bước verify bắt buộc tương ứng (đã học ở Hành Tinh 2) |\n|---|---|\n| Sinh test case/test data bằng AI | Rà lại xem case có bịa luật nghiệp vụ nào không (AI có thể tự bịa hành vi không có trong spec — 2.1.2) |\n| Viết automation script bằng AI | \"Prove the test can fail\" (2.3.1) — cố tình làm hỏng code xem test có bắt được lỗi hay không, trước khi tin nó đã bảo vệ được gì |\n| Phân tích bug/log bằng AI | Verify bằng cách TÁI HIỆN (reproduce) lỗi trên môi trường thật trước khi tin kết luận root cause (2.3.2) — vì AI luôn trình bày kết luận với giọng điệu tự tin dù đúng hay sai |\n\n## Nguyên tắc cân bằng cuối cùng\n\nTăng tốc bằng AI là mục tiêu chính đáng và nên được khuyến khích — nhưng CHỈ khi bước xác minh tương ứng vẫn được giữ nguyên. Một quy trình AI-assisted bền vững là quy trình vừa NHANH HƠN vừa KHÔNG ĐÁNH ĐỔI chất lượng; một quy trình chỉ nhanh hơn nhờ CẮT BỎ bước verify không phải là tối ưu — đó là chuyển rủi ro sang tương lai, chờ ngày phải trả giá đắt hơn."
+  },
+  "xp": 90,
+  "activities": [
+    {
+      "id": "3.2.3-a1",
+      "type": "reading",
+      "title": "Tốc độ không miễn phí — cái giá luôn nằm ở bước verify bị cắt",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ áp dụng đúng nguyên tắc này để đánh giá một tình huống thật ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai đội cùng \"giảm 30% thời gian test\" bằng AI — nhưng chỉ một đội thật sự thắng\n\nHãy tưởng tượng 2 đội QE ở 2 công ty khác nhau, cả hai đều tự hào báo cáo \"giảm được 30% thời gian test nhờ AI\" trong quý vừa qua.\n\nĐội A đạt được con số này bằng cách: dùng AI sinh test case tự động, NHƯNG vẫn dành đúng 15 phút mỗi lần để rà lại xem case có bịa luật nghiệp vụ nào không trước khi merge. Thời gian rà soát này được TÍNH VÀO con số 30% — tức là 30% là con số ROI THẬT, đã trừ đi chi phí verify.\n\nĐội B đạt được con số này bằng cách: dùng AI viết automation script rồi merge thẳng vào CI không chạy thử xem test có thật sự bắt được lỗi hay không — bỏ hẳn bước \"prove the test can fail\" để tiết kiệm thêm thời gian. Con số 30% của Đội B trông giống hệt Đội A trên báo cáo, nhưng nó đang ẩn giấu rủi ro thật: một phần bộ automation đó có thể là test giả, sẽ chỉ lộ ra khi một lỗi thật lọt qua production mà không ai phát hiện.\n\nHai con số ROI giống nhau trên giấy — nhưng chỉ MỘT trong hai là ROI thật sự bền vững. Ở bài tập tiếp theo, bạn sẽ luyện đúng kỹ năng phân biệt này trên nhiều thay đổi quy trình cụ thể của một đội QE Toolshop."
+      }
+    },
+    {
+      "id": "3.2.3-a2",
+      "type": "case-study",
+      "title": "Case study: Đội QE Toolshop áp dụng AI — đâu là đánh đổi thật?",
+      "xp": 70,
+      "prompt": "Sau khi tích hợp AI vào workflow, đội QE của Toolshop đã thực hiện một số thay đổi quy trình sau. Với mỗi thay đổi, hãy đánh dấu đó có phải là MỘT VẤN ĐỀ THẬT (đánh đổi chất lượng lấy tốc độ, bỏ qua bước verify bắt buộc) hay KHÔNG (một thực hành tốt, tăng tốc nhưng vẫn giữ đúng bước xác minh).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## 6 thay đổi quy trình của đội QE Toolshop sau khi áp dụng AI\n\n1. Dùng AI sinh test case rồi luôn dành 15 phút rà lại từng case xem có bịa luật nghiệp vụ nào không trước khi merge vào bộ test chính thức — nhờ đó giảm được khoảng 30% thời gian so với viết tay hoàn toàn.\n2. Dùng AI viết test tự động (automation script) rồi merge thẳng vào CI mà không chạy thử xem test có thật sự BẮT ĐƯỢC lỗi hay không (bỏ qua bước \"prove the test can fail\"), vì tin rằng AI \"thường viết đúng\".\n3. Dùng AI phân tích log lỗi production để đề xuất root cause, sau đó LUÔN tái hiện (reproduce) lỗi trên môi trường thật trước khi viết bug report chính thức gửi cho dev.\n4. Tắt hẳn bước code review cho mọi Pull Request có chứa test do AI viết, vì đội tin tưởng AI hơn cả developer nội bộ.\n5. Dùng AI soạn sẵn một bộ dữ liệu test biên (boundary test data) cho mỗi tính năng mới, nhưng vẫn yêu cầu QE xác nhận lại các giá trị biên đó khớp đúng luật nghiệp vụ thật (min/max) trước khi đưa vào bộ test case chính thức.\n6. Khi AI báo cáo root cause của một bug production là do \"race condition ở service X\", đội LUÔN tin ngay kết luận này và bắt tay sửa code mà không tái hiện lại lỗi để xác nhận, vì muốn tiết kiệm thời gian đưa ra bản vá gấp."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Thay đổi 1 (rà lại 15 phút trước khi merge test case AI sinh) là một thực hành TỐT — vẫn giữ đúng bước verify, tốc độ đạt được là ROI thật.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Thay đổi 2 (merge automation AI viết thẳng vào CI, không chạy thử xem test có bắt được lỗi hay không) là một VẤN ĐỀ THẬT — bỏ qua đúng bước 'prove the test can fail' bắt buộc, đánh đổi chất lượng lấy tốc độ.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Thay đổi 3 (luôn tái hiện lỗi trước khi viết bug report dù đã có AI đề xuất root cause) là một thực hành TỐT — đúng bước verify bằng tái hiện đã học ở module Phân tích Log & Root Cause với AI.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Thay đổi 4 (tắt hẳn code review cho PR có test do AI viết vì tin AI hơn dev) là một VẤN ĐỀ THẬT — loại bỏ hẳn một lớp xác minh của con người chỉ vì niềm tin chủ quan vào AI, không có căn cứ nào đảm bảo AI không sai.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Thay đổi 5 (AI soạn dữ liệu biên nhưng QE vẫn xác nhận lại khớp luật nghiệp vụ thật trước khi dùng) là một thực hành TỐT — vẫn giữ đúng bước verify tương ứng với việc sinh test data bằng AI.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Thay đổi 6 (tin ngay root cause AI đề xuất, không tái hiện lỗi để xác nhận vì muốn tiết kiệm thời gian) là một VẤN ĐỀ THẬT — bỏ qua đúng bước verify bằng tái hiện, rủi ro sửa nhầm chỗ vì AI có thể đang hallucinate root cause.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

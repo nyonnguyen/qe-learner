@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 HOÀN TẤT 100%. Hành Tinh 3: Level 3.1 xong, tiếp tục Level 3.2. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 HOÀN TẤT 100%. Hành Tinh 3: Level 3.1+3.2 xong, tiếp tục Level 3.3 (Capstone — cần thiết kế cơ chế peer/AI review mới). Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -93,13 +93,18 @@
 
 ## Hành Tinh 3 "Chuyên Sâu & Dự Án" `[~]`
 - [x] Level 3.1 "Kiểm thử Phi chức năng" (4 module: 3.1.1-3.1.4) — xong 2026-07-11 (`docs/DESIGN.md` §30). 100% nội dung mới (không có nguồn tham khảo — QE-AI-analysis.md tự xác nhận gap này). Không checkpoint/badge (đúng cấu trúc bảng gốc). Verify thật đầy đủ: user hoàn toàn mới (chưa chạm Hành Tinh 1/2) vẫn chơi được ngay (đúng logic không-gate-liên-planet), xp cuối 1700 khớp công thức.
-- [ ] Level 3.2 "Quản lý & Chiến lược nâng cao" (4 module) — chưa làm.
+- [x] Level 3.2 "Quản lý & Chiến lược nâng cao" (4 module: 3.2.1-3.2.4) — xong 2026-07-12 (`docs/DESIGN.md` §31). 100% nội dung mới, nối lại bài học `2.2.2` (dashboard metrics) + tổng hợp cảnh báo AI rải rác thành khung Hallucination/Bias/Security có hệ thống. Verify thật đầy đủ: xp cuối 3480 khớp công thức.
 - [ ] Level 3.3 "Đồ án Tốt nghiệp (Capstone)" (3 module, cần cơ chế peer review + AI review — hạ tầng MỚI, chưa có) — chưa làm.
 - [ ] Huy hiệu Hành Tinh 3 — chưa thiết kế.
 
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — Level 3.2 xong): 4 module 100% nội dung mới (`docs/DESIGN.md` §31) — không có nguồn tham khảo. `3.2.1` Test Management (test plan cấp DỰ ÁN, phân biệt rõ với test charter cấp TÍNH NĂNG đã học ở `2.2.1`). `3.2.2` QA Metrics — nối lại đúng bài học `2.2.2` (Auditing Test Quality): dashboard "đẹp" ẩn cùng cái bẫy coverage/defect-density y hệt audit test trực tiếp, chỉ khác tầng khái quát; dùng 1 bộ số liệu dashboard nội bộ nhất quán (coverage tổng 95% che giấu module Checkout 60% — đúng là nơi phát sinh cả 3 bug lọt production) để dạy phân biệt kết luận có căn cứ vs suy diễn quá đà. `3.2.3` Tối ưu chi phí với AI — case study phân biệt "tăng tốc nhưng vẫn verify" (đúng) vs "bỏ qua verify để đạt tốc độ" (sai, rủi ro thật). `3.2.4` Đánh giá rủi ro AI — tổng hợp cảnh báo rải rác xuyên suốt khoá học (Hallucination từ `2.1.2`/`2.3.2`, Security từ `2.3.2`) thành khung 3 loại có hệ thống (+ Bias, loại chưa từng có ví dụ thực hành cụ thể trước đó — chọn kịch bản "bộ test AI sinh toàn tên tiếng Anh, thiếu tên có dấu tiếng Việt" để lấp đúng khoảng trống này).
+  - `validate-content.mjs`: 55/55 OK. `npm run check` (711/711) + `build` PASS.
+  - Verify thật qua server standalone + Postgres thật + Claude thật: `prompt-writer` (test plan 6 tháng) chấm **83/100 PASS**; `quiz-mcq`/`case-study` chấm đúng 100%; `prompt-writer` (phân tích rủi ro Bias) chấm **90/100 PASS**, AI xác nhận đúng nhận diện loại rủi ro + cơ chế + biện pháp cụ thể. `xp` cuối: **3480**, khớp đúng công thức (380 activity + 400 module-bonus + 1000 level-completion, cộng vào 1700 sau Level 3.1). Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-3/level-3.2/*.json`, `docs/DESIGN.md` §31, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 3.3 "Đồ án Tốt nghiệp (Capstone)" — cần thiết kế cơ chế peer review + AI review (hạ tầng mới, chưa có trong dự án).
 - **2026-07-12** (Main + qe-content — bắt đầu Hành Tinh 3, Level 3.1 xong): `docs/reference-analysis/QE-AI-analysis.md` §7 tự xác nhận non-functional testing (performance/security/accessibility/compatibility) chưa từng được dạy sâu ở repo tham khảo — Level 3.1 soạn 100% nội dung mới từ kiến thức ISTQB/ngành phổ quát, giống cách Hành Tinh 1 được soạn (`docs/DESIGN.md` §30). 4 module: `3.1.1` Performance (đào sâu đúng phần đã gieo hạt ở module `2.2.3`: Load/Stress/Spike/Soak + cấu trúc JMeter), `3.1.2` Security (OWASP Top 10 + SQLi/XSS, case study phân biệt "trông đáng ngờ" vs "thật sự khai thác được"), `3.1.3` Accessibility (WCAG/POUR, kiểm thử cho người khiếm thị), `3.1.4` Compatibility (áp tư duy risk-based Level 2.2 vào việc chọn môi trường test). Không module nào cần checkpoint/badge/hạ tầng mới — đúng cấu trúc bảng gốc (Level 3.1 không có cột Checkpoint, khác Hành Tinh 2).
   - `validate-content.mjs`: 50/50 OK. `npm run check` (711/711, không đổi) + `build` PASS.
   - Verify thật qua server standalone + Postgres thật + Claude thật, 1 user HOÀN TOÀN MỚI (chưa chạm Hành Tinh 1/2): `3.1.1` AVAILABLE ngay từ đầu (đúng — không gate liên-planet, không checkpoint). `prompt-writer` (kịch bản Black Friday, đúng chọn cả Load+Spike test) chấm bởi Claude thật **90/100 PASS**. Chơi hết cả 4 module → `xp:1700`, khớp đúng công thức (300 activity xp + 400 module-bonus + 1000 level-completion). `/map`+`/planet/hanh-tinh-3` hiện đúng tên cả 4 module. Dọn user test sau khi verify.

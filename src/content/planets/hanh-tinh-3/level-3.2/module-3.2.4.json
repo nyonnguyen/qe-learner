@@ -1,0 +1,46 @@
+{
+  "id": "3.2.4",
+  "order": 4,
+  "title": "Đánh giá Rủi ro khi dùng AI trong QE",
+  "track": "both",
+  "objective": [
+    "Nêu được 3 loại rủi ro hệ thống khi dùng AI trong QE — Hallucination, Bias, Security — và định nghĩa đúng bản chất từng loại.",
+    "Xác định đúng loại rủi ro trong một tình huống thực tế cụ thể và đề xuất được biện pháp giảm thiểu tương ứng, cụ thể — không chung chung."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Hệ thống hoá các cảnh báo đã rải rác suốt khoá học\n\nXuyên suốt Hành Tinh 2, bạn đã gặp nhiều lời cảnh báo riêng lẻ về việc dùng AI trong QE: AI luôn trình bày kết luận với giọng điệu tự tin dù đúng hay sai (module *Phân tích Log & Root Cause với AI*); AI có thể sinh ra một bộ test \"xanh mãi mãi\" nếu không được yêu cầu chứng minh nó thật sự bắt được lỗi (module về automation); AI có thể bịa ra hành vi không hề có trong spec khi thiếu context (module *Cấu trúc Prompt cho QE*). Module này hệ thống hoá toàn bộ những cảnh báo đó thành MỘT khung đánh giá rủi ro có tên gọi rõ ràng, gồm 3 loại.\n\n## 1. Hallucination (Ảo giác / Bịa thông tin)\n\nAI phát biểu một điều KHÔNG CÓ THẬT như thể đó là sự thật — bịa ra hành vi, dữ liệu, hoặc một root cause không hề tồn tại, với giọng điệu tự tin y hệt khi nó nói đúng. Đây chính là lý do một kết luận từ AI (dù là sinh test case, phân tích log, hay đề xuất root cause) KHÔNG BAO GIỜ được tin ngay lập tức — luôn cần verify độc lập (đối chiếu spec thật, tái hiện lỗi thật) trước khi hành động theo.\n\n## 2. Bias (Thiên lệch theo dữ liệu huấn luyện)\n\nDữ liệu huấn luyện của AI luôn có xu hướng thiên lệch về những gì PHỔ BIẾN trong dữ liệu đó — nó có thể ÍT ĐẠI DIỆN cho các trường hợp biên, nhóm người dùng thiểu số, hoặc tình huống hiếm gặp trong dữ liệu huấn luyện. Hậu quả: một bộ test case do AI sinh ra có thể trông RẤT ĐẦY ĐỦ (nhiều case, bao phủ nhiều trường hợp) nhưng lại có LỖ HỔNG CÓ HỆ THỐNG — bỏ sót đúng những nhóm người dùng/loại input ít phổ biến trong dữ liệu mà AI được huấn luyện (vd tên người dùng không phải tiếng Anh, ngôn ngữ ít phổ biến, thiết bị hỗ trợ tiếp cận ít được dùng). Bias nguy hiểm hơn Hallucination ở một điểm: nó không SAI rõ ràng — nó chỉ ÂM THẦM THIẾU, khiến người đọc dễ tin rằng coverage đã đủ.\n\n## 3. Security (Rủi ro lộ dữ liệu nhạy cảm)\n\nKhi gửi dữ liệu (log lỗi, mô tả bug, dữ liệu test) cho một dịch vụ AI bên thứ 3, luôn có rủi ro dữ liệu NHẠY CẢM (thông tin cá nhân khách hàng — PII, token xác thực, secret key, dữ liệu nội bộ chưa công bố) bị lộ ra ngoài phạm vi kiểm soát của tổ chức. Đây chính là nguyên tắc cụ thể bạn đã học ở module *Phân tích Log & Root Cause với AI*: LUÔN sanitize (ẩn danh, xoá bỏ thông tin nhạy cảm) dữ liệu trước khi gửi cho một công cụ AI bên ngoài — giờ được đặt tên chính thức thành một loại rủi ro riêng, ngang hàng với Hallucination và Bias.\n\n## Bảng tổng hợp\n\n| Loại rủi ro | Bản chất | Ví dụ điển hình | Biện pháp giảm thiểu chung |\n|---|---|---|---|\n| **Hallucination** | AI bịa thông tin/hành vi không có thật, với giọng điệu tự tin | AI khẳng định chắc chắn một root cause chưa từng được xác minh | Luôn verify độc lập bằng cách đối chiếu spec/tái hiện lỗi thật trước khi tin |\n| **Bias** | AI thiên lệch theo dữ liệu huấn luyện, bỏ sót nhóm/trường hợp hiếm gặp | Bộ test case AI sinh chỉ dùng tên tiếng Anh, bỏ sót tên có dấu tiếng Việt | Chủ động yêu cầu AI bổ sung case cho nhóm/locale cụ thể; luôn có bước review thủ công đối chiếu với đối tượng người dùng thật |\n| **Security** | Rủi ro lộ dữ liệu nhạy cảm khi gửi cho AI bên thứ 3 | Dán nguyên log production chứa email/token khách hàng vào công cụ AI công cộng | Sanitize dữ liệu (ẩn danh, thay thế PII) trước khi gửi; dùng công cụ AI nội bộ/on-premise cho dữ liệu nhạy cảm khi có thể |\n\nMột QE giỏi khi làm việc với AI không chỉ hỏi \"kết quả này có đúng không?\" mà còn tự hỏi thêm: \"nếu nó sai, nó sai theo kiểu Hallucination, Bias, hay đang có nguy cơ Security nào đang ẩn giấu?\" — mỗi loại rủi ro cần một cách phát hiện và một biện pháp giảm thiểu khác nhau."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "3.2.4-a1",
+      "type": "reading",
+      "title": "3 loại rủi ro, 3 cách phát hiện khác nhau",
+      "xp": 20,
+      "prompt": "Đọc kỹ nội dung dưới đây rồi bấm Tiếp tục — bạn sẽ dùng đúng khung 3 loại rủi ro này ở bài tập phân tích tình huống tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng là \"AI làm sai\", nhưng không phải sai nào cũng giống nhau\n\nHãy tưởng tượng 3 tình huống khác nhau đều được mô tả chung chung là \"AI đã tạo ra vấn đề\" trong quy trình QE của Toolshop:\n\n- Một AI khẳng định chắc chắn root cause của một bug production là do \"cache hết hạn\", nhưng khi tái hiện lại, lỗi hoàn toàn không liên quan tới cache — đây là **Hallucination**: AI bịa ra một lời giải thích nghe rất hợp lý nhưng không có thật.\n- Một AI sinh ra 30 test case cho form đăng ký rất đầy đủ về mặt SỐ LƯỢNG, nhưng khi rà lại, cả 30 case đều chỉ dùng tên kiểu \"John\", \"Mary\", \"David\" — không một case nào thử tên có dấu tiếng Việt dù đây là thị trường chính — đây là **Bias**: AI không \"sai\" rõ ràng ở bất kỳ case nào, nó chỉ ÂM THẦM THIẾU một nhóm người dùng không phổ biến trong dữ liệu huấn luyện.\n- Một QE dán nguyên một đoạn log lỗi production (còn chứa email và token đăng nhập của khách hàng) vào một công cụ chat AI công cộng để nhờ phân tích nhanh — đây là **Security**: rủi ro không nằm ở việc AI trả lời đúng hay sai, mà ở việc dữ liệu NHẠY CẢM đã rời khỏi phạm vi kiểm soát của tổ chức ngay khi được gửi đi.\n\nBa tình huống trên đều là \"AI gây vấn đề\", nhưng đòi hỏi ba cách PHÁT HIỆN và ba biện pháp GIẢM THIỂU hoàn toàn khác nhau. Ở bài tập tiếp theo, bạn sẽ luyện đúng kỹ năng phân loại và đề xuất biện pháp giảm thiểu cho một tình huống cụ thể."
+      }
+    },
+    {
+      "id": "3.2.4-a2",
+      "type": "prompt-writer",
+      "title": "Workshop: Phân tích một tình huống AI tạo ra test sai",
+      "xp": 80,
+      "prompt": "Toolshop chuẩn bị ra mắt tính năng đăng ký tài khoản mới ở thị trường Việt Nam. Một QE dùng AI để sinh bộ test case kiểm thử ô nhập họ tên trong form đăng ký. Bộ test case AI sinh ra trông rất đầy đủ: hơn 20 case, bao phủ tên ngắn/dài, ký tự đặc biệt, khoảng trắng thừa, tên có số... Nhưng khi rà kỹ lại, QE phát hiện TOÀN BỘ hơn 20 case này đều dùng tên tiếng Anh (vd 'John Smith', \"Mary O'Brien\") — không có bất kỳ case nào thử tên có dấu tiếng Việt (vd 'Nguyễn Thị Thu Hà') dù đây chính là nhóm người dùng chính của tính năng này tại thị trường Việt Nam. Hãy viết một bài phân tích: xác định ĐÂY LÀ LOẠI RỦI RO NÀO trong 3 loại đã học (Hallucination/Bias/Security), giải thích VÌ SAO đây đúng là loại rủi ro đó (không chỉ đoán tên), và đề xuất MỘT biện pháp giảm thiểu CỤ THỂ, gắn đúng với tình huống này (không chung chung kiểu 'cẩn thận hơn').",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Xác định ĐÚNG loại rủi ro là Bias — AI thiên lệch theo dữ liệu huấn luyện, bỏ sót nhóm người dùng/loại input ít phổ biến (tên có dấu tiếng Việt) chứ không phải bịa thông tin sai (Hallucination) hay lộ dữ liệu nhạy cảm (Security)", "weight": 0.3 },
+          { "criterion": "Giải thích VÌ SAO đây là Bias có căn cứ vững — nêu đúng cơ chế: bộ test 'trông đầy đủ về số lượng' nhưng có lỗ hổng CÓ HỆ THỐNG do dữ liệu huấn luyện thiên về tên tiếng Anh, không chỉ đoán đúng tên loại rủi ro mà không giải thích được lý do", "weight": 0.35 },
+          { "criterion": "Biện pháp giảm thiểu cụ thể, gắn đúng với tình huống (vd yêu cầu AI bổ sung case tên có dấu tiếng Việt/locale cụ thể trong prompt, thêm bước review thủ công đối chiếu với đối tượng người dùng thật của thị trường Việt Nam, xây bộ test data chuẩn có sẵn tên tiếng Việt để không phụ thuộc hoàn toàn vào AI) — không chung chung kiểu 'cẩn thận hơn' hay 'kiểm tra kỹ hơn'", "weight": 0.35 }
+        ]
+      },
+      "template": ["Loại rủi ro (Hallucination/Bias/Security)", "Vì sao đây đúng là loại rủi ro này", "Biện pháp giảm thiểu cụ thể"]
+    }
+  ]
+}
