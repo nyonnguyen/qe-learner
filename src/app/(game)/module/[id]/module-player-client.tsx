@@ -73,7 +73,20 @@ async function gradeCurrentActivity(activity: ClientSafeActivity, moduleId: stri
 
 export interface ModulePlayerClientProps {
   module: ClientSafeContentModule;
-  planetSlug: string;
+  /** Where the "← back" link (top of the player) and the summary screen's
+   * "Tiếp tục" button navigate to. Generalized (docs/DESIGN.md §46.5) from a
+   * hard-coded `planetSlug` (→ `/planet/${planetSlug}`) so this component can
+   * be reused by the DLC module player (`/dlc/module/[id]`), which has no
+   * planet to link back to. No default — every caller has an obvious "back"
+   * destination it already knows (the planet page, or `/dlc`). */
+  backHref: string;
+  /** Display text for the top "← {backLabel}" link. */
+  backLabel: string;
+  /** `POST` target for each activity submission. Defaults to the core
+   * progress route so existing callers (the main module player) keep their
+   * exact previous behavior unchanged; DLC passes `/api/dlc/activity-run`
+   * (docs/DESIGN.md §46.4). */
+  activityRunEndpoint?: string;
 }
 
 interface ActivityRunRecord {
@@ -104,7 +117,12 @@ interface ActivityRunResponse {
  * shows a summary screen (session XP total, newly-earned badges, confetti
  * gated on `prefers-reduced-motion`).
  */
-export function ModulePlayerClient({ module, planetSlug }: ModulePlayerClientProps) {
+export function ModulePlayerClient({
+  module,
+  backHref,
+  backLabel,
+  activityRunEndpoint = "/api/progress/activity-run",
+}: ModulePlayerClientProps) {
   const shouldReduceMotion = useReducedMotion();
   const queryClient = useQueryClient();
   const activities = module.activities;
@@ -129,7 +147,7 @@ export function ModulePlayerClient({ module, planetSlug }: ModulePlayerClientPro
     try {
       const grade = await gradeCurrentActivity(currentActivity, module.id, answer);
 
-      const response = await fetch("/api/progress/activity-run", {
+      const response = await fetch(activityRunEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -196,7 +214,7 @@ export function ModulePlayerClient({ module, planetSlug }: ModulePlayerClientPro
   if (phase === "summary") {
     return (
       <SummaryScreen
-        planetSlug={planetSlug}
+        backHref={backHref}
         sessionXp={sessionXp}
         sessionBadges={sessionBadges}
         moduleCompleted={lastModuleStatus === "COMPLETED"}
@@ -211,10 +229,10 @@ export function ModulePlayerClient({ module, planetSlug }: ModulePlayerClientPro
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <Link
-        href={`/planet/${planetSlug}`}
+        href={backHref}
         className="w-fit text-sm text-muted-foreground hover:text-foreground"
       >
-        ← {module.title}
+        ← {backLabel}
       </Link>
 
       <div className="flex flex-col gap-2">
@@ -312,13 +330,13 @@ function FeedbackPanel({
 }
 
 function SummaryScreen({
-  planetSlug,
+  backHref,
   sessionXp,
   sessionBadges,
   moduleCompleted,
   shouldReduceMotion,
 }: {
-  planetSlug: string;
+  backHref: string;
   sessionXp: number;
   sessionBadges: string[];
   moduleCompleted: boolean;
@@ -347,7 +365,7 @@ function SummaryScreen({
           🎉 Chúc mừng bạn đã hoàn thành module này!
         </p>
       ) : null}
-      <Link href={`/planet/${planetSlug}`} className={cn(buttonVariants({ variant: "default" }))}>
+      <Link href={backHref} className={cn(buttonVariants({ variant: "default" }))}>
         Tiếp tục
       </Link>
     </div>

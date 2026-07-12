@@ -84,7 +84,13 @@ describe("ModulePlayerClient", () => {
       );
 
     const user = userEvent.setup();
-    renderWithQueryClient(<ModulePlayerClient module={twoActivityModule} planetSlug="planet-fixture-beta" />);
+    renderWithQueryClient(
+      <ModulePlayerClient
+        module={twoActivityModule}
+        backHref="/planet/planet-fixture-beta"
+        backLabel="[fixture] Module"
+      />
+    );
 
     expect(screen.getByText("Hoạt động 1/2")).toBeInTheDocument();
 
@@ -132,7 +138,13 @@ describe("ModulePlayerClient", () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ error: "boom" }) } as Response);
 
     const user = userEvent.setup();
-    renderWithQueryClient(<ModulePlayerClient module={twoActivityModule} planetSlug="planet-fixture-beta" />);
+    renderWithQueryClient(
+      <ModulePlayerClient
+        module={twoActivityModule}
+        backHref="/planet/planet-fixture-beta"
+        backLabel="[fixture] Module"
+      />
+    );
 
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
@@ -149,7 +161,13 @@ describe("ModulePlayerClient", () => {
     );
 
     const user = userEvent.setup();
-    renderWithQueryClient(<ModulePlayerClient module={twoActivityModule} planetSlug="planet-fixture-beta" />);
+    renderWithQueryClient(
+      <ModulePlayerClient
+        module={twoActivityModule}
+        backHref="/planet/planet-fixture-beta"
+        backLabel="[fixture] Module"
+      />
+    );
 
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
@@ -213,7 +231,13 @@ describe("ModulePlayerClient", () => {
       );
 
     const user = userEvent.setup();
-    renderWithQueryClient(<ModulePlayerClient module={codeSandboxModule} planetSlug="planet-fixture-beta" />);
+    renderWithQueryClient(
+      <ModulePlayerClient
+        module={codeSandboxModule}
+        backHref="/planet/planet-fixture-beta"
+        backLabel="[fixture] Sandbox module"
+      />
+    );
 
     await user.click(screen.getByRole("button", { name: "Chạy test" }));
     await screen.findByRole("status");

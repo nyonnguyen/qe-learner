@@ -106,5 +106,11 @@ export default async function ModulePage({
     );
   }
 
-  return <ModulePlayerClient module={toClientSafeModule(located.module)} planetSlug={located.planet.slug} />;
+  return (
+    <ModulePlayerClient
+      module={toClientSafeModule(located.module)}
+      backHref={`/planet/${located.planet.slug}`}
+      backLabel={located.module.title}
+    />
+  );
 }

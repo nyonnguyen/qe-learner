@@ -1050,3 +1050,40 @@ Thêm 1 entry `badges.json` (`lanh-dao-chat-luong` 👑) + gắn `badgeId` vào 
 Verify thật qua server standalone + Postgres thật + Claude thật: 1 user chơi hết cả 3 Level Hành Tinh 6 (6.1+6.2+6.3, 24 activity, gồm 3 lần gọi thật `roleplay/chat`) → nhận đúng `lanh-dao-chat-luong` ngay khi `6.3.4` COMPLETED, `xp` khớp công thức. Dọn user test sau khi verify.
 
 **Hành Tinh 6 coi như hoàn tất 100% (nội dung + huy hiệu). Toàn bộ 6 Hành Tinh của roadmap chính (`initial-document.md` §5, trước các DLC mở rộng) đã hoàn tất nội dung + huy hiệu.**
+
+## 46. Kiến trúc DLC — trang riêng `/dlc`, không thuộc bản đồ quỹ đạo (thiết kế, 2026-07-12)
+
+### 46.1 Bối cảnh và các quyết định đã xác nhận với người dùng
+`initial-document.md` §3.1/§5 chỉ liệt kê TÊN 3 DLC (không có bảng Level/Module chi tiết như 6 Hành Tinh chính):
+- DLC 1: Ngành đặc thù (Banking, Healthcare, E-commerce, Games, Automotive)
+- DLC 2: Data & AIOps (Test Analytics, AI Observability, Privacy Engineering)
+- DLC 3: Chứng chỉ quốc tế (ISTQB Advanced, ISO 29119, Cloud Certification)
+
+Đã xác nhận với người dùng 2 quyết định lớn trước khi thiết kế:
+1. **Độ sâu nội dung:** nhẹ hơn 6 Hành Tinh chính — mỗi chủ đề con (vd "Banking") chỉ 1-2 module, không cần đủ 3-5 module/Level như core curriculum, vì DLC là "mở rộng theo nhu cầu" không phải bắt buộc.
+2. **Vị trí UI:** trang riêng `/dlc` (danh sách/thẻ), KHÔNG gắn vào bản đồ quỹ đạo 6 hành tinh — lý do kỹ thuật phát hiện khi rà lại code: `PlanetMap` (`src/components/game/planet-map.tsx`) hard-code ĐÚNG 6 vị trí node (`NODE_POSITIONS`, dùng modulo 6) + `aria-label="Bản đồ 6 hành tinh"` + test khẳng định "renders exactly 6 planet nodes" — thêm hành tinh thứ 7 sẽ đè vị trí lên đúng hành tinh 1 mà không sửa UI này. Route riêng tránh phải sửa lại toàn bộ layout/test bản đồ đã ổn định qua 6 Hành Tinh, và đúng tinh thần "chơi tự do, không phải xong Hành Tinh trước mới mở" của DLC.
+
+### 46.2 Content model — tái dùng NGUYÊN VẸN schema `Planet/Level/Module/Activity`, không thêm Zod type mới
+Không cần schema mới: `Planet`/`Level`/`ModuleSchema`/`ActivitySchema` (`src/schemas/content.ts`) đã đủ hình dạng cần thiết (title/objective/theory/activities/xp) — tái dùng y hệt, chỉ đổi Ý NGHĨA tên gọi khi đọc code (planet → "DLC pack", level → "chủ đề ngành"). Lưu tại `src/content/dlc/<dlc-id>/planet.json` + `level-<n>/level.json` + `level-<n>/module-*.json`, đúng convention file hiện có (`scripts/new-module.mjs` mirror được).
+
+**Namespacing bắt buộc:** id của mọi DLC module PHẢI có tiền tố phân biệt rõ với format `X.Y.Z` của 6 Hành Tinh chính (vd `dlc1-banking-1`, KHÔNG dùng số thuần) — vì `ModuleProgress`/`ActivityRun` (Prisma) dùng `moduleId` làm khoá tự do (string, không phải khoá ngoại) nên KHÔNG cần migration DB mới, chỉ cần đảm bảo không trùng id với module nào trong content graph chính.
+
+**Loader:** thêm `getDlcGraph(): Planet[]` trong `src/lib/content/index.ts`, đọc từ `src/content/dlc/` (mirror `loadContentGraphFromDir` đã có cho `src/content/planets/`) — trả về MẢNG TÁCH BIỆT hoàn toàn khỏi `getContentGraph()`. Điều này đảm bảo: `computeUnlockState`/`evaluateBadges`/`computePlanetMapNodes` (dùng bởi `/map`, badge, unlock chain) KHÔNG BAO GIỜ nhìn thấy module DLC — loại trừ hoàn toàn rủi ro DLC vô tình ảnh hưởng tới bản đồ/huy hiệu/unlock chain của 6 Hành Tinh chính.
+
+### 46.3 Reward model — CHỦ Ý đơn giản hơn hẳn 6 Hành Tinh chính
+Quyết định rõ ràng (tránh mơ hồ khi implement): module DLC khi hoàn thành chỉ cộng ĐÚNG tổng XP của các activity đã định nghĩa trong content — KHÔNG có "module completion bonus" (+100), KHÔNG có "level completion bonus" (+1000), KHÔNG có huy hiệu, KHÔNG có checkpoint/gate. Lý do: DLC là nội dung bổ trợ tự do, không phải một vòng cung curriculum có cấu trúc "hoàn thành cả Level" — giữ mô hình thưởng đơn giản để không gây hiểu nhầm ý nghĩa "Level"/"huy hiệu" vốn đã gắn chặt với 6 Hành Tinh chính.
+
+### 46.4 API mới — route riêng, KHÔNG tái dùng route chính
+- `GET /api/dlc/state` — trả `getDlcGraph()` (qua `toClientSafeModule` y hệt route chính, để lọc `code-sandbox` secrets nếu dùng) + trạng thái hoàn thành mỗi module (`COMPLETED` nếu có `ModuleProgress.status === "COMPLETED"`, ngược lại luôn `AVAILABLE` — KHÔNG BAO GIỜ `LOCKED`/`COMING_SOON`, vì DLC không có gate).
+- `POST /api/dlc/activity-run` — mirror cấu trúc route chính (advisory lock theo `userId`, lưu `ActivityRun`, tính `attempt` theo prior runs) NHƯNG bỏ hẳn: bước gate `computeUnlockState`/`ModuleNotWritableError` (luôn ghi được), `evaluateBadges`, level completion bonus. Chỉ: lưu `ActivityRun` → tính `decideActivityXp` (logic pass-lần-đầu-mới-cộng XP vẫn tái dùng nguyên — hợp lý, không có lý do bỏ) → upsert `ModuleProgress` (status COMPLETED khi mọi activity trong module đã pass ít nhất 1 lần, dùng lại `isModuleComplete` pure function có sẵn) → cộng `User.xp` đúng bằng XP activity vừa được (không cộng bonus nào) → trả state DLC mới.
+- CẢ 2 route đều yêu cầu `await auth()` — 401 nếu chưa đăng nhập, giống mọi route khác trong `(game)`.
+
+### 46.5 UI mới
+- `src/app/(game)/dlc/page.tsx` — server component, gọi `getDlcGraph()` + tính trạng thái hoàn thành, hiển thị danh sách DLC pack → chủ đề → module (thẻ/list, có đánh dấu module đã hoàn thành) — KHÔNG có SVG quỹ đạo, không cần animation phức tạp như `PlanetMap`.
+- `src/app/(game)/dlc/module/[id]/page.tsx` — tương tự `module/[id]/page.tsx` chính nhưng tra cứu qua `getDlcGraph()`/route DLC, KHÔNG có bước kiểm tra unlock (mọi module DLC luôn render được nếu tồn tại, 404 nếu không).
+- **Tái dùng `ModulePlayerClient`** (không viết lại từ đầu — đây là ~250 dòng logic sequencing/feedback/summary đã test kỹ): tổng quát hoá 2 prop hiện đang hard-code cho hành tinh chính — `planetSlug` (dùng để build link "← Về trang hành tinh") đổi thành `backHref`/`backLabel` tuỳ chỉnh, và thêm prop `activityRunEndpoint` (mặc định `/api/progress/activity-run`, DLC truyền `/api/dlc/activity-run`). Đây là thay đổi tối thiểu, không đổi hành vi hiện tại của luồng chính (giá trị mặc định giữ nguyên contract cũ).
+- `GameNav` (`src/components/game/game-nav.tsx`): thêm 1 link "DLC" vào mảng `LINKS`.
+- `middleware.ts`: thêm `"/dlc/:path*"` vào `matcher`.
+
+### 46.6 Phạm vi lần này
+Chỉ implement hạ tầng (schema reuse/loader/API/UI/nav/middleware) + soạn nội dung DLC 1 "Ngành đặc thù" (5 chủ đề: Banking/Healthcare/E-commerce/Games/Automotive, mỗi chủ đề 1-2 module). DLC 2/3 làm ở bước sau, tái dùng nguyên hạ tầng này (chỉ cần thêm thư mục `src/content/dlc/dlc-2/`, `dlc-3/` + nội dung, không cần sửa code).

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { LogOut, Map as MapIcon, Settings as SettingsIcon, User as UserIcon } from "lucide-react";
+import { LogOut, Map as MapIcon, Puzzle, Settings as SettingsIcon, User as UserIcon } from "lucide-react";
 
 import { useProgressState } from "@/lib/api/progress-state";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { XpBar } from "./xp-bar";
 
 const LINKS = [
   { href: "/map", label: "Bản đồ", icon: MapIcon },
+  { href: "/dlc", label: "DLC", icon: Puzzle },
   { href: "/profile", label: "Hồ sơ", icon: UserIcon },
   { href: "/settings", label: "Cài đặt", icon: SettingsIcon },
 ];

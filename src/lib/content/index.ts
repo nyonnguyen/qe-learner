@@ -18,6 +18,7 @@ import { loadBadgeDefinitionsFromFile, loadCheckpointQuizFromFile, loadContentGr
 const CONTENT_ROOT = path.join(process.cwd(), "src", "content", "planets");
 const BADGES_FILE = path.join(process.cwd(), "src", "content", "badges.json");
 const CHECKPOINTS_DIR = path.join(process.cwd(), "src", "content", "checkpoints");
+const DLC_CONTENT_ROOT = path.join(process.cwd(), "src", "content", "dlc");
 
 // ---------------------------------------------------------------------------
 // Content graph accessor used by the progress API (`src/app/api/progress`).
@@ -38,6 +39,21 @@ export function getContentGraph(): Planet[] {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureContentGraph;
   const real = loadContentGraphFromDir(CONTENT_ROOT);
   return real.length > 0 ? real : devFixtureContentGraph;
+}
+
+/**
+ * DLC content graph (docs/DESIGN.md §46.2) — reads from a directory tree
+ * COMPLETELY SEPARATE from `CONTENT_ROOT`/`getContentGraph()` above, on
+ * purpose: `computeUnlockState`/`evaluateBadges`/`computePlanetMapNodes` (the
+ * map/unlock/badge engines used by the 6 Hành Tinh chính) must never see a
+ * DLC module. No fixture fallback and no `CONTENT_SOURCE=fixture` seam like
+ * `getContentGraph()` — DLC has no dev fixture, so this simply returns `[]`
+ * (via `loadContentGraphFromDir`, which already treats a missing/empty root
+ * directory as "nothing authored yet", not an error) until real DLC content
+ * is authored under `src/content/dlc/<dlc-id>/`.
+ */
+export function getDlcGraph(): Planet[] {
+  return loadContentGraphFromDir(DLC_CONTENT_ROOT);
 }
 
 /**
