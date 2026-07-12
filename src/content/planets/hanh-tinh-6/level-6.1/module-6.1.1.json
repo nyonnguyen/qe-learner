@@ -1,0 +1,45 @@
+{
+  "id": "6.1.1",
+  "order": 1,
+  "title": "Xây dựng Văn hoá Chất lượng trong Tổ chức",
+  "track": "both",
+  "objective": [
+    "Trình bày giá trị đầu tư cho QA bằng NGÔN NGỮ KINH DOANH (rủi ro tài chính/uy tín thương hiệu) thay vì thuần thuật ngữ kỹ thuật (coverage, số lượng test case) mà lãnh đạo không thấy liên quan tới quyết định kinh doanh của họ.",
+    "Thuyết phục một lãnh đạo ban đầu hoài nghi giá trị đầu tư QA bằng lập luận có số liệu/dẫn chứng cụ thể (chi phí bug production, giờ downtime, rủi ro mất khách hàng), không chỉ nài nỉ xin đầu tư suông."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao lãnh đạo thường coi QA là \"chi phí\", không phải \"đầu tư\"?\n\nMột QE Lead trình bày xuất sắc về mặt kỹ thuật vẫn có thể THẤT BẠI hoàn toàn khi xin ngân sách mở rộng đội QA — không phải vì lập luận sai, mà vì trình bày SAI NGÔN NGỮ. Lãnh đạo cấp cao (CEO, CFO, VP) ra quyết định dựa trên rủi ro tài chính, uy tín thương hiệu, tác động tới doanh thu — không phải dựa trên coverage hay số lượng test case. Khi một QE nói \"chúng tôi cần tăng coverage lên 90%\", lãnh đạo không có cách nào tự nối được câu đó với một quyết định kinh doanh cụ thể — con số 90% đó có ý nghĩa gì với doanh thu, với rủi ro mất khách hàng? Không ai biết, nên đề xuất bị gạt sang một bên.\n\n## Chuyển ngôn ngữ kỹ thuật thành ngôn ngữ kinh doanh\n\nMuốn lãnh đạo coi QA là ĐẦU TƯ, người trình bày phải tự làm công việc \"dịch\" trước: quy đổi rủi ro kỹ thuật thành rủi ro kinh doanh đo được.\n\n- **Chi phí sửa bug tăng theo giai đoạn phát hiện:** một lỗi phát hiện ở production luôn đắt hơn nhiều lần so với phát hiện sớm ở giai đoạn test hay code review — không chỉ tốn công sửa code, mà còn tốn chi phí hotfix khẩn cấp, downtime, và đôi khi bồi thường khách hàng.\n- **Uy tín thương hiệu là tài sản khó định lượng nhưng có thật:** một lỗi lộ ra công khai trước khách hàng (đặc biệt khách hàng doanh nghiệp lớn) có thể khiến họ mất niềm tin, chuyển sang đối thủ, hoặc lan truyền tiêu cực — thiệt hại này thường LỚN HƠN chi phí sửa lỗi kỹ thuật đơn thuần rất nhiều.\n- **Số liệu QUÁ KHỨ cụ thể là vũ khí thuyết phục mạnh nhất:** thay vì nói chung chung \"đầu tư QA sẽ giúp giảm rủi ro\", hãy dẫn chứng CHÍNH XÁC những gì đã xảy ra — số bug production ở release gần nhất, số giờ downtime, ước tính thiệt hại doanh thu — rồi nối nó với đề xuất đầu tư cụ thể và mức giảm rủi ro kỳ vọng.\n\n## Ví dụ: hai cách trình bày cùng một đề xuất\n\n### ❌ Yếu (Weak) — ngôn ngữ kỹ thuật thuần tuý\n\n> \"Chúng tôi cần tăng coverage lên 90% và cần thêm người để viết thêm test case tự động hoá cho bộ regression.\"\n\nLãnh đạo nghe xong không thấy liên quan gì tới quyết định kinh doanh của họ — \"coverage\" và \"test case\" không phải là đơn vị họ dùng để ra quyết định ngân sách.\n\n### ✅ Mạnh (Strong) — ngôn ngữ kinh doanh, có số liệu cụ thể\n\n> \"Release quý trước phát sinh 3 bug nghiêm trọng ở production, gây tổng cộng 14 giờ downtime, ước tính thiệt hại doanh thu khoảng 500 triệu đồng và ảnh hưởng uy tín với 2 khách hàng doanh nghiệp lớn đang cân nhắc gia hạn hợp đồng. Phân tích root cause cho thấy cả 3 bug đều có thể phát hiện sớm hơn nếu có đủ nhân lực test kỹ luồng thanh toán trước khi release. Đầu tư thêm 2 QA engineer (chi phí ước tính 600 triệu đồng/năm) có thể giảm ít nhất 50% rủi ro loại bug này dựa trên phân tích quý vừa qua — thấp hơn nhiều so với thiệt hại một lần từ một sự cố tương tự.\"\n\nBản Mạnh không chỉ \"xin đầu tư\" — nó trình bày một BÀI TOÁN ĐẦU TƯ có đầu vào (chi phí) và đầu ra (mức giảm rủi ro/thiệt hại) đo được, đúng ngôn ngữ mà lãnh đạo dùng để ra quyết định.\n\n## Bài tập: đóng vai\n\nBạn sẽ trò chuyện trực tiếp với một lãnh đạo (CFO) đang hoài nghi giá trị đầu tư QA để xin mở rộng ngân sách đội QA. Hãy áp dụng đúng nguyên tắc trên: dùng ngôn ngữ kinh doanh, có số liệu cụ thể, không chỉ nài nỉ suông."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.1.1-a1",
+      "type": "reading",
+      "title": "Ngôn ngữ kỹ thuật vs ngôn ngữ kinh doanh — hai cách xin đầu tư QA",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ hai cách trình bày dưới đây rồi bấm Tiếp tục — bạn sẽ tự thuyết phục một CFO hoài nghi ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách trình bày cùng một đề xuất đầu tư QA\n\n### ❌ Yếu (Weak) — thuần thuật ngữ kỹ thuật\n\n> \"Chúng tôi cần tăng coverage lên 90% và cần thêm người để viết thêm test case tự động hoá cho bộ regression.\"\n\nLãnh đạo không có cách nào tự nối \"coverage 90%\" với một quyết định kinh doanh cụ thể — đề xuất nghe như một yêu cầu kỹ thuật nội bộ, không phải một bài toán đầu tư đáng cân nhắc ở cấp lãnh đạo.\n\n### ✅ Mạnh (Strong) — ngôn ngữ kinh doanh, có số liệu cụ thể\n\n> \"Release quý trước phát sinh 3 bug nghiêm trọng ở production, gây tổng cộng 14 giờ downtime, ước tính thiệt hại doanh thu khoảng 500 triệu đồng và ảnh hưởng uy tín với 2 khách hàng doanh nghiệp lớn đang cân nhắc gia hạn hợp đồng. Đầu tư thêm 2 QA engineer (chi phí ước tính 600 triệu đồng/năm) có thể giảm ít nhất 50% rủi ro loại bug này dựa trên phân tích root cause quý vừa qua.\"\n\n### Vì sao bản Mạnh vượt trội?\n\nBản Mạnh biến một yêu cầu kỹ thuật (\"cần thêm người, cần tăng coverage\") thành một BÀI TOÁN ĐẦU TƯ có chi phí và lợi ích đo được — đúng đơn vị mà lãnh đạo dùng để ra quyết định ngân sách. Ở bài tập tiếp theo, bạn sẽ trình bày trực tiếp với một CFO đang hoài nghi — hãy áp dụng đúng cách trình bày này."
+      }
+    },
+    {
+      "id": "6.1.1-a2",
+      "type": "roleplay-ai",
+      "title": "Đóng vai: Thuyết phục CFO đầu tư mở rộng đội QA",
+      "xp": 80,
+      "prompt": "Bạn là QA Manager của Toolshop, đang trong buổi họp xin ngân sách mở rộng đội QA thêm 2 người trước một CFO ban đầu hoài nghi giá trị đầu tư này. Hãy trình bày lập luận thuyết phục bằng ngôn ngữ kinh doanh, có số liệu cụ thể, giữ thái độ chuyên nghiệp. Khi thấy hội thoại đã đạt được mục tiêu, bấm \"Kết thúc hội thoại\".",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "persona": "Một CFO của Toolshop, hoài nghi giá trị đầu tư cho QA — coi ngân sách QA là 'chi phí' cần cân nhắc cắt giảm chứ không phải 'đầu tư' mang lại lợi ích đo được. Ban đầu từ chối/nghi ngờ đề xuất mở rộng đội QA, chất vấn thẳng thắn về ROI, nhưng không vô lý — nếu được trình bày bằng số liệu kinh doanh cụ thể và lập luận thuyết phục thì sẽ dần cân nhắc nghiêm túc.",
+      "scenario": "Buổi họp xin ngân sách mở rộng đội QA của Toolshop. QA Manager (người học) đề xuất tuyển thêm 2 QA engineer, cần thuyết phục CFO đang hoài nghi giá trị của khoản đầu tư này.",
+      "goals": [
+        "Dùng ngôn ngữ KINH DOANH (rủi ro tài chính/uy tín thương hiệu) thay vì thuần thuật ngữ kỹ thuật (coverage, số lượng test case) mà CFO không thấy liên quan",
+        "Đưa ra số liệu/lập luận cụ thể (vd chi phí downtime, thiệt hại do bug production, mức giảm rủi ro kỳ vọng) thay vì chỉ nài nỉ xin đầu tư suông",
+        "Kết nối rõ khoản đầu tư đề xuất với lợi ích kinh doanh đo được, không chỉ nói về lợi ích kỹ thuật đơn thuần",
+        "Giữ thái độ chuyên nghiệp, kiên định trình bày lập luận dù CFO hoài nghi/chất vấn gay gắt lúc đầu"
+      ]
+    }
+  ]
+}

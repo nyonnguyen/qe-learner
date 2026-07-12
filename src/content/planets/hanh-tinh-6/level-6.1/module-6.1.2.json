@@ -1,0 +1,68 @@
+{
+  "id": "6.1.2",
+  "order": 2,
+  "title": "Quản lý Sự Thay đổi khi Áp dụng AI",
+  "track": "both",
+  "objective": [
+    "Nêu được 4 thực hành change management cốt lõi khi đưa MỘT chiến lược AI đã có (dạng đã học ở Module 5.1.1) vào vận hành thật cho MỘT team cụ thể — giao tiếp SỚM và MINH BẠCH, xác định và hỗ trợ RIÊNG nhóm nhân sự lo ngại nhất, có kế hoạch ĐÀO TẠO cụ thể, và thu thập phản hồi định kỳ để ĐIỀU CHỈNH kế hoạch.",
+    "Đánh giá được, với một kế hoạch triển khai AI cụ thể cho một team 20 người, mỗi hành động trong kế hoạch là một THỰC HÀNH CHANGE MANAGEMENT TỐT hay một RỦI RO THẬT dễ gây phản kháng/thất bại triển khai."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Khác với Module 5.1.1: không phải \"viết gì\", mà là \"làm sao con người đi theo\"\n\nModule 5.1.1 đã dạy cấu trúc NỘI DUNG một chiến lược AI cấp tổ chức — hiện trạng, tầm nhìn, lộ trình theo giai đoạn, chỉ số đo lường. Module này KHÔNG dạy lại nội dung chiến lược đó. Một chiến lược AI dù được viết hoàn hảo trên giấy vẫn có thể THẤT BẠI hoàn toàn khi đưa vào vận hành thật cho một team cụ thể — nếu quá trình đưa nó vào thực tế bỏ qua yếu tố CON NGƯỜI: nhân viên hoang mang vì tin đồn, nhóm lo sợ bị thay thế không được hỗ trợ, không ai được đào tạo cụ thể, kế hoạch áp đặt một chiều không lắng nghe phản hồi. Module này dùng LẠI một chiến lược AI dạng đã học ở 5.1.1 làm ĐẦU VÀO, rồi tập trung vào câu hỏi hoàn toàn khác: **làm sao khiến CON NGƯỜI thật sự đi theo chiến lược đó, khi nó được áp dụng cho một team cụ thể?**\n\n## 4 thực hành change management cốt lõi\n\n### 1. Giao tiếp SỚM và MINH BẠCH\nLý do thay đổi phải được thông báo chính thức CÀNG SỚM CÀNG TỐT sau khi quyết định được đưa ra — không để khoảng trống thông tin kéo dài, vì khoảng trống đó luôn bị lấp đầy bởi tin đồn (thường tiêu cực hơn sự thật, ví dụ \"AI sẽ thay thế vị trí của chúng ta\"). Giao tiếp minh bạch nghĩa là nói rõ LÝ DO thay đổi, PHẠM VI ảnh hưởng thật sự, và những gì KHÔNG thay đổi — không né tránh câu hỏi khó.\n\n### 2. Xác định và hỗ trợ RIÊNG nhóm nhân sự lo ngại nhất\nKhông phải mọi thành viên lo lắng như nhau. Một số nhóm — thường là người có thâm niên thấp hơn, hoặc người cảm thấy công việc của mình \"giống\" việc AI có thể làm — sẽ lo ngại nhiều hơn hẳn phần còn lại. Chỉ tổ chức MỘT buổi thông báo chung cho cả team là chưa đủ; cần chủ động xác định (qua khảo sát/quan sát) đúng nhóm lo ngại nhất và dành thời gian trao đổi riêng, cụ thể với họ.\n\n### 3. Có kế hoạch ĐÀO TẠO cụ thể\nThông báo rõ ràng KHÔNG thay thế được việc đào tạo. Nếu chỉ giải thích \"tại sao\" thay đổi mà không có buổi hướng dẫn thực hành CỤ THỂ về \"làm thế nào\" để dùng công cụ/quy trình mới, nhân sự sẽ bị bỏ lại phía sau ngay từ tuần đầu tiên — dẫn đến hiệu suất giảm và cảm giác bị áp đặt tăng lên.\n\n### 4. Thu thập phản hồi định kỳ và ĐIỀU CHỈNH kế hoạch\nMột kế hoạch triển khai không nên là một văn bản CỐ ĐỊNH áp đặt một chiều. Cần có cơ chế thu thập phản hồi thực tế định kỳ (khảo sát ngắn, trao đổi trực tiếp) trong suốt quá trình triển khai — và quan trọng hơn, phải THỰC SỰ điều chỉnh kế hoạch dựa trên phản hồi đó (vd bổ sung thêm buổi đào tạo nếu phản hồi cho thấy nhiều người còn lúng túng), thay vì giữ nguyên kế hoạch ban đầu bằng mọi giá chỉ vì đã cam kết deadline.\n\n## Một hành động có thể vừa đúng vừa sai — tuỳ vào khía cạnh nào\n\nMột đội có thể làm ĐÚNG ở khía cạnh này (vd nội dung thông báo rõ ràng, minh bạch) nhưng vẫn SAI ở khía cạnh khác (vd im lặng quá lâu trước khi thông báo, khiến tin đồn kịp lan truyền). Kỹ năng cần rèn không phải đánh giá \"đội này tốt hay xấu\" một cách chung chung, mà là phân tích TỪNG hành động cụ thể trong kế hoạch — hành động nào là thực hành tốt, hành động nào là rủi ro thật cần sửa ngay."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.1.2-a1",
+      "type": "reading",
+      "title": "Chiến lược hoàn hảo trên giấy, thất bại khi đưa vào thực tế",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ tự đánh giá một kế hoạch triển khai AI cụ thể cho một team 20 người ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Câu chuyện: cùng một chiến lược AI, hai cách đưa vào vận hành trái ngược\n\n### ❌ Yếu (Weak) — im lặng rồi áp đặt một chiều\n\nBan lãnh đạo một công ty phần mềm quyết định đưa một công cụ AI hỗ trợ sinh test case vào một team QA 15 người. Trong 3 tuần chuẩn bị nội bộ, không ai nói gì với team — tới ngày công bố, quản lý gửi một email ngắn thông báo \"từ tuần sau team sẽ dùng công cụ AI mới\", không giải thích lý do, không tổ chức buổi hướng dẫn nào, và không hỏi ý kiến ai trước khi quyết định. Trong 3 tuần im lặng trước đó, tin đồn \"AI sẽ khiến một nửa team bị cắt giảm\" đã lan truyền rộng rãi. Kết quả: hai tuần đầu triển khai, năng suất team giảm mạnh, ba thành viên nộp đơn xin chuyển team.\n\n### ✅ Mạnh (Strong) — giao tiếp sớm, hỗ trợ đúng người, có đào tạo, lắng nghe điều chỉnh\n\nMột team khác, khi nhận quyết định tương tự, quản lý thông báo chính thức TRONG TUẦN ĐẦU TIÊN ngay sau khi quyết định được duyệt, giải thích rõ công cụ AI dùng để HỖ TRỢ chứ không thay thế vị trí nào. Quản lý sau đó xác định 3 thành viên lo lắng nhất (qua khảo sát ẩn danh) và trao đổi riêng với họ. Team được tổ chức 2 buổi đào tạo thực hành cụ thể trước khi bắt đầu dùng công cụ. Trong 2 tháng đầu, quản lý khảo sát nhanh mỗi 2 tuần và thực sự điều chỉnh lịch đào tạo khi phản hồi cho thấy một số người còn lúng túng.\n\n### Bài học\n\nSự khác biệt không nằm ở NỘI DUNG chiến lược AI (có thể giống hệt nhau) — mà ở CÁCH đưa nó vào vận hành cho con người thật. Ở bài tập tiếp theo, bạn sẽ đánh giá một kế hoạch triển khai cụ thể cho một team 20 người của Toolshop — và phân biệt chính xác đâu là thực hành tốt, đâu là rủi ro thật."
+      }
+    },
+    {
+      "id": "6.1.2-a2",
+      "type": "case-study",
+      "title": "Case study: Lộ trình triển khai AI cho Đội QE Thanh toán (20 người)",
+      "xp": 80,
+      "prompt": "Đọc kỹ kế hoạch triển khai dưới đây. Với mỗi hành động, hãy đánh dấu đó là một RỦI RO THẬT dễ gây phản kháng/thất bại triển khai, hay một THỰC HÀNH CHANGE MANAGEMENT TỐT.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Bối cảnh: Đội QE Thanh toán (20 người) triển khai giai đoạn 1 của chiến lược AI Toolshop\n\nToolshop đã duyệt một chiến lược AI 3 năm cho hoạt động QE (dạng chiến lược đã học ở Module 5.1.1): Năm 1 — chuẩn hoá cách dùng AI qua một playbook chung, đồng thời đo baseline hiện tại. Đội QE Thanh toán (20 thành viên) được chọn là đội ĐẦU TIÊN triển khai giai đoạn Năm 1 này — bắt đầu dùng một công cụ AI hỗ trợ sinh test case và phân tích log lỗi cho bộ regression suite thanh toán.\n\nQuản lý đội đã thực hiện các hành động sau trong quá trình chuẩn bị và triển khai:\n\n1. Trong 2 tuần nội bộ bàn bạc kế hoạch cùng ban lãnh đạo (trước khi công bố chính thức cho cả đội), quản lý không chia sẻ bất kỳ thông tin nào với 20 thành viên. Trong thời gian đó, tin đồn \"AI sẽ khiến vị trí QE trở nên dư thừa\" đã bắt đầu lan truyền qua các cuộc trò chuyện không chính thức trong đội, trước khi bất kỳ ai nhận được thông tin chính thức.\n2. Khi chính thức công bố (ngay sau 2 tuần đó), quản lý tổ chức một buổi họp toàn đội, giải thích rõ ràng: công cụ AI được đưa vào để HỖ TRỢ sinh test case và phân tích log lỗi nhanh hơn, KHÔNG nhằm cắt giảm bất kỳ vị trí nào, kèm lộ trình triển khai cụ thể theo tuần trong 3 tháng đầu.\n3. Qua một khảo sát ẩn danh ngắn ngay sau buổi công bố, quản lý xác định được 4 trong số 20 thành viên (chủ yếu là các QE có thâm niên dưới 1 năm) lo lắng nhất về việc bị AI thay thế. Quản lý tổ chức riêng một buổi trao đổi nhỏ chỉ với đúng 4 người này để lắng nghe cụ thể mối lo và trả lời trực tiếp, thay vì chỉ dựa vào buổi họp chung.\n4. Sau buổi công bố, quản lý cho rằng thông tin đã đủ rõ nên KHÔNG tổ chức bất kỳ buổi đào tạo/hướng dẫn thực hành cụ thể nào về cách dùng công cụ AI mới — để 20 thành viên \"tự tìm hiểu thêm khi cần\" trong lúc làm việc hàng ngày.\n5. Quản lý đặt lịch một khảo sát nhanh (5 phút, ẩn danh) mỗi 2 tuần trong suốt 3 tháng đầu triển khai để thu thập phản hồi thực tế. Sau khi khảo sát tuần thứ 4 cho thấy phần lớn thành viên vẫn lúng túng khi thao tác với công cụ mới, quản lý đã điều chỉnh kế hoạch — bổ sung thêm 2 buổi hướng dẫn thực hành trực tiếp, thay vì giữ nguyên kế hoạch ban đầu bằng mọi giá."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Quản lý giữ im lặng hoàn toàn với cả đội trong 2 tuần nội bộ bàn bạc trước khi công bố chính thức — đây là RỦI RO THẬT (thiếu giao tiếp SỚM): khoảng trống thông tin kéo dài đã bị lấp đầy bởi tin đồn tiêu cực (\"AI sẽ khiến vị trí QE trở nên dư thừa\") trước khi bất kỳ ai nhận được thông tin thật, khiến đội bắt đầu triển khai trong tâm lý hoang mang thay vì được chuẩn bị tinh thần đúng đắn.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-2",
+          "text": "Khi chính thức công bố, quản lý giải thích rõ ràng lý do thay đổi (AI hỗ trợ, không thay thế vị trí) kèm lộ trình cụ thể theo tuần — đây là THỰC HÀNH TỐT (giao tiếp MINH BẠCH): nội dung thông báo trả lời đúng câu hỏi cốt lõi mà nhân sự lo lắng nhất (có bị mất việc không) bằng thông tin cụ thể, không né tránh, giúp giảm bớt phần nào tác động của tin đồn đã lan trước đó.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Quản lý chủ động xác định đúng 4 thành viên lo lắng nhất qua khảo sát ẩn danh và tổ chức riêng một buổi trao đổi nhỏ với họ — đây là THỰC HÀNH TỐT (hỗ trợ RIÊNG nhóm lo ngại nhất): thay vì cho rằng một buổi họp chung là đủ cho mọi người, quản lý nhận ra các nhóm có mức độ lo lắng khác nhau và dành nguồn lực phù hợp cho đúng nhóm cần nhất.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Quản lý không tổ chức bất kỳ buổi đào tạo/hướng dẫn thực hành nào, để nhân sự 'tự tìm hiểu thêm khi cần' — đây là RỦI RO THẬT (thiếu kế hoạch ĐÀO TẠO cụ thể): giải thích lý do thay đổi không thay thế được việc hướng dẫn cách dùng công cụ mới; thiếu đào tạo khiến nhân sự dễ bị bỏ lại phía sau ngay từ tuần đầu, làm tăng cảm giác bị áp đặt thay vì được hỗ trợ.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Quản lý thu thập phản hồi định kỳ mỗi 2 tuần và THỰC SỰ điều chỉnh kế hoạch (bổ sung thêm 2 buổi đào tạo) khi phản hồi cho thấy nhiều người còn lúng túng, thay vì giữ nguyên kế hoạch ban đầu bằng mọi giá — đây là THỰC HÀNH TỐT (thu thập phản hồi và ĐIỀU CHỈNH): kế hoạch được đối xử như một tài liệu sống, điều chỉnh dựa trên dữ liệu thực tế thay vì áp đặt một chiều không lay chuyển.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

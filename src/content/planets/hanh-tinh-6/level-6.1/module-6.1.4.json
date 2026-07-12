@@ -1,0 +1,48 @@
+{
+  "id": "6.1.4",
+  "order": 4,
+  "title": "Talent Development — Xây dựng Lộ trình Phát triển cho Team",
+  "track": "both",
+  "objective": [
+    "Nêu được cấu trúc một COMPETENCY MATRIX (bảng năng lực) cho team QA — các TRỤC NĂNG LỰC cụ thể (test design, automation, giao tiếp/soft skill, kiến thức domain nghiệp vụ, khả năng dùng AI hỗ trợ QE) × các CẤP ĐỘ (Junior/Mid/Senior) với TIÊU CHÍ RÕ RÀNG phân biệt từng cấp độ ở từng trục — công cụ giúp mỗi thành viên biết chính xác mình đang ở đâu và cần phát triển gì để lên cấp độ tiếp theo.",
+    "Soạn được một competency matrix mẫu cho team QA giả định của Toolshop, với tiêu chí CỤ THỂ và PHÂN BIỆT RÕ giữa Junior/Mid/Senior ở từng trục năng lực, không viết chung chung kiểu 'giỏi hơn'."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao mỗi thành viên cần biết chính xác \"mình đang ở đâu\"?\n\nMột team QA không có công cụ phát triển năng lực rõ ràng thường rơi vào tình trạng: thành viên không biết chính xác mình cần cải thiện gì để được công nhận lên cấp độ tiếp theo, quản lý đánh giá năng lực dựa trên cảm tính (\"bạn này có vẻ giỏi hơn\"), và việc thăng tiến trở nên mơ hồ, thiếu công bằng. **Competency matrix** (bảng năng lực) giải quyết đúng vấn đề này — một bảng có 2 chiều: các TRỤC NĂNG LỰC cụ thể theo hàng, các CẤP ĐỘ (Junior/Mid/Senior) theo cột, và ở mỗi ô giao nhau là TIÊU CHÍ CỤ THỂ mô tả chính xác một người ở cấp độ đó, trục đó, cần làm được điều gì.\n\n## Các trục năng lực của một team QA hiện đại\n\nMột competency matrix tốt không chỉ có 1 trục kỹ thuật thuần tuý — nó phản ánh ĐẦY ĐỦ những năng lực thật sự cần thiết cho vai trò:\n\n- **Test design (thiết kế kiểm thử):** khả năng áp dụng kỹ thuật thiết kế test case (EP, BVA, decision table...) cho các tính năng có độ phức tạp khác nhau.\n- **Automation:** khả năng viết, bảo trì, và thiết kế kiến trúc test tự động hoá.\n- **Giao tiếp/Soft skill:** khả năng trình bày bug, phối hợp với dev/PM, mentoring người khác.\n- **Kiến thức domain nghiệp vụ:** mức độ hiểu nghiệp vụ của sản phẩm (vd luồng thanh toán, quy định pháp lý liên quan).\n- **Khả năng dùng AI hỗ trợ QE:** mức độ thành thạo dùng AI để hỗ trợ sinh test case/phân tích log, VÀ khả năng verify độc lập kết quả AI trước khi tin — một trục ngày càng quan trọng trong bối cảnh AI được dùng phổ biến trong QE.\n\n## Cái bẫy: tiêu chí chung chung không phân biệt được cấp độ\n\nMột competency matrix VIẾT RA nhưng không dùng được thường mắc lỗi: tiêu chí ở các cấp độ chỉ khác nhau về MỨC ĐỘ TÍNH TỪ (\"biết\", \"giỏi hơn\", \"giỏi nhất\") mà không mô tả HÀNH VI/KẾT QUẢ cụ thể khác nhau ra sao. Ví dụ tiêu chí \"Junior: biết kiểm thử cơ bản. Mid: kiểm thử tốt hơn. Senior: kiểm thử giỏi nhất\" — không ai có thể tự đối chiếu để biết mình đang ở đâu, vì \"tốt hơn\" và \"giỏi nhất\" không phải là điều quan sát được.\n\nMột tiêu chí TỐT phải mô tả được HÀNH VI CỤ THỂ khác nhau rõ ràng giữa các cấp độ — ví dụ ở trục Test design: Junior viết được test case theo template có sẵn, cần review trước khi merge; Mid tự thiết kế được bộ test case đầy đủ (EP/BVA) cho tính năng độ phức tạp trung bình mà không cần review chi tiết từng case; Senior tự xác định được chiến lược test cho tính năng phức tạp/rủi ro cao và mentor được người khác về test design.\n\n## Competency matrix không phải để \"đánh giá xong rồi cất tủ\"\n\nGiá trị thật của competency matrix không nằm ở việc dùng nó một lần để xếp hạng — mà ở việc mỗi thành viên có thể TỰ đối chiếu định kỳ, biết chính xác khoảng cách giữa mình và cấp độ tiếp theo, và cùng quản lý lập kế hoạch phát triển cụ thể để lấp khoảng cách đó."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.1.4-a1",
+      "type": "reading",
+      "title": "\"Giỏi hơn\" vs tiêu chí quan sát được — hai bảng năng lực",
+      "xp": 20,
+      "prompt": "Đọc kỹ hai bảng năng lực dưới đây rồi bấm Tiếp tục — bạn sẽ tự soạn một competency matrix mẫu cho team QA của Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai bảng năng lực cho cùng một trục \"Test design\"\n\n### ❌ Yếu (Weak) — chỉ khác nhau về tính từ, không phân biệt được\n\n> Junior: biết kiểm thử cơ bản.\n> Mid: kiểm thử tốt hơn Junior.\n> Senior: kiểm thử giỏi nhất trong team.\n\nKhông ai có thể tự đối chiếu bảng này để biết chính xác mình đang ở đâu — \"tốt hơn\" và \"giỏi nhất\" không mô tả một hành vi hay kết quả cụ thể nào cả.\n\n### ✅ Mạnh (Strong) — tiêu chí là hành vi/kết quả quan sát được, phân biệt rõ từng cấp độ\n\n> **Junior:** viết được test case theo template có sẵn cho tính năng đơn giản; cần người khác review trước khi merge vào bộ test chính thức.\n> **Mid:** tự thiết kế được bộ test case đầy đủ (áp dụng EP/BVA) cho tính năng có độ phức tạp trung bình mà không cần review chi tiết từng case; tự phát hiện được thiếu sót trong yêu cầu (requirement) trước khi bắt đầu viết test.\n> **Senior:** tự xác định được chiến lược test cho tính năng phức tạp/rủi ro cao (chọn đúng kỹ thuật, đúng mức độ ưu tiên); mentor và review được chất lượng test case của cả team.\n\n### Vì sao bản Mạnh vượt trội?\n\nMỗi cấp độ trong bản Mạnh mô tả một HÀNH VI/KẾT QUẢ cụ thể, khác biệt rõ ràng — một thành viên có thể tự đối chiếu chính xác mình đang làm được tới đâu, và biết chính xác cần làm thêm điều gì để lên cấp độ tiếp theo. Ở bài tập tiếp theo, bạn sẽ tự soạn một competency matrix đầy đủ nhiều trục năng lực theo đúng cách này."
+      }
+    },
+    {
+      "id": "6.1.4-a2",
+      "type": "prompt-writer",
+      "title": "Nhiệm vụ: Soạn Competency Matrix cho team QA của Toolshop",
+      "xp": 80,
+      "prompt": "Team QA của Toolshop (8 thành viên) hiện chưa có công cụ nào để mỗi người biết chính xác mình đang ở cấp độ nào và cần phát triển gì để lên cấp độ tiếp theo — việc đánh giá năng lực hiện hoàn toàn dựa trên cảm tính của quản lý. Hãy soạn một COMPETENCY MATRIX đầy đủ cho team QA này: liệt kê CÁC TRỤC NĂNG LỰC cụ thể (bao gồm cả kỹ thuật lẫn phi kỹ thuật — vd test design, automation, giao tiếp/soft skill, kiến thức domain nghiệp vụ, khả năng dùng AI hỗ trợ QE), và với MỖI trục, viết TIÊU CHÍ JUNIOR, TIÊU CHÍ MID, TIÊU CHÍ SENIOR. Mỗi tiêu chí PHẢI là một hành vi/kết quả CỤ THỂ, quan sát/đánh giá được — KHÔNG được viết chung chung kiểu 'giỏi hơn', 'thành thạo hơn' mà không giải thích khác nhau thế nào.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 4 phần theo template (Các trục năng lực, Tiêu chí Junior, Tiêu chí Mid, Tiêu chí Senior), không bỏ trống phần nào", "weight": 0.15 },
+          { "criterion": "Có tối thiểu vài trục năng lực cụ thể, bao gồm CẢ kỹ thuật (vd test design, automation) LẪN phi kỹ thuật (vd giao tiếp/soft skill, domain nghiệp vụ) — không chỉ có 1 trục chung chung duy nhất", "weight": 0.2 },
+          { "criterion": "Tiêu chí PHÂN BIỆT RÕ giữa Junior/Mid/Senior ở từng trục — không dùng cụm từ mơ hồ như 'giỏi hơn', 'thành thạo hơn' mà không mô tả cụ thể khác nhau ra sao", "weight": 0.35 },
+          { "criterion": "Tiêu chí là hành vi/kết quả CỤ THỂ, quan sát/đánh giá được (vd 'tự thiết kế được bộ test case EP/BVA không cần review từng case') — không phải một tính từ trừu tượng", "weight": 0.15 },
+          { "criterion": "Có ít nhất một trục liên quan tới khả năng dùng AI hỗ trợ QE, với tiêu chí phân biệt rõ mức độ thành thạo/khả năng verify độc lập theo từng cấp độ", "weight": 0.15 }
+        ]
+      },
+      "template": ["Các trục năng lực", "Tiêu chí Junior", "Tiêu chí Mid", "Tiêu chí Senior"]
+    }
+  ]
+}

@@ -989,3 +989,19 @@ Thêm 1 entry `badges.json` (`nha-doi-moi-ai` 🧠) + gắn `badgeId` vào `modu
 Verify thật qua server standalone + Postgres thật: 1 user chơi hết cả 3 Level Hành Tinh 5 (5.1+5.2+5.3, 20 activity) → nhận đúng `nha-doi-moi-ai` ngay khi `5.3.3` COMPLETED, `xp` khớp công thức. Dọn user test sau khi verify.
 
 **Hành Tinh 5 coi như hoàn tất 100% (nội dung + huy hiệu).**
+
+## 42. Hành Tinh 6 "Lãnh đạo & Tư vấn" — Level 6.1 "Quality Culture & Organizational Change" (thiết kế, 2026-07-12)
+
+### 42.1 Planet cuối cùng của roadmap chính — vai trò QA Manager/Architect
+`initial-document.md` §5 xếp Hành Tinh 6 là planet CUỐI CÙNG trong roadmap chính (trước các DLC mở rộng), vai trò "QA Manager / Architect". Không có nguồn tham khảo (`QE-AI-analysis.md` không có nội dung về văn hoá tổ chức/change management/mentoring/vendor/tư vấn chiến lược) — soạn 100% mới.
+
+### 42.2 Phân biệt `6.1.2` với `5.1.1` — không trùng lặp
+`5.1.1` (§38 DESIGN.md) đã dạy cấu trúc NỘI DUNG một chiến lược AI (baseline/tầm nhìn/lộ trình/chỉ số) — trả lời câu hỏi "chiến lược nên VIẾT GÌ". `6.1.2` module này ở góc độ HOÀN TOÀN KHÁC: không phải nội dung chiến lược, mà là QUY TRÌNH CON NGƯỜI để ĐƯA chiến lược đó vào vận hành thật cho một team cụ thể — quản lý sự phản kháng/lo lắng của nhân sự khi thay đổi cách làm việc, nhịp độ giao tiếp, kế hoạch đào tạo, xử lý người hoài nghi/phản đối — trả lời câu hỏi "làm sao khiến CON NGƯỜI thật sự đi theo chiến lược đó". Callback rõ ràng: `6.1.2` dùng LẠI chiến lược AI dạng `5.1.1` làm ĐẦU VÀO, rồi dạy phần công việc quản lý thay đổi mà `5.1.1` chưa từng đề cập.
+
+### 42.3 4 module — ánh xạ activity type
+- `6.1.1` Xây dựng văn hoá chất lượng trong tổ chức ("Role-play: Thuyết phục leadership đầu tư QA") — dùng `roleplay-ai` (mirror `1.3.5` — cách xử lý mềm/kỹ năng giao tiếp, chấm bằng hoàn thành hội thoại chứ không chấm nội dung, đúng bản chất bài luyện kỹ năng mềm). Persona: một lãnh đạo hoài nghi giá trị đầu tư QA (chỉ nhìn QA như "chi phí", không phải "đầu tư"), scenario: thuyết trình xin ngân sách mở rộng đội QA, goals: dùng ngôn ngữ KINH DOANH (rủi ro tài chính/uy tín nếu thiếu QA) thay vì thuần kỹ thuật, có số liệu cụ thể, không chỉ nài nỉ suông.
+- `6.1.2` Quản lý sự thay đổi (Change Management) khi áp dụng AI ("Case study: Lộ trình chuyển đổi cho team 20 người", xem §42.2) — Activity: `reading` + `case-study` (đánh giá 1 kế hoạch triển khai chiến lược AI cho 1 team 20 người giả định — mỗi hành động trong kế hoạch là một THỰC HÀNH CHANGE MANAGEMENT TỐT hay một RỦI RO THẬT có thể gây phản kháng/thất bại triển khai).
+- `6.1.3` Mentoring & Coaching kỹ năng QE cho junior ("Simulation: Hướng dẫn người mới qua các tình huống") — dùng `roleplay-ai`. Persona: một QE junior mới vào nghề, gặp khó khăn cụ thể (vd không biết ưu tiên test case nào trước khi hết thời gian), scenario: buổi mentoring 1-1, goals: HƯỚNG DẪN bằng câu hỏi gợi mở để junior tự tìm ra hướng đi (coaching), KHÔNG đưa đáp án làm hộ ngay từ đầu — phân biệt rõ mentoring (đồng hành, đặt câu hỏi) với việc chỉ "làm hộ".
+- `6.1.4` Talent Development — xây lộ trình phát triển cho team ("Workshop: Tạo competency matrix cho QA team") — Activity: `reading` + `prompt-writer` (soạn 1 competency matrix mẫu cho team QA — các trục năng lực cụ thể theo cấp độ Junior/Mid/Senior, không chung chung).
+
+Không checkpoint (mirror Hành Tinh 3/4/5 — bảng gốc không có cột Checkpoint cho Hành Tinh 6). Không badge (chưa thiết kế — sẽ làm sau khi đủ cả 3 Level, mirror Hành Tinh 2-5).

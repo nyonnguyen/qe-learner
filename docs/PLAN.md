@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 + Hành Tinh 5 HOÀN TẤT 100%. Tiếp theo: Hành Tinh 6 (Level cuối theo roadmap trước DLC). Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 + Hành Tinh 5 HOÀN TẤT 100%. Hành Tinh 6 (planet cuối roadmap chính): Level 6.1 xong, tiếp tục Level 6.2. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -109,9 +109,22 @@
 - [x] Level 5.3 "Metrics & Measurement 4.0" (3 module: 5.3.1-5.3.3) — xong 2026-07-12 (`docs/DESIGN.md` §40). Phân biệt rõ với `3.2.2` (QA metrics truyền thống): 2 chỉ số mới đặc thù AI (AI efficiency, test coverage AI-generated tách biệt) không lặp lại 4 chỉ số cũ. `5.3.3` module tổng hợp đóng vòng lặp "chiến lược (5.1.1) → đo lường → điều chỉnh dựa trên dữ liệu". Verify thật đầy đủ: xp cuối 5170 khớp công thức.
 - [x] Huy hiệu Hành Tinh 5 — xong 2026-07-12 (`docs/DESIGN.md` §41). Tài liệu gốc chỉ đặt tên ĐÚNG 1 huy hiệu cho 3 Level (🧠 "Nhà đổi mới AI") — gắn vào module cuối cùng (`5.3.3`, cuối cả hành tinh), Level 5.1/5.2 không có huy hiệu riêng (mirror §37 Hành Tinh 4). Verify thật: badge đúng thời điểm, xp khớp công thức (5170). **Hành Tinh 5 hoàn tất 100% (nội dung + huy hiệu).**
 
+## Hành Tinh 6 "Lãnh Đạo & Tư Vấn" (planet cuối roadmap chính, vai trò QA Manager/Architect) `[~]`
+- [x] Level 6.1 "Quality Culture & Organizational Change" (4 module: 6.1.1-6.1.4) — xong 2026-07-12 (`docs/DESIGN.md` §42). Planet thứ 6, 100% nội dung mới. `6.1.1`/`6.1.3` dùng `roleplay-ai` (lần đầu tiên tái sử dụng loại này kể từ `1.3.5` — thuyết phục CFO đầu tư QA, mentoring junior) — verify thật xác nhận persona hoạt động đúng qua Claude thật. `6.1.2` phân biệt rõ với `5.1.1`: change management là quy trình CON NGƯỜI đưa 1 chiến lược AI đã có vào vận hành, không phải nội dung chiến lược. Không checkpoint/badge. Verify thật đầy đủ: xp cuối 1800 khớp công thức.
+- [ ] Level 6.2 "Financial & Business Acumen" (4 module) — chưa làm.
+- [ ] Level 6.3 "Strategic Consulting & Roadmap" (4 module) — chưa làm.
+- [ ] Huy hiệu Hành Tinh 6 — chưa thiết kế (sau khi đủ cả 3 Level).
+
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — bắt đầu Hành Tinh 6, Level 6.1 xong): Planet thứ 6, CUỐI CÙNG trong roadmap chính trước các DLC mở rộng (`docs/DESIGN.md` §42), vai trò QA Manager/Architect. Không có nguồn tham khảo — 100% nội dung mới. Phát hiện quan trọng TRƯỚC khi soạn: `6.1.2` (Change Management khi áp dụng AI) chồng lấn khái niệm với `5.1.1` (chiến lược AI) nhưng khác góc độ hoàn toàn — `5.1.1` dạy NỘI DUNG chiến lược nên viết gì, `6.1.2` dạy QUY TRÌNH CON NGƯỜI để đưa 1 chiến lược đã có vào vận hành thật cho 1 team cụ thể (giao tiếp sớm/minh bạch, hỗ trợ riêng nhóm lo ngại nhất, kế hoạch đào tạo, thu thập phản hồi và điều chỉnh) — dùng lại chiến lược dạng `5.1.1` làm ĐẦU VÀO, không dạy lại nội dung đó.
+  - `6.1.1` Xây dựng văn hoá chất lượng (`roleplay-ai` — thuyết phục CFO hoài nghi đầu tư QA bằng ngôn ngữ kinh doanh có số liệu, không chỉ thuật ngữ kỹ thuật). `6.1.2` Change Management (`case-study` — lộ trình triển khai AI cho team 20 người, phân biệt thực hành tốt vs rủi ro thật). `6.1.3` Mentoring & Coaching (`roleplay-ai` — hướng dẫn junior bằng câu hỏi gợi mở, không đưa đáp án làm hộ). `6.1.4` Talent Development (`prompt-writer` — competency matrix nhiều trục năng lực × Junior/Mid/Senior, tiêu chí phải là hành vi quan sát được không phải tính từ mơ hồ).
+  - Đây là LẦN ĐẦU TIÊN tái sử dụng `roleplay-ai` kể từ module `1.3.5` (duy nhất trước đó trong toàn dự án) — cho 2/4 module của Level này.
+  - `validate-content.mjs`: 98/98 OK. `npm run check` (711/711, không đổi) + `build` PASS. Tự soát lại toàn bộ 4 module: rubric weights = 1.0, `6.1.2` scenario/issues nhất quán (kể cả cặp issue liên tiếp về đào tạo — thiếu ban đầu là rủi ro thật, bổ sung sau nhờ phản hồi là thực hành tốt, không mâu thuẫn mà là quan hệ nhân-quả), không phát hiện lỗi.
+  - Verify thật qua server standalone + Postgres thật + Claude thật: content loader nạp đúng planet thứ 6, `6.1.1` AVAILABLE ngay cho user mới. Gọi thật `POST /api/roleplay/chat` cho cả `6.1.1-a2` (persona CFO hoài nghi) và `6.1.3-a2` (persona junior bối rối) — cả 2 phản hồi đúng persona qua Claude thật (không phải mock). Chơi hết 8 activity, cả 4 module COMPLETED, `xp` cuối **1800** khớp đúng công thức `400 (activity xp 4×100) + 400 (module-bonus) + 1000 (level-completion) = 1800`. `/planet/hanh-tinh-6` hiện đúng tên cả 4 module. Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-6/{planet,level-6.1/*}.json`, `docs/DESIGN.md` §42, `docs/PLAN.md`.
+  - Tiếp theo (tự động tiếp tục, không dừng): Level 6.2 "Financial & Business Acumen".
 - **2026-07-12** (Main — huy hiệu Hành Tinh 5, hoàn tất 100% Hành Tinh 5): áp dụng đúng tiền lệ §37 (Hành Tinh 4) — `initial-document.md` §7.1 chỉ đặt tên ĐÚNG 1 huy hiệu cho Hành Tinh 5 (🧠 "Nhà đổi mới AI") dù có 3 Level, khớp vai trò "AI Innovator" ở roadmap. Gắn vào module cuối cùng của Level cuối cùng (`5.3.3`, cũng là module cuối cả hành tinh). Level 5.1/5.2 không có huy hiệu riêng.
   - `validate-content.mjs`: 92/92 OK (không đổi số file). `npm run check` (711/711) + `build` PASS.
   - Verify thật qua server standalone + Postgres thật: 1 user chơi hết cả 3 Level Hành Tinh 5 (20 activity) → nhận đúng `nha-doi-moi-ai` ngay khi `5.3.3` COMPLETED, `xp` cuối **5170** khớp đúng công thức `3580 (sau Level 5.2) + 290 (activity xp Level 5.3: 100+90+100) + 300 (module-bonus) + 1000 (level-completion) = 5170`. Dọn user test sau khi verify.

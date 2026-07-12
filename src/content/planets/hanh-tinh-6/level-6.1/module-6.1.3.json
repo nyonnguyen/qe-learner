@@ -1,0 +1,45 @@
+{
+  "id": "6.1.3",
+  "order": 3,
+  "title": "Mentoring & Coaching kỹ năng QE cho Junior",
+  "track": "both",
+  "objective": [
+    "Phân biệt được MENTORING/COACHING (đặt câu hỏi gợi mở để junior tự suy nghĩ và tìm ra hướng đi, chỉ hỗ trợ khi thực sự bế tắc) với việc chỉ 'LÀM HỘ'/đưa đáp án ngay — nhận diện được vì sao cách thứ hai tuy nhanh trong ngắn hạn nhưng không giúp junior phát triển năng lực tự giải quyết vấn đề về lâu dài.",
+    "Hướng dẫn được một QE junior đang bối rối qua một tình huống thực tế (ưu tiên test case khi sắp hết thời gian sprint) bằng câu hỏi gợi mở, không đưa đáp án làm hộ ngay, đồng thời khích lệ sự tự tin của junior."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Đưa đáp án ngay: nhanh hôm nay, nhưng có cái giá về sau\n\nKhi một junior QE tới hỏi \"em nên làm gì bây giờ?\", cách phản ứng NHANH NHẤT là đưa luôn câu trả lời — và trong một buổi cụ thể, điều đó thực sự giải quyết được vấn đề trước mắt. Nhưng nếu đây là cách một senior QE LUÔN LUÔN phản ứng, junior sẽ dần hình thành thói quen: gặp bất kỳ vấn đề nào cũng hỏi ngay thay vì tự suy nghĩ trước, vì \"hỏi sẽ được trả lời nhanh hơn tự tìm hiểu\". Về lâu dài, junior không phát triển được năng lực TỰ phân tích và ra quyết định — kỹ năng quan trọng nhất để trở thành một QE độc lập, không phải một người luôn cần được chỉ dẫn từng bước.\n\n## Mentoring/Coaching: đặt câu hỏi thay vì đưa đáp án\n\n**Mentoring/coaching** là cách tiếp cận khác: thay vì đưa đáp án ngay, người hướng dẫn ĐẶT CÂU HỎI GỢI MỞ giúp junior tự suy nghĩ và tìm ra hướng đi của riêng mình — ví dụ thay vì nói \"em nên test luồng thanh toán trước\", hỏi \"em nghĩ tính năng nào ảnh hưởng tới nhiều người dùng nhất nếu bị lỗi?\". Junior tự trả lời, tự nhận ra logic ưu tiên — và lần sau gặp tình huống tương tự, junior có khả năng tự áp dụng lại cách suy nghĩ đó MÀ KHÔNG CẦN hỏi ai.\n\nMentoring không có nghĩa là KHÔNG BAO GIỜ đưa gợi ý cụ thể — chỉ là gợi ý cụ thể nên đến SAU KHI junior đã được khuyến khích tự thử suy nghĩ trước, và chỉ khi junior thực sự bế tắc (không tự tìm ra được hướng đi dù đã cố gắng), không phải ngay từ câu hỏi đầu tiên.\n\n## Ví dụ: hai cách phản hồi cùng một câu hỏi của junior\n\n### ❌ Yếu (Weak) — đưa đáp án ngay lập tức\n\n> Junior: \"Em còn 8 test case chưa chạy mà sprint chỉ còn 1 ngày, em nên làm gì?\"\n> Mentor: \"Em test 3 case A, B, C trước, bỏ qua mấy case còn lại.\"\n\nJunior làm theo đúng chỉ dẫn — nhưng không hiểu TẠI SAO lại ưu tiên đúng 3 case đó, và lần sau gặp tình huống tương tự sẽ lại cần hỏi.\n\n### ✅ Mạnh (Strong) — đặt câu hỏi gợi mở, chỉ gợi ý khi thực sự bế tắc\n\n> Junior: \"Em còn 8 test case chưa chạy mà sprint chỉ còn 1 ngày, em nên làm gì?\"\n> Mentor: \"Trước khi mình quyết định, em thử nghĩ xem: trong 8 case đó, case nào nếu bị lỗi sẽ ảnh hưởng tới nhiều người dùng nhất hoặc gây thiệt hại lớn nhất nếu lọt ra production?\"\n> Junior: (suy nghĩ, trả lời được 2-3 case liên quan tới thanh toán)\n> Mentor: \"Chính xác, em đang nghĩ đúng hướng rồi đó. Vậy dựa trên logic đó, em sẽ sắp xếp thứ tự 8 case này thế nào?\"\n\nJunior tự xây dựng được logic ưu tiên — lần sau gặp tình huống tương tự, junior có thể tự áp dụng lại cách suy nghĩ này mà không cần hỏi ai.\n\n## Bài tập: đóng vai\n\nBạn sẽ đóng vai senior QE trong một buổi mentoring 1-1 với một junior đang bối rối. Hãy dùng câu hỏi gợi mở để giúp junior tự tìm ra hướng đi, không đưa đáp án làm hộ ngay từ đầu."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.1.3-a1",
+      "type": "reading",
+      "title": "Đưa đáp án ngay vs đặt câu hỏi gợi mở — hai cách mentoring",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ hai cách phản hồi dưới đây rồi bấm Tiếp tục — bạn sẽ tự mentoring một junior đang bối rối ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách phản hồi cùng một câu hỏi của junior\n\n### ❌ Yếu (Weak) — đưa đáp án ngay lập tức\n\n> Junior: \"Em còn 8 test case chưa chạy mà sprint chỉ còn 1 ngày, em nên làm gì?\"\n> Mentor: \"Em test 3 case A, B, C trước, bỏ qua mấy case còn lại.\"\n\nJunior làm theo đúng chỉ dẫn — nhưng không hiểu TẠI SAO, và lần sau gặp tình huống tương tự sẽ lại cần hỏi.\n\n### ✅ Mạnh (Strong) — đặt câu hỏi gợi mở, chỉ gợi ý khi thực sự bế tắc\n\n> Junior: \"Em còn 8 test case chưa chạy mà sprint chỉ còn 1 ngày, em nên làm gì?\"\n> Mentor: \"Trước khi mình quyết định, em thử nghĩ xem: trong 8 case đó, case nào nếu bị lỗi sẽ ảnh hưởng tới nhiều người dùng nhất hoặc gây thiệt hại lớn nhất nếu lọt ra production?\"\n> Junior: (suy nghĩ, tự trả lời được vài case liên quan tới thanh toán)\n> Mentor: \"Chính xác, em đang nghĩ đúng hướng rồi đó. Vậy dựa trên logic đó, em sẽ sắp xếp thứ tự 8 case này thế nào?\"\n\n### Vì sao bản Mạnh vượt trội?\n\nJunior tự xây dựng được logic ưu tiên thay vì chỉ làm theo chỉ dẫn — lần sau gặp tình huống tương tự, junior có thể tự áp dụng lại cách suy nghĩ này mà không cần hỏi ai. Ở bài tập tiếp theo, bạn sẽ đóng vai senior QE mentoring một junior đang bối rối — hãy áp dụng đúng cách phản hồi này."
+      }
+    },
+    {
+      "id": "6.1.3-a2",
+      "type": "roleplay-ai",
+      "title": "Đóng vai: Mentoring junior ưu tiên test case cuối sprint",
+      "xp": 80,
+      "prompt": "Bạn là senior QE đang mentoring một junior mới vào nghề 2 tuần trong một buổi 1-1. Sprint chỉ còn 1 ngày nữa là kết thúc, junior đang bối rối vì còn nhiều test case chưa chạy hết và không biết nên ưu tiên cái nào. Hãy dùng câu hỏi gợi mở để giúp junior tự phân tích và tìm ra hướng đi, không đưa đáp án làm hộ ngay. Khi thấy hội thoại đã đạt được mục tiêu, bấm \"Kết thúc hội thoại\".",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "persona": "Một QE junior mới vào nghề 2 tuần, đang bối rối không biết nên ưu tiên test case nào trước khi sắp hết thời gian sprint, hơi thiếu tự tin nhưng có thiện chí học hỏi — nếu được hỏi đúng câu hỏi gợi mở sẽ dần tự tin đưa ra hướng đi của riêng mình.",
+      "scenario": "Buổi mentoring 1-1 giữa bạn (senior QE) và junior này. Sprint chỉ còn 1 ngày là kết thúc, junior có một danh sách 8 test case chưa chạy hết và không chắc nên ưu tiên cái nào trước.",
+      "goals": [
+        "Đặt câu hỏi gợi mở để junior tự phân tích/ưu tiên (vd hỏi junior nghĩ rủi ro nào cao nhất, tính năng nào ảnh hưởng nhiều người dùng nhất), không đưa danh sách ưu tiên có sẵn ngay từ đầu",
+        "Không đưa đáp án làm hộ ngay từ câu hỏi đầu tiên của junior — chỉ đưa gợi ý cụ thể khi junior thực sự bế tắc sau khi đã được khuyến khích tự thử suy nghĩ",
+        "Khích lệ sự tự tin của junior, ghi nhận nỗ lực/suy nghĩ đúng hướng thay vì chỉ tập trung vào điều junior còn thiếu",
+        "Giữ vai trò đồng hành (coach), không áp đặt quan điểm cá nhân như một đáp án duy nhất đúng"
+      ]
+    }
+  ]
+}
