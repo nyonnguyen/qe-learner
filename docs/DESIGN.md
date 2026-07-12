@@ -1022,3 +1022,31 @@ Level này có RỦI RO CHỒNG LẤN CAO NHẤT từ trước tới nay — 3/4
 - `6.2.4` Tối ưu hoá Test Automation Cost ("Workshop: Tối ưu cloud cost cho CI/CD pipeline", xem §43.1) — Activity: `reading` + `prompt-writer` (đề xuất tối ưu chi phí cloud cho 1 pipeline CI/CD cụ thể của Toolshop đang chạy quá nhiều node song song không cần thiết, PHẢI giữ nguyên hoặc cải thiện tốc độ/độ tin cậy, không được đánh đổi bằng cách giảm coverage/bỏ bớt test thật).
 
 Không checkpoint/badge (mirror Level 6.1).
+
+## 44. Hành Tinh 6 Level 6.3 "Strategic Consulting & Roadmap" (thiết kế, 2026-07-12) — Level CUỐI CÙNG roadmap chính
+
+### 44.1 Phân biệt `6.3.1` với `5.1.1` (AI Strategy) và `6.2.2` (Business Case ROI)
+`6.3.1` "Xây dựng QA Strategy 3-5 năm" trông giống 2 module đã có nhưng PHẠM VI RỘNG HƠN hẳn cả hai — đây chính là bài học CAPSTONE tổng hợp của toàn bộ Hành Tinh 6 (và ngầm cả những bài học tài chính/con người trước đó):
+- `5.1.1` chỉ giới hạn chiến lược cho việc DÙNG AI trong QE (1 mảng cụ thể), 1-3 năm.
+- `6.2.2` chỉ là 1 bài toán TÀI CHÍNH (ROI) đơn lẻ, không phải toàn bộ chiến lược.
+- `6.3.1` là chiến lược QA TOÀN DIỆN 3-5 năm cho CẢ MỘT TỔ CHỨC — bao gồm văn hoá chất lượng (`6.1.1`), phát triển năng lực con người (`6.1.4`), tài chính/ROI (`6.2.2`), và (nếu phù hợp) cả định hướng dùng AI (`5.1.1`) — như CÁC MẢNG CẤU THÀNH của một chiến lược lớn hơn, không lặp lại nội dung chi tiết của từng mảng mà tổng hợp chúng ở tầm cao nhất.
+
+### 44.2 4 module — ánh xạ activity type
+- `6.3.1` Xây dựng QA Strategy 3-5 năm cho 1 Tổ chức ("Project: Viết QA vision & roadmap", xem §44.1) — Activity: `reading` + `prompt-writer` (soạn 1 QA Strategy toàn diện 3-5 năm cho Toolshop, PHẢI đề cập đủ ít nhất 3 trụ cột — văn hoá/con người/tài chính — không chỉ 1 mảng đơn lẻ, có mốc thời gian theo giai đoạn).
+- `6.3.2` Tư vấn Chuyển đổi số trong QE cho Khách hàng ("Role-play: Tư vấn cho CIO của 1 ngân hàng") — khác hẳn `6.1.1`/`6.1.2` (nội bộ tổ chức mình) — đây là TƯ VẤN CHO KHÁCH HÀNG BÊN NGOÀI (vai trò consultant độc lập, không phải nhân viên của tổ chức được tư vấn). Activity: `roleplay-ai` (persona: CIO một ngân hàng, thận trọng vì ngành tài chính có quy định nghiêm ngặt, cần tư vấn viên hiểu rõ ràng buộc compliance chứ không chỉ đề xuất công nghệ mới chung chung; goals: đặt câu hỏi đúng để hiểu bối cảnh khách hàng trước khi đề xuất, không áp đặt giải pháp một kích cỡ cho mọi tổ chức).
+- `6.3.3` Xây dựng Center of Excellence (CoE) cho QA ("Workshop: Thiết kế tổ chức CoE") — dạy mô hình CoE: 1 nhóm trung tâm nhỏ đặt CHUẨN chung (playbook, competency matrix — callback `5.1.4`/`6.1.4`) cho nhiều team QA phân tán trong tổ chức lớn, không tự làm hết việc test mà đóng vai trò tư vấn/huấn luyện/audit chất lượng cho các team khác. Activity: `reading` + `prompt-writer` (thiết kế 1 tổ chức CoE mẫu — vai trò/chức năng/cách đo hiệu quả CoE, KHÔNG lặp lại nội dung competency matrix hay playbook đã học, chỉ tham chiếu chúng như thành phần).
+- `6.3.4` Đo lường Maturity Level của QE ("Assessment: Đánh giá mức độ trưởng thành của 1 công ty") — dạy khái niệm mô hình trưởng thành CMMI/TMMi (nhiều CẤP ĐỘ từ ad-hoc/không quy trình tới tối ưu hoá liên tục dựa trên dữ liệu) — nhấn mạnh đây LÀ MỘT THANG ĐO KHÁCH QUAN dựa trên BẰNG CHỨNG THỰC HÀNH quan sát được, không phải cảm tính "chúng tôi làm khá tốt". Activity: `reading` + `case-study` (đọc hồ sơ thực hành QE của 1 công ty giả định, đánh giá từng bằng chứng có phản ánh ĐÚNG mức trưởng thành công ty tự nhận hay không).
+
+Không checkpoint (mirror Level 6.1/6.2). Không badge module/level riêng — `initial-document.md` §7.1 chỉ đặt tên ĐÚNG 1 huy hiệu cho Hành Tinh 6 (👑 "Lãnh đạo chất lượng"), sẽ gắn vào module cuối cùng (`6.3.4`) sau khi xác nhận cả 3 Level hoàn tất, mirror cách xử lý huy hiệu Hành Tinh 4/5.
+
+## 45. Huy hiệu Hành Tinh 6 (thiết kế, 2026-07-12) — HOÀN TẤT ROADMAP CHÍNH
+
+### 45.1 Áp dụng đúng tiền lệ §37/§41 — 1 huy hiệu cho 3 Level
+`initial-document.md` §7.1 chỉ đặt tên ĐÚNG 1 huy hiệu cho Hành Tinh 6: 👑 "Lãnh đạo chất lượng" (khớp đúng vai trò "QA Manager/Architect" ở roadmap §5) — dù có 3 Level (6.1/6.2/6.3). Áp dụng nhất quán quyết định đã lập ở §37/§41: gắn vào module CUỐI CÙNG của Level CUỐI CÙNG (`6.3.4`, cũng là module cuối cùng của cả Hành Tinh 6 VÀ của toàn bộ 6 Hành Tinh roadmap chính) — đại diện hoàn thành TRỌN VẸN hành trình "Lãnh Đạo & Tư Vấn": từ văn hoá tổ chức/con người (6.1) qua tài chính/kinh doanh (6.2) tới tư vấn chiến lược cấp cao nhất (6.3). Level 6.1/6.2 không có huy hiệu riêng.
+
+### 45.2 Implement + verify thật
+Thêm 1 entry `badges.json` (`lanh-dao-chat-luong` 👑) + gắn `badgeId` vào `module-6.3.4.json`. `validate-content.mjs`: 108/108 OK. `npm run check` (711/711) + `build` PASS.
+
+Verify thật qua server standalone + Postgres thật + Claude thật: 1 user chơi hết cả 3 Level Hành Tinh 6 (6.1+6.2+6.3, 24 activity, gồm 3 lần gọi thật `roleplay/chat`) → nhận đúng `lanh-dao-chat-luong` ngay khi `6.3.4` COMPLETED, `xp` khớp công thức. Dọn user test sau khi verify.
+
+**Hành Tinh 6 coi như hoàn tất 100% (nội dung + huy hiệu). Toàn bộ 6 Hành Tinh của roadmap chính (`initial-document.md` §5, trước các DLC mở rộng) đã hoàn tất nội dung + huy hiệu.**

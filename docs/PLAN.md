@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 + Hành Tinh 5 HOÀN TẤT 100%. Hành Tinh 6 (planet cuối roadmap chính): Level 6.1+6.2 xong, tiếp tục Level 6.3. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — **TOÀN BỘ 6 HÀNH TINH của roadmap chính (`initial-document.md` §5, trước các DLC mở rộng) đã HOÀN TẤT 100% (nội dung + huy hiệu).** Còn lại: DLC 1/2/3 (tuỳ chọn, theo nhu cầu — xem `initial-document.md` §5 "DLC mở rộng"), và Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -19,7 +19,7 @@
 | **3** | Hoàn thiện Hành tinh 1 (P1b: 1.2 nâng cao + Level 1.3) + Checkpoint | `[x]` xong (2026-07-11) |
 | **4** | AI abstraction thật + rubric grading + roleplay-ai | `[x]` xong (2026-07-11) |
 | **5** | Nghiệm thu tổng Hành tinh 1 (PM) + release v0.1 (Docker + deploy) | `[~]` đang làm |
-| **6+** | Hành tinh 2 (8 skill AI) → 3 → ... theo roadmap tài liệu. **Placeholder — đã giải quyết 2026-07-11:** Level 2.3 "Automation & Tool Building với AI" cần code sandbox thật — đã chọn hướng **Docker sandbox tự host** (xác nhận với người dùng) + implement xong (`docs/DESIGN.md` §27), activity type mới `code-sandbox`. | `[~]` Hành Tinh 2 nội dung xong (3/3 Level), còn huy hiệu + Hành Tinh 3-6 |
+| **6+** | Hành tinh 2 → 3 → 4 → 5 → 6 theo roadmap tài liệu (toàn bộ "Phần 1: Chuyên gia QE" + "Phần 2: Hành Trình Kiến Trúc Sư"). **Placeholder — đã giải quyết 2026-07-11:** Level 2.3 "Automation & Tool Building với AI" cần code sandbox thật — đã chọn hướng **Docker sandbox tự host** (xác nhận với người dùng) + implement xong (`docs/DESIGN.md` §27), activity type mới `code-sandbox`. | `[x]` xong 2026-07-12 — **cả 6 Hành Tinh hoàn tất 100% (nội dung + huy hiệu)** |
 
 ---
 
@@ -109,15 +109,27 @@
 - [x] Level 5.3 "Metrics & Measurement 4.0" (3 module: 5.3.1-5.3.3) — xong 2026-07-12 (`docs/DESIGN.md` §40). Phân biệt rõ với `3.2.2` (QA metrics truyền thống): 2 chỉ số mới đặc thù AI (AI efficiency, test coverage AI-generated tách biệt) không lặp lại 4 chỉ số cũ. `5.3.3` module tổng hợp đóng vòng lặp "chiến lược (5.1.1) → đo lường → điều chỉnh dựa trên dữ liệu". Verify thật đầy đủ: xp cuối 5170 khớp công thức.
 - [x] Huy hiệu Hành Tinh 5 — xong 2026-07-12 (`docs/DESIGN.md` §41). Tài liệu gốc chỉ đặt tên ĐÚNG 1 huy hiệu cho 3 Level (🧠 "Nhà đổi mới AI") — gắn vào module cuối cùng (`5.3.3`, cuối cả hành tinh), Level 5.1/5.2 không có huy hiệu riêng (mirror §37 Hành Tinh 4). Verify thật: badge đúng thời điểm, xp khớp công thức (5170). **Hành Tinh 5 hoàn tất 100% (nội dung + huy hiệu).**
 
-## Hành Tinh 6 "Lãnh Đạo & Tư Vấn" (planet cuối roadmap chính, vai trò QA Manager/Architect) `[~]`
+## Hành Tinh 6 "Lãnh Đạo & Tư Vấn" (planet cuối roadmap chính, vai trò QA Manager/Architect) `[x]`
 - [x] Level 6.1 "Quality Culture & Organizational Change" (4 module: 6.1.1-6.1.4) — xong 2026-07-12 (`docs/DESIGN.md` §42). Planet thứ 6, 100% nội dung mới. `6.1.1`/`6.1.3` dùng `roleplay-ai` (lần đầu tiên tái sử dụng loại này kể từ `1.3.5` — thuyết phục CFO đầu tư QA, mentoring junior) — verify thật xác nhận persona hoạt động đúng qua Claude thật. `6.1.2` phân biệt rõ với `5.1.1`: change management là quy trình CON NGƯỜI đưa 1 chiến lược AI đã có vào vận hành, không phải nội dung chiến lược. Không checkpoint/badge. Verify thật đầy đủ: xp cuối 1800 khớp công thức.
 - [x] Level 6.2 "Financial & Business Acumen" (4 module: 6.2.1-6.2.4) — xong 2026-07-12 (`docs/DESIGN.md` §43). Level rủi ro trùng lặp cao nhất từ trước tới nay — 3/4 module tên nghe gần giống nội dung đã có (`3.2.3`, `4.2.1`, `6.1.1`, `4.2.5`); đã phân biệt rõ ràng trong design trước khi soạn: `6.2.1` là bài toán phân bổ NGÂN SÁCH tổ chức (khác nguyên tắc kỹ thuật cá nhân của `3.2.3`), `6.2.2` là ROI cấp TOÀN BỘ chức năng QA dạng tài liệu viết (khác ROI 1 automation của `4.2.1` và hội thoại của `6.1.1`), `6.2.4` nhìn cùng hạ tầng Selenium Grid của `4.2.5` qua lăng kính TÀI CHÍNH (không dạy lại flaky test). Verify thật đầy đủ: xp cuối 3590 khớp công thức.
-- [ ] Level 6.3 "Strategic Consulting & Roadmap" (4 module) — chưa làm.
-- [ ] Huy hiệu Hành Tinh 6 — chưa thiết kế (sau khi đủ cả 3 Level).
+- [x] Level 6.3 "Strategic Consulting & Roadmap" (4 module: 6.3.1-6.3.4) — xong 2026-07-12 (`docs/DESIGN.md` §44). `6.3.1` là bài CAPSTONE tổng hợp 3 trụ cột (văn hoá/con người, tài chính, công nghệ-AI) — phạm vi rộng hơn hẳn `5.1.1`/`6.2.2`, không lặp lại chi tiết mà callback ở tầm chiến lược cao nhất. `6.3.2` là tư vấn cho KHÁCH HÀNG BÊN NGOÀI (`roleplay-ai`, persona CIO ngân hàng), khác hẳn hoạt động nội bộ của `6.1.1`/`6.1.2`. `6.3.3` (CoE) chỉ tham chiếu playbook (`5.1.4`)/competency matrix (`6.1.4`), không dạy lại. `6.3.4` đánh giá maturity CMMI/TMMi dựa trên bằng chứng thực hành, không phải tự nhận. Verify thật đầy đủ: xp cuối 4190 (trước badge) khớp công thức.
+- [x] Huy hiệu Hành Tinh 6 — xong 2026-07-12 (`docs/DESIGN.md` §45). Tài liệu gốc chỉ đặt tên ĐÚNG 1 huy hiệu cho 3 Level (👑 "Lãnh đạo chất lượng") — gắn vào module cuối cùng (`6.3.4`, cuối cả hành tinh VÀ cuối toàn bộ roadmap chính), Level 6.1/6.2 không có huy hiệu riêng (mirror §37/§41). Verify thật: badge đúng thời điểm, xp cuối 5390. **Hành Tinh 6 hoàn tất 100% (nội dung + huy hiệu).**
+
+**🎉 TOÀN BỘ 6 HÀNH TINH CỦA ROADMAP CHÍNH (`initial-document.md` §5) ĐÃ HOÀN TẤT 100% — NỘI DUNG + HUY HIỆU.** Còn lại: DLC 1 (ngành đặc thù), DLC 2 (Data & AIOps), DLC 3 (chứng chỉ quốc tế) — tuỳ chọn, theo nhu cầu.
 
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main + qe-content — Level 6.3 + huy hiệu Hành Tinh 6 xong — 🎉 HOÀN TẤT TOÀN BỘ ROADMAP CHÍNH 6 HÀNH TINH): 4 module Level 6.3 (`docs/DESIGN.md` §44) 100% nội dung mới, đây là Level CUỐI CÙNG của Hành Tinh 6 VÀ của toàn bộ 6 Hành Tinh roadmap chính (`initial-document.md` §5, trước các DLC mở rộng).
+  - `6.3.1` "Xây dựng QA Strategy 3-5 năm" — bài CAPSTONE tổng hợp: BẮT BUỘC có đủ 3 trụ cột (Văn hoá & Con người, Tài chính, Công nghệ/AI) làm mảng cấu thành 1 chiến lược lớn hơn — phạm vi rộng hơn hẳn `5.1.1` (chỉ AI, 1-3 năm) và `6.2.2` (chỉ tài chính), callback cả 2 ở tầm tổng hợp mà không lặp lại chi tiết kỹ thuật.
+  - `6.3.2` "Tư vấn Chuyển đổi số cho Khách hàng" (`roleplay-ai`, persona CIO ngân hàng thận trọng vì ràng buộc compliance) — vai trò TƯ VẤN VIÊN ĐỘC LẬP cho khách hàng BÊN NGOÀI, khác hẳn hoạt động nội bộ tổ chức mình đã luyện ở `6.1.1`/`6.1.2`.
+  - `6.3.3` "Center of Excellence (CoE)" (`prompt-writer`) — mô hình 1 nhóm nhỏ đặt chuẩn/tư vấn/huấn luyện/audit cho nhiều team QA phân tán, đo hiệu quả bằng mức ÁP DỤNG chuẩn chung (không phải số test CoE tự viết) — chỉ tham chiếu playbook (`5.1.4`)/competency matrix (`6.1.4`) đã học, không dạy lại.
+  - `6.3.4` "Đo lường Maturity Level" (`case-study`, CMMI/TMMi ở mức khái niệm) — đánh giá dựa trên BẰNG CHỨNG THỰC HÀNH quan sát được, không phải công ty tự nhận "làm khá tốt".
+  - Huy hiệu Hành Tinh 6 (`docs/DESIGN.md` §45): tài liệu gốc chỉ đặt tên ĐÚNG 1 huy hiệu (👑 "Lãnh đạo chất lượng") cho 3 Level — gắn vào `6.3.4` (cuối cùng), mirror §37/§41.
+  - `validate-content.mjs`: 108/108 OK. `npm run check` (711/711, không đổi) + `build` PASS. Tự soát lại toàn bộ 4 module: rubric weights = 1.0, `6.3.4` scenario/issues nhất quán, xác nhận `6.3.1`/`6.3.3` không lặp lại chi tiết các module đã callback — không phát hiện lỗi.
+  - Verify thật qua server standalone + Postgres thật + Claude thật: chơi hết Level 6.1+6.2 (xp=3590, khớp lần trước) → `6.3.1` AVAILABLE đúng thứ tự → gọi thật `POST /api/roleplay/chat` cho `6.3.2-a2` (persona CIO ngân hàng) — đúng persona qua Claude thật → chơi hết 8 activity Level 6.3, cả 4 module COMPLETED → badge `lanh-dao-chat-luong` xuất hiện đúng lúc `6.3.4` COMPLETED, `xp` cuối **5390** khớp đúng công thức `3590 + 400 (activity xp Level 6.3: 100×4) + 400 (module-bonus) + 1000 (level-completion) = 5390`. Dọn user test sau khi verify.
+  - Files: `src/content/planets/hanh-tinh-6/level-6.3/*.json`, `src/content/badges.json`, `docs/DESIGN.md` §44+§45, `docs/PLAN.md`.
+  - **🎉 Hành Tinh 6 hoàn tất 100% (nội dung + huy hiệu). TOÀN BỘ 6 HÀNH TINH của roadmap chính đã hoàn tất 100%.** Còn lại: DLC 1/2/3 (tuỳ chọn, theo nhu cầu — chờ xác nhận người dùng có muốn làm tiếp không, vì đây là nội dung MỞ RỘNG ngoài roadmap chính đã cam kết).
 - **2026-07-12** (Main + qe-content — Level 6.2 xong): 4 module 100% nội dung mới (`docs/DESIGN.md` §43). Level RỦI RO TRÙNG LẶP CAO NHẤT từ trước tới nay — phân biệt kỹ TRƯỚC khi soạn với 3 module đã có tên/chủ đề gần giống:
   - `6.2.1` "Tối ưu hoá Chi phí QE" (`case-study`, cắt ngân sách 30%) vs `3.2.3` (nguyên tắc kỹ thuật cá nhân "luôn verify") — `6.2.1` là bài toán PHÂN BỔ NGÂN SÁCH tổ chức có nhiều lựa chọn đúng/sai tuỳ tình huống, không phải 1 nguyên tắc bất biến.
   - `6.2.2` "Calculating ROI of QE" (`prompt-writer`, business case) vs `4.2.1` (ROI 1 automation) và `6.1.1` (roleplay thuyết phục) — `6.2.2` là công thức ROI CẤP TOÀN BỘ CHỨC NĂNG QA, dạng TÀI LIỆU VIẾT có số liệu, khác cả quy mô lẫn hình thức đầu ra 2 module kia.

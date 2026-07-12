@@ -1,0 +1,48 @@
+{
+  "id": "6.3.3",
+  "order": 3,
+  "title": "Xây dựng Center of Excellence (CoE) cho QA",
+  "track": "both",
+  "objective": [
+    "Nêu được mô hình Center of Excellence (CoE) cho QA: một NHÓM TRUNG TÂM NHỎ (không phải toàn bộ QA của công ty) chịu trách nhiệm ĐẶT CHUẨN chung — playbook (callback Module 5.1.4), competency matrix (callback Module 6.1.4) — cho NHIỀU team QA phân tán trong một tổ chức lớn, đóng vai trò TƯ VẤN/HUẤN LUYỆN/AUDIT chất lượng cho các team khác thay vì tự làm hết công việc test.",
+    "Thiết kế được một tổ chức CoE mẫu cho Toolshop (nhiều team QA phân tán) — xác định đúng phạm vi CoE KHÔNG làm thay công việc test của các team, và đo hiệu quả CoE bằng mức độ ÁP DỤNG chuẩn chung across teams, không phải số lượng test CoE tự viết."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vấn đề khi một tổ chức lớn có NHIỀU team QA phân tán\n\nKhi một tổ chức phát triển đủ lớn để có NHIỀU team QA phân tán (mỗi team gắn với một sản phẩm/bộ phận khác nhau), một vấn đề mới xuất hiện mà một team QA đơn lẻ không gặp phải: mỗi team dần phát triển cách làm việc RIÊNG — team A dùng một bộ tiêu chuẩn test khác team B, team C có competency matrix khác hẳn team D, không ai học hỏi kinh nghiệm của ai. Kết quả là chất lượng KHÔNG ĐỒNG ĐỀU giữa các team, và mỗi team phải tự phát minh lại từ đầu những gì các team khác đã học được. Mô hình **Center of Excellence (CoE)** ra đời để giải quyết đúng vấn đề này.\n\n## CoE là gì: một nhóm TRUNG TÂM NHỎ, không phải \"đội QA thứ hai\"\n\nMột hiểu lầm phổ biến (và nguy hiểm) là nghĩ CoE như một \"đội QA tập trung làm thay các team khác\" — CÀNG NHIỀU việc test CoE tự làm càng chứng tỏ CoE mạnh. Đây là hiểu SAI hoàn toàn về mô hình. CoE đúng nghĩa là một NHÓM NHỎ (so với tổng số nhân sự QA toàn tổ chức), có nhiệm vụ:\n\n1. **ĐẶT CHUẨN chung** cho toàn tổ chức — ban hành playbook chuẩn hoá (dạng đã học ở Module 5.1.4 — mục tiêu/phạm vi, quy trình, tiêu chuẩn chất lượng, metric) và competency matrix chung (dạng đã học ở Module 6.1.4 — các trục năng lực, tiêu chí phân biệt cấp độ) áp dụng nhất quán cho MỌI team QA phân tán, thay vì để mỗi team tự phát minh riêng.\n2. **TƯ VẤN/HUẤN LUYỆN** các team khác áp dụng đúng chuẩn chung đó — không tự viết test case thay team, mà giúp team hiểu và áp dụng đúng playbook/competency matrix vào bối cảnh riêng của họ.\n3. **AUDIT** định kỳ việc các team có thực sự tuân theo chuẩn chung hay không — kiểm tra mẫu, đưa ra phản hồi cải tiến, chứ không tiếp quản công việc test của team.\n\nCoE KHÔNG tự làm hết công việc test của mọi sản phẩm trong tổ chức — mỗi team QA phân tán vẫn chịu trách nhiệm chính về chất lượng sản phẩm của MÌNH; CoE chỉ đảm bảo mọi team đều làm theo cùng MỘT chuẩn chất lượng cao, thay vì mỗi nơi một kiểu.\n\n## Cái bẫy đo lường: đếm số test CoE tự viết là đo SAI chỉ số\n\nMột cái bẫy phổ biến khi đánh giá hiệu quả CoE: đo bằng \"CoE đã viết được bao nhiêu test case trong quý này\" — đây là chỉ số SAI hoàn toàn với bản chất mô hình CoE. Nếu CoE tự viết càng nhiều test, điều đó thực ra cho thấy CoE đang LÀM THAY công việc của các team (đi ngược lại đúng vai trò của nó), chứ không phải đang lan toả chuẩn chung hiệu quả.\n\nChỉ số ĐÚNG để đo hiệu quả CoE phải phản ánh mức độ CÁC TEAM KHÁC áp dụng chuẩn chung — ví dụ: bao nhiêu % team QA phân tán đã áp dụng đúng playbook chuẩn trong quy trình hàng ngày của họ, bao nhiêu % team đạt điểm audit tuân thủ chuẩn chung ở mức chấp nhận được, mức độ đồng đều của chất lượng test giữa các team theo thời gian (khoảng cách giữa team tốt nhất và team yếu nhất có thu hẹp lại không). Một CoE thành công là một CoE mà càng ngày càng ÍT cần can thiệp trực tiếp, vì các team đã tự áp dụng thuần thục chuẩn chung — không phải một CoE càng ngày càng ôm nhiều việc test hơn."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.3.3-a1",
+      "type": "reading",
+      "title": "CoE làm thay việc test, và CoE đặt chuẩn cho các team tự áp dụng — hai mô hình khác hẳn nhau",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 mô hình CoE dưới đây rồi bấm Tiếp tục — bạn sẽ tự thiết kế một tổ chức CoE mẫu cho Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách hiểu về \"Center of Excellence\" cho QA\n\n### ❌ Yếu (Weak) — CoE như một \"đội QA thứ hai\" làm thay việc test\n\n> \"CoE của chúng tôi gồm 15 QA engineer giỏi nhất công ty, tập trung một chỗ. Khi bất kỳ team nào có tính năng phức tạp cần test kỹ, họ sẽ chuyển yêu cầu cho CoE — CoE trực tiếp viết và chạy bộ test đó thay cho team. Chúng tôi đo hiệu quả CoE bằng số lượng test case CoE đã viết mỗi quý — quý này CoE viết được 500 test case, tăng 20% so với quý trước.\"\n\nMô hình này biến CoE thành một \"đội QA cứu hoả\" làm thay việc của các team khác — các team phân tán không hề học được cách tự nâng chuẩn của chính mình, và chỉ số đo (\"số test CoE viết\") thực ra khuyến khích CoE càng ôm nhiều việc càng tốt, đi ngược lại đúng mục đích lan toả chuẩn chung.\n\n### ✅ Mạnh (Strong) — CoE đặt chuẩn, tư vấn/huấn luyện/audit, đo bằng mức áp dụng\n\n> \"CoE của chúng tôi gồm 4 chuyên gia (rất nhỏ so với 60 QA engineer toàn công ty trải trên 6 team). Vai trò của CoE: ban hành playbook AI testing và competency matrix CHUNG cho cả 6 team, tổ chức huấn luyện định kỳ giúp từng team tự áp dụng đúng chuẩn vào bối cảnh sản phẩm riêng của họ, và audit ngẫu nhiên mỗi quý để kiểm tra mức tuân thủ. CoE KHÔNG trực tiếp viết test case thay bất kỳ team nào. Chúng tôi đo hiệu quả CoE bằng: % team đạt điểm audit tuân thủ playbook ở mức tốt (hiện 5/6 team, tăng từ 2/6 team năm ngoái), và khoảng cách chất lượng giữa team tốt nhất và yếu nhất đã thu hẹp đáng kể.\"\n\n### Vì sao bản Mạnh vượt trội?\n\nBản Mạnh giữ đúng vai trò CoE là một nhóm NHỎ đặt chuẩn và huấn luyện/audit (không làm thay việc test), và đo hiệu quả bằng mức độ CÁC TEAM KHÁC áp dụng chuẩn chung thành công tới đâu — đúng bản chất mô hình CoE. Ở bài tập tiếp theo, bạn sẽ tự thiết kế một tổ chức CoE tương tự cho Toolshop."
+      }
+    },
+    {
+      "id": "6.3.3-a2",
+      "type": "prompt-writer",
+      "title": "Workshop: Thiết kế tổ chức Center of Excellence (CoE) cho Toolshop",
+      "xp": 80,
+      "prompt": "Toolshop hiện có 6 team QA phân tán (mỗi team gắn với một mảng sản phẩm khác nhau), mỗi team đang tự phát triển cách làm việc riêng — chất lượng và quy trình không đồng đều giữa các team, đã từng soạn playbook AI testing (dạng Module 5.1.4) và competency matrix (dạng Module 6.1.4) nhưng chỉ ở phạm vi 1 team đơn lẻ, chưa nhân rộng. Ban lãnh đạo giao bạn thiết kế một CENTER OF EXCELLENCE (CoE) cho toàn bộ 6 team này. Hãy soạn đầy đủ 4 phần: Vai trò & phạm vi CoE (không làm thay các team), Chuẩn chung CoE ban hành (tham chiếu playbook/competency matrix, không dạy lại), Cách CoE tương tác với các team (tư vấn/huấn luyện/audit), Chỉ số đo hiệu quả CoE. Ở phần 'Chuẩn chung', chỉ THAM CHIẾU tới playbook/competency matrix như những THÀNH PHẦN CoE ban hành — KHÔNG viết lại chi tiết nội dung của chúng (không cần liệt kê lại từng trục năng lực hay từng phần playbook). Chỉ số đo hiệu quả PHẢI đo mức độ CÁC TEAM ÁP DỤNG chuẩn chung, KHÔNG được dùng chỉ số 'số lượng test CoE tự viết'.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Đủ cả 4 phần theo template (Vai trò & phạm vi CoE, Chuẩn chung CoE ban hành, Cách CoE tương tác với các team, Chỉ số đo hiệu quả CoE), không bỏ trống phần nào", "weight": 0.1 },
+          { "criterion": "Vai trò & phạm vi nêu RÕ CoE là một nhóm NHỎ đặt chuẩn/tư vấn/huấn luyện/audit, KHÔNG tự làm thay công việc test của 6 team — không mô tả CoE như một 'đội QA thứ hai' tiếp nhận và tự viết test case thay team khác", "weight": 0.3 },
+          { "criterion": "Chuẩn chung CoE ban hành chỉ THAM CHIẾU playbook/competency matrix như thành phần CoE quản lý (không viết lại chi tiết đầy đủ nội dung của chúng — không liệt kê lại từng trục năng lực hay từng phần playbook)", "weight": 0.15 },
+          { "criterion": "Cách CoE tương tác với các team mô tả rõ vai trò TƯ VẤN/HUẤN LUYỆN/AUDIT cụ thể (không chung chung), thể hiện CoE hỗ trợ team tự nâng chuẩn thay vì tiếp quản công việc của team", "weight": 0.2 },
+          { "criterion": "Chỉ số đo hiệu quả CoE đo được mức độ ÁP DỤNG chuẩn chung ACROSS các team (vd % team tuân thủ, khoảng cách chất lượng giữa các team thu hẹp) — KHÔNG dùng chỉ số 'số lượng test/tài liệu CoE tự viết ra'", "weight": 0.25 }
+        ]
+      },
+      "template": ["Vai trò & phạm vi CoE (không làm thay các team)", "Chuẩn chung CoE ban hành (tham chiếu playbook/competency matrix, không dạy lại)", "Cách CoE tương tác với các team (tư vấn/huấn luyện/audit)", "Chỉ số đo hiệu quả CoE"]
+    }
+  ]
+}

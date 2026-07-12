@@ -1,0 +1,69 @@
+{
+  "id": "6.3.4",
+  "order": 4,
+  "title": "Đo lường Maturity Level của QE",
+  "track": "both",
+  "objective": [
+    "Nêu được khái niệm mô hình trưởng thành QE (tham khảo các mô hình có thật trong ngành như CMMI/TMMi) ở mức KHÁI NIỆM chung — nhiều cấp độ từ THẤP (quy trình tuỳ hứng, phụ thuộc kinh nghiệm cá nhân, không chuẩn hoá) tới GIỮA (có quy trình chuẩn hoá/tài liệu hoá áp dụng nhất quán) tới CAO (đo lường bằng số liệu cụ thể và cải tiến liên tục dựa trên chính số liệu đó).",
+    "Đánh giá đúng, với hồ sơ thực hành QE thật của một công ty tự nhận mức trưởng thành cao, TỪNG bằng chứng cụ thể có PHẢN ÁNH ĐÚNG mức trưởng thành đó hay là DẤU HIỆU cho thấy thực tế thấp hơn công ty tự nhận — dựa trên BẰNG CHỨNG THỰC HÀNH quan sát được, không dựa vào việc công ty tự đánh giá mình 'làm khá tốt'."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Mô hình trưởng thành QE: một thang đo có NHIỀU CẤP ĐỘ, không phải \"tốt hay xấu\"\n\nNgành công nghiệp phần mềm có nhiều mô hình đánh giá mức độ trưởng thành của một tổ chức trong việc thực hành quy trình (CMMI — Capability Maturity Model Integration, áp dụng rộng cho quy trình phát triển phần mềm nói chung; TMMi — Test Maturity Model integration, tập trung riêng cho hoạt động kiểm thử). Bạn không cần nhớ chính xác tuyệt đối tên gọi/số thứ tự từng cấp độ của các mô hình này — điều quan trọng cần nắm là Ở MỨC KHÁI NIỆM: đây là các thang đo THẬT, có NHIỀU CẤP ĐỘ trung gian, không phải một phép chia nhị phân \"trưởng thành hay chưa trưởng thành\".\n\nMột cách hiểu khái quát, dễ nhớ về các nhóm cấp độ:\n\n- **Cấp THẤP — Tuỳ hứng (ad-hoc):** quy trình test phụ thuộc hoàn toàn vào kinh nghiệm cá nhân của từng người, không có tài liệu chuẩn chung, kết quả không nhất quán tuỳ vào ai đang phụ trách.\n- **Cấp GIỮA — Chuẩn hoá (standardized/managed):** có quy trình được VIẾT RA thành tài liệu chính thức, áp dụng NHẤT QUÁN across nhiều team/dự án, không còn phụ thuộc hoàn toàn vào cá nhân.\n- **Cấp CAO — Đo lường & Tối ưu hoá liên tục (measured/optimizing):** không chỉ có quy trình chuẩn — tổ chức còn THU THẬP số liệu cụ thể về hiệu quả quy trình đó, và THỰC SỰ dùng số liệu này để liên tục điều chỉnh/cải tiến, không phải một tài liệu tĩnh viết một lần rồi để đó.\n\n## Đây LÀ MỘT THANG ĐO KHÁCH QUAN dựa trên BẰNG CHỨNG — không phải cảm tính tự nhận\n\nĐiểm quan trọng nhất cần khắc sâu: mức độ trưởng thành của một tổ chức KHÔNG được xác định bởi việc tổ chức đó TỰ NHẬN mình đang ở đâu (\"chúng tôi làm khá tốt\", \"chúng tôi ngang tầm các công ty dẫn đầu\") — nó phải được xác định bằng BẰNG CHỨNG THỰC HÀNH quan sát được cụ thể: Có quy trình VIẾT RA chưa? Quy trình đó có được áp dụng NHẤT QUÁN thật sự hay chỉ tồn tại trên giấy? Có ĐO số liệu cụ thể không? Số liệu đó có thực sự được DÙNG để ra quyết định cải tiến hay chỉ thu thập rồi để đó?\n\nMột công ty hoàn toàn có thể TỰ NHẬN mình đạt mức trưởng thành cao nhất, trong khi bằng chứng thực tế lại mâu thuẫn với điều đó — ví dụ tự nhận \"quy trình chuẩn hoá toàn diện\" nhưng một số team vẫn test hoàn toàn tuỳ hứng theo kinh nghiệm cá nhân, không hề tham chiếu bất kỳ tài liệu chuẩn nào. Khi đó, bằng chứng thực tế mới là căn cứ đáng tin, không phải lời tự nhận.\n\n## Cách đọc một hồ sơ đánh giá maturity: đối chiếu TỪNG bằng chứng với lời tự nhận\n\nKỹ năng cần rèn không phải là kết luận \"công ty này tốt hay xấu\" một cách chung chung — mà là đọc TỪNG mẩu bằng chứng cụ thể và tự hỏi: bằng chứng này có THỰC SỰ CHỨNG MINH được mức trưởng thành mà công ty tự nhận hay không, hay nó lại là một TÍN HIỆU NGƯỢC cho thấy thực tế còn cách xa lời tự nhận đó?"
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.3.4-a1",
+      "type": "reading",
+      "title": "Tự nhận \"chúng tôi làm khá tốt\" khác hẳn bằng chứng thực hành quan sát được",
+      "xp": 20,
+      "prompt": "Đọc kỹ ví dụ dưới đây rồi bấm Tiếp tục — bạn sẽ tự đánh giá hồ sơ thực hành QE thật của một công ty ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách trả lời câu hỏi \"tổ chức bạn đang ở mức trưởng thành QE nào?\"\n\n### ❌ Yếu (Weak) — tự nhận cảm tính, không có bằng chứng\n\n> \"Chúng tôi ở mức trưởng thành rất cao — đội ngũ có kinh nghiệm lâu năm, mọi người đều tự tin vào chất lượng công việc của mình, và chúng tôi cảm thấy mình làm khá tốt so với đối thủ trong ngành.\"\n\nCâu trả lời này KHÔNG có bất kỳ bằng chứng quan sát được nào — không nói được quy trình có được viết ra và áp dụng nhất quán không, có đo số liệu gì không, số liệu đó (nếu có) có từng được dùng để cải tiến gì chưa. \"Cảm thấy tự tin\" không phải là bằng chứng trưởng thành.\n\n### ✅ Mạnh (Strong) — dẫn chứng cụ thể, quan sát được\n\n> \"Chúng tôi có dashboard thu thập tự động số liệu defect leakage và thời gian phát hiện lỗi (MTTD) mỗi ngày trong 18 tháng qua, và đã có 4 lần thay đổi quy trình test cụ thể được ban lãnh đạo phê duyệt dựa trực tiếp trên dữ liệu từ dashboard này — ví dụ lần gần nhất, do dữ liệu cho thấy MTTD tăng bất thường ở module thanh toán, chúng tôi đã bổ sung thêm bước kiểm thử sớm hơn cho module đó.\"\n\n### Vì sao bản Mạnh vượt trội?\n\nBản Mạnh không dừng ở việc TỰ NHẬN — nó trưng ra được BẰNG CHỨNG THỰC HÀNH cụ thể (có số liệu, có quyết định cải tiến dựa trên số liệu đó) mà bất kỳ ai cũng có thể kiểm chứng được. Ở bài tập tiếp theo, bạn sẽ đọc một hồ sơ đầy đủ của một công ty và đánh giá TỪNG bằng chứng cụ thể có thực sự phản ánh đúng mức trưởng thành công ty tự nhận hay không."
+      }
+    },
+    {
+      "id": "6.3.4-a2",
+      "type": "case-study",
+      "title": "Case study: FinCore Solutions tự nhận mức trưởng thành QE cao nhất — bằng chứng có khớp không?",
+      "xp": 80,
+      "prompt": "Đọc kỹ hồ sơ thực hành QE của FinCore Solutions dưới đây. Với mỗi bằng chứng, hãy đánh giá: bằng chứng đó có PHẢN ÁNH ĐÚNG mức trưởng thành cao mà công ty tự nhận hay không, hay là DẤU HIỆU cho thấy mức trưởng thành thực tế thấp hơn.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Bối cảnh: FinCore Solutions tự đánh giá mức trưởng thành QE\n\nFinCore Solutions (8 team QA, phần mềm dịch vụ tài chính) tự công bố trong báo cáo nội bộ: \"Chúng tôi đạt mức trưởng thành QE CAO NHẤT trong ngành — quy trình test được chuẩn hoá TOÀN DIỆN trên mọi team và liên tục được tối ưu hoá dựa trên dữ liệu đo lường được, ngang tầm các tổ chức dẫn đầu thị trường.\"\n\nMột nhóm đánh giá độc lập được mời vào để kiểm tra bằng chứng thực hành thực tế, và ghi nhận được các quan sát sau:\n\n1. FinCore có một dashboard thu thập tự động số liệu defect leakage và Mean Time To Detect (MTTD) mỗi ngày liên tục trong 18 tháng qua. Nhóm đánh giá xác nhận có 4 quyết định thay đổi quy trình test cụ thể đã được ban lãnh đạo phê duyệt và áp dụng, dựa trực tiếp trên dữ liệu từ chính dashboard này (có biên bản phê duyệt kèm số liệu dẫn chứng cho từng quyết định).\n2. FinCore tổ chức một buổi đánh giá lại (retro) quy trình test định kỳ mỗi quý, có biên bản ghi lại cụ thể những thay đổi quy trình được áp dụng dựa trên phản hồi và số liệu thu thập được trong quý đó.\n3. Khi phỏng vấn, 3 trong 8 Trưởng nhóm QA (phụ trách 3 team khác nhau) xác nhận team của họ vẫn quyết định cách test HOÀN TOÀN dựa trên kinh nghiệm cá nhân của từng test lead phụ trách sprint đó, không tham chiếu bất kỳ tài liệu quy trình chuẩn nào công ty đã ban hành — kết quả là cách test khác biệt đáng kể giữa các sprint tuỳ vào ai đang phụ trách.\n4. Khi được hỏi căn cứ nào cho thấy quy trình test của team mình đang hiệu quả, một trong 3 Trưởng nhóm QA ở trên trả lời: \"Chúng tôi cảm thấy ổn vì đội ngũ có kinh nghiệm lâu năm và tự tin vào chất lượng công việc của mình\" — không trích dẫn bất kỳ số liệu nào từ dashboard chung của công ty (dù dashboard đó tồn tại) để làm căn cứ cho câu trả lời.\n5. Báo cáo tự đánh giá 'mức trưởng thành QE cao nhất trong ngành' của FinCore được ban lãnh đạo tự soạn nội bộ, dựa trên nhận định 'chúng tôi cảm thấy mình làm khá tốt so với đối thủ' — không có audit độc lập nào hay bất kỳ số liệu benchmark cụ thể nào với đối thủ được trích dẫn kèm theo báo cáo tự đánh giá đó."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Dashboard tự động thu thập defect leakage/MTTD suốt 18 tháng, cùng 4 quyết định thay đổi quy trình có biên bản phê duyệt dựa trực tiếp trên số liệu — đây là bằng chứng PHẢN ÁNH ĐÚNG mức trưởng thành cao (đo lường & tối ưu hoá liên tục dựa trên dữ liệu): có số liệu cụ thể, quan sát được, VÀ có bằng chứng số liệu đó THỰC SỰ được dùng để ra quyết định cải tiến, không chỉ thu thập rồi để đó.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Buổi retro định kỳ mỗi quý có biên bản ghi lại thay đổi quy trình cụ thể dựa trên phản hồi/số liệu thu thập được — đây là bằng chứng PHẢN ÁNH ĐÚNG mức trưởng thành cao: cho thấy cơ chế cải tiến liên tục có thật, lặp lại định kỳ, không phải một lần duy nhất.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "3/8 team vẫn quyết định cách test HOÀN TOÀN dựa trên kinh nghiệm cá nhân của test lead, không tham chiếu tài liệu quy trình chuẩn nào, khiến cách test khác biệt đáng kể giữa các sprint — đây là DẤU HIỆU mức trưởng thành THẤP HƠN thực tế: mâu thuẫn trực tiếp với lời tự nhận 'chuẩn hoá TOÀN DIỆN trên mọi team', cho thấy gần 40% team vẫn ở mức tuỳ hứng (ad-hoc), không phải mức chuẩn hoá đồng đều như công ty công bố.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Một Trưởng nhóm QA trả lời 'cảm thấy ổn vì đội ngũ có kinh nghiệm' mà không trích dẫn bất kỳ số liệu nào từ dashboard chung của công ty để làm căn cứ — đây là DẤU HIỆU mức trưởng thành THẤP HƠN thực tế ở chính team đó: dù công ty có dashboard đo lường (issue-1), việc một trưởng nhóm hoàn toàn không dùng tới nó khi được hỏi căn cứ hiệu quả cho thấy văn hoá 'ra quyết định dựa trên số liệu' CHƯA được áp dụng đồng đều, chỉ dựa cảm tính đúng kiểu 'chúng tôi làm khá tốt' đã học ở phần lý thuyết.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Báo cáo tự đánh giá 'mức trưởng thành cao nhất trong ngành' do chính ban lãnh đạo tự soạn dựa trên cảm nhận 'làm khá tốt so với đối thủ', không có audit độc lập hay số liệu benchmark cụ thể nào kèm theo — đây là DẤU HIỆU mức trưởng thành THẤP HƠN thực tế của CHÍNH PHƯƠNG PHÁP tự đánh giá: một kết luận mức trưởng thành đáng tin phải dựa trên bằng chứng thực hành quan sát được (như issue-1, issue-2), không phải cảm nhận nội bộ không kèm căn cứ kiểm chứng được.",
+          "isConflict": true
+        }
+      ]
+    }
+  ],
+  "badgeId": "lanh-dao-chat-luong"
+}

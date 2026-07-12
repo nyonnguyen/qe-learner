@@ -52,5 +52,11 @@
     "name": "Nhà đổi mới AI",
     "icon": "🧠",
     "description": "Hoàn thành toàn bộ Hành Tinh 5 — từ chiến lược & quản trị rủi ro AI cấp tổ chức, xây dựng AI tooling nội bộ, tới đo lường hiệu quả AI và ra quyết định dựa trên dữ liệu."
+  },
+  {
+    "id": "lanh-dao-chat-luong",
+    "name": "Lãnh đạo chất lượng",
+    "icon": "👑",
+    "description": "Hoàn thành toàn bộ Hành Tinh 6 — từ xây dựng văn hoá chất lượng và con người, tài chính/kinh doanh, tới tư vấn chiến lược QA cấp cao nhất cho cả một tổ chức."
   }
 ]

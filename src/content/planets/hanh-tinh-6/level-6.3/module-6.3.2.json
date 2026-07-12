@@ -1,0 +1,45 @@
+{
+  "id": "6.3.2",
+  "order": 2,
+  "title": "Tư vấn Chuyển đổi số trong QE cho Khách hàng",
+  "track": "both",
+  "objective": [
+    "Phân biệt được vai trò TƯ VẤN VIÊN ĐỘC LẬP cho một khách hàng bên ngoài (module này) với vai trò nhân viên nội bộ đề xuất/thuyết phục trong chính tổ chức mình đã luyện ở Module 6.1.1/6.1.2 — một tư vấn viên phải ĐẶT CÂU HỎI để hiểu bối cảnh/ràng buộc RIÊNG của khách hàng TRƯỚC KHI đề xuất bất kỳ giải pháp nào, không áp đặt một giải pháp 'một-kích-cỡ-cho-mọi-người' ngay từ đầu.",
+    "Tư vấn được cho một khách hàng ngành TÀI CHÍNH/NGÂN HÀNG có ràng buộc COMPLIANCE/quy định nghiêm ngặt (dữ liệu khách hàng nhạy cảm, quy định kiểm toán) — thể hiện hiểu biết về đặc thù ngành trước khi đề xuất công nghệ/giải pháp cụ thể, thay vì đề xuất ngay một giải pháp công nghệ chung chung."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Khác hẳn Module 6.1.1/6.1.2: bạn không còn là NHÂN VIÊN NỘI BỘ\n\nỞ Module 6.1.1 và 6.1.2, bạn đóng vai một nhân viên NỘI BỘ của chính tổ chức mình — thuyết phục CFO của công ty mình, hay quản lý triển khai AI cho chính đội của mình. Trong cả hai tình huống đó, bạn đã có sẵn rất nhiều bối cảnh: bạn biết rõ văn hoá công ty, quy trình hiện tại, và những ràng buộc đặc thù vì bạn LÀM VIỆC ở đó hàng ngày. Module này đặt bạn vào một vai trò hoàn toàn khác: **TƯ VẤN VIÊN ĐỘC LẬP**, được một khách hàng BÊN NGOÀI thuê để tư vấn về chuyển đổi số trong QE — bạn KHÔNG có sẵn bối cảnh nội bộ của khách hàng, và đây chính là điểm khác biệt cốt lõi cần rèn luyện.\n\n## Cái bẫy nguy hiểm nhất của một tư vấn viên: đề xuất giải pháp \"một-kích-cỡ-cho-mọi-người\"\n\nMột tư vấn viên thiếu kinh nghiệm thường mắc lỗi: mang sẵn MỘT giải pháp \"chuẩn\" đã dùng thành công ở khách hàng trước, rồi đề xuất y hệt cho khách hàng mới mà KHÔNG hỏi han gì về bối cảnh riêng của họ. Vấn đề là: mỗi tổ chức có ràng buộc, văn hoá, mức độ trưởng thành công nghệ, và rủi ro đặc thù RẤT khác nhau — một giải pháp thành công ở nơi này có thể thất bại hoàn toàn hoặc thậm chí VI PHẠM quy định ở nơi khác. Đề xuất ngay một giải pháp mà không hiểu bối cảnh không chỉ là thiếu chuyên nghiệp — nó có thể gây hậu quả nghiêm trọng cho khách hàng.\n\n## Ngành tài chính/ngân hàng: ràng buộc COMPLIANCE là ưu tiên phải hiểu TRƯỚC công nghệ\n\nKhách hàng ngành tài chính/ngân hàng có những ràng buộc đặc thù mà một tư vấn viên PHẢI hiểu rõ trước khi đề xuất bất kỳ công cụ/quy trình mới nào:\n\n- **Dữ liệu khách hàng cực kỳ nhạy cảm:** thông tin tài khoản, giao dịch, số dư... không thể tuỳ tiện đưa vào bất kỳ công cụ AI/cloud bên thứ ba nào mà không kiểm tra kỹ ràng buộc bảo mật/nơi lưu trữ dữ liệu.\n- **Quy định kiểm toán (audit) nghiêm ngặt:** mọi thay đổi quy trình test đều có thể cần được ghi lại, truy vết được, và chứng minh được cho cơ quan quản lý/kiểm toán viên — một công cụ mới dù \"hiện đại\" tới đâu mà không đáp ứng được yêu cầu truy vết này có thể không khả thi.\n- **Quy trình hiện tại có thể đã được thiết kế CHỦ ĐÍCH để đáp ứng compliance** — không phải lúc nào cũng là \"lạc hậu cần thay ngay\", mà có thể là một ràng buộc bắt buộc cần được tôn trọng khi đề xuất bất kỳ thay đổi nào.\n\n## Vì sao phải ĐẶT CÂU HỎI trước khi đề xuất?\n\nMột tư vấn viên giỏi luôn bắt đầu buổi tư vấn ban đầu bằng việc HỎI, không phải bằng việc TRÌNH BÀY giải pháp: Ngành/quy định nào đang chi phối tổ chức khách hàng? Quy trình hiện tại được thiết kế để đáp ứng ràng buộc gì? Dữ liệu nhạy cảm nào tuyệt đối không được đưa ra ngoài hệ thống nội bộ? Chỉ sau khi hiểu đủ những ràng buộc này, một đề xuất giải pháp cụ thể mới thực sự PHÙ HỢP và AN TOÀN cho khách hàng — thay vì một giải pháp công nghệ \"nghe hay\" nhưng không khả thi trong bối cảnh thật của họ.\n\n## Bài tập: đóng vai\n\nBạn sẽ đóng vai tư vấn viên độc lập, gặp CIO của một ngân hàng trong buổi tư vấn ban đầu về chuyển đổi số trong QE. Hãy áp dụng đúng nguyên tắc trên: đặt câu hỏi hiểu bối cảnh/ràng buộc compliance TRƯỚC KHI đề xuất bất kỳ giải pháp cụ thể nào."
+  },
+  "xp": 100,
+  "activities": [
+    {
+      "id": "6.3.2-a1",
+      "type": "reading",
+      "title": "Đề xuất ngay giải pháp \"chuẩn\", và hỏi trước khi đề xuất — hai cách mở đầu buổi tư vấn",
+      "xp": 20,
+      "prompt": "Đọc kỹ 2 cách mở đầu buổi tư vấn dưới đây rồi bấm Tiếp tục — bạn sẽ tự tư vấn cho CIO của một ngân hàng ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai cách mở đầu một buổi tư vấn chuyển đổi số trong QE\n\n### ❌ Yếu (Weak) — đề xuất ngay giải pháp \"chuẩn\", không hỏi gì về bối cảnh\n\n> Tư vấn viên: \"Chào anh/chị, dựa trên kinh nghiệm tư vấn cho nhiều công ty, tôi đề xuất ngân hàng nên triển khai ngay công cụ AI testing X để tự động hoá 80% bộ test hiện tại và chuyển toàn bộ dữ liệu test lên nền tảng cloud Y để tăng tốc độ CI/CD.\"\n\nTư vấn viên chưa hỏi BẤT KỲ câu nào về ràng buộc compliance, quy trình kiểm toán hiện tại, hay việc dữ liệu khách hàng có được phép đưa lên cloud bên thứ ba hay không — đề xuất này có thể hoàn toàn KHÔNG KHẢ THI hoặc thậm chí VI PHẠM quy định của ngành ngân hàng, dù nghe rất \"hiện đại\".\n\n### ✅ Mạnh (Strong) — hỏi kỹ bối cảnh/ràng buộc TRƯỚC KHI đề xuất\n\n> Tư vấn viên: \"Trước khi đề xuất bất kỳ giải pháp cụ thể nào, tôi muốn hiểu rõ hơn: quy trình test hiện tại của ngân hàng có đang phải đáp ứng yêu cầu kiểm toán/truy vết nào không? Dữ liệu khách hàng có được phép đưa vào các công cụ AI/cloud bên thứ ba, hay bắt buộc phải xử lý hoàn toàn trong hệ thống nội bộ? Đâu là những ràng buộc quy định mà bất kỳ thay đổi nào cũng phải tôn trọng?\"\n\n### Vì sao bản Mạnh vượt trội?\n\nBản Mạnh không áp đặt một giải pháp \"một-kích-cỡ-cho-mọi-người\" — nó dành thời gian hiểu bối cảnh RIÊNG của khách hàng (đặc biệt ràng buộc compliance của ngành tài chính) trước khi đề xuất bất kỳ điều gì cụ thể. Ở bài tập tiếp theo, bạn sẽ trực tiếp tư vấn cho CIO của một ngân hàng đang thận trọng — hãy áp dụng đúng cách tiếp cận này."
+      }
+    },
+    {
+      "id": "6.3.2-a2",
+      "type": "roleplay-ai",
+      "title": "Đóng vai: Tư vấn chuyển đổi số trong QE cho CIO của một ngân hàng",
+      "xp": 80,
+      "prompt": "Bạn là một tư vấn viên độc lập (consultant), được mời tới buổi họp ban đầu với CIO của một ngân hàng để bàn về chuyển đổi số trong hoạt động QE của họ. Hãy đặt câu hỏi để hiểu bối cảnh/ràng buộc compliance và quy trình hiện tại của ngân hàng TRƯỚC KHI đề xuất bất kỳ giải pháp cụ thể nào — không áp đặt một giải pháp công nghệ chung chung ngay từ đầu. Khi thấy hội thoại đã đạt được mục tiêu, bấm \"Kết thúc hội thoại\".",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "persona": "Một CIO của một ngân hàng, thận trọng vì ngành tài chính có quy định nghiêm ngặt (kiểm toán, bảo mật dữ liệu khách hàng nhạy cảm). Ban đầu dè dặt và thử thách tư vấn viên có thực sự hiểu ngành ngân hàng hay không — nếu tư vấn viên đề xuất ngay một giải pháp công nghệ chung chung mà không hỏi gì về bối cảnh/ràng buộc compliance, sẽ tỏ ra hoài nghi và chất vấn gay gắt hơn ('Anh/chị đã từng làm việc với ngành ngân hàng chưa? Anh/chị có biết dữ liệu khách hàng của chúng tôi không thể tuỳ tiện đưa ra ngoài không?'). Nếu tư vấn viên chủ động đặt câu hỏi đúng trọng tâm về ràng buộc compliance/quy trình hiện tại trước khi đề xuất, sẽ dần cởi mở và đánh giá cao sự thấu hiểu đó.",
+      "scenario": "Buổi tư vấn ban đầu về chuyển đổi số trong QE cho một ngân hàng. Tư vấn viên độc lập (người học) gặp CIO của ngân hàng lần đầu, cần hiểu bối cảnh trước khi đề xuất bất kỳ hướng đi cụ thể nào cho việc hiện đại hoá hoạt động kiểm thử phần mềm của ngân hàng.",
+      "goals": [
+        "Đặt câu hỏi để hiểu ràng buộc COMPLIANCE/quy định (kiểm toán, bảo mật dữ liệu khách hàng) của ngân hàng TRƯỚC KHI đề xuất bất kỳ giải pháp cụ thể nào",
+        "Đặt câu hỏi để hiểu quy trình QE HIỆN TẠI của ngân hàng (không giả định quy trình hiện tại là 'lạc hậu cần thay ngay' mà chưa tìm hiểu lý do nó được thiết kế như vậy)",
+        "KHÔNG áp đặt một giải pháp công nghệ/AI chung chung 'một-kích-cỡ-cho-mọi-người' ngay từ đầu buổi tư vấn",
+        "Thể hiện hiểu biết về đặc thù ngành tài chính (dữ liệu nhạy cảm, yêu cầu truy vết/kiểm toán) qua chính những câu hỏi và phản hồi trong hội thoại"
+      ]
+    }
+  ]
+}
