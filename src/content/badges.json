@@ -40,5 +40,11 @@
     "name": "Senior QE",
     "icon": "🎖️",
     "description": "Hoàn thành toàn bộ Hành Tinh 3 — từ chiến lược/quản lý nâng cao tới một đồ án tốt nghiệp hoàn chỉnh: test charter, test case, automation test thật, bug report, và tự đúc kết một skill QE của riêng mình."
+  },
+  {
+    "id": "kien-truc-su",
+    "name": "Kiến trúc sư",
+    "icon": "🏗️",
+    "description": "Hoàn thành toàn bộ Hành Tinh 4 — từ thiết kế cho khả năng kiểm thử, chiến lược tự động hóa cấp doanh nghiệp, tới kiến trúc performance & scalability cho hệ thống phân tán."
   }
 ]

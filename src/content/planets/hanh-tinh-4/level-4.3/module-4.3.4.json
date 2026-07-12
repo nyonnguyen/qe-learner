@@ -44,5 +44,6 @@
       },
       "template": ["Role", "Context", "Task", "Format", "Constraints"]
     }
-  ]
+  ],
+  "badgeId": "kien-truc-su"
 }

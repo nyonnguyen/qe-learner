@@ -914,3 +914,19 @@ Verify thật qua server standalone + Postgres thật + Claude thật + Docker s
 - `4.3.4` Tối ưu hoá hiệu năng — Caching, DB indexing ("Workshop: Đề xuất giải pháp tối ưu") — dạy 2 kỹ thuật tối ưu phổ biến nhất + KHI NÀO dùng cái nào (cache: giảm tải truy vấn lặp lại cùng dữ liệu; index: tăng tốc truy vấn có điều kiện lọc/sắp xếp cụ thể) + cảnh báo đánh đổi (cache: dữ liệu có thể cũ/stale; index: tăng tốc độ đọc nhưng chậm ghi + tốn thêm dung lượng). Activity: `reading` + `prompt-writer` (đề xuất giải pháp tối ưu cụ thể dựa trên 1 bottleneck đã "phát hiện" ở `4.3.2`/`4.3.3`).
 
 Không checkpoint (bảng gốc Level 4.3 không có cột Checkpoint). Không badge (Hành Tinh 4 chưa thiết kế huy hiệu — sẽ thiết kế sau khi đủ cả 3 Level, mirror Hành Tinh 2/3).
+
+## 37. Huy hiệu Hành Tinh 4 (thiết kế, 2026-07-12)
+
+### 37.1 Chỉ 1 huy hiệu được đặt tên cho 3 Level — khác Hành Tinh 2/3 (2 huy hiệu)
+`initial-document.md` §7.1 chỉ đặt tên đúng **1** huy hiệu cho Hành Tinh 4: 🏗️ "Kiến trúc sư" — trong khi Hành Tinh 4 có **3** Level (4.1/4.2/4.3). Khác với Hành Tinh 2/3 (mỗi hành tinh có 2 huy hiệu được đặt tên cho 3 Level, một huy hiệu giữa chừng + một huy hiệu cuối hành tinh), Hành Tinh 4 chỉ có ĐÚNG 1 huy hiệu trong tài liệu gốc.
+
+**Áp dụng nhất quán tiền lệ đã lập ở §29/§33 (không bịa thêm huy hiệu cho đủ số Level):** với chỉ 1 huy hiệu cho 3 Level, huy hiệu đó phải đại diện cho việc hoàn thành TOÀN BỘ hành trình — gắn vào module CUỐI CÙNG của Level CUỐI CÙNG (`4.3.4`, cũng là module cuối cùng của cả Hành Tinh 4), mirror đúng cách "ai-orchestrator"/"senior-qe" được gắn vào cuối hành tinh tương ứng của chúng. Tên "Kiến trúc sư" (Architect) phù hợp ngữ nghĩa nhất khi gắn với việc hoàn thành TRỌN VẸN "Hành Trình Kiến Trúc Sư" (tên phụ đề chính thức của Hành Tinh 4, xem §34.1) — từ testability/test double (4.1) qua chiến lược automation cấp doanh nghiệp (4.2) tới kiến trúc performance/scalability (4.3) — không phải một kỹ năng đơn lẻ nào riêng biệt.
+
+Level 4.1 và 4.2 không có huy hiệu riêng — đúng số lượng/tên huy hiệu tài liệu gốc liệt kê, không mở rộng phạm vi.
+
+### 37.2 Implement + verify thật
+Thêm 1 entry `badges.json` (`kien-truc-su` 🏗️) + gắn `badgeId` vào `module-4.3.4.json`. `validate-content.mjs`: 77/77 OK (không đổi số file). `npm run check` (711/711) + `build` PASS.
+
+Verify thật qua server standalone + Postgres thật: 1 user chơi hết cả 3 Level Hành Tinh 4 (4.1+4.2+4.3, 28 activity) → nhận đúng `kien-truc-su` ngay khi `4.3.4` COMPLETED (badge duy nhất, đúng lúc), `xp` không đổi so với lúc chưa gắn badge (5710). Dọn user test sau khi verify.
+
+**Hành Tinh 4 coi như hoàn tất 100% (nội dung + huy hiệu).**

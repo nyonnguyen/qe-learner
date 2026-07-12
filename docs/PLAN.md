@@ -5,7 +5,7 @@
 > Mỗi tính năng chỉ đánh `[x]` khi qua đủ cổng (xem WORKFLOW.md §5).
 
 **Cập nhật lần cuối:** 2026-07-12
-**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 HOÀN TẤT 100%. Hành Tinh 4: nội dung 3/3 Level xong (4.1+4.2+4.3), còn thiếu huy hiệu. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
+**Phase hiện tại:** Phase 6+ — Hành Tinh 2 + Hành Tinh 3 + Hành Tinh 4 HOÀN TẤT 100%. Tiếp theo: Hành Tinh 5. Phase 5 còn 2 mục chờ user (tag v0.1.0/GitHub public, OAuth e2e).
 
 ---
 
@@ -101,11 +101,16 @@
 - [x] Level 4.1 "Thiết kế cho khả năng kiểm thử" (5 module: 4.1.1-4.1.5) — xong 2026-07-12 (`docs/DESIGN.md` §34). Planet thứ 4 đầu tiên của dự án — verify thật lần đầu xác nhận content loader nạp đúng 4 planet cùng lúc, `4.1.1` AVAILABLE ngay cho user mới (không gate liên-planet). 100% nội dung mới (Observability/Controllability, Test Hooks/Feature Toggles, Test Double, Contract Testing, test-data pipeline nối lại `2.1.3`). Không checkpoint/badge. xp cuối 1940 khớp công thức.
 - [x] Level 4.2 "Chiến lược Tự động hóa cấp doanh nghiệp" (5 module: 4.2.1-4.2.5) — xong 2026-07-12 (`docs/DESIGN.md` §35). Quyết định phạm vi quan trọng: module `4.2.3` ("Code sandbox: Xây dựng framework template" theo bảng gốc) KHÔNG dùng `code-sandbox` — mô tả kiến trúc nhiều lớp/nhiều file vượt phạm vi harness đơn-hàm đã chốt cho `code-sandbox` (§27.2), xử lý bằng `testcase-writer` mô tả (mirror cách xử lý Contract Testing `4.1.4`). Ngược lại `4.2.4` (script seed CI/CD) DÙNG `code-sandbox` thật vì đúng là 1 hàm đơn lẻ testable được. Verify thật đầy đủ, gồm cả 2 chiều sandbox thật. xp cuối 3960 khớp công thức.
 - [x] Level 4.3 "Performance & Scalability Architecture" (4 module: 4.3.1-4.3.4) — xong 2026-07-12 (`docs/DESIGN.md` §36). Phát hiện trùng lặp thật với `3.1.1` trong chính tài liệu gốc (cùng Load/Stress/Spike/Soak) — quyết định KHÔNG lặp lại, `4.3.1` nâng tầm lên chiến lược test kiến trúc phân tán nhiều service (callback `4.1.1` Observability/Controllability). Không checkpoint/badge. Verify thật đầy đủ: xp cuối 5710 khớp công thức.
-- [ ] Huy hiệu Hành Tinh 4 — chưa thiết kế (sau khi đủ cả 3 Level).
+- [x] Huy hiệu Hành Tinh 4 — xong 2026-07-12 (`docs/DESIGN.md` §37). Tài liệu gốc chỉ đặt tên ĐÚNG 1 huy hiệu cho 3 Level (🏗️ "Kiến trúc sư") — gắn vào module cuối cùng (`4.3.4`, cuối cả hành tinh), Level 4.1/4.2 không có huy hiệu riêng. Verify thật: badge đúng thời điểm, xp không đổi (5710). **Hành Tinh 4 hoàn tất 100% (nội dung + huy hiệu).**
 
 ---
 
 ## Nhật ký tiến độ (mới nhất trên cùng)
+- **2026-07-12** (Main — huy hiệu Hành Tinh 4, hoàn tất 100% Hành Tinh 4): áp dụng đúng tiền lệ §29/§33 — `initial-document.md` §7.1 chỉ đặt tên ĐÚNG 1 huy hiệu cho Hành Tinh 4 (🏗️ "Kiến trúc sư") dù có 3 Level, khác Hành Tinh 2/3 (2 huy hiệu/3 Level). Vì chỉ có 1 huy hiệu, gắn vào module cuối cùng của Level cuối cùng (`4.3.4`, cũng là module cuối cả hành tinh) — mirror cách "ai-orchestrator"/"senior-qe" đại diện cho việc hoàn thành TOÀN BỘ hành trình, không phải 1 kỹ năng đơn lẻ. Level 4.1/4.2 không có huy hiệu riêng.
+  - `validate-content.mjs`: 77/77 OK (không đổi số file). `npm run check` (711/711) + `build` PASS.
+  - Verify thật qua server standalone + Postgres thật: 1 user chơi hết cả 3 Level Hành Tinh 4 (28 activity) → nhận đúng `kien-truc-su` ngay khi `4.3.4` COMPLETED, `xp` không đổi (5710) so với lúc chưa gắn badge. Dọn user test sau khi verify.
+  - Files: `src/content/badges.json`, `src/content/planets/hanh-tinh-4/level-4.3/module-4.3.4.json`, `docs/DESIGN.md` §37, `docs/PLAN.md`.
+  - **Hành Tinh 4 hoàn tất 100% (nội dung + huy hiệu).** Tiếp theo (tự động tiếp tục, không dừng): Hành Tinh 5.
 - **2026-07-12** (Main + qe-content — Level 4.3 xong, Hành Tinh 4 hoàn tất nội dung 3/3 Level): 4 module 100% nội dung mới (`docs/DESIGN.md` §36). Phát hiện quan trọng TRƯỚC khi soạn: `initial-document.md` §4.3.1 trùng lặp THẬT với `3.1.1` đã soạn ở Hành Tinh 3 (cùng Load/Stress/Spike/Soak, cùng ví dụ Black Friday, cùng JMeter) — quyết định (main tự quyết, không hỏi lại): KHÔNG lặp lại y hệt, `4.3.1` nâng tầm từ "1 kịch bản JMeter cho 1 endpoint" lên "quyết định kiến trúc test tải cho hệ thống phân tán nhiều service" (mỗi service load test "xanh" riêng lẻ nhưng hệ thống thật vẫn sập khi tải đồng thời qua connection pool/message queue/dependency dùng chung) — callback trực tiếp `4.1.1` Observability/Controllability. `4.3.2` dạy đọc 3 chỉ số Throughput/Latency/Error Rate qua nhiều giai đoạn tải để tìm bottleneck (`quiz-mcq` nhiều lựa chọn đúng, có bảng breakdown CPU + thời gian truy vấn DB). `4.3.3` APM/distributed tracing (`case-study` đọc trace, phân biệt tỷ lệ thời gian span thật vs suy đoán theo vị trí/loại service). `4.3.4` Caching vs DB Indexing (`prompt-writer`, nối tiếp bottleneck Inventory Service đã "phát hiện" ở 2 bài trước, rubric ưu tiên đúng indexing cho dữ liệu tồn kho biến động thay vì caching gây overselling).
   - Trong lúc tự soát lại nội dung, phát hiện và sửa 1 mâu thuẫn thật trong `4.3.1-a2` (`case-study`): phần mô tả kiến trúc nói Inventory Service dùng CHUNG connection pool với Order Service, nhưng 1 issue lại khẳng định Inventory Service có pool RIÊNG — sửa issue đó sang nói về Notification Service (không đụng connection pool DB) để hết mâu thuẫn.
   - `validate-content.mjs`: 77/77 OK. `npm run check` (711/711, không đổi) + `build` PASS.
