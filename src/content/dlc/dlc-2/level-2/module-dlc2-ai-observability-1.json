@@ -1,0 +1,73 @@
+{
+  "id": "dlc2-ai-observability-1",
+  "order": 1,
+  "title": "AI Observability — Giám sát Model Drift",
+  "track": "both",
+  "objective": [
+    "Phân biệt được AI Observability (giám sát CHẤT LƯỢNG DỰ ĐOÁN của một MÔ HÌNH AI CỤ THỂ theo thời gian trong production) với observability HẠ TẦNG hệ thống nói chung (log/metrics/traces) đã học ở module Testability (4.1.1).",
+    "Định nghĩa được MODEL DRIFT/DATA DRIFT (một mô hình từng chính xác lúc mới triển khai có thể DẦN SUY GIẢM chất lượng theo thời gian KHÔNG PHẢI vì lỗi code, mà vì phân phối dữ liệu đầu vào THẬT trong production dần khác đi so với dữ liệu lúc training), và phân biệt được dấu hiệu drift THẬT (xu hướng bền vững, đi kèm nguyên nhân xác định) với biến động bình thường/sự cố ngắn hạn không phải drift."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không phải quan sát HẠ TẦNG bạn đã học — mà là quan sát CHẤT LƯỢNG DỰ ĐOÁN của MỘT model\n\nỞ module *Testability là gì?* (4.1.1), bạn đã học observability là khả năng nhìn vào HẠ TẦNG hệ thống nói chung (structured log, trace ID, metrics độ trễ/tỷ lệ lỗi) để biết một request đi qua đâu, dừng ở đâu khi có lỗi. **AI Observability là một câu hỏi HOÀN TOÀN KHÁC**: không hỏi \"hệ thống có chạy đúng không\" (hạ tầng), mà hỏi **\"một MÔ HÌNH AI CỤ THỂ này có còn DỰ ĐOÁN ĐÚNG như lúc mới triển khai không, theo thời gian?\"** — một model có thể chạy hoàn hảo về mặt hạ tầng (không lỗi, không timeout, log đầy đủ) trong khi CHẤT LƯỢNG DỰ ĐOÁN của nó âm thầm suy giảm mà không hề có bất kỳ lỗi kỹ thuật nào xuất hiện.\n\n## Model Drift / Data Drift là gì?\n\nMột mô hình AI được huấn luyện tốt và hoạt động chính xác lúc mới triển khai có thể **DẦN SUY GIẢM chất lượng theo thời gian** — không phải vì model bị lỗi code, mà vì **PHÂN PHỐI dữ liệu đầu vào THẬT trong production dần khác đi** so với dữ liệu lúc training. Ví dụ: hành vi người dùng thay đổi, một tính năng mới ra mắt tạo ra loại dữ liệu mà model chưa từng thấy lúc huấn luyện, hay một xu hướng thị trường mới xuất hiện. Model không hề \"hỏng\" theo nghĩa kỹ thuật — nó chỉ đang được yêu cầu dự đoán trên một loại dữ liệu khác với những gì nó từng được dạy.\n\n## Dấu hiệu cần giám sát\n\n- **Độ tin cậy (confidence score) trung bình của dự đoán GIẢM DẦN theo thời gian** — model ngày càng \"kém chắc chắn\" hơn khi đối mặt với dữ liệu mới.\n- **Tỷ lệ output cần con người sửa tay (override rate) TĂNG DẦN** theo thời gian, dù KHÔNG có bất kỳ thay đổi nào ở code/model.\n\n## Dấu hiệu drift THẬT khác gì biến động bình thường?\n\nKhông phải mọi dao động đều là drift. Dấu hiệu drift THẬT cần hội đủ: (1) một **XU HƯỚNG BỀN VỮNG** qua nhiều kỳ quan sát (không phải một lần tăng/giảm đột ngột rồi quay lại bình thường), và (2) có thể **GẮN VỚI MỘT NGUYÊN NHÂN CỤ THỂ** liên quan tới sự thay đổi thực sự của dữ liệu đầu vào (vd một tính năng mới ra mắt tạo ra loại dữ liệu model chưa từng thấy). Ngược lại, một đợt sụt giảm ĐỘT NGỘT trong thời gian NGẮN do một sự cố kỹ thuật khác (vd lỗi tạm thời ở pipeline thu thập dữ liệu đưa dữ liệu bị lỗi định dạng vào model, rồi được sửa ngay) KHÔNG phải là model drift — đó là một sự cố dữ liệu ngắn hạn, không phản ánh việc phân phối dữ liệu THẬT đã thay đổi lâu dài.\n\n## Đây KHÔNG phải bài học về log/metrics/traces hạ tầng (đã học ở 4.1.1)\n\nModule này không lặp lại structured logging/trace ID/metrics độ trễ — câu hỏi ở đây là về CHẤT LƯỢNG ĐẦU RA của một model cụ thể theo thời gian, một góc quan sát tồn tại độc lập với việc hạ tầng có đang chạy \"khoẻ mạnh\" hay không."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc2-ai-observability-1-a1",
+      "type": "reading",
+      "title": "Một model từng chính xác 92%, giờ còn bao nhiêu — và vì sao?",
+      "xp": 20,
+      "prompt": "Đọc kỹ hai cách đọc dưới đây rồi bấm Tiếp tục — bạn sẽ tự phân tích dữ liệu giám sát đầy đủ nhiều tháng của một model AI thật của Toolshop ở bài case study tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một xu hướng suy giảm, hai cách phản ứng\n\n### ❌ Yếu (Weak) — thấy model vẫn \"chạy\" không lỗi, không hề giám sát chất lượng dự đoán\n\nĐội vận hành model phân loại mức độ nghiêm trọng bug bằng AI chỉ theo dõi các chỉ số hạ tầng quen thuộc: model API vẫn phản hồi đúng thời gian, không timeout, không lỗi 500. Vì \"mọi thứ đều xanh\" trên dashboard hạ tầng, không ai để ý rằng độ tin cậy trung bình của dự đoán đã âm thầm giảm từ 92% xuống 79% trong 6 tháng, và ngày càng nhiều kết quả phân loại phải bị con người sửa tay lại — cho tới khi một khách hàng lớn phàn nàn vì bug nghiêm trọng của họ bị phân loại nhầm thành mức độ thấp trong nhiều tuần liền.\n\n### ✅ Mạnh (Strong) — giám sát riêng CHẤT LƯỢNG DỰ ĐOÁN, không chỉ hạ tầng\n\nĐội vận hành thiết lập một dashboard RIÊNG cho model, theo dõi độ tin cậy trung bình VÀ tỷ lệ override theo từng tháng — độc lập với dashboard hạ tầng (vốn chỉ báo lỗi/độ trễ). Khi phát hiện độ tin cậy giảm dần liên tục qua nhiều tháng VÀ tỷ lệ override tăng tương ứng, đội điều tra ngay và phát hiện: một tính năng mới ra mắt đã tạo ra loại dữ liệu mà model chưa từng thấy lúc huấn luyện — đúng dấu hiệu MODEL DRIFT, không phải lỗi hạ tầng. Đội bổ sung dữ liệu huấn luyện cho loại dữ liệu mới này trước khi vấn đề ảnh hưởng tới nhiều khách hàng hơn.\n\n## Bài học\n\nMột model có thể \"chạy khoẻ mạnh\" hoàn toàn về mặt hạ tầng trong khi chất lượng dự đoán của nó âm thầm suy giảm — hai việc này cần được giám sát ĐỘC LẬP. Ở bài case study tiếp theo, bạn sẽ đọc dữ liệu giám sát đầy đủ nhiều tháng của một model AI thật của Toolshop và tự phân biệt dấu hiệu drift thật với biến động bình thường."
+      }
+    },
+    {
+      "id": "dlc2-ai-observability-1-a2",
+      "type": "case-study",
+      "title": "Case study: Giám sát model phân loại mức độ nghiêm trọng bug của Toolshop",
+      "xp": 60,
+      "prompt": "Toolshop dùng 1 model AI để tự động phân loại mức độ nghiêm trọng (Critical/High/Medium/Low) của bug report, hỗ trợ đội QE triage nhanh. Model được huấn luyện và triển khai từ tháng 1. Đọc kỹ bảng dữ liệu giám sát theo tháng dưới đây. Với mỗi kết luận, hãy đánh dấu đó là một KẾT LUẬN CÓ CĂN CỨ hay một SUY DIỄN QUÁ ĐÀ.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Dữ liệu giám sát model phân loại mức độ nghiêm trọng bug — Toolshop (Tháng 1 - Tháng 7)\n\n| Tháng | Độ tin cậy trung bình (confidence) | Tỷ lệ output bị override (con người sửa tay) | Ghi chú |\n|---|---|---|---|\n| Tháng 1 | 92% | 4% | Mới triển khai, chưa có gì bất thường |\n| Tháng 2 | 91% | 5% | Ổn định |\n| Tháng 3 | 90% | 6% | Bình thường |\n| Tháng 4 | 89% | 15% | Toolshop ra mắt tính năng thanh toán qua ví điện tử mới — loại bug report liên quan tới ví điện tử bắt đầu xuất hiện nhiều, model chưa từng thấy loại báo cáo này lúc huấn luyện |\n| Tháng 5 | 83% | 26% | Tiếp tục giảm dần; 90% các trường hợp override tháng này tập trung đúng vào bug liên quan ví điện tử |\n| Tháng 6 | 40% (chỉ riêng 2 ngày 15-16/6), quay lại 82-84% các ngày còn lại trong tháng | 55% (chỉ riêng 2 ngày 15-16/6) | Sụt giảm đột ngột trong đúng 2 ngày do lỗi ở pipeline thu thập log đưa dữ liệu bug report bị lỗi định dạng (encoding sai) thẳng vào model; lỗi được phát hiện và sửa xong trong ngày 17/6 |\n| Tháng 7 | 79% | 30% | Tiếp tục xu hướng giảm dần từ tháng 4, vẫn tập trung ở bug liên quan ví điện tử |"
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Độ tin cậy trung bình giảm dần liên tục từ 92% (tháng 1) xuống 79% (tháng 7, không tính riêng đợt sụt giảm đột ngột 2 ngày của tháng 6), đi kèm tỷ lệ override tăng dần tương ứng (4% → 30%) — đây là dấu hiệu DRIFT THẬT, cần điều tra/huấn luyện lại model, không phải biến động bình thường.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Xu hướng giảm bắt đầu đúng từ tháng 4, trùng khớp với thời điểm Toolshop ra mắt tính năng ví điện tử mới — loại bug report này không hề xuất hiện trong dữ liệu huấn luyện ban đầu của model — đây là ví dụ điển hình của DATA DRIFT: phân phối dữ liệu đầu vào THẬT đã khác đi so với lúc training, không phải lỗi code của model.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Sự sụt giảm mạnh xuống 40% confidence trong đúng 2 ngày (15-16/6) do lỗi pipeline thu thập log, được phát hiện và sửa ngay hôm sau — đây CŨNG là bằng chứng về model drift dài hạn, cần huấn luyện lại model ngay lập tức giống hệt xu hướng suy giảm ở tháng 4-7.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Vì confidence trung bình tháng 1-3 khá ổn định (92% → 91% → 90%, chỉ giảm khoảng 1 điểm % mỗi tháng), có thể yên tâm bỏ qua hoàn toàn việc giám sát model này trong các tháng tiếp theo vì xu hướng cho thấy model sẽ tiếp tục ổn định lâu dài.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "90% các trường hợp cần override ở tháng 5 đều tập trung đúng vào bug liên quan ví điện tử — đây là dữ liệu có căn cứ cho thấy model đang gặp khó khăn cụ thể với LOẠI dữ liệu MỚI (ví điện tử), gợi ý hướng khắc phục là bổ sung dữ liệu huấn luyện cho loại bug report này, thay vì huấn luyện lại toàn bộ model từ đầu với dữ liệu ngẫu nhiên.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Vì model vẫn đạt confidence 79% ở tháng 7 (vẫn trên 50%), có thể kết luận model VẪN đang hoạt động tốt như lúc mới triển khai và chưa cần bất kỳ hành động nào, vì confidence chưa giảm xuống dưới một ngưỡng \"thất bại\" tuyệt đối nào đó.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

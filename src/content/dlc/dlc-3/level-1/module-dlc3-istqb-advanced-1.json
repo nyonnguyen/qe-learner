@@ -1,0 +1,53 @@
+{
+  "id": "dlc3-istqb-advanced-1",
+  "order": 1,
+  "title": "ISTQB Advanced — Pairwise/Combinatorial Testing",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao kiểm thử MỌI TỔ HỢP giá trị của nhiều tham số độc lập nhanh chóng trở nên bất khả thi (bùng nổ tổ hợp), và Pairwise/Combinatorial Testing giải quyết vấn đề này như thế nào bằng cách chỉ đảm bảo MỌI CẶP giá trị của MỌI cặp tham số xuất hiện ít nhất 1 lần.",
+    "Xây dựng được một bộ test pairwise cho một tính năng có từ 3 tham số độc lập trở lên, và TỰ CHỨNG MINH được bộ test đó thực sự bao phủ đủ mọi cặp giá trị, với số lượng test ít hơn hẳn so với test mọi tổ hợp."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không phải lại EP/BVA — mà là bài toán NHIỀU tham số ĐỘC LẬP cùng lúc\n\nBạn đã thành thạo Phân vùng tương đương (EP) và Phân tích giá trị biên (BVA) — 2 kỹ thuật giúp giảm số lượng test cần thiết cho MỘT tham số đơn lẻ (vd 1 trường nhập tuổi). Module này KHÔNG lặp lại 2 kỹ thuật đó — mà giải quyết một bài toán HOÀN TOÀN KHÁC: khi một tính năng có NHIỀU tham số ĐỘC LẬP cùng ảnh hưởng hành vi hệ thống, và bạn cần quyết định nên test tổ hợp nào giữa các tham số đó.\n\n## Bùng nổ tổ hợp (combinatorial explosion)\n\nGiả sử 1 form đăng ký có 4 tham số độc lập: Loại tài khoản (3 giá trị: Cá nhân/Doanh nghiệp/Đại lý) × Phương thức thanh toán (4 giá trị) × Quốc gia (5 giá trị) × Ngôn ngữ (3 giá trị). Test MỌI TỔ HỢP giá trị của cả 4 tham số cần 3×4×5×3 = **180 test case** — không đội QA nào có đủ thời gian viết và chạy hết 180 case này cho MỘT tính năng, và con số này còn tăng theo cấp SỐ NHÂN mỗi khi thêm 1 tham số hay 1 giá trị mới.\n\n## Pairwise Testing (kiểm thử theo cặp): giải pháp của ISTQB Advanced\n\nPairwise Testing (còn gọi Combinatorial Testing/2-way testing) giải quyết bài toán này bằng một quan sát thực nghiệm quan trọng: **đa số lỗi phát sinh do TƯƠNG TÁC giữa ĐÚNG 2 tham số** — hiếm khi cần CẢ 3-4 tham số cùng sai giá trị mới lộ ra bug. Dựa trên quan sát này, thay vì test MỌI TỔ HỢP, ta chỉ cần xây một bộ test sao cho **MỌI CẶP giá trị của MỌI cặp tham số** đều xuất hiện ÍT NHẤT 1 LẦN trong bộ test — số lượng test cần thiết giảm mạnh (thường chỉ còn vài chục case, thay vì hàng trăm) trong khi vẫn bắt được phần lớn lỗi thực tế.\n\n**Lưu ý quan trọng — đây là một sự ĐÁNH ĐỔI có chủ đích, không phải phép màu:** Pairwise KHÔNG đảm bảo bắt được lỗi chỉ xuất hiện khi CẢ 3-4 tham số cùng có 1 tổ hợp giá trị cụ thể (bug do tương tác bậc cao/higher-order interaction) — đây là những lỗi hiếm gặp hơn, và pairwise chấp nhận đánh đổi rủi ro bỏ sót chúng để đổi lấy một bộ test khả thi về thời gian/công sức. Trong thực tế, các công cụ chuyên dụng (PICT, allpairs, Hexawise...) tự động sinh bộ test pairwise tối ưu cho các bài toán phức tạp — nhưng nguyên lý cốt lõi (đảm bảo đủ mọi cặp) thì bạn hoàn toàn có thể tự áp dụng bằng tay cho các bài toán vừa phải, như ví dụ được kiểm chứng từng bước ở bài đọc tiếp theo."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc3-istqb-advanced-1-a1",
+      "type": "reading",
+      "title": "Từ 12 tổ hợp xuống còn 6 test — chứng minh từng bước, không chỉ tuyên bố",
+      "xp": 20,
+      "prompt": "Đọc kỹ bảng kiểm chứng dưới đây rồi bấm Tiếp tục — bạn sẽ tự xây một bộ test pairwise cho 1 tính năng có 4 tham số của Toolshop ở bài tập tiếp theo, và phải tự chứng minh nó bao phủ đủ mọi cặp giống hệt cách làm dưới đây.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Từ 12 tổ hợp xuống còn 6 test — chứng minh từng bước\n\nGiả sử Toolshop có 1 luồng thanh toán thử nghiệm phụ thuộc 3 tham số độc lập:\n- **Trình duyệt (A):** Chrome, Firefox (2 giá trị)\n- **Hệ điều hành (B):** Windows, macOS (2 giá trị)\n- **Phương thức thanh toán (C):** Thẻ, Ví điện tử, COD (3 giá trị)\n\nTest MỌI TỔ HỢP cần 2×2×3 = **12 test case**. Áp dụng pairwise, ta chỉ cần bộ **6 test case** sau — hãy tự kiểm tra cùng bảng bên dưới, đừng chỉ tin lời tuyên bố:\n\n| Test | Trình duyệt (A) | Hệ điều hành (B) | Thanh toán (C) |\n|---|---|---|---|\n| 1 | Chrome | Windows | Thẻ |\n| 2 | Chrome | macOS | Ví điện tử |\n| 3 | Chrome | Windows | COD |\n| 4 | Firefox | macOS | Thẻ |\n| 5 | Firefox | Windows | Ví điện tử |\n| 6 | Firefox | macOS | COD |\n\n**Kiểm chứng cặp A×B (Trình duyệt × Hệ điều hành)** — cần đủ 4 cặp: (Chrome,Windows) ở Test 1 & 3 ✓, (Chrome,macOS) ở Test 2 ✓, (Firefox,Windows) ở Test 5 ✓, (Firefox,macOS) ở Test 4 & 6 ✓. Đủ cả 4 cặp.\n\n**Kiểm chứng cặp A×C (Trình duyệt × Thanh toán)** — cần đủ 6 cặp: (Chrome,Thẻ) Test 1 ✓, (Chrome,Ví) Test 2 ✓, (Chrome,COD) Test 3 ✓, (Firefox,Thẻ) Test 4 ✓, (Firefox,Ví) Test 5 ✓, (Firefox,COD) Test 6 ✓. Đủ cả 6 cặp — mỗi cặp xuất hiện ĐÚNG 1 lần.\n\n**Kiểm chứng cặp B×C (Hệ điều hành × Thanh toán)** — cần đủ 6 cặp: (Windows,Thẻ) Test 1 ✓, (macOS,Ví) Test 2 ✓, (Windows,COD) Test 3 ✓, (macOS,Thẻ) Test 4 ✓, (Windows,Ví) Test 5 ✓, (macOS,COD) Test 6 ✓. Đủ cả 6 cặp.\n\nCả 3 cặp tham số (A×B, A×C, B×C) đều được bao phủ ĐỦ mọi tổ hợp giá trị — bằng chỉ 6 test case thay vì 12. Với bài toán nhỏ này mức giảm chỉ 50%, nhưng với bài toán 4 tham số (3×4×5×3 = 180 tổ hợp) ở phần lý thuyết, mức giảm sẽ ấn tượng hơn NHIỀU — thường chỉ còn vài chục test case. Ở bài tập tiếp theo, bạn sẽ tự xây một bộ pairwise cho 1 tính năng CÓ THẬT của Toolshop với 4 tham số độc lập, và phải TỰ CHỨNG MINH bộ test của mình bao phủ đủ mọi cặp — đúng như cách vừa làm ở trên."
+      }
+    },
+    {
+      "id": "dlc3-istqb-advanced-1-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Xây bộ test pairwise cho 'Đăng ký bảo hành mở rộng' của Toolshop",
+      "xp": 60,
+      "prompt": "Toolshop chuẩn bị ra mắt tính năng 'Đăng ký bảo hành mở rộng' (Extended Warranty Registration) cho sản phẩm dụng cụ. Tính năng này phụ thuộc 4 tham số ĐỘC LẬP:\n\n- Loại sản phẩm: Máy khoan / Máy cắt / Máy mài (3 giá trị)\n- Thời hạn bảo hành: 6 tháng / 12 tháng (2 giá trị)\n- Kênh mua hàng: Online / Tại cửa hàng / Đại lý (3 giá trị)\n- Phương thức thanh toán phí bảo hành: Thẻ tín dụng / Chuyển khoản / Tiền mặt / Ví điện tử (4 giá trị)\n\nTest MỌI TỔ HỢP của cả 4 tham số này cần 3×2×3×4 = 72 test case — không khả thi. Hãy áp dụng Pairwise Testing: xây một bộ test PHẢI bao phủ đủ MỌI CẶP giá trị của MỌI cặp tham số (tổng cộng có 6 cặp tham số khác nhau có thể tạo từ 4 tham số trên: Loại sản phẩm×Thời hạn, Loại sản phẩm×Kênh mua hàng, Loại sản phẩm×Thanh toán, Thời hạn×Kênh mua hàng, Thời hạn×Thanh toán, Kênh mua hàng×Thanh toán), với số lượng test ÍT HƠN HẲN 72. Điền đầy đủ 4 mục theo template — đặc biệt mục 'Chứng minh bao phủ đủ mọi cặp' phải chỉ rõ TỪNG cặp tham số trong số 6 cặp trên và xác nhận mọi tổ hợp giá trị của cặp đó đã xuất hiện, giống hệt cách kiểm chứng bạn vừa thấy ở bài đọc trước.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Liệt kê đủ và đúng cả 4 tham số cùng toàn bộ giá trị của từng tham số theo đúng đề bài (3 loại sản phẩm, 2 thời hạn bảo hành, 3 kênh mua hàng, 4 phương thức thanh toán)", "weight": 0.15 },
+          { "criterion": "Bộ test pairwise thực sự bao phủ đủ MỌI CẶP giá trị của CẢ 6 cặp tham số có thể tạo từ 4 tham số (không chỉ vài cặp) — đây là tiêu chí quan trọng nhất, một bộ test bỏ sót dù chỉ 1 cặp giá trị coi như chưa đạt mục tiêu pairwise", "weight": 0.35 },
+          { "criterion": "Số lượng test case trong bộ pairwise ÍT HƠN HẲN 72 (test mọi tổ hợp) — nêu rõ con số cụ thể và mức giảm, không chỉ tuyên bố chung chung 'đã giảm số lượng'", "weight": 0.25 },
+          { "criterion": "Mỗi test case trong bộ pairwise có đủ giá trị cụ thể cho CẢ 4 tham số, không bỏ sót tham số nào", "weight": 0.15 },
+          { "criterion": "Có đủ 4 mục theo template, trình bày rõ ràng, dễ đối chiếu", "weight": 0.1 }
+        ]
+      },
+      "template": [
+        "Tham số & giá trị (liệt kê từng tham số độc lập và toàn bộ giá trị của nó)",
+        "Bộ test pairwise (liệt kê từng test case: giá trị cụ thể cho MỖI tham số)",
+        "Chứng minh bao phủ đủ mọi cặp (với mỗi CẶP tham số trong số 6 cặp, xác nhận mọi tổ hợp giá trị của 2 tham số đó đã xuất hiện ít nhất 1 lần trong bộ test ở trên)",
+        "So sánh số lượng test (số test nếu test MỌI TỔ HỢP vs số test trong bộ pairwise của bạn, và mức giảm)"
+      ]
+    }
+  ]
+}

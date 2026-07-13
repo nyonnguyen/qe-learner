@@ -1,0 +1,6 @@
+{
+  "id": "dlc3-l1",
+  "order": 1,
+  "title": "ISTQB Advanced — Pairwise/Combinatorial Testing",
+  "objective": "Viết được một bộ test pairwise cho tính năng có nhiều tham số độc lập, giảm số lượng test case cần thiết so với test mọi tổ hợp mà vẫn bao phủ mọi cặp tham số."
+}

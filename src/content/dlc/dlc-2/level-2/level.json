@@ -1,0 +1,6 @@
+{
+  "id": "dlc2-l2",
+  "order": 2,
+  "title": "AI Observability — Giám sát Model Drift",
+  "objective": "Phân biệt được dấu hiệu model drift/data drift thật với biến động bình thường khi đọc dữ liệu giám sát chất lượng dự đoán của một mô hình AI qua thời gian."
+}

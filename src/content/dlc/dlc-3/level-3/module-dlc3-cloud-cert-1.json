@@ -1,0 +1,68 @@
+{
+  "id": "dlc3-cloud-cert-1",
+  "order": 1,
+  "title": "Cloud Certification — Chaos Engineering & Khả năng Phục hồi",
+  "track": "both",
+  "objective": [
+    "Giải thích được khái niệm Chaos Engineering — chủ động gây lỗi CÓ KIỂM SOÁT trong môi trường THẬT (production hoặc staging giống hệt production) để XÁC NHẬN hệ thống tự phục hồi đúng như thiết kế, thay vì đợi sự cố thật xảy ra mới biết — khác với việc tối ưu CHI PHÍ hạ tầng cloud đã học ở Module 6.2.4.",
+    "Đánh giá đúng, với một kế hoạch chaos engineering giả định cho hệ thống Toolshop trên cloud, TỪNG thử nghiệm cụ thể là THỰC HÀNH AN TOÀN/CÓ GIÁ TRỊ hay RỦI RO THẬT, dựa trên 4 nguyên tắc an toàn: giới hạn phạm vi, có kill switch, đúng thời điểm, theo dõi sát."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không phải lại tối ưu CHI PHÍ cloud — mà là kiểm thử KHẢ NĂNG PHỤC HỒI\n\nModule 6.2.4 đã dạy bạn nhìn hạ tầng cloud CI/CD qua lăng kính TÀI CHÍNH (giảm hoá đơn cloud mà không đánh đổi giá trị kiểm thử). Module này dùng một hạ tầng cloud KHÁC (hệ thống production đang phục vụ khách hàng thật) qua một lăng kính HOÀN TOÀN KHÁC: KHẢ NĂNG PHỤC HỒI (resilience) khi có sự cố — và cách XÁC NHẬN khả năng đó bằng Chaos Engineering, thay vì đợi một sự cố THẬT xảy ra rồi mới biết hệ thống có failover đúng hay không.\n\n## Chaos Engineering là gì?\n\nChaos Engineering là việc chủ động GÂY LỖI CÓ KIỂM SOÁT trong môi trường THẬT (thường là production, hoặc staging có cấu hình giống hệt production) để XÁC NHẬN hệ thống TỰ PHỤC HỒI đúng như thiết kế. Ví dụ thử nghiệm điển hình:\n- Chủ động TẮT NGẪU NHIÊN 1 instance/1 node trong 1 cụm đang phục vụ traffic thật, để xác nhận traffic tự động chuyển (failover) sang node khác mà KHÔNG gây downtime cho khách hàng.\n- Chủ động NGẮT KẾT NỐI tới 1 khu vực (region) để xác nhận hệ thống failover đúng sang region dự phòng trong thời gian CHẤP NHẬN ĐƯỢC.\n\nTriết lý cốt lõi: một hệ thống có \"thiết kế failover trên giấy\" KHÔNG đồng nghĩa với việc failover đó THỰC SỰ hoạt động đúng khi cần — cách duy nhất để BIẾT CHẮC là chủ động thử nó trong điều kiện gần với thật nhất, có kiểm soát, THAY VÌ chờ một sự cố thật (mất điện data center, lỗi mạng nhà cung cấp...) xảy ra rồi mới phát hiện ra failover không hoạt động như kỳ vọng.\n\n## 4 nguyên tắc AN TOÀN bắt buộc — không phải \"cứ phá là đúng\"\n\nChaos Engineering KHÔNG có nghĩa là tuỳ tiện gây lỗi bất cứ đâu, bất cứ lúc nào. 4 nguyên tắc an toàn bắt buộc:\n\n1. **Giới hạn PHẠM VI:** thử nghiệm chỉ ảnh hưởng 1 TỶ LỆ NHỎ traffic thật (vd 5%), KHÔNG BAO GIỜ toàn bộ traffic/toàn bộ hệ thống ngay từ đầu.\n2. **Luôn có \"nút dừng khẩn cấp\" (kill switch):** một cơ chế dừng NGAY thử nghiệm nếu phát hiện tác động ngoài dự kiến (vd tỷ lệ lỗi tăng vượt ngưỡng cho phép) — không phải \"chạy rồi để đó, tin tưởng hệ thống tự phục hồi\".\n3. **Chọn ĐÚNG THỜI ĐIỂM:** tránh giờ cao điểm/sự kiện kinh doanh quan trọng (vd Black Friday, giờ mua sắm buổi trưa) — thời điểm thử nghiệm nên là lúc traffic THẤP, để giảm thiểu tác động nếu có sự cố ngoài dự kiến.\n4. **THEO DÕI SÁT trong suốt quá trình:** đội vận hành phải giám sát dashboard/hệ thống LIÊN TỤC trong khi thử nghiệm đang chạy, không chỉ khởi động thử nghiệm rồi bỏ đó.\n\nMột thử nghiệm chaos engineering CHỈ được xem là thực hành an toàn/có giá trị khi đáp ứng ĐỦ CẢ 4 nguyên tắc trên — vi phạm bất kỳ nguyên tắc nào cũng biến một ý tưởng thử nghiệm hợp lý về mặt kỹ thuật thành một RỦI RO THẬT không thể chấp nhận trên production."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc3-cloud-cert-1-a1",
+      "type": "reading",
+      "title": "Cùng ý tưởng 'tắt 1 node xem hệ thống có tự phục hồi không' — một cách nguy hiểm thật sự",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một kế hoạch chaos engineering đầy đủ của Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng ý tưởng 'thử tắt 1 node xem hệ thống có tự phục hồi không' — hai cách thực hiện, một cách nguy hiểm thật sự\n\n### ❌ Yếu (Weak) — 'chạy rồi để đó', không kiểm soát\n\nMột đội vận hành muốn xác nhận khả năng failover của hệ thống, quyết định NGẮT KẾT NỐI TOÀN BỘ 1 khu vực (region) đang phục vụ 100% khách hàng của khu vực đó, thực hiện NGAY TRONG GIỜ CAO ĐIỂM bán hàng, KHÔNG chuẩn bị trước bất kỳ cơ chế dừng khẩn cấp nào, và không ai theo dõi sát trong lúc thử nghiệm chạy vì 'tin tưởng hệ thống sẽ tự động phục hồi'. Vài phút sau, một sự cố NGOÀI DỰ KIẾN xảy ra — quá trình failover bị lỗi ở một bước phụ thuộc chưa từng được biết tới, khiến TOÀN BỘ khách hàng khu vực đó không truy cập được trong 20 phút giữa giờ cao điểm, gây thiệt hại doanh thu thật sự.\n\n### ✅ Mạnh (Strong) — giới hạn phạm vi, có kill switch, đúng thời điểm, theo dõi sát\n\nMột đội khác muốn xác nhận cùng khả năng failover đó, nhưng: chỉ giới hạn thử nghiệm ảnh hưởng 5% traffic thật (không phải toàn bộ khu vực), thực hiện vào khung giờ traffic THẤP ĐIỂM (không phải giờ cao điểm), chuẩn bị sẵn kill switch tự động dừng ngay nếu tỷ lệ lỗi vượt ngưỡng cho phép, và có đội SRE theo dõi dashboard trực tiếp trong suốt quá trình. Kết quả: xác nhận được failover hoạt động đúng, và khi phát hiện một độ trễ nhỏ ngoài dự kiến, kill switch kích hoạt ngay, dừng thử nghiệm trước khi ảnh hưởng lan rộng.\n\n## Bài học\n\nÝ tưởng kỹ thuật (chủ động gây lỗi để xác nhận khả năng phục hồi) giống nhau ở cả 2 đội — điều khác biệt hoàn toàn nằm ở việc có tuân thủ 4 nguyên tắc AN TOÀN hay không. Ở bài tập tiếp theo, bạn sẽ đánh giá một kế hoạch chaos engineering đầy đủ của Toolshop và xác định TỪNG thử nghiệm là an toàn/có giá trị hay rủi ro thật."
+      }
+    },
+    {
+      "id": "dlc3-cloud-cert-1-a2",
+      "type": "case-study",
+      "title": "Case study: Kế hoạch Chaos Engineering của Toolshop — thử nghiệm nào an toàn, thử nghiệm nào rủi ro thật?",
+      "xp": 60,
+      "prompt": "Toolshop vận hành hệ thống trên cloud với kiến trúc đa khu vực (multi-region), có cơ chế failover tự động. Đội SRE đề xuất 5 thử nghiệm chaos engineering dưới đây để xác nhận khả năng phục hồi. Với mỗi thử nghiệm, hãy đánh giá: đây là THỰC HÀNH AN TOÀN/CÓ GIÁ TRỊ hay RỦI RO THẬT khi thực hiện, dựa trên 4 nguyên tắc an toàn (giới hạn phạm vi, có kill switch, đúng thời điểm, theo dõi sát).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Bối cảnh: 5 thử nghiệm Chaos Engineering được đội SRE của Toolshop đề xuất\n\nToolshop đang chạy hạ tầng cloud đa khu vực (multi-region) với cơ chế failover tự động cho ứng dụng, database, và cổng thanh toán. Đội SRE đề xuất 5 thử nghiệm sau để xác nhận khả năng tự phục hồi trước mùa mua sắm cao điểm:\n\n### Thử nghiệm 1\nTắt ngẫu nhiên 1 instance ứng dụng trong nhóm 10 instance, giới hạn thử nghiệm chỉ ảnh hưởng 5% lưu lượng truy cập THẬT, thực hiện vào khung giờ thấp điểm (2h sáng, ngày thường), có kill switch tự động dừng thử nghiệm nếu tỷ lệ lỗi vượt 1%, và đội vận hành theo dõi dashboard real-time trong suốt quá trình.\n\n### Thử nghiệm 2\nNgắt kết nối toàn bộ 1 khu vực (region) đang phục vụ 100% lưu lượng của toàn bộ khách hàng khu vực Đông Nam Á, thực hiện đúng vào 0h ngày Black Friday (thời điểm lưu lượng cao gấp 10 lần bình thường), không chuẩn bị kill switch, và đội chỉ 'khởi động thử nghiệm rồi để đó' vì tin tưởng hệ thống sẽ tự động failover, không theo dõi sát trong suốt quá trình.\n\n### Thử nghiệm 3\nNgắt 1 node database replica (trong khi vẫn còn 2 node replica khác + node chính hoạt động bình thường), chuẩn bị sẵn kill switch tự động kích hoạt nếu độ trễ truy vấn vượt ngưỡng cho phép, thực hiện vào khung giờ traffic thấp, và có đội SRE theo dõi dashboard trực tiếp trong suốt thử nghiệm.\n\n### Thử nghiệm 4\nGiả lập mất kết nối mạng giữa toàn bộ tầng ứng dụng và toàn bộ tầng cơ sở dữ liệu chính trong 30 phút liên tục, không giới hạn phạm vi lưu lượng bị ảnh hưởng (100% traffic đi qua đường kết nối này), thực hiện trên môi trường PRODUCTION thật vào giữa giờ hành chính (giờ cao điểm mua sắm buổi trưa), với lý do 'phải test trên production thật thì kết quả mới đáng tin', không chuẩn bị trước kill switch vì 'tin rằng hệ thống sẽ tự phục hồi'.\n\n### Thử nghiệm 5\nĐội đề xuất thử nghiệm 'giả lập sập toàn bộ hệ thống production' để kiểm tra khả năng phục hồi toàn diện nhất, nhưng thực hiện thử nghiệm này TRƯỚC TIÊN trên môi trường staging có cấu hình HOÀN TOÀN GIỐNG HỆT production (đồng bộ cấu hình hạ tầng, dữ liệu ẩn danh hoá tương đương quy mô thật), có kill switch, giới hạn thời gian thử nghiệm tối đa 10 phút, và chỉ SAU KHI xác nhận an toàn trên staging mới cân nhắc áp dụng dạng thu nhỏ phạm vi hơn trên production thật."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Thử nghiệm 1 (tắt 1 instance, giới hạn 5% traffic, giờ thấp điểm, có kill switch ở ngưỡng 1% lỗi, theo dõi real-time) đáp ứng ĐỦ CẢ 4 nguyên tắc an toàn: phạm vi giới hạn, có kill switch, đúng thời điểm, theo dõi sát. Đây là THỰC HÀNH AN TOÀN/CÓ GIÁ TRỊ — nên thực hiện.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Thử nghiệm 2 (ngắt toàn bộ 1 khu vực, 100% traffic khu vực đó, đúng lúc Black Friday cao điểm, không kill switch, không theo dõi sát) VI PHẠM CẢ 4 NGUYÊN TẮC AN TOÀN cùng lúc: phạm vi quá lớn (100% thay vì tỷ lệ nhỏ), sai thời điểm (cao điểm thay vì thấp điểm), không có kill switch, và không theo dõi trong suốt quá trình. Đây là RỦI RO THẬT nghiêm trọng — tuyệt đối không nên thực hiện dưới hình thức này.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Thử nghiệm 3 (ngắt 1 node replica trong khi các node khác vẫn hoạt động, có kill switch theo ngưỡng độ trễ, giờ thấp điểm, theo dõi trực tiếp) đáp ứng đủ cả 4 nguyên tắc an toàn tương tự Thử nghiệm 1. Đây là THỰC HÀNH AN TOÀN/CÓ GIÁ TRỊ.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Thử nghiệm 4 (cắt kết nối ứng dụng-database TOÀN BỘ 100% traffic, trên production thật, giữa giờ cao điểm mua sắm buổi trưa, không chuẩn bị kill switch) VI PHẠM nguyên tắc giới hạn phạm vi (100% thay vì tỷ lệ nhỏ), nguyên tắc đúng thời điểm (giờ cao điểm), và nguyên tắc kill switch (không có). Việc thực hiện trên production thật không tự động làm thử nghiệm này 'đáng tin cậy hơn' — production chỉ là môi trường HỢP LỆ để chạy chaos engineering KHI đã tuân thủ đủ các nguyên tắc an toàn khác đi kèm. Đây là RỦI RO THẬT.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Thử nghiệm 5 (giả lập sập toàn hệ thống nhưng chạy TRƯỚC trên staging giống hệt production, có kill switch, giới hạn thời gian 10 phút, chỉ cân nhắc áp dụng thu nhỏ phạm vi trên production SAU KHI đã xác nhận an toàn) là một cách tiếp cận THẬN TRỌNG và có giá trị: dùng đúng loại môi trường được chấp nhận (staging giống hệt production) cho một thử nghiệm có mức độ rủi ro cao, kèm kill switch và giới hạn thời gian rõ ràng. Đây là THỰC HÀNH AN TOÀN/CÓ GIÁ TRỊ.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

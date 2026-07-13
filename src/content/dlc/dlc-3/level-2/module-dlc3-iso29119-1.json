@@ -1,0 +1,68 @@
+{
+  "id": "dlc3-iso29119-1",
+  "order": 1,
+  "title": "ISO 29119 — Phân cấp Tài liệu Test Chính thức",
+  "track": "both",
+  "objective": [
+    "Nêu được cấu trúc PHÂN CẤP 3 tầng tài liệu test chính thức theo chuẩn quốc tế ISO 29119 — Organizational Test Policy (tầng CẢ TỔ CHỨC) → Test Strategy (tầng CHƯƠNG TRÌNH/DỰ ÁN LỚN) → Test Plan (tầng 1 dự án/tính năng cụ thể, đã học ở Module 2.2.1/3.2.1) — và giải thích được nguyên tắc tầng DƯỚI phải NHẤT QUÁN với tầng TRÊN.",
+    "Đánh giá đúng, với một bộ 3 tài liệu test giả định của 1 tổ chức, TỪNG cặp tầng liền kề (Policy↔Strategy, Strategy↔Plan) là NHẤT QUÁN hay MÂU THUẪN với nhau, dựa trên nội dung cụ thể của từng tài liệu."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không phải lại Test Plan cấp dự án — mà là CẤU TRÚC PHÂN CẤP toàn tổ chức\n\nBạn đã học cách soạn Test Plan/Test Charter cho MỘT dự án hoặc MỘT tính năng cụ thể (Module 2.2.1 'Thiết kế Chiến lược Test với AI', và 3.2.1). Module này KHÔNG dạy lại cách viết 1 Test Plan — mà đặt nó vào đúng VỊ TRÍ của nó trong một cấu trúc PHÂN CẤP tài liệu test CHÍNH THỨC theo chuẩn quốc tế ISO 29119, áp dụng cho các tổ chức lớn cần sự NHẤT QUÁN giữa nhiều dự án/chương trình.\n\n## 3 tầng tài liệu test — mỗi tầng trả lời một câu hỏi khác nhau\n\n1. **Organizational Test Policy (Chính sách Test của Tổ chức)** — tầng CAO NHẤT, áp dụng cho MỌI dự án trong TOÀN BỘ tổ chức. Trả lời câu hỏi: 'Nguyên tắc CHUNG nào mọi dự án phải tuân theo, bất kể là dự án gì?' (vd mọi dự án đều phải đạt tối thiểu X% coverage cho luồng cốt lõi, mọi lỗi Critical phải fix trước khi release). Văn bản này hiếm khi thay đổi.\n2. **Test Strategy (Chiến lược Test)** — tầng CHƯƠNG TRÌNH/DỰ ÁN LỚN, áp dụng cho 1 chương trình hoặc 1 dự án lớn cụ thể (thường gồm nhiều dự án con). Trả lời câu hỏi: 'Cách tiếp cận CHUNG nào cho CHƯƠNG TRÌNH này?' (vd dùng kỹ thuật gì, công cụ gì, mức độ automation bao nhiêu). PHẢI nhất quán với Test Policy ở trên — không được đặt ra yêu cầu THẤP HƠN mức Policy quy định.\n3. **Test Plan (Kế hoạch Test)** — tầng 1 DỰ ÁN/TÍNH NĂNG cụ thể (đây chính là tầng bạn đã thực hành ở Module 2.2.1/3.2.1). Trả lời câu hỏi: 'Kế hoạch CHI TIẾT nào cho ĐÚNG dự án/tính năng này?' PHẢI nhất quán với Test Strategy của chương trình lớn hơn mà nó thuộc về.\n\n## Nguyên tắc cốt lõi: tầng DƯỚI phải NHẤT QUÁN với tầng TRÊN\n\nMột Test Plan của 1 dự án cụ thể KHÔNG được mâu thuẫn với Test Strategy của chương trình lớn hơn nó thuộc về (vd nếu Test Strategy yêu cầu automation tối thiểu 80% mà một Test Plan chỉ cam kết 20% không kèm bất kỳ phê duyệt ngoại lệ nào được ghi nhận rõ ràng, đây KHÔNG phải 'dự án đó đặc biệt' — đây là DẤU HIỆU cấu trúc tài liệu có VẤN ĐỀ cần rà soát lại ngay). Tương tự, Test Strategy của 1 chương trình cũng không được mâu thuẫn với Organizational Test Policy phía trên nó.\n\nLưu ý quan trọng: tầng dưới CAM KẾT CAO HƠN mức tối thiểu tầng trên yêu cầu thì KHÔNG phải mâu thuẫn — đó là chuyện bình thường và được khuyến khích (vd Policy yêu cầu tối thiểu 70%, Strategy cam kết 80% — vẫn nhất quán, chỉ là cụ thể hoá cao hơn sàn tối thiểu). Chỉ khi tầng dưới đặt ra yêu cầu THẤP HƠN mức tối thiểu tầng trên, hoặc đi NGƯỢC một quy tắc rõ ràng của tầng trên, mà không có phê duyệt ngoại lệ hợp lệ, mới là dấu hiệu mâu thuẫn thật sự.\n\nỞ bài tập tiếp theo, bạn sẽ đọc một bộ tài liệu test 3 tầng giả định của 1 tổ chức và xác định TỪNG cặp tầng liền kề là NHẤT QUÁN hay MÂU THUẪN."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc3-iso29119-1-a1",
+      "type": "reading",
+      "title": "Có đủ 3 tầng tài liệu không tự động đảm bảo chúng KHỚP NHAU",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đóng vai người rà soát một bộ 3 tài liệu test thật của Toolshop Global ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một công ty có đủ 3 tầng tài liệu — nhưng không ai kiểm tra chúng có KHỚP NHAU không\n\n### ❌ Yếu (Weak) — 3 tầng tài liệu tồn tại độc lập, không ai đối chiếu\n\nMột tập đoàn phần mềm có đủ Organizational Test Policy, Test Strategy cho từng chương trình, và Test Plan cho từng dự án — nhưng 3 loại tài liệu này do 3 cấp quản lý khác nhau soạn ở 3 THỜI ĐIỂM khác nhau, KHÔNG có bước RÀ SOÁT chéo nào để đảm bảo tầng dưới nhất quán với tầng trên. Kết quả: một Test Plan dự án cam kết mức automation THẤP HƠN HẲN mức Test Strategy chương trình yêu cầu, nhưng vì không ai đối chiếu, tài liệu này vẫn được phê duyệt và tồn tại song song với sự mâu thuẫn đó suốt nhiều tháng — cho tới khi một cuộc audit bên ngoài phát hiện ra.\n\n### ✅ Mạnh (Strong) — mỗi tầng MỚI phải đối chiếu ngược lên tầng trên trước khi phê duyệt\n\nMột tập đoàn khác quy định: bất kỳ Test Strategy hay Test Plan mới nào cũng phải có bước RÀ SOÁT tường minh xác nhận nhất quán với tầng ngay phía trên trước khi được phê duyệt chính thức — nếu có sai khác (vd cam kết THẤP HƠN mức tối thiểu tầng trên yêu cầu), phải có VĂN BẢN PHÊ DUYỆT NGOẠI LỆ rõ ràng từ đúng cấp thẩm quyền, nếu không tài liệu bị trả lại yêu cầu chỉnh sửa.\n\n## Bài học\n\nCó đủ 3 tầng tài liệu KHÔNG tự động đảm bảo chúng nhất quán với nhau — sự nhất quán chỉ có được khi có một bước RÀ SOÁT CHỦ ĐỘNG đối chiếu tầng dưới với tầng trên. Ở bài tập tiếp theo, bạn sẽ đóng vai người rà soát đó cho một bộ tài liệu thật của Toolshop Global."
+      }
+    },
+    {
+      "id": "dlc3-iso29119-1-a2",
+      "type": "case-study",
+      "title": "Case study: Bộ tài liệu test 3 tầng của Toolshop Global — tầng nào khớp, tầng nào lệch?",
+      "xp": 60,
+      "prompt": "Đọc kỹ bộ 5 tài liệu test dưới đây của Toolshop Global. Với mỗi nhận định, hãy đánh giá: tài liệu tầng dưới có NHẤT QUÁN với tài liệu tầng trên nó hay không, hay đây là DẤU HIỆU MÂU THUẪN cần rà soát lại.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Bối cảnh: Cấu trúc tài liệu test tại Toolshop Global (chuỗi bán lẻ đa quốc gia)\n\nToolshop Global tổ chức tài liệu test theo 3 tầng chính thức, mỗi tầng do một cấp quản lý khác nhau ban hành:\n\n### 1. Organizational Test Policy (ban hành bởi Ban Giám đốc Công nghệ, áp dụng cho MỌI dự án phần mềm toàn công ty, hiếm khi thay đổi)\n\n> \"Mọi dự án phần mềm tại Toolshop Global phải đạt tối thiểu 70% tự động hoá kiểm thử (test automation coverage) cho các luồng nghiệp vụ CỐT LÕI (checkout, thanh toán, quản lý kho) trước khi release ra production. Mọi lỗi mức độ Critical phát hiện được PHẢI được khắc phục trước khi release — không có ngoại lệ, trừ khi có phê duyệt bằng văn bản từ Ban Giám đốc Công nghệ.\"\n\n### 2. Test Strategy (ban hành bởi Trưởng phòng QE, áp dụng cho Chương trình 'Hiện đại hoá Nền tảng Thương mại điện tử 2026' — gồm 3 dự án con: Checkout Revamp, Search Revamp, Payment Gateway Migration)\n\n> \"Chương trình cam kết đạt tối thiểu 80% automation coverage cho các luồng nghiệp vụ cốt lõi trên cả 3 dự án con, ưu tiên áp dụng kỹ thuật risk-based testing (ma trận likelihood × impact) để xếp hạng thứ tự test. Mọi lỗi Critical phát hiện trong quá trình test PHẢI được fix trước khi release ra production của bất kỳ dự án con nào — không có ngoại lệ.\"\n\n### 3a. Test Plan — Dự án con 'Checkout Revamp' (do Test Lead dự án ban hành)\n\n> \"Cam kết automation coverage 85% cho luồng checkout, vượt mức tối thiểu chương trình yêu cầu. Mọi lỗi Critical phát hiện trong test đều được fix và re-test trước khi release, đúng theo yêu cầu của Test Strategy chương trình.\"\n\n### 3b. Test Plan — Dự án con 'Search Revamp' (do Test Lead dự án ban hành)\n\n> \"Chỉ cam kết automation coverage 20% cho luồng tìm kiếm sản phẩm, vì đội hiện tại thiếu công cụ automation phù hợp với công nghệ tìm kiếm mới (Elasticsearch). Không có bất kỳ văn bản phê duyệt ngoại lệ nào từ Trưởng phòng QE hay Ban Giám đốc Công nghệ được đính kèm Test Plan này.\"\n\n### 3c. Test Plan — Dự án con 'Payment Gateway Migration' (do Test Lead dự án ban hành)\n\n> \"Cam kết automation coverage 82%. Trong Test Plan có ghi chú riêng: một lỗi Critical liên quan đến làm tròn số tiền ở một cổng thanh toán phụ (không phải cổng chính) được phát hiện trễ, và nhóm dự án tự quyết định VẪN RELEASE đúng hạn kèm kế hoạch hotfix trong 24 giờ sau khi phát hành — KHÔNG có văn bản phê duyệt ngoại lệ nào từ Ban Giám đốc Công nghệ hay Trưởng phòng QE.\""
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Test Strategy của Chương trình 'Hiện đại hoá Nền tảng Thương mại điện tử 2026' cam kết tối thiểu 80% automation coverage — CAO HƠN mức sàn 70% mà Organizational Test Policy yêu cầu cho MỌI dự án. Đây là NHẤT QUÁN với tầng trên: Strategy không hạ thấp yêu cầu của Policy, mà cụ thể hoá ở mức CAO HƠN sàn tối thiểu — hoàn toàn được phép và không phải dấu hiệu mâu thuẫn.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Test Plan của dự án con 'Checkout Revamp' cam kết 85% automation coverage — CAO HƠN mức 80% mà Test Strategy chương trình yêu cầu, và mọi lỗi Critical đều được fix/re-test trước khi release đúng theo yêu cầu của Strategy. Đây là NHẤT QUÁN với tầng trên: tầng dưới đáp ứng đầy đủ, thậm chí vượt yêu cầu tầng trên.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Test Plan của dự án con 'Search Revamp' chỉ cam kết 20% automation coverage — THẤP HƠN HẲN mức tối thiểu 80% mà Test Strategy chương trình yêu cầu cho CẢ 3 dự án con, và KHÔNG có bất kỳ văn bản phê duyệt ngoại lệ nào từ Trưởng phòng QE hay Ban Giám đốc Công nghệ đi kèm. Đây là DẤU HIỆU CẤU TRÚC TÀI LIỆU CÓ VẤN ĐỀ: Test Plan này MÂU THUẪN trực tiếp với Test Strategy phía trên nó, cần được rà soát và yêu cầu chỉnh sửa hoặc bổ sung phê duyệt ngoại lệ trước khi được chấp nhận.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Test Plan của dự án con 'Payment Gateway Migration' ghi nhận một lỗi Critical được phát hiện trễ, và nhóm dự án TỰ QUYẾT ĐỊNH vẫn release đúng hạn kèm kế hoạch hotfix sau 24 giờ — KHÔNG có văn bản phê duyệt ngoại lệ nào từ đúng cấp thẩm quyền. Cả Test Strategy của chương trình VÀ Organizational Test Policy phía trên nó đều quy định lỗi Critical PHẢI được fix trước khi release, không có ngoại lệ trừ khi có phê duyệt bằng văn bản. Đây là MÂU THUẪN trực tiếp — không chỉ với Test Strategy của chương trình, mà ngược dòng lên tận Organizational Test Policy gốc.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Test Strategy của chương trình có nêu rõ sẽ ưu tiên áp dụng kỹ thuật risk-based testing (ma trận likelihood × impact) để xếp hạng thứ tự test cho cả 3 dự án con — đây là một lựa chọn PHƯƠNG PHÁP cụ thể hoá thêm, không mâu thuẫn với bất kỳ điều gì Organizational Test Policy đã quy định (Policy không hề cấm hay yêu cầu 1 kỹ thuật cụ thể nào). Việc Strategy bổ sung chi tiết về CÁCH tiếp cận không tự động là mâu thuẫn — chỉ khi nội dung bổ sung đó ĐI NGƯỢC yêu cầu tầng trên mới là vấn đề.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

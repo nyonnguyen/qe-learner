@@ -1,0 +1,8 @@
+{
+  "id": "dlc-2",
+  "slug": "dlc-2",
+  "order": 2,
+  "title": "DLC 2: Data & AIOps",
+  "subtitle": "Dùng dữ liệu để chủ động phát hiện rủi ro, giám sát chất lượng mô hình AI trong production, và xác minh cam kết privacy thật sự đúng. Nội dung tự do, không bắt buộc.",
+  "theme": "dlc-data-aiops"
+}

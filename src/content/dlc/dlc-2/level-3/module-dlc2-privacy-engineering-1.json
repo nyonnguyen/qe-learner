@@ -1,0 +1,49 @@
+{
+  "id": "dlc2-privacy-engineering-1",
+  "order": 1,
+  "title": "Privacy Engineering — Kiểm thử Cơ chế Bảo vệ Dữ liệu",
+  "track": "both",
+  "objective": [
+    "Giải thích được Privacy Engineering là XÂY DỰNG TEST để XÁC MINH các cơ chế bảo vệ privacy THẬT SỰ hoạt động đúng như cam kết — không chỉ tin vào tài liệu mô tả tính năng — khác việc sanitize dữ liệu đơn lẻ trước khi gửi AI đã học ở module Phân tích Bug & Log với AI (2.3.2).",
+    "Viết được test case xác minh một yêu cầu 'quyền được quên' (right to be forgotten) đã thực sự xoá dữ liệu cá nhân ở MỌI nơi lưu trữ liên quan (database chính, cache, log, backup, hệ thống phân tích) — và giải thích được khái niệm 're-identification risk' khi dữ liệu đã ẩn danh hoá vẫn có thể bị suy luận ngược lại danh tính gốc."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không phải thao tác sanitize đơn lẻ — mà là XÂY DỰNG TEST xác minh cam kết\n\nỞ module *Phân tích Bug & Log với AI* (2.3.2), bạn đã học khử nhạy cảm (sanitize) dữ liệu TRƯỚC KHI gửi cho AI — một thao tác đơn lẻ, làm đúng một lần cho một request cụ thể. **Privacy Engineering ở module này là chuyện hoàn toàn khác**: đây là XÂY DỰNG TEST để **XÁC MINH các cơ chế bảo vệ privacy CỦA CẢ HỆ THỐNG** có THẬT SỰ hoạt động đúng như tài liệu/cam kết mô tả hay không — không chỉ tin vào mô tả tính năng.\n\n## Quyền được quên (Right to be Forgotten) — test phải bao phủ MỌI nơi lưu trữ\n\nKhi người dùng yêu cầu \"quyền được quên\" (xoá toàn bộ dữ liệu cá nhân), cần TEST xác minh dữ liệu đã bị xoá THẬT SỰ ở **MỌI nơi lưu trữ** — không chỉ ở bảng dữ liệu chính rồi coi là xong. Một hệ thống thực tế thường lưu dữ liệu cá nhân rải rác ở nhiều lớp khác nhau:\n\n- **Database chính** — nơi hiển nhiên nhất, dễ kiểm tra nhất.\n- **Cache** (vd Redis) — lưu tạm dữ liệu để phản hồi nhanh, thường có thời gian sống (TTL) riêng.\n- **Log ứng dụng** — nhiều log ghi lại email/thông tin định danh trong quá trình xử lý request.\n- **Backup/bản sao lưu** — các bản snapshot định kỳ của database chính, có thể vẫn giữ dữ liệu CŨ dù bản chính đã xoá.\n- **Hệ thống phân tích (analytics warehouse)** — thường dùng email/ID khách hàng làm khoá liên kết lịch sử hành vi.\n\nMột hệ thống có thể \"trông có vẻ tuân thủ\" trên tài liệu (\"chúng tôi xoá dữ liệu khi có yêu cầu\") nhưng nếu chỉ xoá ở database chính mà bỏ sót cache/log/backup/analytics, dữ liệu vẫn còn tồn tại thật — và lỗ hổng này có thể ẩn giấu nhiều năm cho tới khi một cuộc kiểm toán hoặc sự cố lộ dữ liệu phát hiện ra.\n\n## Ẩn danh hoá (anonymization) và rủi ro suy luận ngược danh tính (re-identification risk)\n\nMột sai lầm phổ biến: \"ẩn danh hoá\" dữ liệu bằng cách CHỈ xoá TÊN, trong khi vẫn giữ lại đầy đủ các thông tin khác (địa chỉ, ngày sinh, giới tính...). Vấn đề: nếu KẾT HỢP các thông tin còn lại này, hoàn toàn có thể suy luận ngược lại ĐÚNG MỘT cá nhân cụ thể — gọi là **re-identification risk** (rủi ro suy luận ngược danh tính). Test cho một cơ chế ẩn danh hoá phải xác minh: KHÔNG THỂ suy luận ngược lại danh tính gốc từ dữ liệu đã ẩn danh hoá, kể cả khi kết hợp nhiều trường dữ liệu còn lại với nhau (hoặc với dữ liệu công khai bên ngoài) — không chỉ kiểm tra \"trường tên đã bị xoá\" là đủ.\n\n## Nguyên tắc chung\n\nKiểm thử cơ chế privacy nghĩa là XÁC MINH có hệ thống trên MỌI nơi lưu trữ/MỌI tổ hợp dữ liệu liên quan — không tin vào tài liệu mô tả tính năng, cũng không dừng lại ở việc kiểm tra một nơi lưu trữ duy nhất rồi coi là đã hoàn tất."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc2-privacy-engineering-1-a1",
+      "type": "reading",
+      "title": "\"Đã xoá rồi\" — xoá ở đâu, và còn sót ở đâu?",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ viết một test case xác minh đầy đủ cho một yêu cầu 'quyền được quên' cụ thể của Toolshop ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## \"Chúng tôi đã xoá dữ liệu của bạn\" — nhưng xoá ở đâu?\n\n### ❌ Yếu (Weak) — tin vào báo cáo \"đã xoá\", không tự xác minh\n\nMột khách hàng gửi yêu cầu chính thức xoá toàn bộ dữ liệu cá nhân. Đội kỹ thuật xử lý bằng cách chạy 1 câu lệnh xoá bản ghi khách hàng khỏi bảng `users` trong database chính, rồi báo cáo \"Đã xử lý xong yêu cầu\". Không ai kiểm tra lại cache, log, bản backup, hay hệ thống phân tích hành vi mua sắm. Sáu tháng sau, một bản backup cũ được khôi phục để xử lý sự cố khác — và dữ liệu cá nhân của khách hàng đó, đáng lẽ đã phải bị xoá từ lâu, lại xuất hiện trở lại nguyên vẹn trong hệ thống.\n\n### ✅ Mạnh (Strong) — xây dựng test xác minh MỌI nơi lưu trữ trước khi coi là hoàn tất\n\nMột đội khác, trước khi coi yêu cầu \"quyền được quên\" là đã hoàn tất, chủ động liệt kê ĐẦY ĐỦ mọi nơi hệ thống của họ lưu trữ dữ liệu cá nhân (database chính, cache, log, backup, hệ thống phân tích), rồi viết một bộ test kiểm tra TỪNG nơi một: dữ liệu đã thực sự biến mất khỏi database chính VÀ các bảng liên quan, cache đã được chủ động xoá/invalidate (không chỉ chờ hết hạn), log trong khoảng thời gian lưu trữ hiện tại không còn chứa thông tin định danh, bản backup cũ được xử lý theo đúng chính sách xoá riêng cho backup, và hệ thống phân tích không còn dữ liệu liên kết theo khách hàng đó. Chỉ khi TẤT CẢ các test này đều pass, yêu cầu mới được coi là đã xử lý xong.\n\n## Bài học\n\n\"Đã xoá\" không có nghĩa gì nếu chỉ được xác minh ở MỘT nơi lưu trữ. Xây dựng test để kiểm tra CÓ HỆ THỐNG trên mọi nơi dữ liệu có thể tồn tại — đó chính là công việc của Privacy Engineering, khác hẳn một thao tác sanitize đơn lẻ. Ở bài tập tiếp theo, bạn sẽ viết đúng bộ test này cho một yêu cầu cụ thể của Toolshop."
+      }
+    },
+    {
+      "id": "dlc2-privacy-engineering-1-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Viết test case xác minh yêu cầu \"quyền được quên\" của một khách hàng Toolshop",
+      "xp": 60,
+      "prompt": "Khách hàng Nguyễn Thị Lan (email: lan.nguyen@email.com) gửi yêu cầu chính thức \"xoá toàn bộ dữ liệu cá nhân\" (quyền được quên) tới Toolshop. Đội kỹ thuật xác nhận hệ thống Toolshop hiện lưu dữ liệu liên quan tới khách hàng này ở ĐÚNG 5 nơi sau:\n\n1. **Database chính (PostgreSQL)** — bảng `users` (thông tin tài khoản) VÀ bảng `orders` (địa chỉ giao hàng có chứa tên/số điện thoại khách trong từng đơn hàng đã đặt).\n2. **Cache (Redis)** — lưu tạm session đăng nhập và thông tin hiển thị nhanh (tên, avatar), có thời gian sống (TTL) tối đa 24 giờ kể từ lần đăng nhập gần nhất.\n3. **Application log** — log xử lý đơn hàng có ghi lại email khách hàng trong các dòng log của 90 ngày gần nhất.\n4. **Backup** — bản sao lưu (snapshot) toàn bộ database chính, chạy tự động mỗi đêm, lưu trữ 30 bản backup gần nhất (30 ngày).\n5. **Hệ thống phân tích hành vi mua sắm (analytics warehouse)** — dùng email khách hàng làm khoá định danh để liên kết lịch sử hành vi mua sắm qua nhiều lần truy cập.\n\nĐội kỹ thuật báo cáo: \"Chúng tôi đã xử lý yêu cầu — đã xoá bản ghi khách hàng Nguyễn Thị Lan khỏi bảng `users` trong database chính.\"\n\nHãy viết 1 test case đầy đủ để XÁC MINH yêu cầu \"quyền được quên\" của khách hàng này đã thực sự được thực hiện đúng ở TẤT CẢ 5 nơi lưu trữ nêu trên — không chỉ tin vào báo cáo \"đã xoá ở database chính\" của đội kỹ thuật. Điền đầy đủ các mục theo template, càng cụ thể càng tốt.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Test case kiểm tra xác minh dữ liệu ĐÃ XOÁ khỏi CẢ 2 bảng liên quan trong database chính (bảng users VÀ bảng orders — không chỉ dừng ở bảng users)", "weight": 0.2 },
+          { "criterion": "Test case kiểm tra xác minh dữ liệu KHÔNG còn trong cache (Redis) sau khi xử lý yêu cầu — bao gồm cả việc xử lý đúng trường hợp cache còn hạn TTL (chủ động invalidate/xoá cache khi xử lý yêu cầu, không chỉ chờ hết hạn tự nhiên)", "weight": 0.2 },
+          { "criterion": "Test case kiểm tra application log trong khoảng lưu trữ hiện tại (90 ngày) không còn chứa email/dữ liệu định danh của khách hàng, hoặc đã được xử lý (xoá/che) đúng theo chính sách xử lý log khi có yêu cầu xoá", "weight": 0.15 },
+          { "criterion": "Test case kiểm tra các bản BACKUP CŨ đã tồn tại TRƯỚC KHI yêu cầu xoá được xử lý cũng phải được xử lý đúng chính sách (vd xác nhận backup tới lượt hết hạn tự nhiên không còn chứa dữ liệu, hoặc có cơ chế xoá riêng áp dụng cho backup) — không được coi yêu cầu là hoàn tất chỉ vì database chính đã sạch", "weight": 0.25 },
+          { "criterion": "Test case kiểm tra hệ thống phân tích hành vi (analytics warehouse) không còn dữ liệu liên kết theo email/định danh của khách hàng này", "weight": 0.15 },
+          { "criterion": "Test case có đủ các mục theo template, trình bày rõ ràng, cụ thể (không mơ hồ, không bỏ sót bước xác minh cho bất kỳ nơi lưu trữ nào trong 5 nơi đã liệt kê)", "weight": 0.05 }
+        ]
+      },
+      "template": ["ID", "Tiêu đề", "Tiền điều kiện", "Các bước thực hiện", "Kết quả mong đợi"]
+    }
+  ]
+}

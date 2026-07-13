@@ -1,0 +1,6 @@
+{
+  "id": "dlc3-l3",
+  "order": 3,
+  "title": "Cloud Certification — Chaos Engineering & Khả năng Phục hồi",
+  "objective": "Đánh giá được một kế hoạch chaos engineering cho hệ thống chạy trên cloud, phân biệt thử nghiệm an toàn/có giá trị với rủi ro thật khi thực hiện trên production."
+}

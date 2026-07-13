@@ -1,0 +1,6 @@
+{
+  "id": "dlc2-l3",
+  "order": 3,
+  "title": "Privacy Engineering — Kiểm thử Cơ chế Bảo vệ Dữ liệu",
+  "objective": "Viết được test case xác minh một cơ chế bảo vệ privacy (vd yêu cầu xoá dữ liệu 'quyền được quên') thực sự hoạt động đúng như cam kết, không chỉ tin vào tài liệu mô tả."
+}

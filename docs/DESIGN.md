@@ -1110,3 +1110,37 @@ Toolshop (bối cảnh xuyên suốt cả game) BẢN THÂN đã là một sàn 
 - `dlc1-automotive-1` — Activity: `reading` + `testcase-writer` (viết test case có traceability rõ ràng — mỗi case trỏ về đúng 1 mã yêu cầu — cho 1 tính năng hệ thống hỗ trợ lái xe giả định).
 
 Không checkpoint/badge/gate (đúng reward model §46.3).
+
+## 48. DLC 2 "Data & AIOps" — nội dung 3 chủ đề (thiết kế, 2026-07-13)
+
+### 48.1 Cấu trúc file — mirror DLC 1 (§47.1)
+`src/content/dlc/dlc-2/planet.json` (id `dlc-2`, order 2 — cùng hiện trên `/dlc` với `dlc-1`) + 3 Level (mỗi Level = 1 chủ đề), mỗi Level đúng 1 module. Id module tiền tố `dlc2-<chủ-đề>-1`.
+
+### 48.2 Phân biệt với nội dung đã có
+- **Test Analytics** — dùng dữ liệu LỊCH SỬ (defect data, execution history) để CHỦ ĐỘNG dự đoán vùng rủi ro cao cần ưu tiên test (defect prediction) và phát hiện flaky test bằng phân tích thống kê (tỷ lệ pass/fail dao động qua nhiều lần chạy CÙNG một test, không do thay đổi code) — khác `3.2.2` (đọc dashboard hoài nghi các chỉ số CÓ SẴN) và `5.3.1`/`5.3.2` (chỉ số hiệu quả AI-era) — đây là ỨNG DỤNG PHÂN TÍCH DỮ LIỆU để chủ động hành động (ưu tiên/phát hiện), không phải đọc số liệu sẵn có.
+- **AI Observability** — giám sát CHẤT LƯỢNG DỰ ĐOÁN của một MÔ HÌNH AI cụ thể theo thời gian trong production (model drift/data drift — mô hình từng hoạt động tốt có thể suy giảm khi phân phối dữ liệu đầu vào thực tế đổi khác so với lúc training) — khác `4.1.1` (observability HẠ TẦNG hệ thống nói chung: log/metrics/traces) và khác `5.3.1` (AI efficiency/chi phí) — đây là giám sát CHẤT LƯỢNG ĐẦU RA của 1 model cụ thể, không phải hạ tầng hay hiệu suất/chi phí.
+- **Privacy Engineering** — kiểm thử CHỦ ĐỘNG xác minh cơ chế bảo vệ privacy THẬT SỰ hoạt động đúng (vd verify dữ liệu đã bị XOÁ hoàn toàn khỏi MỌI bản sao/backup khi có yêu cầu "quyền được quên"; verify dữ liệu đã ẩn danh hoá KHÔNG THỂ truy ngược lại danh tính gốc) — khác `2.3.2` (chỉ dạy sanitize dữ liệu TRƯỚC KHI gửi AI, một thao tác đơn lẻ) và khác Healthcare (`dlc1-healthcare-1`, dạy NHẬN DIỆN rủi ro PII y tế, không dạy cách TEST cơ chế bảo vệ) — đây là XÂY DỰNG TEST để xác minh cam kết privacy, không phải nhận diện rủi ro hay thao tác sanitize đơn lẻ.
+
+### 48.3 3 module — ánh xạ activity type
+- `dlc2-test-analytics-1` — Activity: `reading` + `case-study` (đánh giá 1 báo cáo phân tích dữ liệu test lịch sử giả định — mỗi kết luận là suy luận CÓ CĂN CỨ hay suy diễn quá đà, mirror lăng kính đã học ở `3.2.2`/`5.3.2` nhưng áp dụng cho dữ liệu defect-prediction/flaky-test mới).
+- `dlc2-ai-observability-1` — Activity: `reading` + `case-study` (đọc 1 biểu đồ/log giám sát model AI qua nhiều tháng, phân biệt dấu hiệu drift THẬT với biến động bình thường).
+- `dlc2-privacy-engineering-1` — Activity: `reading` + `testcase-writer` (viết test case xác minh 1 yêu cầu xoá dữ liệu "quyền được quên" đã thực sự xoá hết mọi bản sao).
+
+Không checkpoint/badge/gate (đúng reward model §46.3).
+
+## 49. DLC 3 "Chứng chỉ Quốc tế" — nội dung 3 chủ đề (thiết kế, 2026-07-13)
+
+### 49.1 Cấu trúc file — mirror DLC 1/2
+`src/content/dlc/dlc-3/planet.json` (id `dlc-3`, order 3) + 3 Level, mỗi Level 1 module. Id module tiền tố `dlc3-<chủ-đề>-1`.
+
+### 49.2 Phân biệt với nội dung đã có
+- **ISTQB Advanced** — kỹ thuật thiết kế test NÂNG CAO chưa từng dạy: pairwise/combinatorial testing (khi có NHIỀU tham số độc lập ảnh hưởng hành vi hệ thống, test đủ MỌI cặp tham số thay vì mọi tổ hợp — giảm số lượng test cần thiết mà vẫn bắt được phần lớn lỗi tương tác giữa 2 tham số) — khác EP/BVA nền tảng (`1.2.x`) và khác đánh giá maturity CMMI/TMMi đã dạy ở `6.3.4`.
+- **ISO 29119** — cấu trúc PHÂN CẤP tài liệu test CHÍNH THỨC theo chuẩn quốc tế (Organizational Test Policy ở tầng CẢ TỔ CHỨC → Test Strategy ở tầng CHƯƠNG TRÌNH/DỰ ÁN LỚN → Test Plan ở tầng 1 dự án cụ thể — mỗi tầng trả lời câu hỏi khác nhau, tầng dưới phải NHẤT QUÁN với tầng trên) — khác test plan/test charter đã dạy (`2.2.1`/`3.2.1`, chỉ ở tầm 1 dự án/1 tính năng, chưa từng đặt trong bối cảnh phân cấp toàn tổ chức).
+- **Cloud Certification** — kiểm thử KHẢ NĂNG PHỤC HỒI (resilience) trên hạ tầng cloud qua CHAOS ENGINEERING (chủ động gây lỗi có kiểm soát trong môi trường thật — vd tắt ngẫu nhiên 1 instance/1 khu vực (region) — để xác nhận hệ thống TỰ PHỤC HỒI đúng như thiết kế, không đợi sự cố thật xảy ra mới biết) — khác `6.2.4` (tối ưu CHI PHÍ cloud, không phải khả năng phục hồi khi có sự cố).
+
+### 49.3 3 module — ánh xạ activity type
+- `dlc3-istqb-advanced-1` — Activity: `reading` + `testcase-writer` (viết bộ test pairwise cho 1 tính năng có nhiều tham số độc lập của Toolshop, giảm số case so với test mọi tổ hợp mà vẫn bao phủ mọi cặp tham số).
+- `dlc3-iso29119-1` — Activity: `reading` + `case-study` (đánh giá 1 bộ tài liệu test 3 tầng giả định của 1 tổ chức — mỗi cặp tầng có NHẤT QUÁN với nhau hay MÂU THUẪN).
+- `dlc3-cloud-cert-1` — Activity: `reading` + `case-study` (đánh giá 1 kế hoạch chaos engineering giả định cho hệ thống Toolshop trên cloud — mỗi thử nghiệm là THỰC HÀNH AN TOÀN/CÓ GIÁ TRỊ hay RỦI RO THẬT khi thực hiện trên production).
+
+Không checkpoint/badge/gate (đúng reward model §46.3).

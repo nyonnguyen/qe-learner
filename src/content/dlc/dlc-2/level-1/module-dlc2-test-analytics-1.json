@@ -1,0 +1,73 @@
+{
+  "id": "dlc2-test-analytics-1",
+  "order": 1,
+  "title": "Test Analytics — Dự đoán Rủi ro & Phát hiện Flaky Test",
+  "track": "both",
+  "objective": [
+    "Giải thích được cách dùng dữ liệu LỊCH SỬ (lịch sử bug theo module + lịch sử thực thi của từng test qua nhiều lần chạy) để CHỦ ĐỘNG dự đoán vùng RỦI RO CAO cần ưu tiên test (defect prediction — module thay đổi code nhiều/nhiều bug lịch sử nên được ưu tiên dù chưa có bug mới) và phát hiện FLAKY TEST bằng thống kê (tỷ lệ pass/fail dao động qua nhiều lần chạy dù CODE KHÔNG ĐỔI).",
+    "Áp dụng LẠI lăng kính hoài nghi đã học ở module Đo lường & Báo cáo Chất lượng (3.2.2) và Measuring AI Effectiveness (5.3.2) — một con số/kết luận cần đối chiếu đủ dữ liệu trước khi tin — cho một loại dữ liệu MỚI: báo cáo phân tích dữ liệu test lịch sử, phân biệt kết luận CÓ CĂN CỨ với SUY DIỄN QUÁ ĐÀ."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Không phải đọc dashboard có sẵn — mà là CHỦ ĐỘNG phân tích dữ liệu lịch sử để hành động\n\nỞ module *Đo lường & Báo cáo Chất lượng* (3.2.2), bạn đã học hoài nghi một con số ĐÃ CÓ SẴN trên dashboard (coverage %, defect density...). Module này đi xa hơn một bước: dùng CHÍNH dữ liệu lịch sử (lịch sử bug theo module, lịch sử thực thi của từng test) để CHỦ ĐỘNG ra quyết định TRƯỚC KHI có bug mới xảy ra — gồm 2 việc cụ thể: (1) dự đoán vùng rủi ro cao cần ưu tiên test, và (2) phát hiện flaky test bằng thống kê.\n\n## Dự đoán rủi ro (defect prediction): lịch sử bug + tần suất thay đổi code\n\nMột module có LỊCH SỬ phát sinh nhiều bug VÀ đang được thay đổi code nhiều gần đây (nhiều commit, đang refactor lớn) là một module RỦI RO CAO — nên được ưu tiên test kỹ hơn NGAY BÂY GIỜ, dù hiện tại chưa hề có bug mới nào được báo cáo. Đây là điểm khác biệt cốt lõi so với việc chỉ phản ứng khi có bug: bạn đang dùng dữ liệu để hành động TRƯỚC.\n\nLưu ý quan trọng: lịch sử bug MỘT MÌNH không đủ để dự đoán rủi ro. Một module có ít bug lịch sử nhưng VỪA trải qua một đợt thay đổi code lớn gần đây (vd refactor, đổi nhà cung cấp dịch vụ bên thứ ba) vẫn có thể là vùng rủi ro CAO trong thời gian tới — vì rủi ro tương lai gắn liền với thay đổi GẦN ĐÂY, không chỉ với lịch sử bug xa trong quá khứ.\n\n## Phát hiện Flaky Test bằng thống kê\n\n**Flaky test** là một test có tỷ lệ pass/fail DAO ĐỘNG qua nhiều lần chạy dù CODE LIÊN QUAN KHÔNG HỀ THAY ĐỔI trong giai đoạn quan sát — đây là dấu hiệu bản thân TEST không ổn định (do timing, race condition trong chính test, phụ thuộc môi trường...), KHÔNG PHẢI dấu hiệu code sản phẩm có bug thật. Nhầm lẫn 2 điều này dẫn tới 2 sai lầm phổ biến: báo dev sửa nhầm code sản phẩm (trong khi vấn đề nằm ở chính test), hoặc bỏ qua một flaky test thay vì sửa nó (khiến CI ngày càng kém tin cậy).\n\nĐiều kiện BẮT BUỘC để kết luận một test là flaky: phải xác nhận code liên quan KHÔNG thay đổi trong toàn bộ giai đoạn quan sát dao động đó. Nếu code CÓ thay đổi trong giai đoạn này, sự dao động pass/fail hoàn toàn có thể phản ánh một thay đổi hành vi THẬT — không thể vội gắn nhãn \"flaky\" chỉ vì tỷ lệ pass/fail không ổn định bề ngoài.\n\n## Áp dụng LẠI lăng kính hoài nghi cho dữ liệu MỚI\n\nNguyên tắc bạn đã luyện ở 3.2.2/5.3.2 vẫn đúng nguyên vẹn ở đây: một con số một mình không chứng minh điều gì — luôn cần đối chiếu ĐỦ NGỮ CẢNH (code có đổi hay không? thay đổi gần đây hay từ lâu? dao động có tập trung đúng vào 1 nguyên nhân cụ thể hay không?) trước khi kết luận. Ở bài case study tiếp theo, bạn sẽ đọc một báo cáo phân tích dữ liệu test lịch sử của Toolshop và tự phân biệt kết luận nào có căn cứ, kết luận nào suy diễn quá đà."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc2-test-analytics-1-a1",
+      "type": "reading",
+      "title": "Dao động pass/fail: dấu hiệu flaky, hay dấu hiệu code có bug thật?",
+      "xp": 20,
+      "prompt": "Đọc kỹ hai cách đọc dưới đây rồi bấm Tiếp tục — bạn sẽ tự phân tích một báo cáo dữ liệu lịch sử đầy đủ của Toolshop ở bài case study tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Cùng một hiện tượng dao động pass/fail, hai cách phản ứng\n\n### ❌ Yếu (Weak) — kết luận ngay từ bề mặt, không tra lịch sử thay đổi code\n\n\"Test `test_checkout_apply_discount` vừa fail 4/10 lần chạy gần đây — chắc chắn code áp dụng mã giảm giá vừa được sửa và đang có bug, phải báo dev kiểm tra lại logic ngay.\" Đội KHÔNG hề kiểm tra xem code liên quan có thực sự thay đổi trong giai đoạn quan sát hay không trước khi kết luận — và dev mất nửa ngày rà lại code hoàn toàn không hề đổi trong suốt giai đoạn đó.\n\n### ✅ Mạnh (Strong) — đối chiếu dao động với lịch sử thay đổi code trước khi kết luận\n\n\"Test `test_checkout_apply_discount` dao động 6 pass/4 fail qua 10 lần chạy gần đây — trước khi báo dev, tra lại lịch sử commit và xác nhận: code áp dụng mã giảm giá KHÔNG hề thay đổi trong toàn bộ giai đoạn này. Vì code không đổi mà kết quả vẫn dao động, đây là dấu hiệu CHÍNH BẢN THÂN TEST đang không ổn định (flaky) — có thể do timing/race condition trong chính test, không phải bug thật trong code sản phẩm. Ưu tiên điều tra và sửa lại chính test này, không báo dev sửa code sản phẩm.\"\n\n## Cùng nguyên tắc áp dụng cho dự đoán rủi ro\n\nKhông chỉ tỷ lệ pass/fail của một test — lịch sử bug + tần suất thay đổi code của một MODULE cũng cần đối chiếu tương tự trước khi hành động: một module ít bug lịch sử nhưng VỪA trải qua một đợt thay đổi code lớn vẫn có thể là vùng rủi ro cao trong thời gian tới, dù con số lịch sử \"trông\" yên tâm.\n\n## Bài học\n\nMột con số dao động (tỷ lệ pass/fail) hay một con số lịch sử (số bug/module) đều cần được đối chiếu với NGỮ CẢNH ĐẦY ĐỦ — code có đổi hay không, thay đổi gần đây hay từ lâu — trước khi kết luận, đúng lăng kính hoài nghi đã luyện ở 3.2.2/5.3.2, giờ áp dụng cho dữ liệu test analytics. Ở bài case study tiếp theo, bạn sẽ đọc một báo cáo đầy đủ của Toolshop và tự phân biệt kết luận có căn cứ với suy diễn quá đà."
+      }
+    },
+    {
+      "id": "dlc2-test-analytics-1-a2",
+      "type": "case-study",
+      "title": "Case study: Báo cáo phân tích dữ liệu test lịch sử của Toolshop",
+      "xp": 60,
+      "prompt": "Đọc kỹ báo cáo phân tích dữ liệu test lịch sử của Toolshop dưới đây (Bảng 1: lịch sử thực thi của 3 test cụ thể; Bảng 2: lịch sử bug + tần suất thay đổi code theo module). Với mỗi kết luận trong báo cáo, hãy đánh dấu đó là một KẾT LUẬN CÓ CĂN CỨ (được chứng minh trực tiếp bởi dữ liệu) hay một SUY DIỄN QUÁ ĐÀ (vượt quá những gì dữ liệu thực sự chứng minh).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Báo cáo phân tích dữ liệu test lịch sử — Toolshop\n\nĐội QE Toolshop tổng hợp 2 nguồn dữ liệu lịch sử để CHỦ ĐỘNG lên kế hoạch test cho sprint tới, thay vì chỉ chờ bug report mới xuất hiện.\n\n### Bảng 1: Lịch sử thực thi của 3 test cụ thể (10 lần chạy gần nhất mỗi test)\n\n| Test | Pass | Fail | Tổng số lần chạy | Code liên quan có thay đổi trong giai đoạn quan sát? |\n|---|---|---|---|---|\n| `test_checkout_apply_discount` | 6 | 4 | 10 | Không — code áp dụng mã giảm giá không hề được sửa trong toàn bộ 10 lần chạy này |\n| `test_login_invalid_password` | 10 | 0 | 10 | Không |\n| `test_search_filter_category` | 5 | 5 | 10 | Có — code lọc sản phẩm theo danh mục được sửa 3 lần trong giai đoạn này (thêm bộ lọc mới, đổi logic sắp xếp) |\n\n### Bảng 2: Lịch sử bug + tần suất thay đổi code theo module (6 tháng gần nhất)\n\n| Module | Số bug phát hiện (6 tháng) | Số lần code thay đổi — commit (6 tháng) | Ghi chú |\n|---|---|---|---|\n| Checkout | 12 | 45 | Thay đổi đều đặn suốt 6 tháng (thêm tính năng khuyến mãi mới, sửa lỗi liên tục) |\n| Payment Gateway Integration | 8 | 30 | 25/30 commit dồn vào ĐÚNG THÁNG GẦN NHẤT — vừa trải qua một đợt refactor lớn để đổi nhà cung cấp cổng thanh toán |\n| Wishlist | 1 | 3 | Gần như không thay đổi trong 6 tháng |\n| User Profile | 2 | 5 | Thay đổi rải rác, không có đợt refactor lớn nào |\n\nDựa trên 2 bảng dữ liệu trên, đội QE đưa ra một số kết luận để đề xuất kế hoạch test cho sprint tới."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "`test_checkout_apply_discount` dao động 6 pass/4 fail qua 10 lần chạy dù code áp dụng mã giảm giá KHÔNG hề thay đổi trong giai đoạn này — đây là dấu hiệu thống kê đáng tin cậy của một FLAKY TEST (bản thân test không ổn định), không phải dấu hiệu code sản phẩm có bug thật, và nên được ưu tiên điều tra timing/môi trường của chính test này.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "`test_search_filter_category` cũng dao động 5 pass/5 fail qua 10 lần chạy, nên có thể kết luận NGAY đây là một flaky test giống hệt trường hợp `test_checkout_apply_discount`, xử lý theo đúng cách như một flaky test thông thường.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Module Checkout có số bug phát hiện cao nhất (12/6 tháng) VÀ tần suất thay đổi code cao nhất (45 commit/6 tháng) trong toàn bộ 4 module — đây là căn cứ hợp lý để ưu tiên test kỹ Checkout trong sprint tới, ngay cả khi hiện tại chưa có bug mới nào được báo cáo.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Vì tổng số bug 6 tháng của Payment Gateway Integration (8 bug) thấp hơn Checkout (12 bug), có thể kết luận Payment Gateway Integration hiện AN TOÀN HƠN Checkout và không cần ưu tiên test thêm trong sprint tới.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "25/30 commit của Payment Gateway Integration dồn vào đúng tháng gần nhất, do một đợt refactor lớn đổi nhà cung cấp cổng thanh toán — đây là tín hiệu rủi ro MỚI đáng ưu tiên test kỹ trong sprint tới, bất kể tổng số bug lịch sử 6 tháng có thấp hơn module khác, vì rủi ro tương lai gắn liền với thay đổi GẦN ĐÂY.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Module Wishlist gần như không thay đổi code (chỉ 3 commit/6 tháng) và có rất ít bug lịch sử (1 bug) — đây là căn cứ hợp lý để xếp Wishlist ở mức ưu tiên THẤP hơn cho vòng test chuyên sâu sắp tới, so với Checkout hay Payment Gateway Integration.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}
