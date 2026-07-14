@@ -3,19 +3,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { LogOut, Map as MapIcon, Puzzle, Settings as SettingsIcon, User as UserIcon } from "lucide-react";
+import {
+  HelpCircle,
+  LogOut,
+  Map as MapIcon,
+  Puzzle,
+  Settings as SettingsIcon,
+  User as UserIcon,
+} from "lucide-react";
 
 import { useProgressState } from "@/lib/api/progress-state";
+import { useT } from "@/lib/i18n/context";
+import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { LanguageToggle } from "./language-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { XpBar } from "./xp-bar";
 
-const LINKS = [
-  { href: "/map", label: "Bản đồ", icon: MapIcon },
-  { href: "/dlc", label: "DLC", icon: Puzzle },
-  { href: "/profile", label: "Hồ sơ", icon: UserIcon },
-  { href: "/settings", label: "Cài đặt", icon: SettingsIcon },
+// Labels go through `useT()` (docs/DESIGN.md §50.3) — nav is in-scope for the
+// first pass of bilingual UI chrome. `HelpCircle` link sits before "Cài đặt"
+// per §50.2.
+const LINKS: { href: string; labelKey: TranslationKey; icon: typeof MapIcon }[] = [
+  { href: "/map", labelKey: "nav.map", icon: MapIcon },
+  { href: "/dlc", labelKey: "nav.dlc", icon: Puzzle },
+  { href: "/profile", labelKey: "nav.profile", icon: UserIcon },
+  { href: "/help", labelKey: "nav.help", icon: HelpCircle },
+  { href: "/settings", labelKey: "nav.settings", icon: SettingsIcon },
 ];
 
 export function GameNav() {
@@ -27,6 +41,7 @@ export function GameNav() {
   // submit). §15.3 DESIGN.md: XP bar shown on every `(game)` page, not just
   // `/map`, so it lives here rather than on any single page.
   const { data } = useProgressState();
+  const { t } = useT();
 
   return (
     <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/80 px-4 py-3 backdrop-blur sm:px-8">
@@ -35,7 +50,7 @@ export function GameNav() {
       </Link>
       {data ? <XpBar xp={data.xp} compact className="order-3 basis-full sm:order-none sm:basis-auto" /> : null}
       <nav aria-label="Điều hướng chính" className="flex items-center gap-1">
-        {LINKS.map(({ href, label, icon: Icon }) => (
+        {LINKS.map(({ href, labelKey, icon: Icon }) => (
           <Link
             key={href}
             href={href}
@@ -45,13 +60,14 @@ export function GameNav() {
             )}
           >
             <Icon className="size-4" aria-hidden />
-            {label}
+            {t(labelKey)}
           </Link>
         ))}
+        <LanguageToggle />
         <ThemeToggle />
         <Button variant="ghost" size="sm" onClick={() => signOut({ callbackUrl: "/" })} className="gap-1.5">
           <LogOut className="size-4" aria-hidden />
-          Đăng xuất
+          {t("nav.logout")}
         </Button>
       </nav>
     </header>

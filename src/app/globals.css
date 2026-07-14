@@ -158,6 +158,27 @@
   }
 }
 
+/* Display customization (docs/DESIGN.md §50.4) — `data-font-scale`/
+   `data-font-family` are set on <html> by `displayInitScript()` (see
+   src/components/game/display-script.ts) before first paint, and updated
+   live by `DisplaySettingsForm`. Everything else in the app already uses
+   Tailwind's `rem`-based scale, so the font-scale rules below cascade
+   automatically — no per-component changes needed. No rule for "md": it IS
+   the 100% default. */
+html[data-font-scale="sm"] {
+  font-size: 87.5%;
+}
+html[data-font-scale="lg"] {
+  font-size: 112.5%;
+}
+html[data-font-scale="xl"] {
+  font-size: 125%;
+}
+
+html[data-font-family="accessible"] body {
+  font-family: var(--font-accessible), sans-serif;
+}
+
 @layer utilities {
   .cosmic-surface {
     background-image:

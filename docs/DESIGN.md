@@ -1144,3 +1144,41 @@ Không checkpoint/badge/gate (đúng reward model §46.3).
 - `dlc3-cloud-cert-1` — Activity: `reading` + `case-study` (đánh giá 1 kế hoạch chaos engineering giả định cho hệ thống Toolshop trên cloud — mỗi thử nghiệm là THỰC HÀNH AN TOÀN/CÓ GIÁ TRỊ hay RỦI RO THẬT khi thực hiện trên production).
 
 Không checkpoint/badge/gate (đúng reward model §46.3).
+
+---
+
+## 50. Help/FAQ + Đa ngôn ngữ (i18n UI) + Tuỳ chỉnh hiển thị (thiết kế, 2026-07-13)
+
+Yêu cầu người dùng (2026-07-13): sau loạt câu hỏi thật về cách mở khoá Hành Tinh 2, nhận ra cần (1) trang trợ giúp tự phục vụ, (2) đa ngôn ngữ, (3) tuỳ chỉnh font. Đây là 3 tính năng UI/UX cho toàn bộ app, không phải nội dung học — không đi qua pipeline content-schema/qe-content.
+
+### 50.1 Quyết định phạm vi đã xác nhận với người dùng
+- **i18n:** chỉ xây **hạ tầng + dịch UI chrome** (nav, nút, trang Help/FAQ, trang Settings) sang tiếng Anh. **KHÔNG dịch nội dung học** (90+ module JSON, rubric, persona roleplay-ai) — quá lớn, để dành sau theo nhu cầu. Hạ tầng phải đủ tổng quát để mở rộng dần (thêm key dịch mới không cần đổi kiến trúc).
+- **Font settings:** lưu **localStorage** (không đổi Prisma schema/User table) — đơn giản, đúng nhu cầu cá nhân hoá hiển thị trên 1 thiết bị.
+
+### 50.2 Help/FAQ — trang mới `/help`
+- Route mới `src/app/(game)/help/page.tsx`, cùng nhóm bảo vệ với các trang game khác (thêm `/help/:path*` vào `middleware.ts` matcher) — tái dùng `GameNav`/layout hiện có, không cần trang public riêng.
+- Link nav mới trong `GameNav` (`src/components/game/game-nav.tsx`): icon `HelpCircle` (lucide), đặt trước "Cài đặt".
+- Nội dung 4 mục, dữ liệu là mảng TS tĩnh (không qua Zod content-schema vì đây là UI copy, không phải learning content chấm điểm):
+  1. **Cách hoạt động** — vòng đời module (LOCKED/AVAILABLE/COMPLETED), XP, badge, checkpoint (Foundation Alert) — giải thích đúng cơ chế thật trong `computeUnlockState` (không mô tả sai lệch so với code).
+  2. **Tổng quan nội dung** — 6 Hành Tinh + 3 DLC, mỗi hành tinh 1 dòng mô tả vai trò/chủ đề (khớp `initial-document.md` + `docs/PLAN.md`).
+  3. **FAQ** — danh sách câu hỏi thật đã gặp (vd "Vì sao Hành Tinh 2 vẫn khoá dù xong Hành Tinh 1?" → giải thích checkpoint entry gate, không phải gate liên-hành-tinh).
+  4. **Tips** — mẹo dùng nhanh (đổi track không mất tiến độ, BYOK AI key ở Settings, DLC không có gate nên chơi được ngay bất kỳ lúc nào).
+- Toàn bộ string hiển thị đi qua `useT()` (xem §50.3) — đây là trang đầu tiên thử nghiệm dịch song ngữ đầy đủ.
+
+### 50.3 i18n — context nhẹ tự viết, KHÔNG dùng next-intl
+Quyết định kỹ thuật: **không** dùng `next-intl`/route-based `[locale]` — cấu trúc lại toàn bộ `src/app` thành `[locale]/...` là thay đổi lớn, rủi ro cao cho toàn bộ middleware/route đang chạy, không tương xứng với phạm vi "chỉ UI chrome" đã chốt. Thay vào đó:
+- `src/lib/i18n/dictionaries.ts` — 2 dictionary phẳng `vi`/`en` (Record<string, string>), key dạng `nav.map`, `help.title`, `settings.display.fontSize`, v.v.
+- `src/lib/i18n/context.tsx` — `LanguageProvider` (client, đặt trong root layout bọc `children`) + hook `useT()` trả về hàm `t(key)` tra dictionary theo locale hiện tại (fallback `vi` nếu thiếu key — không bao giờ crash/hiện key thô).
+- Locale lưu `localStorage` key `qe-locale` (`"vi" | "en"`, mặc định `"vi"`). Không cần inline script chặn FOUC như theme (lệch ngôn ngữ 1 nhịp render không gây giật hình ảnh như sai màu dark/light) — `LanguageProvider` đọc localStorage trong `useEffect`, re-render 1 lần sau mount.
+- Toggle nhanh trong `GameNav`: `LanguageToggle` (mirror `ThemeToggle` — nút "VI"/"EN"), đặt cạnh `ThemeToggle`. Kiểm soát đầy đủ hơn (nếu cần sau này) ở `/settings`.
+- Phạm vi dịch đợt này: `GameNav`, trang `/help` (toàn bộ), 2 section mới ở `/settings` (§50.4). KHÔNG đụng tới: landing/marketing, auth pages, nội dung học, các trang game khác (map/planet/module/profile) — giữ nguyên tiếng Việt, dịch dần về sau khi có nhu cầu (đúng quyết định "làm UI trước").
+
+### 50.4 Tuỳ chỉnh hiển thị — font size + font family
+Mirror pattern `theme-toggle.tsx`/`theme-script.ts` đã có (tránh FOUC bằng inline script set attribute lên `<html>` trước paint):
+- `src/components/game/display-script.ts` — `displayInitScript()`, đọc 2 key localStorage `qe-font-scale` (`"sm"|"md"|"lg"|"xl"`, mặc định `"md"`) và `qe-font-family` (`"default"|"accessible"`, mặc định `"default"`), set `data-font-scale`/`data-font-family` lên `<html>` — gọi từ `<script>` trong `root layout.tsx` giống `themeInitScript()`.
+- CSS mới trong `globals.css`: `html[data-font-scale="sm"] { font-size: 87.5%; }` / `"lg"` → `112.5%` / `"xl"` → `125%` (mặc định 100%, không cần rule cho `"md"`) — toàn bộ app dùng đơn vị `rem` (Tailwind mặc định) nên cascade tự động, không cần sửa từng component.
+- Font family thứ 2 "Dễ đọc hơn": thêm `next/font/google` **Atkinson Hyperlegible** (font thiết kế cho khả năng đọc/accessibility) vào `layout.tsx` như biến `--font-accessible`, CSS `html[data-font-family="accessible"] body { font-family: var(--font-accessible), sans-serif; }`.
+- UI điều khiển: section mới **"Hiển thị"** trong `/settings` (`src/app/(game)/settings/page.tsx`) — component client `DisplaySettingsForm` (mirror cấu trúc `AiSettingsForm`): 4 nút cỡ chữ (A- ... A+) + 2 pill chọn font, cùng section **"Ngôn ngữ"** (2 pill VI/EN, đồng bộ với `LanguageToggle` ở nav qua cùng context/localStorage key).
+
+### 50.5 Không đổi
+Không migration Prisma, không API route mới (mọi state ở localStorage/client context), không đổi `computeUnlockState`/badge/XP — 3 tính năng thuần UI/UX, không chạm game engine hay nội dung học.

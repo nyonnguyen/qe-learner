@@ -1,15 +1,26 @@
 import { prisma } from "@/lib/db";
+import { isAdminEmail } from "@/lib/auth/admin";
 
 // Logic authorize() cho Credentials provider "dev-login" — tách riêng khỏi
 // `src/lib/auth/index.ts` để unit test được trực tiếp (import module này
 // KHÔNG kéo theo `next-auth`, vốn cần môi trường Next.js/edge runtime và
 // không import được thẳng trong Vitest/jsdom do phụ thuộc `next/server`).
 // Xem `src/lib/auth/__tests__/dev-login.test.ts`.
+//
+// Beta mở app cho người dùng thật (2026-07-13): bỏ email mặc định
+// "dev@qe-learner.local" (ai cũng gõ được) — dev-login giờ CHỈ chấp nhận
+// email nằm trong `ADMIN_EMAILS` (tái dùng allowlist admin sẵn có, không
+// thêm biến env riêng — xem docs/DESIGN.md §26). Beta tester đăng nhập
+// bằng Google/GitHub OAuth thật, không thấy được dev-login hoạt động.
 export async function authorizeDevLogin(
   credentials: Partial<Record<"email" | "name", unknown>> | undefined
 ) {
-  const email = (credentials?.email as string | undefined)?.trim() || "dev@qe-learner.local";
+  const email = (credentials?.email as string | undefined)?.trim();
   const name = (credentials?.name as string | undefined)?.trim() || "Dev User";
+
+  if (!email || !isAdminEmail(email)) {
+    return null;
+  }
 
   const existing = await prisma.user.findUnique({
     where: { email },

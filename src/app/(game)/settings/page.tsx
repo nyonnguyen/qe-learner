@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { getAiUsageStateForUser } from "@/lib/ai/usage-state";
 import { TrackPicker } from "@/components/game/track-picker";
 import { AiSettingsForm, type AiKeyProviderChoice } from "@/components/game/ai-settings-form";
+import { LanguageSettingsForm } from "@/components/game/language-settings-form";
+import { DisplaySettingsForm } from "@/components/game/display-settings-form";
 
 // Cài đặt — điểm chạm tối thiểu để đổi Track A/B bất kỳ lúc nào (docs/DESIGN.md
 // §6.2, xác nhận 2026-07-04: track KHÔNG khoá nội dung, đổi tự do). Đây là
@@ -46,6 +48,12 @@ export default async function SettingsPage() {
         </div>
         <TrackPicker mode="settings" initialTrack={user.track} />
       </section>
+
+      {/* docs/DESIGN.md §50.4 — cả 2 section này lưu vào localStorage
+          (không đổi Prisma/User), đứng sau "Track học tập" và trước "AI của
+          bạn". */}
+      <LanguageSettingsForm />
+      <DisplaySettingsForm />
 
       <AiSettingsForm
         initialConfigured={Boolean(user.aiKeyEncrypted)}
