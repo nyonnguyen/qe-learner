@@ -44,7 +44,7 @@ export default function RootLayout({
         {/* Sets `data-font-scale`/`data-font-family` on <html> before first
             paint (default: "md"/"default", per docs/DESIGN.md §50.4) so
             picking a non-default size/font never flashes on reload. See
-            src/components/game/display-settings-form.tsx. */}
+            src/components/game/display-quick-bar.tsx. */}
         <script dangerouslySetInnerHTML={{ __html: displayInitScript() }} />
       </head>
       <body

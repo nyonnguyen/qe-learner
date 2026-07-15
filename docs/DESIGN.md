@@ -1178,7 +1178,14 @@ Mirror pattern `theme-toggle.tsx`/`theme-script.ts` đã có (tránh FOUC bằng
 - `src/components/game/display-script.ts` — `displayInitScript()`, đọc 2 key localStorage `qe-font-scale` (`"sm"|"md"|"lg"|"xl"`, mặc định `"md"`) và `qe-font-family` (`"default"|"accessible"`, mặc định `"default"`), set `data-font-scale`/`data-font-family` lên `<html>` — gọi từ `<script>` trong `root layout.tsx` giống `themeInitScript()`.
 - CSS mới trong `globals.css`: `html[data-font-scale="sm"] { font-size: 87.5%; }` / `"lg"` → `112.5%` / `"xl"` → `125%` (mặc định 100%, không cần rule cho `"md"`) — toàn bộ app dùng đơn vị `rem` (Tailwind mặc định) nên cascade tự động, không cần sửa từng component.
 - Font family thứ 2 "Dễ đọc hơn": thêm `next/font/google` **Atkinson Hyperlegible** (font thiết kế cho khả năng đọc/accessibility) vào `layout.tsx` như biến `--font-accessible`, CSS `html[data-font-family="accessible"] body { font-family: var(--font-accessible), sans-serif; }`.
-- UI điều khiển: section mới **"Hiển thị"** trong `/settings` (`src/app/(game)/settings/page.tsx`) — component client `DisplaySettingsForm` (mirror cấu trúc `AiSettingsForm`): 4 nút cỡ chữ (A- ... A+) + 2 pill chọn font, cùng section **"Ngôn ngữ"** (2 pill VI/EN, đồng bộ với `LanguageToggle` ở nav qua cùng context/localStorage key).
+- UI điều khiển: section **"Ngôn ngữ"** trong `/settings` (2 pill VI/EN, đồng bộ với `LanguageToggle` ở nav qua cùng context/localStorage key). Font size/family KHÔNG còn ở `/settings` — đã chuyển xuống thanh bottom bar, xem §50.6.
 
 ### 50.5 Không đổi
 Không migration Prisma, không API route mới (mọi state ở localStorage/client context), không đổi `computeUnlockState`/badge/XP — 3 tính năng thuần UI/UX, không chạm game engine hay nội dung học.
+
+### 50.6 Font size/family chuyển ra thanh bottom bar (thiết kế, 2026-07-15)
+Yêu cầu người dùng: điều chỉnh cỡ chữ/kiểu chữ phải có hiệu lực ngay từ màn hình chính, không cần vào `/settings` trước. Quyết định: **chuyển hẳn** (không giữ bản sao) 2 control này từ `/settings` xuống 1 thanh cố định ở đáy màn hình, hiện trên MỌI trang `(game)` — mirror `GameNav` ở đầu trang nhưng đặt `fixed inset-x-0 bottom-0`.
+- Logic đọc/ghi `localStorage` (trước đây nằm thẳng trong `DisplaySettingsForm`) tách ra hook dùng chung `src/components/game/use-display-prefs.ts` (`useDisplayPrefs()`) — không đổi hành vi, không đổi 2 key `qe-font-scale`/`qe-font-family`, không đổi `displayInitScript()` (vẫn set attribute trước paint y hệt, không có FOUC).
+- `src/components/game/display-quick-bar.tsx` (`DisplayQuickBar`) — thanh ngang gọn (4 nút cỡ chữ + 2 pill font), dùng `useDisplayPrefs()`, `role="toolbar"`, dịch qua `useT()` y hệt bản cũ.
+- `src/app/(game)/layout.tsx` — render `<DisplayQuickBar />` sau `<main>` (cùng cấp `GameNav`, không phải bên trong 1 trang cụ thể nào — có mặt xuyên suốt mọi trang `(game)` kể cả `/help`/`/dlc`/`/module/[id]`...); thêm `pb-24 sm:pb-20` vào `<main>` để nội dung không bị thanh che ở cuối trang.
+- Xoá `DisplaySettingsForm`/test tương ứng (không còn nơi nào dùng) — `/settings` giờ chỉ còn section "Ngôn ngữ" cạnh "Track học tập"/"AI của bạn".

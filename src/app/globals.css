@@ -158,7 +158,7 @@
 /* Display customization (docs/DESIGN.md §50.4) — `data-font-scale`/
    `data-font-family` are set on <html> by `displayInitScript()` (see
    src/components/game/display-script.ts) before first paint, and updated
-   live by `DisplaySettingsForm`. Everything else in the app already uses
+   live by `DisplayQuickBar` (§50.6, bottom bar). Everything else in the app already uses
    Tailwind's `rem`-based scale, so the font-scale rules below cascade
    automatically — no per-component changes needed. No rule for "md": it IS
    the 100% default. */
