@@ -1,0 +1,75 @@
+{
+  "title": "What Is Quality? (Quality vs. Testing, Shift-Left)",
+  "objective": [
+    "Distinguish between Quality, Testing, Quality Assurance (QA), and Quality Control (QC).",
+    "Explain why \"defect-free\" does not equal \"high quality\".",
+    "Understand the concept of Shift-Left and why testing as early as possible in the software development lifecycle matters."
+  ],
+  "theory": {
+    "value": "## What Is Quality?\n\nAccording to ISO 9000 (the terminology foundation ISTQB builds on), **quality** is \"the degree to which a set of inherent characteristics fulfils requirements\" — where requirements include both **explicit** ones (documented) and **implicit** ones (expected by users even though nobody wrote them down). Software that runs every line of the spec correctly but is so slow no one can use it is still **low quality** — because it missed an implicit performance requirement.\n\n## Testing vs. QA vs. QC\n\nThree concepts that are often confused:\n\n- **Testing:** the act of executing software to find defects and check whether the product meets its requirements. This is a specific *activity*.\n- **Quality Control (QC):** a set of activities focused on the **product**, detecting defects before they reach users. Testing is the core activity of QC.\n- **Quality Assurance (QA):** focused on the **process**, aiming to *prevent* defects from happening in the first place (requirement reviews, standardized code review processes, coding conventions...).\n\nIn short: **QA is about prevention, QC/Testing is about detection.** A strong QE team does both — not just sitting at the end of the pipeline catching bugs.\n\n## Shift-Left — Test as Early as Possible\n\n\"Shift-Left\" means moving testing activities **earlier** along the project timeline — starting from the requirements/design stage instead of waiting until the code is done. Reason: a defect caught while reviewing a requirements document takes only a few minutes to fix; the same defect found after release can cost hours of hotfixing, damage reputation, and erode customer trust. This is exactly the ISTQB principle \"Early testing saves time and money\" that you'll meet again in Module 1.1.3."
+  },
+  "activities": [
+    {
+      "id": "1.1.1-a1",
+      "title": "The History of QA: From \"Catching Bugs at the End\" to \"Preventing Them from the Start\"",
+      "prompt": "Read the story below, then click Continue.",
+      "body": {
+        "value": "## 📖 The Story: The Journey of a Profession\n\n### The 1970s-1980s: \"Testing Is the Last Phase\"\n\nBack then, software was developed using the **Waterfall** model — each phase flowing sequentially like a waterfall: Requirements Gathering → Design → Coding → **Testing** → Deployment. Testing only showed up near the end, after all the code had already been written. Testers were often seen as \"the cleanup crew\" — their only job was to find where the developers had gone wrong.\n\nThe consequence: when a serious design flaw was discovered at the testing stage, the whole project had to go back to square one to fix it — too late, too costly.\n\n### The 1990s: The Rise of \"Prevention\" Thinking\n\nOrganizations began to realize: **quality cannot be \"tested into\" a product at the end** — it has to be **built in** throughout the process. The concept of **Quality Assurance (QA)** emerged as its own discipline, focused on standardizing processes (requirement reviews, coding standards, design reviews) to *prevent* defects rather than just *catch them after they happen*.\n\n### The 2000s-2010s: Agile & \"Shift-Left\"\n\nThe rise of Agile/Scrum shortened development cycles down to a few weeks (sprints). There was no longer time to wait for a \"final testing phase\" — testing had to **shift left**, running in parallel with development from the very start of the sprint. Testers began participating from requirement refinement meetings, not just when a build was ready to test.\n\n### Today: QE — Quality Engineering\n\nToday, the role has evolved one step further: the \"Tester\" (the person who executes tests) and the \"QA Engineer\" (the person who ensures process quality) have merged into the **Quality Engineer (QE)** — someone who not only finds defects but also designs an entire quality assurance system: from requirement reviews and strategic test design to automation and continuous quality monitoring in CI/CD.\n\n**Key takeaway:** quality is not a phase — it's a **mindset that runs through** the entire product lifecycle. That's exactly what you'll be learning throughout Planet 1."
+      }
+    },
+    {
+      "id": "1.1.1-a2",
+      "title": "Distinguishing Quality, Testing, QA, and QC",
+      "prompt": "Choose the statement that BEST describes the relationship between these concepts.",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Testing and QA are the same thing, just different names depending on the company.",
+          "explanation": "Incorrect. Testing is a specific activity (executing software to find defects) that falls under QC; QA is a process-oriented activity aimed at preventing defects from the start — the two are fundamentally different concepts, even though both serve the goal of quality."
+        },
+        {
+          "id": "opt-2",
+          "text": "QA focuses on the process to prevent defects; QC/Testing focuses on the product to detect defects.",
+          "explanation": "Correct. This is the standard distinction: QA = process-oriented (prevention); QC = product-oriented (detection), and Testing is the core activity that carries out QC."
+        },
+        {
+          "id": "opt-3",
+          "text": "Software with zero known bugs is definitely high-quality software.",
+          "explanation": "Incorrect. Quality also depends on meeting explicit and implicit requirements (e.g., performance, user experience). A system with zero bugs can still be low quality if it fails to address users' actual needs."
+        },
+        {
+          "id": "opt-4",
+          "text": "QC is a broader activity that encompasses QA within it.",
+          "explanation": "Incorrect containment order. QA and QC are two parallel scopes with different focuses (process vs. product) — neither one contains the other."
+        }
+      ]
+    },
+    {
+      "id": "1.1.1-a3",
+      "title": "Understanding Shift-Left Correctly",
+      "prompt": "What does \"Shift-Left\" mean in software testing?",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Moving testing activities to earlier stages of the SDLC (e.g., requirement reviews, designing tests in parallel with development).",
+          "explanation": "Correct. Shift-Left means starting testing as early as possible along the project timeline, instead of waiting until the code is complete — because defects found early are always cheaper to fix than those found late."
+        },
+        {
+          "id": "opt-2",
+          "text": "Handing all testing work over to developers, eliminating the need for a dedicated tester.",
+          "explanation": "Incorrect. Shift-Left does not mean eliminating the tester role — it means testers (and developers too) get involved in quality activities right from the requirements/design stage, not just at the end."
+        },
+        {
+          "id": "opt-3",
+          "text": "Prioritizing testing of features located on the left side of the UI first.",
+          "explanation": "Incorrect. \"Left/right\" here is a metaphor for the SDLC timeline, not related to UI layout."
+        },
+        {
+          "id": "opt-4",
+          "text": "Only applies to projects using the Waterfall model.",
+          "explanation": "Incorrect. Shift-Left is common and especially important in Agile/DevOps — where short development cycles leave no room for a separate \"final testing\" phase."
+        }
+      ]
+    }
+  ]
+}

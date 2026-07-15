@@ -3,6 +3,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getDlcGraph } from "@/lib/content";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { toDlcModuleStatus } from "@/lib/game";
 
 // DLC list page (docs/DESIGN.md §46.5) — server component, separate from the
@@ -14,7 +15,8 @@ import { toDlcModuleStatus } from "@/lib/game";
 // module's completion status. Every module here is always navigable — DLC
 // has no gate/checkpoint, so there is no "locked" state to render.
 export default async function DlcPage() {
-  const planets = getDlcGraph();
+  const locale = await getRequestLocale();
+  const planets = getDlcGraph(locale);
 
   const session = await auth();
   const userId = session?.user?.id;

@@ -1,0 +1,33 @@
+{
+  "title": "Bug Lifecycle",
+  "objective": [
+    "State the main states in a bug's (defect) lifecycle: New, Assigned, Fixed, Verified, Closed and Reopened.",
+    "Build the correct valid transitions between bug states, including both the main flow (a bug is fixed and successfully closed) and the real-world branch where a bug recurs after being verified."
+  ],
+  "theory": {
+    "value": "## What Is the Bug Lifecycle?\n\nA bug (defect) doesn't just disappear once it's been reported — it goes through a **lifecycle** made up of several states, tracked through tools like Jira/TestRail/Xray (Module 1.3.2), until it is officially closed. Understanding this lifecycle helps a QE know **who is responsible at each step** and **what needs to happen next**.\n\nCommon states:\n\n- **New:** the bug has just been discovered and reported by QE (Module 1.3.4); no one has acted on it yet.\n- **Assigned:** the bug has been assigned to a specific developer to investigate and fix.\n- **Fixed:** the developer has changed the code and believes the bug is resolved, pending QE confirmation.\n- **Verified:** QE has re-tested following the original reproduction steps and confirmed the bug **is genuinely gone**.\n- **Closed:** the bug is officially closed — the lifecycle ends successfully.\n- **Reopened:** an important real-world state — if, after being Verified, the bug **recurs** (e.g. due to a regression in a later build, or an incomplete fix that missed some cases), QE reopens the bug and reassigns it to the developer instead of filing a brand-new report.\n\n## Real-World Branch: A Bug Recurring After Verification\n\nThe \"happy\" flow is New → Assigned → Fixed → Verified → Closed. But in reality, software always has regressions: a bug thought to be fixed and verified can **reappear** in a later build (because other code accidentally undid the fix, or the original fix only covered part of the cases). When that happens, QE moves the bug from **Verified to Reopened**, then from **Reopened back to Assigned** for the developer to work on again — the lifecycle repeats from there until it is genuinely stable and gets Closed.\n\nA skilled QE doesn't just know the \"straight line\" of the lifecycle but also knows these real-world branches, so they react with the correct process when a bug returns, instead of reporting it again from scratch as if it were a brand-new bug."
+  },
+  "activities": [
+    {
+      "id": "1.3.3-a1",
+      "title": "Simulate the Bug Flow: From New to Closed",
+      "prompt": "Based on the bug lifecycle description in the theory section, build all the valid transitions — including both the main flow (New → Assigned → Fixed → Verified → Closed) and the real-world branch where a bug recurs after being verified.",
+      "states": [
+        { "id": "new", "label": "New (Just Reported)" },
+        { "id": "assigned", "label": "Assigned (Assigned to a Developer)" },
+        { "id": "fixed", "label": "Fixed (Developer Has Fixed It)" },
+        { "id": "verified", "label": "Verified (QE Confirmed the Bug Is Gone)" },
+        { "id": "closed", "label": "Closed" },
+        { "id": "reopened", "label": "Reopened (Bug Recurred)" }
+      ],
+      "correctTransitions": [
+        { "label": "Assign the bug to a developer to investigate" },
+        { "label": "Developer finishes the fix, awaiting QE confirmation" },
+        { "label": "QE re-tests — the bug is gone" },
+        { "label": "Officially close the bug" },
+        { "label": "Bug recurs in a later build" },
+        { "label": "Reassign to the developer to fix again" }
+      ]
+    }
+  ]
+}

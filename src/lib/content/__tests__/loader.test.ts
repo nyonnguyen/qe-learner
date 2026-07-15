@@ -99,6 +99,44 @@ describe("loadContentGraphFromDir", () => {
     expect(result[0].levels[0].modules.map((m) => m.id)).toEqual(["first", "second"]);
   });
 
+  it("locale='en' merges each file's `.en.json` sidecar overlay (docs/DESIGN.md §51.2), falling back to vi content when a field/file has no overlay", () => {
+    const root = makeTmpDir();
+    writeValidPlanet(root);
+    const levelDir = path.join(root, "planet-1", "level-1.1");
+    // Overlay only translates `title` — everything else (xp, activities, ...)
+    // must fall back to the vi base unchanged.
+    writeFileSync(path.join(levelDir, "module-1.1.1.en.json"), JSON.stringify({ title: "[fixture] Module 1 EN" }));
+
+    const vi = loadContentGraphFromDir(root, "vi");
+    const en = loadContentGraphFromDir(root, "en");
+
+    expect(vi[0].levels[0].modules[0].title).toBe("[fixture] Module 1");
+    expect(en[0].levels[0].modules[0].title).toBe("[fixture] Module 1 EN");
+    expect(en[0].levels[0].modules[0].xp).toBe(100); // unchanged from base
+  });
+
+  it("does NOT discover a `.en.json` sidecar overlay as its own standalone module (both filenames end in '.json' and start with 'module-')", () => {
+    const root = makeTmpDir();
+    writeValidPlanet(root);
+    const levelDir = path.join(root, "planet-1", "level-1.1");
+    writeFileSync(path.join(levelDir, "module-1.1.1.en.json"), JSON.stringify({ title: "[fixture] Module 1 EN" }));
+
+    const vi = loadContentGraphFromDir(root, "vi");
+    const en = loadContentGraphFromDir(root, "en");
+
+    // Exactly 1 module either way — the overlay must never be counted as a
+    // 2nd module, nor fail its own schema validation as a bare `{title}` object.
+    expect(vi[0].levels[0].modules).toHaveLength(1);
+    expect(en[0].levels[0].modules).toHaveLength(1);
+  });
+
+  it("returns vi content unchanged (no overlay lookup at all) when locale defaults to 'vi' and no .en.json sidecar exists anywhere", () => {
+    const root = makeTmpDir();
+    writeValidPlanet(root);
+    const result = loadContentGraphFromDir(root);
+    expect(result[0].levels[0].modules[0].title).toBe("[fixture] Module 1");
+  });
+
   it("throws on a module.json that fails schema validation (fail loud on authored-content bugs)", () => {
     const root = makeTmpDir();
     const planetDir = path.join(root, "planet-1");

@@ -1,0 +1,18 @@
+{
+  "title": "Standard Test Case Structure",
+  "objective": [
+    "State the mandatory components of a standard test case according to ISTQB: ID, Title, Steps, Expected Result (plus optional fields such as precondition and priority).",
+    "Write a clear, specific, reproducible test case for a given feature."
+  ],
+  "theory": {
+    "value": "## What Is a Test Case, and Why Does It Need to Be \"Standard\"?\n\nAfter using EP, BVA, Decision Table, or Use Case Testing (Level 1.2) to **design** the test conditions you need to check, you need to **document** them as **test cases** — records that describe exactly how to execute a given test, so that anyone (even someone who wasn't involved in designing it) can run it again and immediately spot any discrepancy.\n\nA standard test case, following ISTQB practice, includes these core components:\n\n- **ID (Test Case ID):** a unique identifier for reference, lookup, and linking to bug reports (Module 1.3.4) and progress reports.\n- **Title:** a short description of the test case's GOAL — reading the title alone should tell you exactly what the test case checks, without opening the details.\n- **Steps:** a sequence of concrete actions, in the correct order, detailed enough for someone else to execute it and get the exact same result (e.g. \"Enter the email abc@test.com into the Email field\" rather than \"enter an email\").\n- **Expected Result:** the EXACT result the system must return if it behaves correctly — this is the \"oracle\" used for comparison, and it must be specific and verifiable (never write something vague like \"the system works fine\").\n\nBeyond these 4 core components, industry practice often adds: **Precondition** (the system/data state required before starting), **Priority**, and, once executed, an **Actual Result** and a **Status** (Pass/Fail).\n\n## Principles for Writing Good Test Cases\n\n- **Be specific, not vague:** use real data (e.g. \"user@test.com\" / \"Abc@123\") instead of a generic \"enter a valid email\".\n- **Independent and repeatable:** if someone else follows the exact same steps, they must get the exact same result — it should never depend on \"implicit context\" known only to the author.\n- **One test case, one clear goal:** avoid cramming multiple unrelated objectives into a single test case, which makes it hard to pinpoint the cause when it fails."
+  },
+  "activities": [
+    {
+      "id": "1.3.1-a1",
+      "title": "Write a Test Case: Login Feature",
+      "prompt": "Write a complete test case for the following scenario: a user logs in with the CORRECT email and password (happy path). Fill in all 4 required fields following the standard structure — the more specific you are, the easier it will be for a teammate to execute it accurately.",
+      "template": ["ID", "Title", "Steps", "Expected Result"]
+    }
+  ]
+}

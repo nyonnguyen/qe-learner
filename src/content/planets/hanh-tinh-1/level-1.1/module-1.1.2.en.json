@@ -1,0 +1,33 @@
+{
+  "title": "Software Development Life Cycle (SDLC) & the Role of QE",
+  "objective": [
+    "List the phases of a generic Software Development Life Cycle (SDLC) in the correct order.",
+    "Identify how QE is involved and what it contributes at each phase — not just the \"Testing\" phase."
+  ],
+  "theory": {
+    "value": "## What Is the SDLC?\n\nThe **Software Development Life Cycle (SDLC)** is the sequence of phases a software product goes through, from the initial idea to operation and maintenance. There are many SDLC models (Waterfall, V-model, Agile/Scrum...), but regardless of the model, the core phases revolve around: **Requirements → Design → Implementation → Testing → Deployment → Maintenance**.\n\n## QE Doesn't Just Live in the \"Testing\" Phase\n\nA common misconception: QE (Quality Engineer) only shows up during the \"Testing\" phase. In reality, true to the spirit of Shift-Left (Module 1.1.1), QE plays a role throughout **every** phase:\n\n| SDLC Phase | QE's Role |\n|---|---|\n| Requirements | Review requirements, ask clarifying questions, catch contradictions/gaps early |\n| Design | Design test cases/scenarios based on the specification, assess testability |\n| Implementation | Write/support unit & integration tests alongside developers, pair-testing |\n| Testing | Execute tests, explore for defects, report bugs |\n| Deployment | Smoke testing, User Acceptance Testing (UAT), monitor after going to production |\n| Maintenance | Regression testing on changes/hotfixes, long-term quality monitoring |\n\nThis is exactly the V-model familiar from ISTQB Foundation: each development phase (the left side of the V) has a corresponding testing phase (the right side of the V) prepared in parallel, not left until the end."
+  },
+  "activities": [
+    {
+      "id": "1.1.2-a1",
+      "title": "Introduction: One Life Cycle, Six Stages",
+      "prompt": "Read the introduction, then click Continue.",
+      "body": {
+        "value": "## Before You Reorder the 6 Stages\n\nImagine you're building a house. You can't lay the foundation and decorate the interior at the same time — each task has a logical order. Software development is the same: whether you follow Agile (many short iterations) or Waterfall (one long sequential chain), INSIDE each cycle there's still a logical order from \"understanding the problem\" to \"operating and maintaining it.\"\n\nIn the drag-and-drop exercise that follows, you'll reorder the 6 phases of a generic SDLC — and remember: QE (Quality Engineer) doesn't stand on the sidelines waiting for the Testing phase, but accompanies the project team throughout all 6 stages."
+      }
+    },
+    {
+      "id": "1.1.2-a2",
+      "title": "Put the SDLC Phases in the Right Order",
+      "prompt": "Drag and drop (or use the keyboard) to arrange the SDLC phases in the order they actually occur, along with QE's role at each phase.",
+      "items": [
+        { "id": "step-requirements", "label": "Requirements (Requirements Analysis) — QE reviews requirements, asks clarifying questions, drafts a preliminary test plan" },
+        { "id": "step-design", "label": "Design — QE designs test cases/scenarios based on the specification, assesses testability" },
+        { "id": "step-implementation", "label": "Implementation (Coding) — QE supports unit/integration testing alongside developers" },
+        { "id": "step-testing", "label": "Testing — QE executes tests, explores for and reports defects" },
+        { "id": "step-deployment", "label": "Deployment — QE performs smoke testing/UAT before and after going to production" },
+        { "id": "step-maintenance", "label": "Maintenance — QE runs regression tests whenever there's a change/hotfix" }
+      ]
+    }
+  ]
+}

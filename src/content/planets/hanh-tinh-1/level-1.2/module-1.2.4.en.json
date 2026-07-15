@@ -1,0 +1,32 @@
+{
+  "title": "State Transition Testing",
+  "objective": [
+    "Explain why State Transition Testing is appropriate when system behavior depends on its current STATE and the HISTORY of prior events, not just the current input.",
+    "Correctly build the valid transitions between states for a specific system, including both the main flow and a realistic error branch."
+  ],
+  "theory": {
+    "value": "## What is State Transition Testing?\n\n**State Transition Testing** is an ISTQB black-box test design technique used for systems whose behavior depends on the **current state**, not just the raw input — the same action can lead to different outcomes depending on which state the system is currently in.\n\nThe model consists of:\n- **State:** a specific situation/stage the system is currently in.\n- **Transition:** moving from one state to another, typically triggered by an **event** (a user action or a system action).\n- **Invalid transition:** a transition pair that is NOT allowed to occur according to the specification — the system must reject/prevent it. This is also an important type of test case to consider, not just testing valid transitions.\n\nThe minimum test set for this technique must cover: (1) every state visited at least once, and (2) every valid transition exercised at least once — this is called **0-switch coverage** (the most basic coverage level; ISTQB Foundation does not require deeper N-switch coverage).\n\n## Example: ATM Cash Withdrawal\n\nThe main flow of an ATM withdrawing cash:\n1. **Idle** (waiting) → the customer inserts their card → **CardInserted**.\n2. **CardInserted** → the customer enters the correct PIN → **PinEntered** (valid PIN).\n3. **PinEntered** → the customer selects an amount and confirms → **Dispensing** (dispensing cash).\n4. **Dispensing** → cash has been dispensed, the machine returns the card → **CardEjected**.\n5. **CardEjected** → the customer removes the card from the slot → back to **Idle**.\n\nBut in reality there is also an **error branch**: if in the CardInserted state the customer enters the WRONG PIN, the system does not move on to PinEntered but instead **returns to CardInserted itself** so the customer can try again (usually with a limit on the number of attempts, similar to the account lockout in Module 1.2.5). A complete test set must include this error branch, not just the happy path."
+  },
+  "activities": [
+    {
+      "id": "1.2.4-a1",
+      "title": "Draw the State Flow: ATM Cash Withdrawal",
+      "prompt": "Based on the ATM withdrawal flow described in the theory section, build the complete set of valid transitions between states — including both the main flow and the error branch for an incorrect PIN entry.",
+      "states": [
+        { "id": "idle", "label": "Idle (Waiting for customer)" },
+        { "id": "card-inserted", "label": "CardInserted (Card inserted)" },
+        { "id": "pin-entered", "label": "PinEntered (Valid PIN)" },
+        { "id": "dispensing", "label": "Dispensing (Dispensing cash)" },
+        { "id": "card-ejected", "label": "CardEjected (Card ejected)" }
+      ],
+      "correctTransitions": [
+        { "label": "Insert card into machine" },
+        { "label": "Enter correct PIN" },
+        { "label": "Enter incorrect PIN — retry" },
+        { "label": "Select amount & confirm withdrawal" },
+        { "label": "Cash dispensed, card returned" },
+        { "label": "Remove card from slot" }
+      ]
+    }
+  ]
+}

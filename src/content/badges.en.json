@@ -1,0 +1,17 @@
+[
+  {
+    "id": "tan-binh-qa",
+    "name": "QA Rookie",
+    "description": "Complete Level 1.1 — master the quality mindset, the SDLC, the 7 testing principles, the Testing Pyramid, and critical thinking."
+  },
+  {
+    "id": "nguoi-lap-ke-hoach",
+    "name": "The Planner",
+    "description": "Complete Level 1.2 — master foundational test case design techniques: Equivalence Partitioning, Boundary Value Analysis, and Use Case Testing."
+  },
+  {
+    "id": "tho-san-bug",
+    "name": "Bug Hunter",
+    "description": "Complete Level 1.3 — write proper test cases, manage test suites, and craft professional bug reports from New to Closed."
+  }
+]

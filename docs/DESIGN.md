@@ -1189,3 +1189,31 @@ Yêu cầu người dùng: điều chỉnh cỡ chữ/kiểu chữ phải có hi
 - `src/components/game/display-quick-bar.tsx` (`DisplayQuickBar`) — thanh ngang gọn (4 nút cỡ chữ + 2 pill font), dùng `useDisplayPrefs()`, `role="toolbar"`, dịch qua `useT()` y hệt bản cũ.
 - `src/app/(game)/layout.tsx` — render `<DisplayQuickBar />` sau `<main>` (cùng cấp `GameNav`, không phải bên trong 1 trang cụ thể nào — có mặt xuyên suốt mọi trang `(game)` kể cả `/help`/`/dlc`/`/module/[id]`...); thêm `pb-24 sm:pb-20` vào `<main>` để nội dung không bị thanh che ở cuối trang.
 - Xoá `DisplaySettingsForm`/test tương ứng (không còn nơi nào dùng) — `/settings` giờ chỉ còn section "Ngôn ngữ" cạnh "Track học tập"/"AI của bạn".
+
+## 51. Dịch nội dung học (content) sang tiếng Anh (thiết kế, 2026-07-15)
+
+Yêu cầu người dùng (2026-07-15): mở rộng phạm vi §50.1 (khi đó chủ đích chỉ làm UI chrome) sang dịch toàn bộ nội dung học — 86 module + planet/level/badge/checkpoint — vì đây là phần lớn nhất và có giá trị nhất với người học không tiếng Việt.
+
+### 51.1 Vấn đề kỹ thuật phải giải quyết trước: locale không tới được server component
+`LanguageProvider` (§50.3) chỉ lưu locale ở `localStorage`, đọc trong `useEffect` phía client. Nhưng content học được load ở **server component** (`src/app/(game)/module/[id]/page.tsx` và tương tự cho map/planet/dlc) TRƯỚC khi hydrate — server không có cách nào biết locale hiện tại của user nếu chỉ dựa vào `localStorage`. Quyết định: `setLocale()` ghi thêm 1 cookie `qe-locale` (song song `localStorage`, cùng giá trị, `path=/`, `max-age` ~1 năm) — server component đọc locale qua `next/headers` `cookies()` trước khi gọi loader. Không thay `localStorage` bằng cookie hoàn toàn (giữ nguyên hành vi §50.3 cho phần UI-chrome đã chạy ổn định) — 2 nơi lưu trùng giá trị, cookie chỉ phục vụ mục đích mới (server-side).
+
+### 51.2 Không đổi file tiếng Việt hiện có — overlay sidecar `.en.json`
+Quyết định kiến trúc cốt lõi: **không sửa 133 file JSON tiếng Việt đang chạy**. Mỗi file có thể có 1 file overlay tiếng Anh nằm CẠNH nó, cùng tên + hậu tố `.en`:
+- `module-1.1.1.json` → `module-1.1.1.en.json`
+- `level.json` → `level.en.json`, `planet.json` → `planet.en.json`
+- `badges.json` → `badges.en.json`, `checkpoints/<id>.json` → `checkpoints/<id>.en.json`
+
+File overlay là **JSON tự do, không bắt buộc đầy đủ field** — chỉ chứa field cần dịch (title/prompt/objective/options[].text/...), các phần tử trong mảng khớp bằng `id` sẵn có trong schema (`options[].id`, `cards[].id`, `pairs[].id`...); với mảng string thuần không có `id` (`objective`, `conditions`, `actions`, `goals`, `template`, `requiredFields`) khớp theo VỊ TRÍ (index) — file overlay phải giữ đúng thứ tự/số lượng phần tử của file gốc cho các mảng này. Không có overlay = tự động fallback nguyên trạng tiếng Việt cho file đó — dịch dần từng file, không phải "tất cả hoặc không gì".
+
+**Không tạo Zod schema riêng cho overlay.** Thay vào đó: merge generic (đệ quy, theo `id`/index như trên) rồi validate KẾT QUẢ ĐÃ MERGE bằng chính schema hiện có (`ModuleSchema`/`LevelMetaSchema`/`PlanetMetaSchema`/`BadgeDefinitionSchema`/`CheckpointQuizSchema`) — đảm bảo bản tiếng Anh vẫn là 1 content hợp lệ mà không cần viết thêm 16 schema overlay cho 16 activity type. Hạn chế đã biết: nếu overlay có field/id không khớp gì trong file gốc, merge chỉ ÂM THẦM bỏ qua (không lỗi) — không phát hiện qua schema validation, chỉ phát hiện khi review bằng mắt/chơi thử UI.
+
+### 51.3 Giới hạn phạm vi (v1)
+- **`code-sandbox.starterCode` giữ nguyên tiếng Việt/không dịch** (code + comment) — dịch code có rủi ro cao/giá trị thấp, để sau nếu có nhu cầu thật. `subjectDescription` (field hiển thị cho học viên) vẫn dịch bình thường.
+- `theory`/`scenario`/`body` dạng `MdxRef` chỉ dịch được khi `source: "inline"` (giá trị nằm thẳng trong JSON); nếu module nào dùng `source: "file"` (MDX riêng), overlay không áp dụng được cho phần đó ở v1 — kiểm tra thực tế lúc implement, nếu gặp thì để nguyên tiếng Việt và ghi chú.
+- Không đổi grading/id/xp/correct — overlay chỉ chứa text, logic chấm điểm không phân biệt locale (đã đúng theo thiết kế vì id/correct/xp là data, không phải overlay field).
+
+### 51.4 Loader/accessor nhận thêm tham số `locale`
+`src/lib/content/loader.ts`: mọi hàm `load*` nhận thêm `locale: Locale = "vi"`; khi `"en"`, đọc thêm file `.en.json` sidecar (thiếu file → coi như overlay rỗng, không lỗi) rồi merge trước khi validate. `src/lib/content/index.ts`: `getContentGraph(locale)`/`getDlcGraph(locale)`/`getBadgeDefinitions(locale)`/`getCheckpointQuiz(id, locale)` truyền `locale` xuống loader. Thêm helper server-only `getRequestLocale()` (đọc cookie `qe-locale` qua `cookies()`, fallback `"vi"` nếu thiếu/giá trị lạ) dùng chung ở mọi page.tsx cần render content học.
+
+### 51.5 Rollout nội dung — theo từng Hành Tinh/DLC, không phải 1 lần
+Dịch nội dung (qua agent `qe-content`) triển khai theo đợt, bắt đầu bằng Hành Tinh 1 làm pilot để xác nhận chất lượng thuật ngữ QE (chuẩn ISTQB tiếng Anh) + luồng UI trước khi tiếp tục 5 Hành Tinh + 3 DLC còn lại. Tiến độ dịch theo dõi ở `docs/PLAN.md` (không tính là "xong" tới khi đủ 100% file có overlay `.en.json`).

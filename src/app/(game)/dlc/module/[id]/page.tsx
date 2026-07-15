@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { getDlcGraph, findModuleById, toClientSafeModule } from "@/lib/content";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { ModulePlayerClient } from "@/app/(game)/module/[id]/module-player-client";
 
 // DLC module player page (docs/DESIGN.md §46.5) — mirrors
@@ -17,7 +18,8 @@ export default async function DlcModulePage({
 }) {
   const { id } = await params;
 
-  const planets = getDlcGraph();
+  const locale = await getRequestLocale();
+  const planets = getDlcGraph(locale);
   const located = findModuleById(planets, id);
   if (!located) {
     notFound();

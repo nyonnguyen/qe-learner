@@ -1,0 +1,18 @@
+{
+  "title": "Writing a Professional Bug Report",
+  "objective": [
+    "State the mandatory fields of a standard bug report: Title, Steps to Reproduce, Expected Result, Actual Result, Severity.",
+    "Distinguish Severity (the severity of impact — technical/business) from Priority (urgency to fix), and write a clear bug report with enough detail for a developer to reproduce and fix it without needing to ask follow-up questions."
+  ],
+  "theory": {
+    "value": "## Why a \"Bad\" Bug Report Wastes the Whole Team's Time\n\nA bug report lacking information (e.g. just \"the Checkout button is broken\") forces the developer to go back and ask QE for clarification, unnecessarily prolonging the bug lifecycle (Module 1.3.3). A **professional bug report** must contain enough detail for the developer to reproduce the issue **on the very first read**, with no follow-up questions needed.\n\n## Mandatory Fields\n\n- **Title/Summary:** a short, specific description of the problem — stating both the feature and the symptom (e.g. \"Checkout button doesn't respond when clicked on the cart page\" instead of just \"Checkout error\").\n- **Steps to Reproduce:** the EXACT steps, in order, so that anyone can reproduce the exact same failure — the more specific (data, environment, browser), the better.\n- **Expected Result:** what the system SHOULD do according to the spec/reasonable behavior.\n- **Actual Result:** what the system ACTUALLY did — an accurate description of the observed symptom (ideally with screenshots/logs, though this activity only requires a written description).\n- **Severity:** an assessment of the bug's **technical/business impact** on the system — independent of \"when it needs to be fixed\".\n\n## A Common Trap: Severity vs Priority\n\nThis is a point ISTQB emphasizes because it's very easy to confuse:\n\n- **Severity:** measures **the impact of the bug** on the system/users if it occurs — e.g. \"Critical\" (system crash/data loss), \"High\" (blocks a major feature), \"Medium\" (partial impact, with a workaround), \"Low\" (minor issue, e.g. a 1px UI misalignment).\n- **Priority:** measures **how urgently it needs to be fixed NOW** — decided by the business, and not necessarily matching severity.\n\nA classic example: a typo on the homepage (LOW severity — no functional impact) can still have HIGH priority (because it affects the brand image and needs fixing today). Conversely, a HIGH-severity bug (a crash in a rarely used feature with very few users) might have LOW priority if the upcoming release doesn't touch that feature. A good bug report needs an accurate Severity based on real impact, giving whoever handles it (who usually decides Priority separately) an objective basis to work from."
+  },
+  "activities": [
+    {
+      "id": "1.3.4-a1",
+      "title": "Write a Bug Report: Checkout Button Not Responding",
+      "prompt": "While testing the cart page, you discover: when you click the \"Checkout\" button (after adding a product to the cart), the button lights up on hover but clicking it produces NO response at all — the page doesn't navigate, no error appears, and the console log shows nothing unusual either. Write a complete bug report for this issue.",
+      "requiredFields": ["Title", "Steps to Reproduce", "Expected Result", "Actual Result", "Severity"]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getBadgeDefinitions } from "@/lib/content";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { buildBadgeCollection } from "@/lib/game";
 import { XpBar } from "@/components/game/xp-bar";
 import { BadgeGrid } from "@/components/game/badge-grid";
@@ -31,7 +32,8 @@ export default async function ProfilePage() {
   ]);
 
   const earnedBadgeIds = userBadges.map((b) => b.badgeId);
-  const badgeCollection = buildBadgeCollection(getBadgeDefinitions(), earnedBadgeIds);
+  const locale = await getRequestLocale();
+  const badgeCollection = buildBadgeCollection(getBadgeDefinitions(locale), earnedBadgeIds);
   const earnedCount = badgeCollection.filter((b) => b.earned).length;
 
   return (

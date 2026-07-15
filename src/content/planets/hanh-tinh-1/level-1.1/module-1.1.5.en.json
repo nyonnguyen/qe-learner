@@ -1,0 +1,54 @@
+{
+  "title": "Critical Thinking & Asking the Right Questions",
+  "objective": [
+    "Read a requirement/user story and detect hidden logical contradictions between its clauses.",
+    "Build the habit of asking clarifying questions instead of assuming you've understood a requirement correctly on the first read."
+  ],
+  "theory": {
+    "value": "## Why Is Critical Thinking a Survival Skill for QE?\n\nOne of the biggest values a QE brings isn't \"finding bugs in code\" — it's **finding contradictions/gaps in the requirements themselves**, before a single line of code is written. This is a direct application of the \"Early testing saves cost\" principle (Module 1.1.3): a contradiction caught while reading the requirements only costs one clarifying question; the same contradiction found after the code is already written might mean rebuilding the entire feature.\n\n## Requirements Are Rarely Perfect\n\nReal-world requirements are usually written by multiple people, at different times, and aren't always consistent with one another. Some common types of contradictions:\n\n- Two clauses describe **the same milestone/condition** but use different wording that leads to different meanings (e.g., \"within 30 days from the order date\" in one place, but \"from the delivery date\" in another).\n- An exception rule **isn't applied consistently** across all relevant cases.\n- A detailed clause **inadvertently contradicts** a condition stated in the overview.\n\nThe skill to build: read slowly, read every sentence the way a lawyer reads a contract, and always ask yourself, \"if I apply this sentence literally, does it conflict with any other sentence in the document?\""
+  },
+  "activities": [
+    {
+      "id": "1.1.5-a1",
+      "title": "Case Study: Return & Refund Policy",
+      "prompt": "Read the scenario below carefully. For each statement, mark whether it is a CONTRADICTION with the rest of the scenario.",
+      "scenario": {
+        "value": "## User Story: Returns Within 30 Days\n\n> As a customer, I want to return a product I purchased **within 30 days of delivery** to receive a full refund.\n\n### Detailed Requirements\n\n1. Customers can request a return for any product **within 30 days of the order date**.\n2. Returned products must have their original tags/labels intact and be **unused**.\n3. Items discounted by **more than 50%** are not eligible for the return policy.\n4. Once an admin confirms the return request is valid, the system automatically refunds **100% of the order value** to the original payment method within **5 business days**.\n5. For Cash on Delivery (COD) orders, the system refunds the amount to the customer's **e-wallet** (since there's no original payment method to refund directly).\n6. If a customer returns a product from a \"buy 1 get 1 free\" promotion, the system **only refunds the main product, not the free gift**."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "The 30-day return period is consistently defined as \"from the delivery date\" throughout the entire requirement."
+        },
+        {
+          "id": "issue-2",
+          "text": "A customer who bought an item discounted by 30% is still eligible for the normal return policy."
+        },
+        {
+          "id": "issue-3",
+          "text": "An order paid by credit card will be refunded directly back to that credit card."
+        },
+        {
+          "id": "issue-4",
+          "text": "A COD order is refunded to an e-wallet instead of being refunded in cash."
+        },
+        {
+          "id": "issue-5",
+          "text": "A product with removed tags that has already been used can still be returned as long as it's within 30 days."
+        },
+        {
+          "id": "issue-6",
+          "text": "A customer returning a product from a \"buy 1 get 1 free\" promotion will be refunded for both the main product and the free gift."
+        },
+        {
+          "id": "issue-7",
+          "text": "A product discounted by 60% will not be eligible for the return policy."
+        },
+        {
+          "id": "issue-8",
+          "text": "The maximum refund processing time is 5 business days, counted from when the admin confirms the return is valid."
+        }
+      ]
+    }
+  ]
+}

@@ -59,6 +59,14 @@ vi.mock("@/lib/content", async () => {
   const actual = await vi.importActual<typeof import("@/lib/content")>("@/lib/content");
   return { ...actual, getDlcGraph: () => fixturePlanets };
 });
+// `getRequestLocale()` (docs/DESIGN.md §51.4) calls the real `next/headers`
+// `cookies()`, which throws "called outside a request scope" when a route
+// handler is invoked directly like this (not via Next's real request
+// pipeline) — mock it to the "no cookie set" shape, same as production would
+// see for a request with no `qe-locale` cookie (falls back to "vi").
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => undefined }),
+}));
 
 describe("GET /api/dlc/state", () => {
   beforeEach(() => {

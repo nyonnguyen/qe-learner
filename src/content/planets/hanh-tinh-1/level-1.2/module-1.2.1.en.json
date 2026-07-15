@@ -1,0 +1,32 @@
+{
+  "title": "Equivalence Partitioning (EP)",
+  "objective": [
+    "Explain the concept of Equivalence Partitioning (EP) and why it addresses the fact that \"exhaustive testing is impossible\".",
+    "Correctly divide an input domain into valid/invalid partitions and assign the right representative values to each partition."
+  ],
+  "theory": {
+    "value": "## What is Equivalence Partitioning (EP)?\n\nEP is a classic ISTQB **black-box** test design technique that directly addresses the principle that \"exhaustive testing is impossible\" (Module 1.1.3): instead of testing EVERY possible value of an input, we divide the value domain into **equivalence partitions (equivalence classes)** — where every value within the same partition is expected to be processed **the same way** by the system.\n\nCore principle: if one representative value in a partition produces a correct/incorrect result, every other value in that same partition is expected to produce the same result — so **you only need to test one representative value per partition** instead of testing all of them.\n\n## Valid and invalid partitions\n\nA domain is typically divided into:\n- **Valid partition:** values the system accepts and processes normally.\n- **Invalid partition:** values the system must reject/flag as errors. There is often **more than one** invalid partition (e.g. \"below the minimum threshold\" and \"above the maximum threshold\" are two different invalid partitions).\n\n**Example:** an age field valid from 18 to 60 has 3 partitions: Invalid (< 18), Valid (18-60), Invalid (> 60). You only need to pick 1 representative value per partition (e.g. 10, 35, 70) to get a minimal test set that still covers all the distinct processing cases."
+  },
+  "activities": [
+    {
+      "id": "1.2.1-a1",
+      "title": "Equivalence Partitioning: Age Input Field",
+      "prompt": "Given the domain below, assign each value to its correct equivalence partition.",
+      "domainDescription": "Age input field for account registration: the system only accepts integers from 18 to 60 (18 is the minimum legal adult age, 60 is the company's policy limit).",
+      "partitions": [
+        { "id": "p-invalid-low", "label": "Invalid — Below threshold (< 18)" },
+        { "id": "p-valid", "label": "Valid (18–60)" },
+        { "id": "p-invalid-high", "label": "Invalid — Above threshold (> 60)" }
+      ],
+      "values": [
+        { "id": "val-1", "value": "5" },
+        { "id": "val-2", "value": "17" },
+        { "id": "val-3", "value": "18" },
+        { "id": "val-4", "value": "35" },
+        { "id": "val-5", "value": "60" },
+        { "id": "val-6", "value": "61" },
+        { "id": "val-7", "value": "150" }
+      ]
+    }
+  ]
+}

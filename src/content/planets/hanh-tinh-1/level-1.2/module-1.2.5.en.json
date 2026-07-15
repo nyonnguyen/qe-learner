@@ -1,0 +1,57 @@
+{
+  "title": "Use Case Testing",
+  "objective": [
+    "Understand the structure of a standard use case: actor, precondition, main flow, alternative flow, postcondition.",
+    "Derive reasonable test cases (covering both the main flow and alternative flows) from a specific use case, and recognize invented test cases (invented behavior) with no basis in the use case."
+  ],
+  "theory": {
+    "value": "## What is Use Case Testing?\n\n**Use Case Testing** is a test design technique based on **use cases** — descriptions of how an actor (a user or another system) interacts with the system to achieve a specific goal. A standard use case consists of:\n\n- **Actor:** who/what interacts with the system.\n- **Precondition:** the condition that must be true before the use case begins.\n- **Main flow (basic flow):** the \"happy path\" — the sequence of steps when everything goes smoothly.\n- **Alternative flow:** branches that occur under other conditions (errors, alternative choices, exceptions).\n- **Postcondition:** the state of the system after the use case completes successfully.\n\nEach flow (the main flow and each alternative flow) is a source for at least one test case. This technique helps ensure test cases don't only focus on the happy path but also correctly cover the exception scenarios **that have been explicitly specified**.\n\n## A trap to avoid: invented behavior\n\nWhen writing test cases from a use case, a common mistake is **inventing additional behavior that isn't in the specification** — for example, adding your own security rule, or assuming the system will send an email even though the use case never mentions it. Test cases should stick closely to what the use case **explicitly states**; anything outside that scope should be confirmed with the requirement author, not added to the test set on your own assumption."
+  },
+  "activities": [
+    {
+      "id": "1.2.5-a1",
+      "title": "Sample Use Case: System Login",
+      "prompt": "Read the use case below carefully — you'll use it to derive test cases in the next exercise.",
+      "body": {
+        "value": "## UC-01: System Login\n\n**Actor:** A user who has registered an account.\n\n**Precondition:** The user has a valid account and is not currently logged in.\n\n### Main flow\n1. The user navigates to the login page.\n2. The system displays a form for entering email/username and password.\n3. The user enters a valid email and password, then clicks \"Log in\".\n4. The system authenticates the login credentials.\n5. The system redirects the user to the Dashboard page and displays a welcome message.\n\n### Alternative flow\n- **A1 — Incorrect password:** At step 4, if the password is incorrect, the system displays the error message \"Email or password is incorrect\" and allows the user to try again (up to 5 consecutive attempts).\n- **A2 — Account locked:** If the user enters the wrong password 5 consecutive times, the system locks the account for 15 minutes and displays a corresponding message.\n- **A3 — Forgot password:** At step 3, the user can click the \"Forgot password\" link to move to the password reset flow (out of scope for this use case).\n\n**Postcondition:** The user is successfully logged in and has a valid session."
+      }
+    },
+    {
+      "id": "1.2.5-a2",
+      "title": "Derive Test Cases from the Login Use Case",
+      "prompt": "Based on the UC-01 use case you just read, select ALL test cases that are reasonably derived and directly supported by the use case (there may be multiple correct answers).",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Log in with the correct email and password → the system redirects to the Dashboard and shows a welcome message.",
+          "explanation": "Correct — this is exactly the main flow (steps 3-5) of the use case."
+        },
+        {
+          "id": "opt-2",
+          "text": "Log in with an incorrect password → the system displays the message \"Email or password is incorrect\".",
+          "explanation": "Correct — this is alternative flow A1, clearly described in the use case."
+        },
+        {
+          "id": "opt-3",
+          "text": "Enter the wrong password 5 times in a row → the account is locked for 15 minutes.",
+          "explanation": "Correct — this is alternative flow A2, an important boundary case that must be tested."
+        },
+        {
+          "id": "opt-4",
+          "text": "Click \"Forgot password\" → the system immediately sends a password reset email.",
+          "explanation": "Incorrect — use case A3 only states \"proceeds to the password reset flow (out of scope for this use case)\", it does NOT describe sending an email in detail. This is invented behavior belonging to a different use case."
+        },
+        {
+          "id": "opt-5",
+          "text": "Log in successfully for the first time → the system automatically enables two-factor authentication (2FA) for the account.",
+          "explanation": "Incorrect — the use case never mentions 2FA. This is fabricated behavior with no basis in the specification."
+        },
+        {
+          "id": "opt-6",
+          "text": "Enter the wrong password for the 3rd time (not yet 5 times) → the system still allows retry, the account is not yet locked.",
+          "explanation": "Correct — this is a reasonable variant of A1, testing the exact boundary \"not yet 5 times means not locked\", distinct from A2 (already 5 times)."
+        }
+      ]
+    }
+  ]
+}

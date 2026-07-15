@@ -1,0 +1,26 @@
+{
+  "title": "Boundary Value Analysis (BVA)",
+  "objective": [
+    "Explain why defects most commonly occur at the boundary values of a partition.",
+    "Correctly identify and classify the validity of boundary points (min−1, min, max, max+1...) for a specific domain."
+  ],
+  "theory": {
+    "value": "## What is Boundary Value Analysis (BVA)?\n\nBVA is a test design technique that directly complements Equivalence Partitioning (Module 1.2.1). Real-world observation shows that programming defects most often occur **right at the boundary** between partitions (typically off-by-one errors — using `<` instead of `<=`) rather than in the middle of a value range.\n\nSo instead of picking just one safe representative value in the middle of each partition (as EP does), BVA focuses on testing **right at and immediately next to** the boundary of each partition:\n\n- **min − 1**: the value just below the lower boundary (expected invalid).\n- **min**: the lower boundary value itself (expected valid).\n- **min + 1**: the value just above the lower boundary (expected valid) — commonly used in the extended 3-value BVA variant.\n- **max − 1**: the value just below the upper boundary (expected valid).\n- **max**: the upper boundary value itself (expected valid).\n- **max + 1**: the value just above the upper boundary (expected invalid).\n\n**Example:** for an age field valid from 18 to 60, the boundary points to test are 17 (invalid), 18 (valid), 19 (valid), 59 (valid), 60 (valid), 61 (invalid) — 6 compact test cases that precisely catch the spots where off-by-one errors are most likely."
+  },
+  "activities": [
+    {
+      "id": "1.2.2-a1",
+      "title": "Boundary Values: Age Input Field",
+      "prompt": "For the same age field valid from 18 to 60, classify each boundary point below as valid or invalid.",
+      "fieldLabel": "Account registration age",
+      "boundaryPoints": [
+        { "id": "point-min-minus-1", "label": "17 (min − 1)" },
+        { "id": "point-min", "label": "18 (min)" },
+        { "id": "point-min-plus-1", "label": "19 (min + 1)" },
+        { "id": "point-max-minus-1", "label": "59 (max − 1)" },
+        { "id": "point-max", "label": "60 (max)" },
+        { "id": "point-max-plus-1", "label": "61 (max + 1)" }
+      ]
+    }
+  ]
+}

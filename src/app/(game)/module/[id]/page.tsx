@@ -5,6 +5,7 @@ import { Lock, ShieldAlert } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getContentGraph, findModuleById, toClientSafeModule } from "@/lib/content";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { computeUnlockState, type ModuleNavStatus, type ProgressStatus } from "@/lib/game";
 import { ModulePlayerClient } from "./module-player-client";
 
@@ -30,7 +31,8 @@ export default async function ModulePage({
 }) {
   const { id } = await params;
 
-  const planets = getContentGraph();
+  const locale = await getRequestLocale();
+  const planets = getContentGraph(locale);
   const located = findModuleById(planets, id);
   if (!located) {
     notFound();

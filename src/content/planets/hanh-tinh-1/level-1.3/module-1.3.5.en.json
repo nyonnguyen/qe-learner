@@ -1,0 +1,25 @@
+{
+  "title": "Communicating With Developers (How to Present a Bug So It Gets Fixed)",
+  "objective": [
+    "Present a discovered bug to a developer clearly and professionally, focusing on facts rather than emotion — even when the other person is stressed or busy.",
+    "Maintain a cooperative, non-blaming attitude, and propose a reasonable priority based on the bug's real impact."
+  ],
+  "theory": {
+    "value": "## Why \"Writing It Correctly\" Isn't Enough\n\nModule 1.3.4 taught you how to write a bug report that's correct in STRUCTURE. But in practice, whether a bug report gets handled quickly and correctly also depends heavily on how QE **communicates directly** with the developer — especially when the developer is busy, under deadline pressure, or (rarely, but it happens) reacts a bit sharply because they feel \"criticized\".\n\n## Principles of Effective Bug Communication\n\n- **Focus on facts, not emotions:** present it as \"Step X → Result Y (which differs from expected Z)\", avoiding blaming language (\"You coded this wrong\", \"How could you leave such a silly bug in\").\n- **Collaborate, don't confront:** QE and Dev share the same goal — a quality product. The question should be \"Can we take a look at this together?\" instead of \"This is your team's fault\".\n- **Prepare concrete evidence in advance:** reproduction steps, environment, screenshots/logs — so the conversation goes straight to solving the problem instead of arguing over \"whether it's really a bug\".\n- **Propose a well-founded priority:** based on real impact (Severity, Module 1.3.4), not using emotion to \"force\" a priority.\n- **Stay calm if you get an unwanted reaction:** if the developer is a bit sharp (because they're busy/under pressure), a professional QE doesn't fire back — they patiently restate the facts and keep the conversation focused on the solution.\n\n## Exercise: Roleplay\n\nYou'll have a live (chat-style) conversation with a \"virtual developer\" who is quite busy, to present a bug you just discovered. Apply the principles above throughout the conversation."
+  },
+  "activities": [
+    {
+      "id": "1.3.5-a1",
+      "title": "Roleplay: Presenting a Bug to a Developer",
+      "prompt": "You've just found the bug \"Checkout button doesn't respond when clicked on the cart page\" (same bug as in Module 1.3.4). Have a conversation with the developer to clearly present the issue, stay professional, and propose a reasonable priority for fixing it. When you feel the conversation has achieved its goal, click \"End Conversation\".",
+      "persona": "A developer who's under sprint deadline pressure, a bit curt and impatient at first, but not unreasonable — if the issue is presented clearly, specifically, and cooperatively, they'll ease up and work with you to resolve it.",
+      "scenario": "QE (the learner) just finished testing the cart page and found that the Checkout button doesn't respond when clicked. The developer is in the middle of coding another feature due this afternoon.",
+      "goals": [
+        "Clearly present the reproduction steps and the observed symptom (not just saying 'it's broken')",
+        "Avoid blaming or critical language, staying cooperative throughout",
+        "Propose a priority based on real impact (blocks the purchase flow)",
+        "Stay calm and patient if the developer reacts a bit sharply at first"
+      ]
+    }
+  ]
+}

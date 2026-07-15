@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { getCheckpointQuiz } from "@/lib/content";
+import { getRequestLocale } from "@/lib/i18n/server";
 import { CheckpointClient } from "./checkpoint-client";
 
 // Trang làm Checkpoint quiz — "Foundation Alert" killer feature (§6.2
@@ -15,7 +16,8 @@ export default async function CheckpointPage({
   params: Promise<{ checkpointId: string }>;
 }) {
   const { checkpointId } = await params;
-  const quiz = getCheckpointQuiz(checkpointId);
+  const locale = await getRequestLocale();
+  const quiz = getCheckpointQuiz(checkpointId, locale);
   if (!quiz) {
     notFound();
   }

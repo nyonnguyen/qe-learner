@@ -1,0 +1,52 @@
+{
+  "title": "Managing Test Suites (TestRail, Xray)",
+  "objective": [
+    "Correctly distinguish 3 commonly confused concepts in test management: Test Suite, Test Plan, and Test Run.",
+    "Know how to organize test cases into sensible test suites by feature/module, and understand the role of test management tools (TestRail, Xray) in tracking testing progress and results."
+  ],
+  "theory": {
+    "value": "## From a Single Test Case to Managing an Entire Test Suite\n\nA real project can have hundreds or thousands of test cases (Module 1.3.1). If they're just stored loosely in a flat file, tracking \"which ones have run\", \"which ones are failing\", \"how many tests does feature X have\" becomes a nightmare. This is why we need **test management** concepts and **Test Case Management Tools** such as **TestRail** or **Xray** (a test management plugin integrated into Jira).\n\n## 3 Commonly Confused Concepts: Test Suite vs Test Plan vs Test Run\n\n- **Test Suite:** a **collection of test cases grouped by a logical criterion** — usually by feature, module, or test type (e.g. \"Test Suite - Login\", \"Test Suite - Payment\"). A Test Suite is an **organizational/storage** unit, not tied to any specific execution run.\n- **Test Plan:** according to ISTQB, a **document describing the scope, approach, resources, and schedule** of intended testing activities — it answers \"what WILL we test, how, who does it, and when will it be done\". A Test Plan usually references multiple Test Suites to be executed within its scope (e.g. \"Test Plan - Release 2.0\" includes the Login Test Suite + the Payment Test Suite).\n- **Test Run:** a **specific execution** of (part of) a test suite at a given point in time, against a specific build/version, recording the Pass/Fail/Blocked result of each test case in that run. The same Test Suite can have many different Test Runs across regression cycles, each producing its own results for comparison over time.\n\nIn short, by containment relationship: a **Test Plan** defines the scope and approach → it references **Test Suites** (which test cases will run) → each actual execution produces a **Test Run** (a concrete result at a point in time).\n\n## The Role of Test Management Tools (TestRail, Xray)\n\nTools such as **TestRail** (standalone) or **Xray** (integrated with Jira) help you:\n- Organize test cases into a folder/suite tree by feature, making them easy to find and maintain.\n- Create Test Plans/Test Runs, assign executors, and track progress (percentage run, pass/fail rate) in real time.\n- Link test cases to requirements (traceability — knowing which requirements have been tested, which features still lack tests) and to bug reports (Module 1.3.4) when a test case fails.\n\nOrganizing test suites sensibly (by feature, without mixing things up) is the foundation that lets a QE team scale without falling into chaos as the number of test cases grows over time."
+  },
+  "activities": [
+    {
+      "id": "1.3.2-a1",
+      "title": "What Are Test Suite, Test Plan, and Test Run?",
+      "prompt": "Read the theory section above carefully (already shown for this module) — this activity confirms you've grasped the 3 core concepts before moving on to the next distinguishing quiz.",
+      "body": {
+        "value": "## Quick Recap\n\n| Concept | Answers the question | Example |\n|---|---|---|\n| **Test Suite** | Which test cases go together? | \"Test Suite - Login\" contains 15 login test cases |\n| **Test Plan** | What will we test, how, and when? | \"Test Plan - Release 2.0\" describes scope, schedule, owners |\n| **Test Run** | How did THIS specific run go? | \"Run #12 - build 2.0.3, July 10\" — 13/15 pass, 2 fail |\n\nA **Test Plan** can reference multiple **Test Suites**; each actual execution of a suite produces a new **Test Run** with its own results — used to compare across regression cycles."
+      }
+    },
+    {
+      "id": "1.3.2-a2",
+      "title": "Distinguish Test Suite, Test Plan, Test Run",
+      "prompt": "The QE team is preparing to release version 2.0. The team lead says: \"Create a Test Plan for Release 2.0, referencing the Login Test Suite and the Payment Test Suite; then run Run #1 on the staging build.\" Choose the statement(s) that are CORRECT about the role of each concept in this scenario.",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "The Test Plan describes the scope and testing approach for Release 2.0 — it references the Test Suites that will be executed within that scope.",
+          "explanation": "Correct — this matches the ISTQB definition of a Test Plan exactly: a document describing scope/approach, referencing related test suites."
+        },
+        {
+          "id": "opt-2",
+          "text": "The Login Test Suite and the Payment Test Suite are two sets of test cases grouped by feature, independent of whether they have been run yet.",
+          "explanation": "Correct — a Test Suite is an organizational/storage unit for test cases based on a logical criterion, not tied to any specific execution."
+        },
+        {
+          "id": "opt-3",
+          "text": "Run #1 is a specific execution (against the staging build), recording the Pass/Fail result of each test case in that run.",
+          "explanation": "Correct — a Test Run is always tied to ONE specific execution at a point in time, against a specific build, with its own results."
+        },
+        {
+          "id": "opt-4",
+          "text": "Test Suite and Test Run are the same concept, just called differently depending on the tool (TestRail calls it Suite, Xray calls it Run).",
+          "explanation": "Incorrect — these are two concepts that differ in NATURE (organizing test cases vs. an execution with results), not just tool-naming differences."
+        },
+        {
+          "id": "opt-5",
+          "text": "If you re-run the Login Test Suite next week on a new build, it's still Run #1 because it's the same suite.",
+          "explanation": "Incorrect — every actual execution produces a NEW Test Run (e.g. Run #2) even for the same suite, so results can be compared across cycles over time."
+        }
+      ]
+    }
+  ]
+}

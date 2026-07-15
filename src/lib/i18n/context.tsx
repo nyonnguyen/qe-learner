@@ -62,6 +62,18 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore — locale still updates for the current session's state.
     }
+    // Mirror into a cookie (docs/DESIGN.md §51.1) — `localStorage` alone is
+    // invisible to server components, which load learning content BEFORE
+    // hydration (`getRequestLocale()` in `src/lib/i18n/server.ts` reads this
+    // cookie via `next/headers`). ~1 year max-age, same value/key as the
+    // `localStorage` copy above — the two are deliberately kept in sync but
+    // serve different readers (client vs. server), not a replacement for
+    // either (§50.3 client behavior is unchanged).
+    try {
+      document.cookie = `${LOCALE_STORAGE_KEY}=${next}; path=/; max-age=31536000`;
+    } catch {
+      // Ignore — same reasoning as the localStorage try/catch above.
+    }
   }, []);
 
   const t = useCallback((key: TranslationKey) => translate(locale, key), [locale]);

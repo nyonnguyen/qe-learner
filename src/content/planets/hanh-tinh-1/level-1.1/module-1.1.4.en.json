@@ -1,0 +1,33 @@
+{
+  "title": "Testing Pyramid – Allocating Tests Wisely",
+  "objective": [
+    "Explain the 3 layers of the Testing Pyramid (Unit, Integration, E2E/UI) and the sensible ratio between them.",
+    "Correctly classify a given test activity into the appropriate layer of the pyramid."
+  ],
+  "theory": {
+    "value": "## What Is the Testing Pyramid?\n\nThe **Testing Pyramid** is a model that describes how to sensibly allocate the number of tests across layers, based on the cost, speed, and scope of each test type:\n\n- **Bottom layer — Unit tests:** test the smallest unit of code (a single function/class) in isolation. Extremely fast to run (milliseconds), cheap to write and maintain. Should make up the **largest** number of tests.\n- **Middle layer — Integration tests:** test the interaction between multiple components (e.g., a service calling a database, an API calling another service). Slower than unit tests, higher maintenance cost. Should make up a **moderate** number.\n- **Top layer — E2E/UI tests:** test an entire business flow from start to finish through the real interface, closest to the actual user experience. Slowest to run, prone to being \"flaky\" (unstable), and the most expensive to maintain. Should make up the **smallest** number.\n\n## Why a Pyramid Shape — Not an Upside-Down Funnel?\n\nIf a team relies mainly on E2E tests (wide at the top, narrow at the bottom — known as the **\"Ice-cream cone\" anti-pattern**), the test suite will run very slowly, be prone to flakiness, and every failure will be hard to pinpoint because the test scope is so broad. In contrast, investing heavily in unit tests helps catch defects fast, pinpoint their exact location, and keeps maintenance costs low — but you still need a sufficient number of integration/E2E tests to make sure components genuinely work together when running as a whole."
+  },
+  "activities": [
+    {
+      "id": "1.1.4-a1",
+      "title": "Build the Testing Pyramid",
+      "prompt": "Drag and drop (or use the selection list) to place each test activity below into the correct layer of the Testing Pyramid.",
+      "tiers": [
+        { "id": "tier-unit", "label": "Unit (bottom — most numerous, fast & cheap)" },
+        { "id": "tier-integration", "label": "Integration (middle — moderate)" },
+        { "id": "tier-e2e", "label": "E2E / UI (top — fewest, slow & costly)" }
+      ],
+      "items": [
+        { "id": "item-1", "label": "Unit test for the function that calculates cart total (price × quantity for each item)" },
+        { "id": "item-2", "label": "Unit test for the function that validates email format" },
+        { "id": "item-3", "label": "Unit test for the function that calculates regional VAT" },
+        { "id": "item-4", "label": "Integration test between the Order service and Inventory service when deducting stock" },
+        { "id": "item-5", "label": "Integration test of the payment API with a simulated bank gateway (sandbox)" },
+        { "id": "item-6", "label": "Integration test between the backend and the order-confirmation email service" },
+        { "id": "item-7", "label": "Test the full checkout flow (add to cart → pay → receive confirmation email) on a real browser" },
+        { "id": "item-8", "label": "Test the account registration flow end-to-end on the real interface" },
+        { "id": "item-9", "label": "Test logging in with Google SSO on the real application, confirming the correct page redirect" }
+      ]
+    }
+  ]
+}

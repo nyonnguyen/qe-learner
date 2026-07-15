@@ -1,0 +1,19 @@
+{
+  "title": "Decision Table Testing",
+  "objective": [
+    "Explain when to use a Decision Table instead of EP/BVA — when system behavior depends on a COMBINATION of multiple logical conditions.",
+    "Correctly build a decision table: list conditions and actions, and fill in the correct action for each combination of conditions (rule)."
+  ],
+  "theory": {
+    "value": "## What is a Decision Table?\n\nEP (1.2.1) and BVA (1.2.2) are powerful when each input is considered **independently**. But in reality, many business rules make decisions based on a **combination of multiple conditions at once** — for example, a discount policy that depends simultaneously on membership tier AND order value. This is where the **Decision Table** — an ISTQB black-box test design technique — comes into play.\n\nA decision table consists of:\n- **Conditions:** the input factors, each condition having a true/false value (or a discrete set of values).\n- **Actions:** the resulting outcomes/behaviors the system performs.\n- **Rules:** each column/row in the table is a **specific combination** of conditions, mapped to the corresponding action(s).\n\nWith `n` binary conditions, there are theoretically up to `2^n` combinations (a \"full decision table\"). In practice, we can **collapse** the table — keeping only combinations that are meaningfully distinct from a business standpoint, as long as every important rule has at least one corresponding test case.\n\n## Example: Purchase Promotion Policy\n\nSuppose an e-commerce platform has 2 conditions: whether the customer is a VIP, and whether the order is over 500,000 VND. The policy:\n- VIP **and** order > 500k → gets **free shipping** AND **10% discount**.\n- VIP but order ≤ 500k → gets **free shipping** only (a VIP-only perk, no large order required).\n- Not VIP but order > 500k → gets **10% discount** only (a value-based perk, regardless of membership tier).\n- Not VIP and order ≤ 500k → no promotion at all.\n\nEach line above is a **rule** in the decision table — the corresponding test case creates an order matching that exact condition combination and verifies that the correct action(s) are triggered."
+  },
+  "activities": [
+    {
+      "id": "1.2.3-a1",
+      "title": "Build a Decision Table: Purchase Promotion Policy",
+      "prompt": "Below are the conditions of the purchase promotion policy, with the condition combination for each rule already given. Fill in which action(s) are triggered for each rule.",
+      "conditions": ["Is the customer a VIP?", "Is the order > 500,000 VND?"],
+      "actions": ["Free shipping", "10% discount"]
+    }
+  ]
+}

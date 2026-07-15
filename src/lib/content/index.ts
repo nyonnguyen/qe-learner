@@ -13,7 +13,9 @@ import {
   devFixtureCheckpointQuizzes,
   devFixtureContentGraph,
 } from "@/content/__fixtures__/dev-content-graph";
-import { loadBadgeDefinitionsFromFile, loadCheckpointQuizFromFile, loadContentGraphFromDir } from "./loader";
+import { loadBadgeDefinitionsFromFile, loadCheckpointQuizFromFile, loadContentGraphFromDir, type Locale } from "./loader";
+
+export type { Locale } from "./loader";
 
 const CONTENT_ROOT = path.join(process.cwd(), "src", "content", "planets");
 const BADGES_FILE = path.join(process.cwd(), "src", "content", "badges.json");
@@ -35,9 +37,9 @@ const DLC_CONTENT_ROOT = path.join(process.cwd(), "src", "content", "dlc");
 // bug to catch immediately, not something to paper over with the fixture.
 // ---------------------------------------------------------------------------
 
-export function getContentGraph(): Planet[] {
+export function getContentGraph(locale: Locale = "vi"): Planet[] {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureContentGraph;
-  const real = loadContentGraphFromDir(CONTENT_ROOT);
+  const real = loadContentGraphFromDir(CONTENT_ROOT, locale);
   return real.length > 0 ? real : devFixtureContentGraph;
 }
 
@@ -52,8 +54,8 @@ export function getContentGraph(): Planet[] {
  * directory as "nothing authored yet", not an error) until real DLC content
  * is authored under `src/content/dlc/<dlc-id>/`.
  */
-export function getDlcGraph(): Planet[] {
-  return loadContentGraphFromDir(DLC_CONTENT_ROOT);
+export function getDlcGraph(locale: Locale = "vi"): Planet[] {
+  return loadContentGraphFromDir(DLC_CONTENT_ROOT, locale);
 }
 
 /**
@@ -63,9 +65,9 @@ export function getDlcGraph(): Planet[] {
  * badge display metadata. Same test seam / real-content-first policy as
  * `getContentGraph()` (docs/DESIGN.md §17).
  */
-export function getBadgeDefinitions(): BadgeDefinition[] {
+export function getBadgeDefinitions(locale: Locale = "vi"): BadgeDefinition[] {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureBadgeDefinitions;
-  const real = loadBadgeDefinitionsFromFile(BADGES_FILE);
+  const real = loadBadgeDefinitionsFromFile(BADGES_FILE, locale);
   return real.length > 0 ? real : devFixtureBadgeDefinitions;
 }
 
@@ -75,9 +77,9 @@ export function getBadgeDefinitions(): BadgeDefinition[] {
  * as `getContentGraph()`; falls back to the fixture quiz ONLY for the id it
  * defines (`cp-fixture-foundation`), not as a generic catch-all.
  */
-export function getCheckpointQuiz(checkpointId: string): CheckpointQuiz | null {
+export function getCheckpointQuiz(checkpointId: string, locale: Locale = "vi"): CheckpointQuiz | null {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureCheckpointQuizzes[checkpointId] ?? null;
-  const real = loadCheckpointQuizFromFile(path.join(CHECKPOINTS_DIR, `${checkpointId}.json`));
+  const real = loadCheckpointQuizFromFile(path.join(CHECKPOINTS_DIR, `${checkpointId}.json`), locale);
   return real ?? devFixtureCheckpointQuizzes[checkpointId] ?? null;
 }
 
