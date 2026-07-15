@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  applyFontScale,
   FONT_FAMILY_STORAGE_KEY,
   FONT_SCALE_STORAGE_KEY,
   type FontFamilyChoice,
@@ -13,10 +14,10 @@ import {
  * Shared read/write logic for the font-size/font-family display preferences
  * (docs/DESIGN.md §50.4), used by `DisplayQuickBar` (persistent bottom bar —
  * §50.6). `displayInitScript()` in the root layout `<head>` already sets the
- * `data-font-scale`/`data-font-family` attributes on `<html>` before first
- * paint (no FOUC); this hook's `useEffect` only re-syncs React state to match
- * (for button highlight/`aria-pressed`), it doesn't re-decide the DOM
- * attribute.
+ * `data-font-scale`/`data-font-family` attributes AND the inline
+ * `font-size` on `<html>` before first paint (no FOUC); this hook's
+ * `useEffect` only re-syncs React state to match (for button
+ * highlight/`aria-pressed`), it doesn't re-decide the DOM attribute/style.
  */
 export function useDisplayPrefs() {
   const [scale, setScaleState] = useState<FontScale>("md");
@@ -39,7 +40,7 @@ export function useDisplayPrefs() {
 
   function setScale(next: FontScale) {
     setScaleState(next);
-    document.documentElement.setAttribute("data-font-scale", next);
+    applyFontScale(next);
     try {
       window.localStorage.setItem(FONT_SCALE_STORAGE_KEY, next);
     } catch {
