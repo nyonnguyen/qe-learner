@@ -1,0 +1,35 @@
+{
+  "title": "Checkpoint: Testing Pyramid — Allocating Tests Wisely",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "According to the Testing Pyramid, which layer should have the HIGHEST NUMBER of tests in a project's test suite, and why?",
+      "options": [
+        { "id": "opt-1", "text": "The E2E/UI layer, because it tests entire business flows so it naturally covers the most." },
+        { "id": "opt-2", "text": "The Unit test layer, because it runs extremely fast (milliseconds) and is cheap to write/maintain, so it can be written in large numbers." },
+        { "id": "opt-3", "text": "The Integration test layer, because it's the most balanced between speed and coverage, so it should always be the majority." },
+        { "id": "opt-4", "text": "No layer should be the majority — all 3 layers should always have exactly the same number of tests." }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "What happens if a team relies mostly on E2E tests (the 'ice-cream cone' anti-pattern — wide at the top, narrow at the bottom, the inverse of a proper pyramid)?",
+      "options": [
+        { "id": "opt-1", "text": "The test suite runs faster and is more stable, because E2E checks the whole system in a single run." },
+        { "id": "opt-2", "text": "The test suite becomes very slow, prone to being 'flaky' (unstable), and when a test fails it's hard to pinpoint exactly where the bug is because the scope covered is too broad." },
+        { "id": "opt-3", "text": "No significant issue arises, because E2E tests are inherently more trustworthy than unit tests." },
+        { "id": "opt-4", "text": "Maintenance cost goes down, because the team only needs to manage one type of test." }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "A QE needs to write a test for a function that calculates a shopping cart total (price × quantity for each item), running fully in isolation with no dependency on a database or other services. Which Testing Pyramid layer should this test belong to?",
+      "options": [
+        { "id": "opt-1", "text": "Unit test — because this is testing the smallest unit of code (a single function), run in isolation, with no dependency on other components." },
+        { "id": "opt-2", "text": "Integration test — because it involves money calculations, so it needs a higher level of confidence than a unit test alone can provide." },
+        { "id": "opt-3", "text": "E2E/UI test — because it must be checked through the real interface customers see for the result to be trustworthy." },
+        { "id": "opt-4", "text": "It doesn't belong to any Testing Pyramid layer, because this is pure business logic rather than a technical testing activity." }
+      ]
+    }
+  ]
+}

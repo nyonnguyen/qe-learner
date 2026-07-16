@@ -1,0 +1,62 @@
+{
+  "title": "Generating Test Cases from Requirements with AI (Generating Test Cases)",
+  "objective": [
+    "Explain why the SPEED at which AI generates test cases is itself a trap (biased toward the happy path, inventing behavior, missing boundary/negative/state cases) and why a test suite must be evaluated by the RISK it covers, not the NUMBER of cases.",
+    "Apply all 7 coverage dimensions (equivalence partitioning, boundary, negative, error & recovery, state & sequence, role & permission, data variation) to push AI toward generating a more complete test case list, and know how to cut invented/duplicate cases."
+  ],
+  "theory": {
+    "value": "## AI Generates Test Cases Very Fast — and That Speed Is the Trap\n\n**AI can produce a neat, plausible-looking list of test cases in a few seconds — and that very speed is the trap.** By default, AI leans toward the happy path, invents behavior that isn't in the spec, and misses boundary/negative/state cases. The rule to protect yourself: **evaluate test cases by the RISK they cover, not by the NUMBER AI generates** — 30 happy-path-only cases cover less risk than 8 cases that hit the exact boundary and failure conditions.\n\n## 5-Step Process for Working with AI to Generate Test Cases\n\n1. **Ground before you generate:** ask AI to raise ambiguities/clarifying questions BEFORE producing test cases — stop and ask more if the spec is too thin, don't let AI guess.\n2. **Force all 7 coverage dimensions** (table below) — don't accept the first list AI returns.\n3. **Cut invented + duplicate cases:** mark cases the AI inferred on its own as \"assumption — needs confirmation\", remove cases that duplicate coverage of another case.\n4. **Verify against the real app/API:** cross-check each case against actual behavior, don't just trust what AI describes.\n5. **Risk-rank and format:** order by risk level, trace each case back to the exact requirement line.\n\n## 7 Coverage Dimensions to Require from AI\n\n| Coverage Dimension | Specific Requirement |\n|---|---|\n| Equivalence Partitioning | One representative value per partition, not 5 near-identical cases |\n| Boundary Values | min, max, zero, empty, just-above/just-below, off-by-one |\n| Negative / Invalid | wrong data type, missing required field, wrong format, out of range |\n| Error & Recovery | what happens on failure, retry, timeout, partial success |\n| State & Sequence | order-dependent flows, concurrent actions, state transitions |\n| Role & Permission | each role, unauthorized access, privilege boundaries |\n| Data Variation | unicode, long strings, special characters, locale, boundary formats |\n\n## Real-World Context: Toolshop — \"Apply Discount Code at Checkout\"\n\nToolshop (the open-source practice app used throughout Planet 2) has a user story that's a textbook example of this exact trap: the \"Apply discount code at checkout\" requirement only describes the happy path — it says NOTHING about an expired code, a wrong/nonexistent code, or a code that's already been used. If you ask AI to generate test cases without forcing it to \"ground before generating\" (raise the missing points), it will return a handful of pretty happy-path cases and miss exactly the most dangerous ones."
+  },
+  "activities": [
+    {
+      "id": "2.1.2-a1",
+      "title": "Toolshop Case: Discount Code at Checkout",
+      "prompt": "Read the user story below carefully — you'll use it to review a set of AI-generated test cases in the next exercise.",
+      "body": {
+        "value": "## User Story: Apply Discount Code at Checkout (Toolshop)\n\n> As a customer, I want to apply a discount code at checkout so I get a discount on my order total.\n\n### Requirements\n\n1. A discount code input field appears on the checkout page.\n2. If the code is valid, the system deducts the correct amount/percentage from the order total.\n3. The system clearly displays the discounted amount before the customer confirms payment.\n\nRead the 3 requirements above again carefully — notice this user story **says nothing at all** about an expired discount code, a wrong/nonexistent code, or a code that's already been used. This is a textbook requirement gap that the \"ground before generating\" step (forcing AI to raise ambiguities before producing cases) is designed to catch — otherwise, a hastily generated test suite will completely miss these three dangerous cases."
+      }
+    },
+    {
+      "id": "2.1.2-a2",
+      "title": "Review the AI-Generated Test Suite for 'Apply Discount Code'",
+      "prompt": "Below are statements about a set of AI-generated test cases for the 'Apply discount code at checkout' user story you just read. Select ALL correct statements — i.e., the issues (invented behavior/duplicates/missing critical coverage) that need to be addressed before trusting this test suite.",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "TC using valid discount code 'SALE10' (10% off) on a 500,000đ order → total discounted to 450,000đ, correct discount amount displayed.",
+          "explanation": "This is a valid happy-path case, consistent with requirements 2-3 of the user story — no issue here, keep it as-is."
+        },
+        {
+          "id": "opt-2",
+          "text": "TC using discount code 'WELCOME20' (20% off) on a 1,000,000đ order → total discounted to 800,000đ, correct discount amount displayed.",
+          "explanation": "This case DUPLICATES coverage with the 'SALE10' case above — it tests 'apply a valid code, deduct the correct amount' in a different way, without adding any new coverage dimension. It should be merged, no need to keep both."
+        },
+        {
+          "id": "opt-3",
+          "text": "The test suite has NO case checking an EXPIRED discount code — this is a serious coverage gap that must be added, exactly matching the gap flagged in the user story.",
+          "explanation": "Correct — this is one of the 3 cases the user story completely misses, and also the highest-risk one (a customer could get a discount using an expired code if the system has a bug)."
+        },
+        {
+          "id": "opt-4",
+          "text": "The test suite has NO case checking an INVALID discount code entry (nonexistent code) — this needs to be added, it's an important negative case that's missing.",
+          "explanation": "Correct — a wrong/nonexistent code is a basic negative case the user story doesn't mention but definitely needs testing."
+        },
+        {
+          "id": "opt-5",
+          "text": "AI added its own case: 'After successfully applying a discount code, the system sends a thank-you email with the next discount code for the customer's future purchase.'",
+          "explanation": "This is INVENTED behavior — the user story never mentions sending an email or offering a follow-up code. It should be removed or clearly marked 'assumption — needs confirmation', not treated as an official test case."
+        },
+        {
+          "id": "opt-6",
+          "text": "TC leaving the discount code field empty and clicking 'Apply' → the button is disabled or the system shows a clear error.",
+          "explanation": "This is a legitimate boundary/negative case (empty input) — it should be KEPT, not something that needs to be removed."
+        },
+        {
+          "id": "opt-7",
+          "text": "AI added its own case: 'If a customer uses a discount code more than 3 times in one day, the account is automatically locked for 24 hours.'",
+          "explanation": "This is dangerous INVENTED behavior — an account-lockout rule that doesn't exist anywhere in the user story. Trusting it without confirmation could lead to entirely wrong test cases, or worse, a false bug report."
+        }
+      ]
+    }
+  ]
+}

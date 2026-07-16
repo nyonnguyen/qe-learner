@@ -1,0 +1,26 @@
+{
+  "title": "Non-Functional Testing with AI (Performance, Security)",
+  "objective": [
+    "Explain what Performance/Load testing measures (response time, throughput, concurrent users) and why this is a non-functional test type distinct from functional testing.",
+    "Use AI to write a concrete load-test scenario for a real Toolshop endpoint, with clear numbers and success criteria — instead of a generic 'test performance' request."
+  ],
+  "theory": {
+    "value": "## What Is Non-Functional Testing?\n\nSo far, most of what you've learned has revolved around **functional testing** — checking whether the system does what it's supposed to do CORRECTLY (logs in correctly, calculates the total correctly, applies a discount code correctly...). **Non-functional testing** answers a different question: the system does the right thing, but **does it do it WELL** — fast enough, safe enough, able to handle enough load? This module gives only a BRIEF introduction to the two most common branches: Performance/Load testing and basic Security testing. This is meant to help you recognize when these test types are needed — the full technical depth (specialized tools, detailed OWASP attack techniques...) will be covered on a later planet.\n\n## Performance / Load Testing — What Does It Measure?\n\nPerformance testing evaluates how a system responds under real-world load, through 3 core metrics:\n\n- **Response time:** how long a request takes to get a result — usually measured both as an average AND at a high percentile (p95/p99) to catch requests that are abnormally slow.\n- **Throughput:** how many requests/transactions the system can process per unit of time (e.g., requests/second).\n- **Concurrent users:** how many users can be interacting with the system at the same time while it remains stable (no errors, no abnormal slowdown)?\n\n**Load testing** is a specific type of performance testing: gradually increasing the number of concurrent users/requests (usually with a \"ramp-up\" phase — increasing load gradually instead of slamming the system with full load instantly) over a defined period of time, then observing whether the 3 metrics above exceed acceptable thresholds.\n\n## Security Testing — A Brief Introduction\n\nSecurity testing checks whether a system can be exploited through common security vulnerabilities. The industry-standard reference list is the **OWASP Top 10** (e.g., Injection, Broken Authentication, Sensitive Data Exposure...) — for this module, you only need to know the NAME and that this is the list of the most common security risks every QE should be aware of; the testing techniques for each vulnerability type will be covered in depth on a later planet dedicated to security.\n\n## Using AI to Generate a Load-Test Scenario — In Practice\n\nJust like every other AI task you've learned, asking \"help me test the performance of the login feature\" will only get you a generic scenario, not tied to any real endpoint/infrastructure. A good prompt for asking AI to generate a load-test scenario needs to clearly state: the **specific endpoint**, the **target number of concurrent users**, the **ramp-up time**, the **run duration**, and **measurable success criteria** (e.g., \"p95 response time under 500ms, error rate under 1%\") — missing any of these numbers, the scenario AI generates won't be runnable or objectively assessable for pass/fail."
+  },
+  "activities": [
+    {
+      "id": "2.2.3-a1",
+      "title": "Functional Testing Is Done — But Is the System GOOD?",
+      "prompt": "Read the content below carefully, then click Continue — you'll apply it right away in the next load-test prompt-writing exercise.",
+      "body": {
+        "value": "## A \"Correct\" System Can Still Be \"Bad\"\n\nSuppose Toolshop's login feature has passed 100% of its functional test cases: the correct password logs you in, the wrong password shows an error, the account locks correctly after 5 wrong attempts... But if 500 users logging in simultaneously during peak hours makes the page hang for 10 seconds before responding, or if a login request can be SQL-injected to bypass authentication — the system still 'fails' in a completely different sense, even though every functional test is green.\n\nThis is why a comprehensive test strategy (Module 2.2.1) must always account for non-functional risk too — not just \"does the feature run correctly\" but also \"is the feature fast enough and safe enough under real load\". In the next exercise, you'll practice asking AI to write a concrete load-test scenario — not a vague request like 'test performance for me'."
+      }
+    },
+    {
+      "id": "2.2.3-a2",
+      "title": "Practice: Write a Prompt to Ask AI for a Login Load-Test Scenario",
+      "prompt": "Toolshop needs to prepare a load test for the login endpoint `POST /api/login` ahead of a major promotion expected to bring a traffic spike. Write ONE complete prompt — covering all 5 parts Role/Context/Task/Format/Constraints — to ask AI to generate a concrete load-test scenario for this endpoint, with a clear number of concurrent users, ramp-up time, run duration, and success criteria.",
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ]
+}

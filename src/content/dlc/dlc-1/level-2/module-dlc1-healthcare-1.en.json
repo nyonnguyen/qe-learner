@@ -1,0 +1,54 @@
+{
+  "title": "Patient Safety & Medical Data",
+  "objective": [
+    "Explain why healthcare software is life-critical: a single bug can cause real harm to health/life (e.g., a wrong displayed drug dosage, an incorrect lab result), requiring a level of testing rigor far STRICTER than typical commercial applications for EVERY feature that touches a treatment decision.",
+    "Recognize that medical data (medical records, lab results, prescriptions) is the MOST SENSITIVE category of personal data, requiring far stricter protection than ordinary personal data, and distinguish REAL patient-safety risks from unfounded concerns in a specific healthcare software feature."
+  ],
+  "theory": {
+    "value": "## Life-Critical: When a Bug Doesn't Just Annoy, But Causes Real Harm\n\nIn most commercial software, a severe bug causes: lost revenue, a bad experience, lost customers. In healthcare software, ONE bug in a feature that touches a treatment decision can cause real harm to a person's HEALTH or LIFE — e.g., a system displaying the wrong drug dosage (double or insufficient), an incorrect lab result (a positive shown as negative), or mixing up records between two patients. This is why 'life-critical' exists as its OWN severity dimension, higher than the usual severity scale (Blocker/Critical/Major/Minor) used for commercial bugs.\n\n## Not EVERY Healthcare Feature Is Equally Life-Critical\n\nImportant principle: NOT every screen in a piece of healthcare software needs the same level of rigor. A screen showing a doctor's schedule carries FAR lower risk than a screen for prescribing medication or displaying lab results — where an error directly affects a treatment decision. QA needs to correctly classify: features that TOUCH a treatment decision (dosage, diagnosis, drug-allergy alerts, lab results) need FAR STRICTER testing — more boundary test cases, more thorough review, possibly an added layer of manual verification before release — compared to administrative/support features that don't directly affect patient health.\n\n## Medical Data: the MOST SENSITIVE Category of PII\n\nOrdinary personal data (PII) — name, email, phone number — already needs protection (encryption, access control, no over-logging). Medical data (medical records, lab results, prescriptions, medical history) is a FAR MORE SENSITIVE tier than ordinary PII — because leaking this data doesn't just cause reputational/financial damage like a leaked email would, but can directly affect a patient's LIFE (e.g., leaking sensitive illness information can cause social stigma, affect insurance/employment). Therefore, protective measures (encryption, access control on a strict need-to-know basis, logging who VIEWED which patient's record) must be applied far more rigorously than for a system holding only ordinary PII.\n\n## Principle for Evaluation: Distinguish REAL Risk from UNFOUNDED Concern\n\nNot every characteristic that 'sounds health-related' is a real risk — the skill to build is distinguishing: a characteristic that DIRECTLY TOUCHES a treatment decision/patient safety or sensitive-data protection is a real risk requiring a fix; a characteristic that's purely administrative/display-related, not affecting any treatment decision, may be a perfectly sound practice or an unnecessary concern, even if it 'sounds sensitive'."
+  },
+  "activities": [
+    {
+      "id": "dlc1-healthcare-1-a1",
+      "title": "One Wrong Digit in a Dosage — Two Hospitals, Two Outcomes",
+      "prompt": "Read the story below carefully, then click Continue — you'll evaluate a hypothetical healthcare software feature in the next exercise.",
+      "body": {
+        "value": "## One Wrong Digit in a Dosage — Two Hospitals, Two Outcomes\n\n### ❌ Weak — loose validation, treating 'dosage' like ordinary text data\n\nA hospital software lets doctors enter drug dosage as free-form text, with no format restriction or reasonable-range check — the system treats this field similarly to a 'notes' field, only requiring it not be empty. A doctor accidentally types '5000mg' instead of '500mg' (10 times the usual dose for that drug) — the system accepts this value with no warning whatsoever, because to the system, this is just A VALID TEXT STRING like any other. The prescription is approved and printed, and only thanks to an experienced nurse who spotted the anomaly by eye before the medication was dispensed did a real incident not occur.\n\n### ✅ Strong — validation against CLINICAL SAFETY THRESHOLDS, not just format checks\n\nA different hospital software designs its dosage input field with STRICT validation: the system knows the usual SAFE dosage threshold for EACH specific drug (based on pharmacological data confirmed by the medical team), and automatically shows a CLEAR WARNING requiring EXTRA CONFIRMATION from the doctor if the entered dosage abnormally exceeds the usual threshold — the doctor can still override it in a genuine special clinical case requiring a higher dose, but the system ensures NO simple typo can slip through unnoticed.\n\n## Lesson\n\nAn input field that 'looks the same' from a technical standpoint (still just a text box) can carry an entirely different level of RISK depending on whether it TOUCHES a treatment decision or not. In the next exercise, you'll evaluate a hypothetical e-prescription feature, distinguishing REAL patient-safety risk from unfounded concern."
+      }
+    },
+    {
+      "id": "dlc1-healthcare-1-a2",
+      "title": "Case Study: XYZ Hospital's Electronic Prescription Feature",
+      "prompt": "Read the 6 characteristics of the electronic prescription feature below (hypothetical) carefully. For each characteristic, mark it as a REAL PATIENT-SAFETY RISK or a SOUND PRACTICE / UNFOUNDED CONCERN.",
+      "scenario": {
+        "value": "## XYZ Hospital's Electronic Prescription (e-Prescription) Feature (hypothetical)\n\n1. When a doctor prescribes medication, the system AUTOMATICALLY checks for drug interactions with medications the patient is already taking, and DISPLAYS A CLEAR WARNING if a dangerous interaction is detected — blocking confirmation of the prescription until the doctor confirms having read the warning.\n2. The drug DOSAGE input field allows FREE-FORM text entry, with no format restriction or reasonable-threshold check whatsoever — the system accepts any value typed in, even when the dosage is many times higher than the usual amount for that drug.\n3. The system fully logs: which doctor prescribed the medication, the time of prescribing, the specific drug and dosage, along with EVERY edit made to the prescription after creation.\n4. The design team just changed the 'Confirm Prescription' button color from blue to a slightly darker green to match the hospital's new brand guidelines — this change is purely cosmetic, with no impact on any validation/business logic.\n5. The current test suite for the prescription feature ONLY runs 'happy path' scenarios (valid prescriptions, no drug interactions, normal dosages) — there are no test cases yet for edge cases such as abnormally high dosages, dangerous drug interactions, or a patient's previously recorded drug allergies.\n6. Medical records can only be ACCESSED by doctors/nurses specifically authorized for EACH INDIVIDUAL patient (not every medical staff member can view every record), and every record view is logged separately, traceable to who viewed which record."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Characteristic 1 (automatically checking drug interactions, blocking confirmation until the doctor confirms having read the warning) is a SOUND PRACTICE for a life-critical feature — ensuring dangerous drug interactions aren't missed due to oversight."
+        },
+        {
+          "id": "issue-2",
+          "text": "Characteristic 2 (free-form dosage entry, no format/reasonable-threshold check) is a REAL PATIENT-SAFETY RISK — a simple typo (e.g., an extra zero) can result in a dosage many times above the safe level with no warning from the system whatsoever, directly affecting a treatment decision."
+        },
+        {
+          "id": "issue-3",
+          "text": "Characteristic 3 (fully logging doctor/time/drug/dosage and every prescription edit) is a SOUND PRACTICE, supporting traceability when a prescription needs to be reviewed later."
+        },
+        {
+          "id": "issue-4",
+          "text": "Characteristic 4 (changing the confirm-prescription button color for brand consistency, without changing validation logic) is an UNFOUNDED CONCERN if treated as a patient-safety risk — this is purely a cosmetic change, not touching any treatment decision."
+        },
+        {
+          "id": "issue-5",
+          "text": "Characteristic 5 (the test suite only runs happy-path scenarios, with no test cases for abnormal dosages/dangerous interactions/recorded allergies) is a REAL PATIENT-SAFETY RISK — this is a feature that directly touches treatment decisions, requiring FAR STRICTER testing than the happy path alone, including the most dangerous edge cases."
+        },
+        {
+          "id": "issue-6",
+          "text": "Characteristic 6 (access control on medical records per individual patient plus logging every view) is a SOUND PRACTICE for medical data — protection far more rigorous than ordinary PII, matching the sensitivity level of this data category."
+        }
+      ]
+    }
+  ]
+}

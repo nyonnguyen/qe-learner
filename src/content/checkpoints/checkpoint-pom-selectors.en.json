@@ -1,0 +1,71 @@
+{
+  "title": "Checkpoint: Page Object Model (POM) and Stable Selectors",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "What is the Page Object Model (POM), and why does it make automation test suites easier to maintain?",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "A design pattern that encapsulates the selectors + actions of ONE page/screen into a single class — when the UI changes, you only need to fix that one place (the class) instead of repeating the fix across every test file that uses that page."
+        },
+        {
+          "id": "opt-2",
+          "text": "A page-load performance measurement tool, unrelated to how selectors/actions are organized in automation tests."
+        },
+        {
+          "id": "opt-3",
+          "text": "A type of coverage summary report that replaces the need to reorganize selectors in test code."
+        },
+        {
+          "id": "opt-4",
+          "text": "A mandatory rule that every test must run on the same single page across the entire test suite."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "Why is a selector based on `nth-child(3)`/a build-tool-generated CSS class (e.g. `.css-1x2y3z`) considered a 'brittle' selector, while `data-testid`/role is considered a 'stable' selector?",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "Because auto-generated `nth-child`/CSS classes change very easily whenever the UI/element order changes (even when the business logic hasn't changed at all) — causing tests to fail for reasons UNRELATED to a real bug; `data-testid`/role are deliberately assigned and stay stable across UI changes."
+        },
+        {
+          "id": "opt-2",
+          "text": "Because `nth-child`/CSS classes execute more slowly than `data-testid`/role, which has nothing to do with brittleness."
+        },
+        {
+          "id": "opt-3",
+          "text": "Because `data-testid`/role only work in Chrome, while `nth-child`/CSS classes work in every browser."
+        },
+        {
+          "id": "opt-4",
+          "text": "There's no real difference — it's just a personal preference of each developer, with no impact on test stability."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "A UI test suite has 3 test files, and all 3 independently write the same code to locate and click the 'Add to cart' button using the same brittle selector. One day the UI changes the HTML structure of that button (the business logic does NOT change) — all 3 tests fail at once. How does properly applying POM help in this situation?",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "You only need to fix the selector in one place (the page object for the page containing that button) — all 3 test files that reuse this page object automatically work correctly again, with no need to fix each test file individually."
+        },
+        {
+          "id": "opt-2",
+          "text": "POM doesn't help at all in this situation — you'd still have to fix the selector in all 3 test files as before."
+        },
+        {
+          "id": "opt-3",
+          "text": "POM automatically detects and fixes the new selector by itself, with no human intervention needed."
+        },
+        {
+          "id": "opt-4",
+          "text": "POM only speeds up test execution and has nothing to do with reducing the number of places that need fixing when the UI changes."
+        }
+      ]
+    }
+  ]
+}

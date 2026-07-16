@@ -1,0 +1,4 @@
+{
+  "title": "Automotive — Functional Safety & Traceability",
+  "objective": "Write test cases with clear traceability (each pointing to exactly one specific requirement) for an advanced driver-assistance feature, matching the level of rigor automotive functional safety demands."
+}

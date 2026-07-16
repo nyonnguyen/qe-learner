@@ -1,0 +1,54 @@
+{
+  "title": "AI Observability — Monitoring Model Drift",
+  "objective": [
+    "Distinguish AI Observability (monitoring the PREDICTION QUALITY of a SPECIFIC AI MODEL over time in production) from general system INFRASTRUCTURE observability (logs/metrics/traces) covered in the Testability module (4.1.1).",
+    "Define MODEL DRIFT/DATA DRIFT (a model that was accurate at launch can GRADUALLY DEGRADE in quality over time NOT because of a code bug, but because the REAL input data distribution in production gradually diverges from the training data), and distinguish a REAL drift signal (a sustained trend, tied to an identifiable cause) from normal fluctuation/a short-term incident that isn't drift."
+  ],
+  "theory": {
+    "value": "## Not the INFRASTRUCTURE observability you already learned — observing a model's PREDICTION QUALITY\n\nIn *What Is Testability?* (4.1.1), you learned that observability is the ability to look into general system INFRASTRUCTURE (structured logs, trace IDs, latency/error-rate metrics) to know where a request went and where it broke when something failed. **AI Observability is an ENTIRELY DIFFERENT question**: it doesn't ask \"is the system running correctly\" (infrastructure), it asks **\"is this SPECIFIC AI MODEL still PREDICTING AS ACCURATELY as it did at launch, over time?\"** — a model can run flawlessly at the infrastructure level (no errors, no timeouts, full logging) while its PREDICTION QUALITY silently degrades with no technical error ever showing up.\n\n## What Is Model Drift / Data Drift?\n\nAn AI model that was trained well and performed accurately at launch can **GRADUALLY DEGRADE in quality over time** — not because the model has a code bug, but because the **REAL input data DISTRIBUTION in production gradually diverges** from the training data. For example: user behavior changes, a new feature launches and creates a type of data the model never saw during training, or a new market trend emerges. The model isn't technically \"broken\" — it's just being asked to predict on data that differs from what it was taught.\n\n## Signals to Monitor\n\n- **Average prediction confidence score DECLINING over time** — the model gets progressively \"less certain\" when facing new data.\n- **Human override rate on outputs INCREASING over time**, even though NOTHING has changed in the code/model.\n\n## How Is a REAL Drift Signal Different From Normal Fluctuation?\n\nNot every fluctuation is drift. A REAL drift signal needs to have both: (1) a **SUSTAINED TREND** across multiple observation periods (not a single sudden spike/drop that then returns to normal), and (2) something that can be **TIED TO A SPECIFIC CAUSE** related to a real change in the input data (e.g. a new feature launch creating a type of data the model never saw). By contrast, a SUDDEN drop over a SHORT period caused by a separate technical incident (e.g. a temporary bug in the log ingestion pipeline feeding badly-formatted data into the model, then fixed right away) is NOT model drift — it's a short-term data incident, it doesn't reflect a lasting change in the REAL data distribution.\n\n## This Is NOT a Lesson About Infrastructure Logs/Metrics/Traces (Already Covered in 4.1.1)\n\nThis module doesn't repeat structured logging/trace IDs/latency metrics — the question here is about the OUTPUT QUALITY of a specific model over time, a viewpoint that exists independently of whether the infrastructure is \"running healthy\" or not."
+  },
+  "activities": [
+    {
+      "id": "dlc2-ai-observability-1-a1",
+      "title": "A model that used to be 92% accurate — how much is it now, and why?",
+      "prompt": "Read the two approaches below carefully, then click Continue — you'll analyze several months of full monitoring data for a real Toolshop AI model in the next case study.",
+      "body": {
+        "value": "## Same declining trend, two different reactions\n\n### ❌ Weak — seeing the model still \"running\" with no errors, never monitoring prediction quality at all\n\nThe team operating a bug-severity classification AI model only tracks familiar infrastructure metrics: the model API still responds within the expected time, no timeouts, no 500 errors. Because \"everything is green\" on the infrastructure dashboard, nobody notices that the average prediction confidence has silently dropped from 92% to 79% over 6 months, and more and more classification results are having to be manually corrected — until a major customer complains because one of their critical bugs was misclassified as low severity for weeks.\n\n### ✅ Strong — monitoring PREDICTION QUALITY separately, not just infrastructure\n\nAnother team sets up a SEPARATE dashboard for the model, tracking average confidence AND override rate month by month — independent of the infrastructure dashboard (which only flags errors/latency). When they notice confidence steadily declining over several months AND the override rate rising accordingly, they investigate immediately and discover: a newly launched feature created a type of data the model had never seen during training — a genuine sign of MODEL DRIFT, not an infrastructure failure. The team adds training data for this new data type before the problem affects more customers.\n\n## Takeaway\n\nA model can be running completely \"healthy\" at the infrastructure level while its prediction quality silently degrades — these two things need to be monitored INDEPENDENTLY. In the next case study, you'll read several months of full monitoring data for a real Toolshop AI model and decide for yourself which signals are real drift and which are normal fluctuation."
+      }
+    },
+    {
+      "id": "dlc2-ai-observability-1-a2",
+      "title": "Case study: Monitoring Toolshop's bug-severity classification model",
+      "prompt": "Toolshop uses an AI model to automatically classify bug report severity (Critical/High/Medium/Low), helping the QE team triage faster. The model was trained and deployed starting in January. Read the monthly monitoring data table below carefully. For each conclusion, mark it as a WELL-SUPPORTED CONCLUSION or OVERREACH.",
+      "scenario": {
+        "value": "## Bug-Severity Classification Model Monitoring Data — Toolshop (January - July)\n\n| Month | Average confidence | Output override rate (manually corrected by a human) | Notes |\n|---|---|---|---|\n| January | 92% | 4% | Just deployed, nothing unusual |\n| February | 91% | 5% | Stable |\n| March | 90% | 6% | Normal |\n| April | 89% | 15% | Toolshop launched a new e-wallet payment feature — bug reports related to the e-wallet start appearing frequently, a type of report the model never saw during training |\n| May | 83% | 26% | Continuing to decline gradually; 90% of this month's overrides are concentrated exactly on e-wallet-related bugs |\n| June | 40% (only on the 2 days of June 15-16), back to 82-84% the rest of the month | 55% (only on the 2 days of June 15-16) | A sudden drop on exactly 2 days due to a bug in the log ingestion pipeline feeding badly-formatted (wrong encoding) bug report data straight into the model; the bug was found and fixed by June 17 |\n| July | 79% | 30% | Continuing the declining trend from April, still concentrated on e-wallet-related bugs |"
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Average confidence declined steadily from 92% (January) to 79% (July, excluding the separate 2-day sudden drop in June), together with a correspondingly rising override rate (4% → 30%) — this is a sign of REAL DRIFT that needs investigating/retraining the model, not normal fluctuation."
+        },
+        {
+          "id": "issue-2",
+          "text": "The decline started exactly in April, coinciding with the moment Toolshop launched the new e-wallet feature — this type of bug report never appeared in the model's original training data at all — this is a textbook example of DATA DRIFT: the REAL input data distribution has diverged from what it was at training time, not a code bug in the model."
+        },
+        {
+          "id": "issue-3",
+          "text": "The sharp drop to 40% confidence on exactly 2 days (June 15-16) caused by a log ingestion pipeline bug, found and fixed the very next day, is ALSO evidence of long-term model drift, requiring the model to be retrained immediately just like the April-July declining trend."
+        },
+        {
+          "id": "issue-4",
+          "text": "Since average confidence in January-March was fairly stable (92% → 91% → 90%, dropping only about 1 percentage point per month), it's safe to completely stop monitoring this model in the following months since the trend shows the model will keep being stable long-term."
+        },
+        {
+          "id": "issue-5",
+          "text": "90% of the overrides in May are concentrated exactly on e-wallet-related bugs — this is well-supported data showing the model is specifically struggling with the NEW data type (e-wallet), suggesting the fix should be adding training data for this type of bug report, rather than retraining the entire model from scratch with random data."
+        },
+        {
+          "id": "issue-6",
+          "text": "Since the model still achieves 79% confidence in July (still above 50%), we can conclude the model is STILL performing as well as it did at launch and doesn't need any action yet, because confidence hasn't dropped below some absolute \"failure\" threshold."
+        }
+      ]
+    }
+  ]
+}

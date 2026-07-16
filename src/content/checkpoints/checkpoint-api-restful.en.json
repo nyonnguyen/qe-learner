@@ -1,0 +1,35 @@
+{
+  "title": "Checkpoint: API & RESTful Basics",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "In a RESTful API, which HTTP method is typically used to RETRIEVE data about a resource WITHOUT being allowed to cause any side-effect on the server, and can be called repeatedly with the same result (idempotent)?",
+      "options": [
+        { "id": "opt-1", "text": "GET — used to read/query data, should have no side-effect, and calling it repeatedly still returns the same result (idempotent)." },
+        { "id": "opt-2", "text": "POST — always designed to have no side-effect, and can replace GET in every case." },
+        { "id": "opt-3", "text": "DELETE — used to read the detailed data of a resource before displaying it in the UI." },
+        { "id": "opt-4", "text": "PATCH — used to retrieve the full list of a resource, equivalent to GET but faster." }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "An API returns HTTP status code 404 when a client calls GET /api/orders/9999 with an order ID that doesn't exist. Which group does this status code belong to, and what is the general meaning of that group?",
+      "options": [
+        { "id": "opt-1", "text": "The 4xx group (client error) — the error originates from the client side, in this case requesting a resource that doesn't exist." },
+        { "id": "opt-2", "text": "The 5xx group (server error) — always means the server has completely crashed, unrelated to the client's input." },
+        { "id": "opt-3", "text": "The 2xx group (success) — because the server still managed to respond (it didn't hang), so it counts as success." },
+        { "id": "opt-4", "text": "The 3xx group (redirection) — tells the client it needs to redirect to a different resource address." }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "According to RESTful design conventions, which URL below correctly names the resource for 'getting the information of the product with id = 42' in a shopping API?",
+      "options": [
+        { "id": "opt-1", "text": "GET /api/products/42 — the resource is a plural noun ('products'), with the specific identifier by id in the path." },
+        { "id": "opt-2", "text": "GET /api/getProductById?id=42 — uses a verb in the path to describe the action, with the id as a query parameter." },
+        { "id": "opt-3", "text": "POST /api/products/42/getInfo — uses POST and appends a sub-action to the end of the resource path to get information." },
+        { "id": "opt-4", "text": "GET /api/42/products — places the id before the resource name in the path." }
+      ]
+    }
+  ]
+}

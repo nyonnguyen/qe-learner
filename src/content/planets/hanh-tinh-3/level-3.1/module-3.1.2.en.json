@@ -1,0 +1,58 @@
+{
+  "title": "Security Testing",
+  "objective": [
+    "State what the OWASP Top 10 is and name a few common categories besides SQL Injection/XSS (e.g., Broken Access Control, Broken Authentication) at a recognition level.",
+    "Distinguish an input that TRULY exploits a SQL Injection/XSS vulnerability from an input that merely looks suspicious but is actually harmless, based on whether the data is handled safely (parameterized query, output encoding) or not."
+  ],
+  "theory": {
+    "value": "## What is the OWASP Top 10?\n\n**OWASP Top 10** (Open Worldwide Application Security Project) is the industry-standard reference list of the 10 most common/critical web application security risks, updated periodically based on real-world data from thousands of systems. In this module, you only need to know the NAMES and get a surface-level recognition of a few categories beyond SQL Injection/XSS — no need to study each one in depth:\n\n- **Broken Access Control:** a user can access resources/functionality they are NOT supposed to have permission for (e.g., editing a URL to view someone else's order).\n- **Broken Authentication:** flaws in the login/session management mechanism that allow impersonating another user's identity.\n- And several other categories (Security Misconfiguration, Sensitive Data Exposure...) — you'll encounter these again if you go deeper into a security-focused planet later.\n\nThis module dives deep into **2 concrete, easy-to-illustrate examples**: SQL Injection and XSS — because they're the 2 most common types and help you build the right mindset for \"when is an input TRULY exploitable, and when does it just look suspicious.\"\n\n## SQL Injection (SQLi)\n\n**SQL Injection** occurs when UNTRUSTED input (entered by the user) is **concatenated directly** into a SQL statement, allowing an attacker to CHANGE THE MEANING/STRUCTURE of that statement — not just inserting data into it, but turning the data itself into PART OF THE STATEMENT.\n\nA classic example — a login form building its query via string concatenation:\n\n```\nSELECT * FROM users WHERE username = '<input>' AND password = '<input>'\n```\n\nIf an attacker enters `' OR '1'='1` as the username, the statement actually executed becomes:\n\n```\nSELECT * FROM users WHERE username = '' OR '1'='1' AND password = '...'\n```\n\n`'1'='1'` is ALWAYS true, making the WHERE condition nearly always satisfied — the attacker can log in without ever knowing the correct password.\n\n**Why isn't \"escaping quotes\" the right fix?** Escaping certain special characters can block A FEW simple attack variants, but data and code still end up mixed into the same statement string — a more sophisticated attacker can still find a way to bypass it. The CORRECT fix is a **parameterized query / prepared statement**: the user-entered value is passed in as a BOUND PARAMETER, completely separated from the statement's structure — the database driver guarantees that parameter can ONLY ever be interpreted as a plain DATA VALUE, never as part of the SQL syntax, regardless of its content.\n\n## XSS — Cross-Site Scripting\n\n**XSS** occurs when untrusted input is RENDERED into the page's HTML/JavaScript WITHOUT proper output encoding — allowing an attacker to inject script code that EXECUTES in ANOTHER USER'S browser (not the attacker's own browser).\n\nTwo common forms:\n\n- **Reflected XSS:** the malicious code sits right in the request (e.g., a URL query string) and is reflected straight back into the HTML response immediately, without being stored — the attacker usually has to trick the victim into clicking a malicious link.\n- **Stored XSS:** the malicious code is SAVED into the system (e.g., in a comment, a user profile) and automatically runs again for EVERYONE who views that page afterward — more dangerous than Reflected, since it doesn't require tricking each victim into clicking a separate link.\n\n**The correct fix:** **output encoding** — encoding special characters (`<`, `>`, `\"`, `'`...) into HTML entities (e.g., `<` becomes `&lt;`) AT THE EXACT CONTEXT where they are displayed, so the browser treats them as PLAIN TEXT to display, not HTML/JavaScript to execute. Many modern frameworks (React, Vue...) automatically encode by default when rendering dynamic data — this is why an application that correctly uses these frameworks tends to suffer from Stored XSS far less than code that manipulates `innerHTML` directly. **Content Security Policy (CSP)** is an additional layer of defense — an HTTP header that restricts the browser to only run scripts from pre-declared sources, reducing the damage if an XSS gap still slips through.\n\n## General rule for auditing: NOT every suspicious-looking input is actually exploitable\n\nAn input containing `' OR '1'='1` or `<script>` is only TRULY a vulnerability if the backend/frontend processes it in a way that turns the data into STRUCTURE (an executable SQL statement/executable script) — if the system already uses a proper parameterized query (for SQLi) or the framework's default output encoding (for XSS), that input is only ever treated as a PLAIN TEXT STRING and is completely harmless, no matter how suspicious it looks on the surface."
+  },
+  "activities": [
+    {
+      "id": "3.1.2-a1",
+      "title": "Data turning into code — when and why?",
+      "prompt": "Read the content below carefully, then click Continue — you'll apply this exact way of distinguishing \"looks suspicious\" vs. \"truly exploitable\" in the next case study.",
+      "body": {
+        "value": "## Why can the same string of characters be deadly dangerous in one place and harmless in another?\n\nImagine the string `<script>alert(1)</script>` being submitted into 2 different input fields of the same Toolshop application. In the first field, the backend inserts this string directly into the page's `innerHTML` to display it back — EVERYONE who views the page afterward will have their browser EXECUTE this script. In the second field, the same string is displayed through React's default rendering mechanism (`{value}` in JSX) — React automatically encodes `<` into `&lt;`, so the browser just displays the literal text `<script>alert(1)</script>` as TEXT, with nothing executed at all.\n\nSame input, two completely different outcomes — because the vulnerability doesn't live in the string ITSELF, it lives in HOW the system PROCESSES that string. This is exactly the skill you need to build for security auditing: don't panic just because an input \"looks like\" an attack payload — always ask next, \"so how does this system PROCESS this value?\" before concluding whether a real vulnerability exists. In the next case study, you'll practice exactly this skill across several different Toolshop input scenarios."
+      }
+    },
+    {
+      "id": "3.1.2-a2",
+      "title": "Case study: Which input at Toolshop is truly exploitable?",
+      "prompt": "Read the descriptions below carefully of how input is handled (3 Toolshop input areas, some with multiple different implementation versions). For each statement, mark whether it is a REAL exploitable VULNERABILITY (SQL Injection/XSS) or NOT (the input just looks suspicious but is handled safely).",
+      "scenario": {
+        "value": "## Security audit of 3 Toolshop input areas\n\n### A. Product search box (`GET /search?q=...`)\n\n- **Version 1 (old, about to be replaced):** the backend builds the query via DIRECT STRING CONCATENATION: `\"SELECT * FROM products WHERE name LIKE '%\" + q + \"%'\"`.\n- **Version 2 (new, refactored):** the backend uses a PREPARED STATEMENT with a bound parameter: `db.query(\"SELECT * FROM products WHERE name LIKE ?\", [\"%\" + q + \"%\"])` — the value `q` is never concatenated directly into the statement string.\n- **Results page UI:** the text \"Search results for: \" + the value of `q` is INSERTED DIRECTLY into the page's HTML, with no encoding step, right above the product list.\n- The search box limits input to a maximum of 100 characters via client-side JavaScript (which can be disabled/bypassed if JS is turned off in the browser).\n\n### B. Login form (`POST /login`)\n\n- The backend builds its authentication query via DIRECT STRING CONCATENATION: `\"SELECT * FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"`.\n\n### C. Product review comment box\n\n- **Version 1 (old product page):** comment content is saved to the database, then displayed back verbatim to every visitor via `element.innerHTML = comment`, with no encoding step.\n- **Version 2 (new product page, using React):** comment content is saved into the same database, but displayed through `<p>{comment}</p>` in JSX — React automatically encodes every special character into an HTML entity before rendering."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Search box Version 1 (direct string concatenation) allows an attacker to send `q=' OR '1'='1` to return the ENTIRE product table regardless of the actual search keyword — this is a real, exploitable SQL Injection."
+        },
+        {
+          "id": "issue-2",
+          "text": "Search box Version 2 (prepared statement) is still just as vulnerable to SQL Injection as Version 1, since the user-entered value `q` is still passed into the query."
+        },
+        {
+          "id": "issue-3",
+          "text": "The login form concatenating username/password directly into the query allows an attacker to enter the username `admin'--` to bypass the entire password check (the rest gets commented out) and log in as admin without ever knowing the password — this is a serious SQL Injection that allows authentication bypass."
+        },
+        {
+          "id": "issue-4",
+          "text": "Comment box Version 1 (`innerHTML`, no encoding) allows an attacker to submit a comment containing `<script>` to steal the session cookie of EVERY other customer who views that product page afterward — because the malicious code is STORED in the database and automatically re-runs every time the page loads, this is a real, exploitable Stored XSS."
+        },
+        {
+          "id": "issue-5",
+          "text": "Comment box Version 2 (React, `{comment}` in JSX) is just as vulnerable to Stored XSS as Version 1, since the comment content is likewise freely entered by users and stored in the same database."
+        },
+        {
+          "id": "issue-6",
+          "text": "The text \"Search results for: \" inserting the value of `q` directly into HTML without encoding allows an attacker to send a search link containing `q=<script>...</script>` to trick a victim into clicking it and steal their cookie — since the malicious code only exists within that single request and isn't stored in the database, this is a real, exploitable Reflected XSS."
+        },
+        {
+          "id": "issue-7",
+          "text": "The search box limiting input to 100 characters via client-side JavaScript is a SQL Injection vulnerability, since an attacker can disable browser JavaScript to send a string longer than 100 characters to the server."
+        }
+      ]
+    }
+  ]
+}

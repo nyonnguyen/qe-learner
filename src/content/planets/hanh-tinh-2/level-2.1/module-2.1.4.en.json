@@ -1,0 +1,26 @@
+{
+  "title": "Advanced Prompt Engineering: Chain-of-Thought & Few-shot",
+  "objective": [
+    "Explain the Chain-of-Thought technique (asking AI to show its step-by-step reasoning before concluding) and why it reduces the error of 'jumping' to a wrong conclusion.",
+    "Apply Few-shot prompting (providing 1-2 sample input → output pairs) to lock in the format and consistency of AI output across multiple runs."
+  ],
+  "theory": {
+    "value": "## Chain-of-Thought (CoT) — Asking AI to \"Think Before Answering\"\n\nFor tasks requiring multi-step reasoning (analyzing a complex requirement, finding a bug's root cause, assessing risk), ask AI to clearly lay out EACH reasoning step before giving its final conclusion, instead of jumping straight to the answer. This technique is called **Chain-of-Thought (CoT)**.\n\nWhy it works: it forces the model to \"slow down\", reduces the chance of skipping important details, and lets you inspect EACH reasoning step — if a step is wrong, you catch it right there instead of only seeing a final conclusion (right or wrong) without knowing why.\n\nHow to apply it: add an instruction like \"Analyze this step by step: (1) list your assumptions, (2) list the risks, (3) only then give your conclusion\", or more simply \"think step by step before answering\".\n\n**Important note:** CoT does not replace VERIFICATION — any reasoning step can still be wrong, CoT only makes it EASIER TO SPOT where it went wrong, it doesn't guarantee AI won't make mistakes.\n\n## Few-shot Prompting — Locking In Format with Sample Examples\n\nProvide 1-2 **sample input → output** pairs (already known to be in the exact format you want) in the prompt before assigning the real task — the model will \"follow\" that same pattern for its next output. This is exactly the **Examples** part of the 5-part prompt structure you learned in Module 2.1.1.\n\nWhy it works: describing something in words (e.g. \"return it as a Markdown table\") is usually much vaguer than showing AI one CONCRETE example already in the correct format — few-shot removes almost all ambiguity about output shape. Use it when you need consistent output across multiple calls, e.g. generating a batch of test cases in exactly one column format.\n\n## Combining CoT + Few-shot When Analyzing a Requirement\n\nExample combining both techniques in a single prompt:\n\n> \"Analyze the following requirement step by step: (1) list the ambiguous terms/clauses, (2) for each clause, state the clarifying question you'd need to ask, (3) only after completing steps 1-2, summarize the most serious risk. Sample example (few-shot) for a different requirement: [sample input] → [sample output already correctly following all 3 steps above].\""
+  },
+  "activities": [
+    {
+      "id": "2.1.4-a1",
+      "title": "Chain-of-Thought & Few-shot: Two Tools That Elevate Your Prompts",
+      "prompt": "Read the before/after example below carefully, then click Continue — you'll apply this exact technique in the next hands-on exercise.",
+      "body": {
+        "value": "## Before and After Adding Chain-of-Thought\n\nSuppose you need AI to analyze a vague requirement about a return policy (you encountered this requirement in Module 1.1.5 — recall the contradictions about the 30-day cutoff, the 50% discount rate...).\n\n### ❌ Without Chain-of-Thought\n\n> \"Does this requirement have any issues? Tell me the biggest risk.\"\n\nAI usually jumps straight to a short answer like \"The requirement looks fine, the biggest risk is COD refund handling\" — sounds reasonable, but you don't know whether AI actually read carefully and cross-checked every clause, or just guessed based on the most noticeable one.\n\n### ✅ With Chain-of-Thought\n\n> \"Analyze this requirement step by step: (1) list EACH clause separately, (2) for every pair of clauses, check whether there's any logical contradiction with another clause — state clearly which clause numbers you're comparing, (3) only after completing steps 1-2, summarize the most serious risk and explain why it's more serious than the other contradictions.\"\n\nWith this approach, AI is forced to show each comparison step — you can read through EACH step to check for yourself whether AI missed any clause pair (exactly the critical-thinking mindset you learned earlier), instead of just receiving a final conclusion you have to blindly trust.\n\n### Adding Few-shot to Lock In the Format\n\nIf you need AI to repeat this exact analysis structure for multiple different requirements, attach one sample input→output that's already modeled correctly on the 3 steps above — on the next run, AI will follow that same pattern instead of reinventing the presentation structure each time."
+      }
+    },
+    {
+      "id": "2.1.4-a2",
+      "title": "Practice: Write a Chain-of-Thought Prompt for AI to Analyze a Requirement",
+      "prompt": "Pick 1 real requirement/user story (you can reuse the 'Return items within 30 days' case study from Planet 1, Module 1.1.5). Write ONE prompt using the Chain-of-Thought technique asking AI to analyze that requirement — requiring AI to lay out each reasoning step clearly before giving its final conclusion.",
+      "template": ["Role", "Requirement to Analyze", "Step-by-step Reasoning Requirement (Chain-of-Thought)", "Output Format"]
+    }
+  ]
+}

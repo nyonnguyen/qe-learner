@@ -1,0 +1,35 @@
+{
+  "title": "Checkpoint: Boundary & Partition — Knowing Which Data Matters",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Equivalence Partitioning (EP) reduces the number of test cases needed based on which principle?",
+      "options": [
+        { "id": "opt-1", "text": "Every value within the same partition is processed by the system in the same way, so it's enough to test one representative value per partition." },
+        { "id": "opt-2", "text": "The larger a value is, the more likely it is to cause a defect." },
+        { "id": "opt-3", "text": "All possible values should be tested to guarantee absolute safety." },
+        { "id": "opt-4", "text": "Invalid values don't need to be tested because the system will always reject them correctly." }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "The field 'Quantity of products ordered' only accepts whole numbers from 1 to 10. According to Boundary Value Analysis (BVA), which are the CORRECT boundary points to test?",
+      "options": [
+        { "id": "opt-1", "text": "0 (invalid), 1 (valid), 10 (valid), 11 (invalid)." },
+        { "id": "opt-2", "text": "5 and 6 — two values in the middle of the partition, not boundary points." },
+        { "id": "opt-3", "text": "-100 and 1000 — extreme values far from the boundary, not the adjacent boundary points that should be prioritized." },
+        { "id": "opt-4", "text": "Only the value 1 (min) needs to be tested; the max value doesn't need testing." }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Why does BVA place special emphasis on testing the values RIGHT AT the boundary (min − 1, min, max, max + 1) rather than just testing a value in the middle of the partition?",
+      "options": [
+        { "id": "opt-1", "text": "Because programming errors (typically off-by-one — using `<` instead of `<=`) most often occur exactly at the boundary between partitions." },
+        { "id": "opt-2", "text": "Because a value in the middle of a partition never has any testing value." },
+        { "id": "opt-3", "text": "Because real customers never enter a value in the middle of a partition." },
+        { "id": "opt-4", "text": "Because a boundary value always represents the entire partition, so EP is no longer needed." }
+      ]
+    }
+  ]
+}

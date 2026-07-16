@@ -1,0 +1,4 @@
+{
+  "title": "Design for Testability",
+  "objective": "Identify and apply architectural principles that make a system easy to observe, easy to control, and easy to test automatically — from the two fundamental testability pillars, safe test hooks/feature toggles, the 4 types of test doubles, contract testing between independent services, to designing a test data pipeline at the system level."
+}

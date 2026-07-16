@@ -1,0 +1,54 @@
+{
+  "title": "What Is Testability? — Observability and Controllability",
+  "objective": [
+    "Define testability as an ARCHITECTURAL PROPERTY (not something bolted on afterward) resting on two pillars: Observability (being able to observe internal state/behavior from the outside) and Controllability (being able to control state/input to produce exactly the situation you need to test).",
+    "Given a specific characteristic of a microservices architecture, assess whether that characteristic is a genuine STRENGTH or a real testability PROBLEM, and identify which pillar it belongs to (observability or controllability)."
+  ],
+  "theory": {
+    "value": "## Testability Isn't \"Added Later\" — It's Designed IN FROM THE START\n\n**Testability** is how easily you can test a system — not just \"can it be tested at all\", but whether tests run FAST, RELIABLY (low flakiness), and when something fails, whether you can DIAGNOSE the root cause quickly. A skilled architect doesn't wait for testers to \"fend for themselves\" against a black-box system — they DESIGN observation and control pathways directly into the architecture, the same way a good car ships with an OBD port so a mechanic can plug in a diagnostic tool, instead of tearing the whole engine apart every time a warning light comes on.\n\nTestability rests on two pillars:\n\n## Pillar 1: Observability\n\nObservability answers the question: **\"From the outside, can I see enough of what's happening inside the system to know whether it's working CORRECTLY or INCORRECTLY, and if it's wrong, WHERE it went wrong — without attaching a debugger or guessing?\"**\n\nConcrete building blocks of good observability:\n\n- **Structured logs:** logs in JSON with well-defined fields (not free-form prose), so they can be filtered/queried precisely.\n- **Correlation ID / Trace ID:** a single identifier that travels along the ENTIRE journey of a request across multiple services, letting you reconstruct the full story of one specific transaction.\n- **Metrics:** time-series measurements (error rate, latency, throughput) that let you spot anomalies without reading every log line.\n- **Structured error response:** when something fails, the API returns a specific error code + message (not a generic \"Internal Server Error\" for EVERY situation).\n\nWithout observability, a tester (or an on-call engineer at 2am) is left \"guessing\" or manually trying to reproduce the bug — extremely time-consuming and prone to missing the real cause.\n\n## Pillar 2: Controllability\n\nControllability answers the question: **\"Can I PROACTIVELY create exactly the situation I need to test, or am I stuck DEPENDING on whatever state happens to already exist?\"**\n\nConcrete building blocks of good controllability:\n\n- **On-demand seed data:** a way to pre-load specific test data (instead of hunting through existing data hoping some case matches).\n- **Feature toggle:** turning a feature on/off per environment (or per user) without redeploying.\n- **Time-travel / clock simulation:** \"fast-forwarding\" the system clock to test time-dependent logic (e.g., an order auto-cancels after 24h) without actually waiting 24 real hours.\n- **Fault injection:** deliberately making a dependency return an error/timeout to test fault tolerance, instead of waiting for it to fail naturally in the real world.\n\n## Example: The Same Kind of Microservices Architecture, Two Opposite Levels of Testability\n\nImagine a typical order-processing system.\n\n**❌ POOR testability (both axes):** a service only logs free-form text like \"Processing complete\" — no trace ID, no accompanying data. When a customer complains, nobody can trace that log entry back to a specific transaction (poor observability). At the same time, this service has NO WAY to pre-load a specific data state for testing — to test the \"out of stock\" case, the test team has to manually buy out an entire real product in staging first (poor controllability).\n\n**✅ GOOD testability (both axes):** a different service logs structured JSON, carrying `orderId` + `traceId` through every processing step — filtering by a single `traceId` reveals the request's entire journey, how many services it passed through, and where it stopped (good observability). This service also exposes a TEST-ONLY endpoint to directly set stock quantity to zero, without going through the real purchase flow (good controllability).\n\n## Why Is This a QE Concern, Not Just a Dev/Architect Concern?\n\nIf you only get involved AFTER the architecture is \"locked in\", you'll have to LIVE WITH poor testability for the entire project lifecycle — every test you write from then on will be slower, flakier, and harder to maintain. A QE operating at architect level knows to SPEAK UP early: requesting structured logging, trace IDs, and test hooks right from the design stage — not waiting until test-writing time to discover the system \"won't let me look in\" or \"won't let me control anything\"."
+  },
+  "activities": [
+    {
+      "id": "4.1.1-a1",
+      "title": "2 AM, a \"Vanished\" Order",
+      "prompt": "Read the story below carefully, then click Continue — you'll apply the two pillars of Observability/Controllability to assess a specific microservices architecture in the next exercise.",
+      "body": {
+        "value": "## The Story: 2 AM, a \"Vanished\" Order\n\nA customer calls in to complain: money was deducted but the order never appeared in their purchase history. The on-call engineer opens up the system logs — the only thing they find is a \"Payment processed\" log line appearing thousands of times per minute, with no order ID, no transaction ID, no timestamp precise to the second. There's no way to filter out the EXACT log line matching this customer's transaction among thousands of identical ones.\n\nWorse, to reproduce the bug and find the root cause, the engineer needs an order in exactly the \"paid but not confirmed\" state — but the system has no way to CREATE that state on demand. The only option is to place a real order, time it so a dependency happens to be slow at just the right moment, and hope the bug repeats.\n\nThis is the direct consequence of an architecture missing both testability pillars: **unobservable** (logs lack enough information to be queried — poor observability) and **uncontrollable** (unable to proactively create the situation that needs investigating — poor controllability). In the next exercise, you'll play the role of an architect/QE invited to review a similar order-processing system — and pinpoint exactly which characteristics repeat this mistake, and which ones got it right."
+      }
+    },
+    {
+      "id": "4.1.1-a2",
+      "title": "Case Study: Reviewing the Testability of an Order-Processing System",
+      "prompt": "Read the description of the order-processing microservices architecture below carefully. For each statement about a specific characteristic, mark whether it's a genuine testability PROBLEM (poor observability/controllability) or a testability STRENGTH (not a problem).",
+      "scenario": {
+        "value": "## Architecture: Order Processing System\n\nThe system consists of 3 independent services communicating through a shared **event bus**:\n\n- **Order Service:** manages the order lifecycle (create, confirm, cancel). An order automatically switches to \"cancelled\" if not paid within 24 hours.\n- **Payment Service:** processes payments, calling out to a third-party payment gateway.\n- **Inventory Service:** manages stock, decrementing quantity when an order is confirmed.\n- **Event bus:** every service publishes/subscribes to events (e.g., `OrderCreated`, `PaymentCompleted`, `StockReserved`) through here instead of calling each other directly.\n\n### Characteristics Observed During the Review:\n\n1. Payment Service logs only a single \"Payment processed\" line per transaction, with no request ID, order ID, or amount.\n2. Payment Service has no separate sandbox/test environment for the third-party payment gateway — every request, even in staging, goes through the REAL payment gateway.\n3. Inventory Service provides a test-only endpoint that lets you directly set a product's stock quantity to any value without going through the real purchase flow.\n4. Inventory Service returns the exact same generic \"Internal Server Error\" message for every different kind of error (out of stock, invalid product ID, lost database connection).\n5. Every event on the event bus carries a shared `traceId`, logged consistently by all 3 services — allowing you to trace the entire journey of a specific order through the log aggregation tool using a single `traceId`.\n6. Order Service has no way to \"fast-forward\" the system clock or simulate a future point in time during testing — to test the \"order auto-cancels after 24 hours unpaid\" logic, the test team must wait a real 24 hours to pass."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Payment Service logging only 'Payment processed' without a request ID/order ID/amount is a genuine testability problem (poor observability): there's no way to trace this log back to a specific transaction."
+        },
+        {
+          "id": "issue-2",
+          "text": "Payment Service having no separate sandbox, with every test request going through the real payment gateway, is a genuine testability problem (poor controllability): you can't proactively create test scenarios (e.g., simulating a declined payment) without affecting the real payment system."
+        },
+        {
+          "id": "issue-3",
+          "text": "Inventory Service's test-only endpoint that lets you directly set stock without going through the real purchase flow is a testability STRENGTH (good controllability), not a problem."
+        },
+        {
+          "id": "issue-4",
+          "text": "Inventory Service returning a generic 'Internal Server Error' for every different kind of error is a genuine testability problem (poor observability): you can't distinguish the cause of the error from the response."
+        },
+        {
+          "id": "issue-5",
+          "text": "A shared traceId across all 3 services on the event bus, allowing you to trace an order's entire journey with a single ID, is a testability STRENGTH (good observability), not a problem."
+        },
+        {
+          "id": "issue-6",
+          "text": "Order Service having no way to simulate time, forcing the test team to wait a real 24 hours to test the order auto-cancel logic, is a genuine testability problem (poor controllability): you can't proactively create time-dependent scenarios."
+        }
+      ]
+    }
+  ]
+}

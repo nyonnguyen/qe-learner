@@ -1,0 +1,62 @@
+{
+  "title": "Quality Measurement & Reporting (QA Metrics)",
+  "objective": [
+    "Explain the meaning and typical calculation of 4 common QA metrics: defect density, test coverage %, defect leakage, and mean time to detect (MTTD).",
+    "Apply the skeptical mindset learned in the Test Suite Quality Audit module (2.2.2) when reading a QA metrics dashboard — recognize when a high/low number does NOT automatically prove real quality."
+  ],
+  "theory": {
+    "value": "## 4 common QA metrics\n\n| Metric | What it measures | Common formula/calculation |\n|---|---|---|\n| **Defect density** | Defect density per unit of software size | Total defects found ÷ size (usually measured in KLOC — thousand lines of code, or by number of features/modules) |\n| **Test coverage %** | The percentage of code (or requirements) touched by AT LEAST ONE test | Lines/branches/requirements touched by tests ÷ total lines/branches/requirements, × 100% |\n| **Defect leakage** | The percentage of defects that LEAK into production despite going through testing | Defects found in production ÷ (defects found in production + defects found during testing), × 100% — the lower, the better |\n| **Mean Time To Detect (MTTD)** | The average time from when a defect exists in the system until it is DETECTED | The average detection time of all defects over an observation period |\n\n## The exact same trap as the Test Suite Quality Audit lesson (module 2.2.2) — just at the dashboard level\n\nYou learned in the *Auditing Test Suite Quality with AI* module: **a 'green' test suite and high coverage % only prove the tests RUN, not that they actually TEST anything.** A QA metrics dashboard hides the EXACT SAME TRAP — just at a more abstract level:\n\n- **High coverage % does NOT automatically mean behavior is thoroughly verified.** 95% of lines being 'touched' can still mean 95% touched by entirely fake tests (tautological, only asserting existence...) — the coverage number measures LINES EXECUTED, not ASSERTION QUALITY.\n- **Low defect density does NOT automatically mean high quality.** Few bugs/KLOC could be because the code is genuinely good — but it could also be because the test suite is TOO WEAK to find bugs that actually exist; fewer bugs found during testing isn't always good news.\n- **Low defect leakage does NOT automatically prove QA is doing well.** Few bugs leaking to production could be because good tests caught them early — but it could also simply be because NOT ENOUGH REAL USERS have used that feature yet to trigger the hidden bug; \"not detected\" doesn't mean \"doesn't exist\".\n- **A long MTTD can reflect many different causes** — rare/hard-to-trigger bugs, or simply weak monitoring/alerting that fails to detect issues promptly.\n\n**Principle for reading metrics:** always ask yourself \"could this number be explained by some UNFLATTERING cause, before I conclude it proves high quality?\" — reading a dashboard requires EXACTLY the same skepticism as auditing a test suite directly, not a lower level of scrutiny just because it's an aggregated number that sounds more objective.\n\n## Read the breakdown, not just the total number\n\nAn aggregate number (e.g. 95% coverage system-wide) can HIDE a specific module with much lower coverage — and if that module happens to be where the most defect leakage originates, that's a signal worth investigating as a priority, no matter how good the total number looks."
+  },
+  "activities": [
+    {
+      "id": "3.2.2-a1",
+      "title": "A pretty dashboard doesn't mean high quality",
+      "prompt": "Read the content below carefully, then click Continue — you'll apply this exact skepticism to a real dashboard in the next exercise.",
+      "body": {
+        "value": "## Why can a pretty number on a dashboard mislead you?\n\nImagine a CI/CD dashboard showing \"Test coverage: 95%\", \"Defect density: 0.2 bugs/KLOC\" for the entire Toolshop system — these two numbers sound very reassuring, almost \"near perfect\". But exactly as you learned in the *Auditing Test Suite Quality with AI* module: coverage measures WHAT HAS BEEN TOUCHED, not WHAT HAS BEEN PROVEN; low defect density could be because the code is good, but it could also simply be because the test suite is too weak to find bugs that actually exist.\n\nA good metrics dashboard doesn't stop at the aggregate number — it must let you LOOK DEEPER into the breakdown by module, and cross-reference multiple metrics against each other (e.g. the coverage of ONE SPECIFIC module versus the number of bugs leaking to production FROM THAT SAME module) to find real signals, instead of just trusting a good-looking overall number. In the next exercise, you'll practice exactly this skill on a real Toolshop dashboard."
+      }
+    },
+    {
+      "id": "3.2.2-a2",
+      "title": "Correctly reading Toolshop's QA metrics dashboard",
+      "prompt": "Toolshop's quality dashboard for this month's release shows: **Overall test coverage: 95%. Defect density: 0.2 bugs/KLOC. Defect leakage: 3 bugs leaked to production in the past month, all 3 belonging to the Checkout module — this module currently has 60% coverage (much lower than the overall 95%).** Select ALL statements that CORRECTLY interpret (grounded in the data, without overreaching) the meaning of the data above.",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "95% test coverage means nearly all of the system's business behavior has been correctly verified, so the risk of remaining bugs is close to zero.",
+          "explanation": "Overreaching — coverage only measures lines of code TOUCHED while tests run, not whether assertions actually verify correct business behavior (the exact trap covered in the Test Suite Quality Audit module)."
+        },
+        {
+          "id": "opt-2",
+          "text": "The Checkout module has significantly lower coverage (60%) than the overall coverage (95%), and it's also the module responsible for all 3 bugs that leaked to production last month — this is a signal worth prioritizing for investigation/additional testing over other modules.",
+          "explanation": "A conclusion directly grounded in the data: lower coverage AND all defect leakage concentrated in exactly that module — a reasonable signal to prioritize investigation, not an overreach."
+        },
+        {
+          "id": "opt-3",
+          "text": "0.2 bugs/KLOC defect density proves the existing tests are high quality and don't need to be audited again.",
+          "explanation": "Overreaching — low defect density could be due to good code, but it could also be due to a weak test suite that isn't strong enough to find existing bugs; this number alone doesn't prove test quality."
+        },
+        {
+          "id": "opt-4",
+          "text": "The fact that all 3 bugs that leaked to production this month are concentrated exactly in the module with the lowest coverage in the system suggests a link between low coverage and high defect leakage in that module, worth monitoring further in upcoming releases before drawing a firm conclusion.",
+          "explanation": "This is a careful, appropriately-scoped inference: it states the observed signal and proposes further monitoring, without rushing to an absolute conclusion from just one month of data."
+        },
+        {
+          "id": "opt-5",
+          "text": "Since system-wide defect density is only 0.2 bugs/KLOC, we can conclude the Checkout module (60% coverage) is actually just as safe as the other modules.",
+          "explanation": "Incorrect — the defect leakage data itself (3/3 bugs in Checkout) directly contradicts this conclusion; an aggregate number cannot be used to dismiss a clear anomaly signal in a specific module."
+        },
+        {
+          "id": "opt-6",
+          "text": "95% coverage is an OVERALL figure for the entire system — it doesn't mean every module has equal test coverage; the aggregate number can hide a specific module (like Checkout) with much lower coverage.",
+          "explanation": "Correctly applies the 'read the breakdown, not just the total' principle — the overall 95% figure can easily hide a weak module like Checkout (60%)."
+        },
+        {
+          "id": "opt-7",
+          "text": "Just because only 3 bugs leaked to production this month, we can confidently claim the system will continue to have equally few bugs leak out in the coming months.",
+          "explanation": "Overreaching — one month of data isn't enough to confidently predict a future trend; this is far too small a sample size to assert."
+        }
+      ]
+    }
+  ]
+}

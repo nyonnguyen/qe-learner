@@ -1,0 +1,54 @@
+{
+  "title": "Optimizing Cost & Time with AI",
+  "objective": [
+    "Synthesize the AI-assisted techniques learned throughout Planet 2 (prompt writing, generating test cases/data, writing automation, analyzing bugs/logs) through the lens of ROI (return on investment) — know how to measure real ROI as time saved MINUS the time needed to verify.",
+    "Correctly identify the boundary between using AI to speed up WHILE still keeping the mandatory verify step (the right, sustainable way) and using AI to speed up by cutting the verify step (the wrong way, trading quality for speed)."
+  ],
+  "theory": {
+    "value": "## Where has AI helped you move faster throughout Planet 2?\n\nLooking back across Planet 2, AI has helped you speed up several different stages of the QE process:\n\n- **Prompt writing & test case generation** (Level 2.1): instead of manually brainstorming each test case, a well-structured 5-part prompt lets AI generate a set of test cases covering boundary/negative/positive cases many times faster.\n- **Generating test data:** including boundary data, valid/invalid random data per requirements, instead of manually crafting each value.\n- **Writing automation scripts** (Level 2.3): AI can quickly write an automated test based on a description of the desired behavior.\n- **Analyzing bugs/logs** (Level 2.3): AI can read a long error log and suggest a probable root cause much faster than a human reading it manually.\n\nEach technique above saves REAL hands-on time — this is the core ROI (return on investment) value of using AI in QE.\n\n## But real ROI is NOT just time saved\n\nThis is the easiest point to overlook: **the real ROI of an AI-assisted technique = time saved MINUS the time needed to verify that output.** If you cut the verify step entirely to maximize speed, a nice-looking \"30% time saved\" figure on a report is actually hiding a technical debt that will cost more to pay off later — in the form of fake tests that protect nothing (covered in 2.2.2), automation that silently always passes (2.3.1), or bug reports with the wrong root cause that send devs fixing the wrong thing (2.3.2).\n\n## The verify step matching each technique — must NOT be skipped even with AI\n\n| AI-assisted technique | Corresponding mandatory verify step (covered in Planet 2) |\n|---|---|\n| Generating test cases/data with AI | Re-check whether any case invents a business rule that doesn't exist (AI can fabricate behavior not in the spec — 2.1.2) |\n| Writing automation scripts with AI | \"Prove the test can fail\" (2.3.1) — deliberately break the code to see if the test catches it, before trusting it protects anything |\n| Analyzing bugs/logs with AI | Verify by REPRODUCING the bug in a real environment before trusting the root cause conclusion (2.3.2) — because AI always presents conclusions with the same confident tone whether right or wrong |\n\n## The final balancing principle\n\nSpeeding up with AI is a legitimate goal and should be encouraged — but ONLY when the corresponding verification step is kept intact. A sustainable AI-assisted process is one that is BOTH FASTER AND DOES NOT TRADE AWAY quality; a process that's only faster because it CUTS the verify step is not an optimization — it's shifting risk into the future, waiting for a more expensive day of reckoning."
+  },
+  "activities": [
+    {
+      "id": "3.2.3-a1",
+      "title": "Speed isn't free — the cost always sits in the verify step that got cut",
+      "prompt": "Read the content below carefully, then click Continue — you'll apply this exact principle to evaluate a real situation in the next exercise.",
+      "body": {
+        "value": "## Two teams both 'cut 30% of testing time' with AI — but only one truly wins\n\nImagine 2 QE teams at 2 different companies, both proudly reporting \"cut 30% of testing time thanks to AI\" this past quarter.\n\nTeam A achieved this number by: using AI to generate test cases, BUT still spending exactly 15 minutes each time to re-check whether any case invented a business rule before merging. This review time is INCLUDED in the 30% figure — meaning 30% is a REAL ROI number, already net of the verify cost.\n\nTeam B achieved this number by: using AI to write automation scripts and merging them straight into CI without running them to check whether the tests actually catch bugs — skipping the \"prove the test can fail\" step entirely to save even more time. Team B's 30% figure looks identical to Team A's on the report, but it's hiding a real risk: part of that automation suite could be fake tests, which will only be exposed when a real bug slips into production undetected.\n\nTwo identical ROI numbers on paper — but only ONE of them is truly sustainable ROI. In the next exercise, you'll practice exactly this skill of telling the difference across several concrete process changes made by a Toolshop QE team."
+      }
+    },
+    {
+      "id": "3.2.3-a2",
+      "title": "Case study: Toolshop's QE team adopts AI — where's the real trade-off?",
+      "prompt": "After integrating AI into their workflow, Toolshop's QE team made the following process changes. For each change, mark whether it is a REAL PROBLEM (trading quality for speed, skipping a mandatory verify step) or NOT (a good practice, faster but still keeping the correct verification step).",
+      "scenario": {
+        "value": "## 6 process changes made by Toolshop's QE team after adopting AI\n\n1. Using AI to generate test cases and always spending 15 minutes re-checking each case for invented business rules before merging into the official test suite — cutting time by about 30% compared to writing everything by hand.\n2. Using AI to write automated tests (automation scripts) and merging them straight into CI without running them to check whether the tests actually CATCH bugs (skipping the \"prove the test can fail\" step), trusting that AI \"usually writes it correctly\".\n3. Using AI to analyze production error logs to suggest a root cause, then ALWAYS reproducing the bug in a real environment before writing the official bug report sent to developers.\n4. Completely disabling code review for any Pull Request containing AI-written tests, because the team trusts AI more than their own developers.\n5. Using AI to pre-draft a set of boundary test data for every new feature, but still requiring QE to confirm those boundary values match the real business rules (min/max) before adding them to the official test suite.\n6. When AI reports the root cause of a production bug as \"a race condition in service X\", the team ALWAYS trusts this conclusion immediately and starts fixing the code without reproducing the bug to confirm it, in order to save time delivering an urgent patch."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Change 1 (spending 15 minutes reviewing before merging AI-generated test cases) is a GOOD practice — it keeps the verify step intact, so the speed gained is real ROI."
+        },
+        {
+          "id": "issue-2",
+          "text": "Change 2 (merging AI-written automation straight into CI without testing whether it actually catches bugs) is a REAL PROBLEM — it skips the mandatory 'prove the test can fail' step, trading quality for speed."
+        },
+        {
+          "id": "issue-3",
+          "text": "Change 3 (always reproducing the bug before writing a bug report even though AI already suggested a root cause) is a GOOD practice — it correctly applies the verify-by-reproduction step learned in the Log Analysis & Root Cause with AI module."
+        },
+        {
+          "id": "issue-4",
+          "text": "Change 4 (completely disabling code review for PRs containing AI-written tests because the team trusts AI more than developers) is a REAL PROBLEM — it removes an entire layer of human verification based purely on subjective trust in AI, with no guarantee AI isn't wrong."
+        },
+        {
+          "id": "issue-5",
+          "text": "Change 5 (AI drafts boundary data but QE still confirms it matches the real business rules before using it) is a GOOD practice — it keeps the verify step that corresponds to AI-generated test data intact."
+        },
+        {
+          "id": "issue-6",
+          "text": "Change 6 (immediately trusting the AI-suggested root cause without reproducing the bug to confirm it, in order to save time) is a REAL PROBLEM — it skips the verify-by-reproduction step, risking a fix to the wrong place since AI may be hallucinating the root cause."
+        }
+      ]
+    }
+  ]
+}

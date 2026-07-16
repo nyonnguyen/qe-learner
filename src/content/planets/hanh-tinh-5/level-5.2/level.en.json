@@ -1,0 +1,4 @@
+{
+  "title": "Building Internal AI Tooling",
+  "objective": "Design a plan to fine-tune an LLM for a QE-specific task, describe the architecture of an AI agent that supports test automation with safety guardrails, design a RAG pipeline for querying internal knowledge (Jira tickets), and evaluate the trade-offs of autonomous testing in a balanced way."
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Prompt Structure for QE (Prompting for QE)",
+  "objective": [
+    "Explain why the quality of AI output is always upper-bounded by the quality of the prompt and context you provide — a vague prompt returns something that READS plausibly but is NOT usable.",
+    "Apply the 5-part structure (Role, Context, Task, Format, Constraints — plus Examples when needed) to turn a vague one-line request into a clear, reusable prompt."
+  ],
+  "theory": {
+    "value": "## Core Principle\n\n**The quality of AI output for any QE task is always upper-bounded by the quality of the prompt and context you provide** — a vague prompt will return something that reads plausibly but is actually not usable. This is exactly why a great tester isn't someone who \"knows how to use AI\", but someone who knows how to **ask for what they need clearly enough** — a skill that comes directly from critical thinking (Module 1.1.5): never assume AI understood your intent from the first request.\n\n## The 5-Part Anatomy of an Effective Prompt\n\n| Part | What to Provide | Why |\n|---|---|---|\n| **Role** | Who the AI should act as (expertise, seniority, focus) | Narrows the AI's tone and judgment before it dives into content |\n| **Context** | The REAL requirement/log/spec + relevant constraints, anonymized | Prevents the AI from inventing behavior to fill information gaps |\n| **Task** | A single, clearly scoped instruction — one job only | Multiple tasks in one prompt dilute all of them |\n| **Format** | The exact shape of the output (table, Gherkin, JSON schema...) | Eliminates reformatting work and ambiguity about output shape |\n| **Constraints** | Quantity, scope, exclusions, length limits | Bounds an otherwise unpredictable response |\n| **Examples** | 1-2 sample input → output pairs (few-shot) | Locks in the shape and consistency across runs |\n\n## 5-Step Process for Writing a Prompt\n\n1. State Role + Task upfront.\n2. Provide real, anonymized Context (never paste real data/PII).\n3. Specify Format + Constraints clearly.\n4. Use Examples (few-shot) when you need a consistent output shape across runs.\n5. Iterate the prompt before trusting the output — once a prompt works well, SAVE it as a reusable template, don't manually fix the output every time."
+  },
+  "activities": [
+    {
+      "id": "2.1.1-a1",
+      "title": "From a Vague Question to a Sharp Prompt",
+      "prompt": "Read the Weak vs. Strong example below carefully, then click Continue — you'll use this exact structure in the next prompt-writing exercise.",
+      "body": {
+        "value": "## Same Request, Two Ways to Ask AI\n\nImagine you need AI to help generate test cases for a login feature. Below are two ways of asking, and the results you get back will be worlds apart.\n\n### ❌ Weak\n\n> \"Write test cases for the login feature.\"\n\nAI will return a generic list of test cases — things like \"correct login succeeds\", \"wrong login fails\" — sounding fine on the surface, but not tied to any REAL business rule of the system you're actually testing. It's a *plausible* answer, not a *usable* one.\n\n### ✅ Strong\n\n> You are a senior QA Analyst. Here is the real login spec:\n> - Log in with email + password.\n> - Account gets locked for 15 minutes after 5 consecutive failed login attempts.\n> - Password must be at least 8 characters, with at least 1 uppercase letter and 1 digit.\n> - The \"Remember me\" option keeps the session active for 30 days.\n>\n> Present the test cases as a Markdown table: `| ID | Type (positive/negative/boundary) | Steps | Expected Result |`.\n> Cover boundary values (attempt #4/5/6, password length 7/8 characters), negative cases (locked account, wrong password, malformed email) and the session flow for \"Remember me\".\n> DO NOT assert any behavior not stated above; mark anything you infer as \"assumption — needs confirmation\".\n\n### Why Does the Strong Prompt Win?\n\nLook closely and you'll see the Strong prompt has all 5 parts: **Role** (senior QA Analyst) anchors the right professional lens; **Context** (real spec) stops the AI from inventing business rules; **Task** (generate test cases) is clear, not mixed with anything else; **Format** (4-column Markdown table) removes the need to reformat; **Constraints** (must cover boundary/negative/remember-me, no speculation) tightens the scope to what's actually wanted. None of these 5 parts is redundant — drop any one of them, and the output drifts back toward generic."
+      }
+    },
+    {
+      "id": "2.1.1-a2",
+      "title": "Match Each Prompt Part with Why It's Needed",
+      "prompt": "Match each part of the 5-part prompt structure with the reason it's necessary.",
+      "pairs": [
+        {
+          "id": "pair-role",
+          "left": "Role",
+          "right": "Narrows the AI's tone and judgment before it dives into content"
+        },
+        {
+          "id": "pair-context",
+          "left": "Context",
+          "right": "Prevents the AI from inventing behavior to fill information gaps"
+        },
+        {
+          "id": "pair-task",
+          "left": "Task",
+          "right": "A clear, narrowly scoped instruction — multiple tasks at once dilute all of them"
+        },
+        {
+          "id": "pair-format",
+          "left": "Format",
+          "right": "Specifies the exact output shape, removing reformatting work and ambiguity"
+        },
+        {
+          "id": "pair-constraints",
+          "left": "Constraints",
+          "right": "Limits quantity/scope/length to bound an otherwise unpredictable response"
+        },
+        {
+          "id": "pair-examples",
+          "left": "Examples",
+          "right": "1-2 sample input → output pairs that lock in shape and consistency across runs"
+        }
+      ]
+    },
+    {
+      "id": "2.1.1-a3",
+      "title": "Practice: Write a Prompt to Get AI to Generate Test Cases for 'Product Search'",
+      "prompt": "Toolshop (your practice application) needs to test the 'Product Search' feature on the homepage. Write ONE complete prompt — covering all 5 parts, Role/Context/Task/Format/Constraints — asking AI to generate a test case suite for this feature, as if you were about to paste that prompt straight into a real AI.",
+      "template": ["Role", "Context", "Task", "Format", "Constraints"]
+    }
+  ]
+}

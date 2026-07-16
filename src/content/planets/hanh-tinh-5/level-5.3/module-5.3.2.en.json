@@ -1,0 +1,54 @@
+{
+  "title": "Measuring AI Effectiveness — AI Bug Detection Rate",
+  "objective": [
+    "Reapply the skeptical lens learned in Module 3.2.2 to a new type of data — the rate of bugs detected by AI across multiple sprints — recognizing when a HIGH AI detection rate is a well-founded conclusion about AI effectiveness, and when it's merely an illusion caused by a shrinking denominator (reduced human bug-hunting effort).",
+    "Distinguish between 2 DIFFERENT causes that can raise the rate of bugs detected by AI: (1) AI is genuinely detecting bugs better, or (2) AI is only assigned to run on the EASY-to-detect portion while humans stop actively hunting for bugs due to over-reliance on AI."
+  ],
+  "theory": {
+    "value": "## Reapplying the Skeptical Lens — to a NEW Type of Data: the AI Bug Detection Rate\n\nIn Module 3.2.2, you learned: a pretty number on a dashboard doesn't automatically prove high quality — you must always ask 'could this number be explained by some NOT-SO-GOOD reason, before concluding it proves something positive?' This module applies that lens FULLY to a new metric of the AI era: the **AI bug detection rate** — the % of bugs FOUND by AI tools (usually by automatically scanning code diffs/error logs) out of the total bugs found (AI + humans) in a given period.\n\n## Why an INCREASING Rate Doesn't Automatically Mean 'AI Is Better Than Humans'\n\nThere are AT LEAST 2 other, entirely not-so-good, causes that can raise the AI bug detection rate WITHOUT AI actually 'getting better':\n\n### Cause 1: AI Is Only Assigned to Run on the EASY-to-Detect Portion\n\nIf AI mainly scans for simple syntax/logic errors at the unit level (easy to detect automatically), while humans still handle the hard part — complex business flow bugs, integration bugs — then a high AI detection rate only reflects the DIVISION OF LABOR (AI was assigned exactly the easy part), not evidence that AI outperforms humans at finding HARD bugs.\n\n### Cause 2: Humans STOP Actively Hunting for Bugs Due to Over-Reliance on AI\n\nThis is a FAR MORE DANGEROUS cause: if humans REDUCE their active bug-hunting effort (e.g. cutting exploratory testing hours) because they trust 'AI has it covered now', the % of bugs detected by AI will INCREASE simply because the DENOMINATOR (human effort) shrank — not because AI is finding more bugs in absolute terms. Worse, if this happens, the TOTAL NUMBER OF BUGS FOUND (AI + humans, in absolute terms) can perfectly well DECLINE over time — some bugs that humans used to find (especially complex business bugs AI cannot detect) are no longer found by EITHER AI OR HUMANS, and only 'surface' once they leak into production.\n\n## Reading Principle: Always Cross-Reference the % Rate with the ABSOLUTE TOTAL and with the bug TYPE Across Multiple Periods\n\nReading 'AI bug detection rate' data correctly requires looking at at least 3 layers of data at once, exactly the same principle of 'read the breakdown, not just the total number' learned in 3.2.2:\n\n1. The % rate across multiple periods (how it's trending up/down).\n2. The ABSOLUTE TOTAL number of bugs found each period (a rising % rate while the absolute total declines is a SUSPICIOUS signal, not a cause for celebration).\n3. Whether the TYPE of bugs AI and humans detect differ in difficulty (if AI only finds the easy type, a high rate doesn't prove AI outperforms at the hard type).\n\nIn the next case study, you'll read a real dataset from Toolshop across 4 sprints and distinguish for yourself which conclusions are well-founded and which are overreaching."
+  },
+  "activities": [
+    {
+      "id": "5.3.2-a1",
+      "title": "AI Detection Rate at 70% — Celebrate Too Soon, or Dig Deeper?",
+      "prompt": "Read the two interpretations below carefully, then click Continue — you'll analyze a real 4-sprint dataset from Toolshop yourself in the next case study.",
+      "body": {
+        "value": "## Two Ways to Read the Same \"AI Detected 70% of Bugs\" Number\n\n### ❌ Weak — see a high rate, conclude immediately that AI is superior\n\n> \"The rate of bugs detected by AI reached 70% this sprint, up sharply from 30% last sprint — clearly our AI tool is getting better than humans at finding bugs, we could consider reducing manual QA staff.\"\n\nThis conclusion COMPLETELY IGNORES the possibility that: humans may have reduced exploratory testing hours that sprint (trusting AI), or AI was only assigned exactly the easy bugs while complex business bugs are still waiting on humans — no one checked these possibilities before drawing a conclusion.\n\n### ✅ Strong — cross-reference the absolute numbers and bug type before concluding\n\n> \"The AI detection rate rose from 30% to 70%, but at the same time: the ABSOLUTE total number of bugs found dropped from 45 to 32 (not an increase), manual exploratory testing hours fell from 60 to 20 hours/sprint, and 100% of bugs found by AI still belong to the simple syntax-error category. These three signals suggest: the % rate rose mainly because humans reduced their bug-hunting effort (over-reliance), not because AI suddenly got better at finding complex business bugs — exploratory testing hours should be restored before concluding anything about AI effectiveness.\"\n\n### Why Is the Strong Version Superior?\n\nThe Strong version doesn't stop at a single % number — it cross-references the ADDITIONAL absolute numbers and bug type over time — exactly the breakdown-reading principle learned in 3.2.2 — before drawing any conclusion about AI's TRUE capability. In the next case study, you'll practice exactly this skill on a complete 4-sprint dataset from Toolshop."
+      }
+    },
+    {
+      "id": "5.3.2-a2",
+      "title": "Case Study: 4 Sprints of Bug Detection Data by AI/Humans at Toolshop",
+      "prompt": "Read the 4-sprint dataset below carefully about the rate of bugs detected by AI/humans at Toolshop. For each interpretive statement, mark it as either a WELL-FOUNDED CONCLUSION (directly proven by the data) or an OVERREACHING INFERENCE (going beyond what the data actually proves).",
+      "scenario": {
+        "value": "## 4-Sprint Data: Bug Detection Rate by AI/Humans at Toolshop\n\nThe Toolshop QE team introduced an AI tool to assist with automated bug hunting (mainly by scanning code diffs and error logs to find simple syntax/logic errors at the unit level) alongside the testers' manual bug-hunting activities (including exploratory testing for complex business flows). Data recorded over 4 consecutive sprints:\n\n| Sprint | Total Bugs Found | Bugs Detected by AI | Bugs Detected by Humans | AI Detection Rate | Manual Exploratory Testing Hours |\n|---|---|---|---|---|---|\n| 1 | 40 | 10 | 30 | 25% | 80 hours |\n| 2 | 42 | 15 | 27 | 36% | 65 hours |\n| 3 | 35 | 20 | 15 | 57% | 40 hours |\n| 4 | 28 | 22 | 6 | 79% | 15 hours |\n\nAdditional note: 100% of bugs detected by AI across all 4 sprints belonged to the simple syntax/logic error category at the unit level (e.g. wrong data type, missing null-check). All 6 bugs detected by humans in Sprint 4 belonged to the complex business flow error category (payment integration, inventory synchronization) — no bug of this type was ever detected by AI in any sprint."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "The rate of bugs detected by AI rising from 25% (Sprint 1) to 79% (Sprint 4) proves that AI is getting better than humans at finding bugs in general."
+        },
+        {
+          "id": "issue-2",
+          "text": "The ABSOLUTE total number of bugs found across the 4 sprints did not steadily increase (40 → 42 → 35 → 28) — in fact it declined from Sprint 2 onward — while the % AI detection rate kept rising continuously; this is a SUSPICIOUS signal about the organization's OVERALL bug-detection capability, not a cause for celebration."
+        },
+        {
+          "id": "issue-3",
+          "text": "All bugs detected by AI across the 4 sprints belonged to the simple syntax/logic error category at the unit level, while bugs detected by humans (especially in Sprint 4) were concentrated in complex business flow errors — this data shows that the high AI detection rate partly reflects the DIVISION OF LABOR (AI was assigned exactly the easy part), not evidence that AI outperforms humans at finding hard bugs."
+        },
+        {
+          "id": "issue-4",
+          "text": "Manual exploratory testing hours declined steadily from 80 hours (Sprint 1) to 15 hours (Sprint 4) — exactly the period when the AI detection rate spiked — this data suggests humans likely REDUCED their active bug-hunting effort due to over-reliance on AI, shrinking the denominator of human effort rather than AI truly being superior."
+        },
+        {
+          "id": "issue-5",
+          "text": "Since AI detected as much as 79% of the total bugs in Sprint 4, we can CONFIDENTLY conclude that the team can COMPLETELY cut manual exploratory testing hours in future sprints without any impact on the ability to detect complex business bugs."
+        },
+        {
+          "id": "issue-6",
+          "text": "AI continuing to contribute additional simple syntax/logic bug detections each sprint is a REAL value — but the current data is NOT yet sufficient grounds to conclude that AI is ready to replace the role of finding complex business bugs, which humans still handle entirely (no bug of this type has ever been detected by AI in any sprint)."
+        }
+      ]
+    }
+  ]
+}

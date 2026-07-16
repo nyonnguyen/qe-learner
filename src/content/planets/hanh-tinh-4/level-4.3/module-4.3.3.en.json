@@ -1,0 +1,54 @@
+{
+  "title": "Production Application Monitoring — APM & Distributed Tracing",
+  "objective": [
+    "Explain what APM (Application Performance Monitoring) is — CONTINUOUSLY monitoring the REAL application's performance in production (not just while actively running a performance test) — and why a system that's 'healthy' during load testing still needs continuous monitoring after going to production, since real traffic always differs from simulated traffic and can degrade gradually over time.",
+    "Correctly read a distributed trace (the footprint of a single request across multiple services, broken into multiple 'spans') to pinpoint EXACTLY which service is the real bottleneck — based on the proportion of time each span occupies within the total request time, not based on a service's position in the call chain or subjective assumptions."
+  ],
+  "theory": {
+    "value": "## What is APM — and why performance testing alone isn't enough\n\n**APM (Application Performance Monitoring)** refers to tools (most commonly **Datadog, New Relic, Dynatrace**) that CONTINUOUSLY monitor the performance of a REAL application running in production — 24/7, not just during a window where you actively run a load test. This is the core difference from what you learned in Module 3.1.1 and 4.3.2: performance testing (JMeter, controlled load testing) answers the question \"can the system withstand a specific SIMULATED load?\" BEFORE release — while APM answers the question \"how is the system actually performing RIGHT NOW, under REAL traffic from REAL users?\" AFTER release.\n\nA system can pass every load test before release (simulated, controlled traffic), yet still degrade gradually in production over time for reasons that load testing doesn't simulate: real data grows over time (a table with 10 million records after a year of operation behaves very differently from 10,000 records at test time), an unexpected real usage pattern (many users interacting in a way no one anticipated when designing test scenarios), or a memory leak that only surfaces after days/weeks of continuous real production operation. This is why APM isn't 'the production version of load testing' but an ENTIRELY COMPLEMENTARY monitoring layer, needed IN PARALLEL with performance testing — not as a replacement for it.\n\n## Distributed Tracing: following ONE request across MULTIPLE services\n\nBuilding on the **traceId/correlation ID** concept from Module 4.1.1 (the Observability pillar), **distributed tracing** is the specific technique that turns that traceId into a visual picture: every request passing through the system is assigned ONE unique `traceId`, and its journey through each service is broken into multiple **spans** — each span recording: which service handled it, when it started, and how long it took. When you assemble all the spans of the same `traceId`, you get the ENTIRE 'story' of a specific request: how many services it passed through, and how much time it spent in EACH service out of the total response time.\n\nThis is exactly the tool for solving the hardest problem in distributed architecture (raised in Module 4.3.1): when an end-to-end request is slow, distributed tracing tells you EXACTLY which service is consuming most of that time — instead of having to guess or manually sift through each service's separate logs.\n\n## Reading a trace correctly: based on TIME PROPORTION, not position or assumption\n\nA common mistake when reading a trace: suspecting a service just because it \"calls out to an external system\" or \"sits near the end of the call chain\" — without looking at the REAL timing data of each span. The CORRECT way to read it: compare each span's duration to the TOTAL duration of the entire request — whichever span takes up the LARGEST proportion (usually over 50-70% of total time) is the real bottleneck for THAT particular request. A service called async/fire-and-forget (not blocking the response returned to the user, e.g. sending a background notification) — no matter how slow it is — does NOT affect the latency the user actually experiences, so it doesn't count as a bottleneck of the user experience even though it still appears in the trace.\n\n## Threshold-based alerting — catching problems BEFORE users complain\n\nAPM lets you configure **automatic alerts** when a metric exceeds a predefined threshold — e.g. alert immediately when p95 latency exceeds 1 second continuously for 5 minutes, or error rate exceeds 5% — sent straight to the on-call team to handle BEFORE a large number of users are affected and start complaining. This is a fundamental difference from relying solely on customer reports: threshold-based alerting turns incident detection from REACTIVE (waiting for someone to report an error) into PROACTIVE (the system alerts itself the moment a problem begins)."
+  },
+  "activities": [
+    {
+      "id": "4.3.3-a1",
+      "title": "Green during load testing, red at 2am three months later",
+      "prompt": "Read the story below carefully, then click Continue — in the next exercise, you'll read a distributed trace yourself to pinpoint exactly which service is the real bottleneck.",
+      "body": {
+        "value": "## The story: a system that passed every load test — then slowly got slower for no obvious reason\n\nToolshop did everything right before releasing a new version: end-to-end load testing (per Module 4.3.1's lesson), careful analysis of throughput/latency/error rate (per Module 4.3.2's lesson) — every metric hit its target, and the system was released with high confidence.\n\nThree months later, a complaint starts coming in: \"The product detail page has gotten noticeably slower.\" No recent code changes, no unusual traffic recorded. The operations team has no way to answer \"slow where, since when\" if relying only on the load test run three months ago — because that test simulated the data and traffic of THAT point in time, not the 3 months of real accumulated data since, nor a real usage pattern that quietly shifted.\n\nFortunately, the operations team has an APM system continuously monitoring — the latency-over-time chart clearly shows latency has been steadily rising over the past 3 months, not a sudden shock. Distributed tracing for a recent slow request points squarely at ONE specific service consuming most of the response time. In the next exercise, you'll be the one reading that trace to identify exactly which service is the real culprit — and why some obvious 'suspects' are NOT the cause."
+      }
+    },
+    {
+      "id": "4.3.3-a2",
+      "title": "Case study: Reading a distributed trace to find the real bottleneck",
+      "prompt": "Read the description of a distributed trace for a Toolshop 'View product detail' request carefully below. For each statement, mark 'Conflict' if it describes a REAL BOTTLENECK/ISSUE (correctly based on the span's time proportion relative to the total request), or 'No Conflict' if it is NOT a real bottleneck — whether because the statement correctly concludes 'not an issue', or because the reasoning in the statement is flawed (a subjective guess, not based on real span data).",
+      "scenario": {
+        "value": "## Trace: 'View product detail' request — Total response time: 2,400ms\n\nThe trace is broken into spans in the order the request passes through:\n\n- **API Gateway:** 15ms — authenticates the token, forwards the request.\n- **Order Service** (checks purchase history to show 'You've bought this product'): 40ms.\n- **Payment Service** (checks active promotions, calls out to the third-party payment gateway): 180ms.\n- **Inventory Service** (checks stock quantity shown on the page, running a database query missing an index): 2,100ms.\n- **Notification Service** (logs a 'product viewed' event for later recommendations — called asynchronously, fire-and-forget, NOT blocking the response returned to the user): 5ms."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "The total response time for this request is 2,400ms, of which Inventory Service alone accounts for 2,100ms (~87% of total time) due to a database query missing an index — this is the real bottleneck of this request."
+        },
+        {
+          "id": "issue-2",
+          "text": "Payment Service accounts for 180ms (~8% of the 2,400ms total) and calls out to a third-party payment gateway — despite calling an external system, this time proportion is too small to be considered the main bottleneck of this particular request."
+        },
+        {
+          "id": "issue-3",
+          "text": "Since Payment Service is the ONLY service in this trace that calls out to an external system, it must be the main bottleneck of the request — regardless of the actual time proportion it takes up within the total 2,400ms."
+        },
+        {
+          "id": "issue-4",
+          "text": "Notification Service only takes up 5ms and is called asynchronously (fire-and-forget, not blocking the response returned to the user) — no matter how slow it gets, it doesn't affect the response time the user actually experiences."
+        },
+        {
+          "id": "issue-5",
+          "text": "The root cause of Inventory Service's span taking 2,100ms is a database query missing a suitable INDEX on the filter condition being used — this is a real issue that needs fixing, not simply 'this service is just slow by nature'."
+        },
+        {
+          "id": "issue-6",
+          "text": "API Gateway sits at the FRONT of the processing chain, called before every other service — this 'front of the chain' position means it always accumulates the most latency, so it should also be considered the main bottleneck of this request even though its span only takes 15ms."
+        }
+      ]
+    }
+  ]
+}

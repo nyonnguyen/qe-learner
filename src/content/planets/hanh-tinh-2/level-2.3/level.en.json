@@ -1,0 +1,4 @@
+{
+  "title": "Automation & Tool Building with AI",
+  "objective": "Learn how to use AI to speed up writing automated tests and building QE tooling — but always PROVE for yourself that every AI-written test can actually FAIL at the right moment (not just stay green forever), instead of trusting AI's output at face value."
+}

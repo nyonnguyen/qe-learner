@@ -13,5 +13,40 @@
     "id": "tho-san-bug",
     "name": "Bug Hunter",
     "description": "Complete Level 1.3 — write proper test cases, manage test suites, and craft professional bug reports from New to Closed."
+  },
+  {
+    "id": "prompt-master",
+    "name": "Prompt Master",
+    "description": "Complete Level 2.1 — master the 5-part prompt structure, generate purposeful test cases/test data, and apply Chain-of-Thought/Few-shot techniques."
+  },
+  {
+    "id": "ai-orchestrator",
+    "name": "AI Orchestrator",
+    "description": "Complete all of Planet 2 — orchestrate AI across the entire testing lifecycle: from prompting, strategy & auditing, to bug/log analysis and building QE tools."
+  },
+  {
+    "id": "security-guardian",
+    "name": "Security Guardian",
+    "description": "Complete Level 3.1 — master non-functional testing: performance, security (OWASP/SQLi/XSS), accessibility, and compatibility."
+  },
+  {
+    "id": "senior-qe",
+    "name": "Senior QE",
+    "description": "Complete all of Planet 3 — from advanced strategy/management to a full capstone project: test charter, test cases, real automated tests, bug reports, and a QE skill of your own making."
+  },
+  {
+    "id": "kien-truc-su",
+    "name": "The Architect",
+    "description": "Complete all of Planet 4 — from designing for testability and enterprise-grade automation strategy to performance & scalability architecture for distributed systems."
+  },
+  {
+    "id": "nha-doi-moi-ai",
+    "name": "AI Innovator",
+    "description": "Complete all of Planet 5 — from organization-wide AI strategy & risk governance, building internal AI tooling, to measuring AI impact and making data-driven decisions."
+  },
+  {
+    "id": "lanh-dao-chat-luong",
+    "name": "Quality Leader",
+    "description": "Complete all of Planet 6 — from building a culture of quality and people, finance/business, to top-level strategic QA consulting for an entire organization."
   }
 ]

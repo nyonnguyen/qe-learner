@@ -1,0 +1,32 @@
+{
+  "title": "Compatibility Testing",
+  "objective": [
+    "Explain why compatibility testing is fundamentally a PRIORITIZATION PROBLEM (you can't test every browser/device combination), applying the same risk-based thinking learned in Level 2.2, but this time for CHOOSING which environments to test instead of which features to test.",
+    "Correctly rank the priority order for testing a set of browser/device combinations, based on real usage data (usage analytics) and business impact, rather than personal preference."
+  ],
+  "theory": {
+    "value": "## What is compatibility testing?\n\n**Compatibility testing** verifies that an application works CORRECTLY across the different real-world environments actual users use — browsers (Chrome, Safari, Firefox...), operating systems, device types (desktop, mobile, tablet), and screen sizes. The core problem: the number of combinations of browser × OS × device × resolution is NEARLY INFINITE — no QE team has enough time/resources to test EVERY combination. That's why compatibility testing is fundamentally **not a checklist to be fully completed, but a PRIORITIZATION PROBLEM** — the exact same risk-based thinking you learned in Level 2.2 (module *Designing a Test Strategy*), just applied this time to CHOOSING ENVIRONMENTS to test, instead of choosing FEATURES to test.\n\n## Which combination gets priority? 3 deciding factors\n\n- **Real usage analytics:** the most important factor — always prioritize by the % of REAL USERS actually using that combination (pulled from Google Analytics or an equivalent tool for that system), NOT by the personal preference/habits of people on the team (e.g., a developer preferring Firefox doesn't mean Firefox deserves priority testing if most real customers use Chrome).\n- **Business impact:** a combination with a low usage share but tied to a high-value customer segment (e.g., a large enterprise client that only uses one specific internal company browser) may still deserve higher priority than the raw % alone would suggest — just as a combination with a HISTORY of real bugs (bugs that have actually occurred) carries higher risk than one that has never had any issues.\n- **Cost/difficulty of testing that combination:** a combination with a similar usage share but easier to set up/test (e.g., existing automated test tooling) should be prioritized sooner than a harder-to-test combination at an equal priority level.\n\n## Applied example: deciding NOT to test an obsolete combination\n\nJust like the \"CUT\" step in a test charter (Level 2.2), compatibility testing also requires a similar decision: actively stop testing combinations that no longer deserve continued investment of time — e.g., a browser that has officially reached end-of-support and accounts for under 1% of real traffic isn't worth including in the regular test suite, even though technically there might still be a tiny handful of users on it."
+  },
+  "activities": [
+    {
+      "id": "3.1.4-a1",
+      "title": "You can't test everything — so what do you test first?",
+      "prompt": "Read the content below carefully, then click Continue — you'll apply this exact prioritization approach in the next browser/device ranking exercise.",
+      "body": {
+        "value": "## Same list of browsers, two different ways to decide the order\n\nToolshop has a limited budget, only enough time to thoroughly test 2-3 browser/device combinations before each release, even though customers actually use dozens of different combinations.\n\n### ❌ Weak — choosing by gut feeling\n\n> The QE lead decides: \"Let's thoroughly test Firefox first, since the whole dev team uses Firefox to code every day, so it's the most familiar.\" No one checks what browser Toolshop's REAL CUSTOMERS are actually using.\n\nThe problem: the internal team's preference/habit doesn't reflect what browser real customers actually use to shop. If Firefox only accounts for 8% of real traffic while Chrome accounts for 45%, this decision has prioritized WRONG — a serious bug on Chrome would affect many times more customers than the same bug on Firefox.\n\n### ✅ Strong — choosing by real data\n\n> The QE lead pulls the Google Analytics report for Toolshop's own website, determines the exact % of real users by browser/device over the last 3 months, then factors in the history of bugs that have actually occurred (if a combination has had a real bug before, even if its usage share isn't the highest, it still deserves extra vigilance). From there, they rank: the combination with the highest usage share AND/OR a history of real bugs gets tested first.\n\n### Why does the Strong approach win?\n\nThe Strong approach applies the exact risk-based principle already learned: deciding based on REAL DATA (not gut feeling), weighing both the scale of impact (number of customers affected if a bug occurs) and additional risk signals (bug history), instead of choosing based on personal familiarity or convenience."
+      }
+    },
+    {
+      "id": "3.1.4-a2",
+      "title": "Ranking browser/device test priority for Toolshop",
+      "prompt": "Toolshop is preparing to release a major interface update. Below are 5 browser/device combinations along with real usage % and related notes. Drag-and-drop (or use the keyboard) to arrange them in the correct TEST PRIORITY ORDER — the combination that needs testing FIRST (highest usage share/highest real risk) goes at the top of the list.",
+      "items": [
+        { "id": "combo-chrome-desktop", "label": "Chrome Desktop — 45% of Toolshop's real users over the last 3 months" },
+        { "id": "combo-safari-ios", "label": "Safari iOS — 25% of real users, this combination has had a real layout bug before" },
+        { "id": "combo-samsung-android", "label": "Samsung Internet Android — 15% of real users, never previously included in the test suite" },
+        { "id": "combo-firefox-desktop", "label": "Firefox Desktop — 8% of real users" },
+        { "id": "combo-ie11", "label": "Internet Explorer 11 — under 1% of real users, officially end-of-support" }
+      ]
+    }
+  ]
+}

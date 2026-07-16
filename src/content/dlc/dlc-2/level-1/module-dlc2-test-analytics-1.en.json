@@ -1,0 +1,54 @@
+{
+  "title": "Test Analytics — Defect Prediction & Flaky Test Detection",
+  "objective": [
+    "Explain how to use HISTORICAL data (per-module bug history + each test's execution history across many runs) to PROACTIVELY predict HIGH-RISK areas that need priority testing (defect prediction — modules with heavy code churn/a heavy bug history should be prioritized even before any new bug appears) and to detect FLAKY TESTS statistically (a pass/fail rate that fluctuates across runs even though the CODE HASN'T CHANGED).",
+    "Re-apply the skeptical lens you already practiced in the Measuring & Reporting Quality module (3.2.2) and Measuring AI Effectiveness (5.3.2) — a number/conclusion needs to be checked against enough data before you trust it — to a NEW kind of data: historical test data analysis reports, distinguishing WELL-SUPPORTED conclusions from OVERREACH."
+  ],
+  "theory": {
+    "value": "## Not reading a ready-made dashboard — ACTIVELY analyzing historical data to take action\n\nIn *Measuring & Reporting Quality* (3.2.2), you learned to be skeptical of a number that ALREADY sits on a dashboard (coverage %, defect density...). This module goes one step further: using the historical data ITSELF (per-module bug history, each test's execution history) to PROACTIVELY make decisions BEFORE a new bug happens — two concrete things: (1) predicting high-risk areas that need priority testing, and (2) statistically detecting flaky tests.\n\n## Defect prediction: bug history + code change frequency\n\nA module with a HISTORY of many bugs AND that has been changed a lot recently (many commits, a big refactor underway) is a HIGH-RISK module — it should be tested more thoroughly RIGHT NOW, even though no new bug has been reported yet. This is the core difference from just reacting when a bug shows up: you're using data to act BEFOREHAND.\n\nImportant note: bug history ALONE isn't enough to predict risk. A module with little bug history that has JUST gone through a major code change recently (e.g. a refactor, switching a third-party service provider) can still be a HIGH-risk area going forward — because future risk is tied to RECENT change, not just to bug history far in the past.\n\n## Statistically Detecting Flaky Tests\n\nA **flaky test** is a test whose pass/fail rate FLUCTUATES across many runs even though the RELATED CODE HASN'T CHANGED AT ALL during the observation period — this is a sign that the TEST ITSELF is unstable (timing, a race condition within the test, environment dependency...), NOT a sign that the product code has a real bug. Confusing the two leads to two common mistakes: telling a dev to fix product code that isn't actually broken (when the problem is the test itself), or ignoring a flaky test instead of fixing it (making CI less and less trustworthy over time).\n\nA REQUIRED condition before concluding a test is flaky: you must confirm the related code did NOT change throughout the entire observation period where the fluctuation occurred. If the code DID change during this period, the pass/fail fluctuation could well reflect a REAL behavior change — you can't hastily label it \"flaky\" just because the pass/fail rate looks unstable on the surface.\n\n## Re-applying the skeptical lens to NEW data\n\nThe principle you practiced in 3.2.2/5.3.2 still holds exactly here: a number alone proves nothing — you always need to check it against ENOUGH CONTEXT (did the code change or not? recently or long ago? does the fluctuation trace back to one specific cause?) before concluding anything. In the next case study, you'll read a Toolshop historical test data analysis report and decide for yourself which conclusions are well-supported and which are overreach."
+  },
+  "activities": [
+    {
+      "id": "dlc2-test-analytics-1-a1",
+      "title": "A pass/fail fluctuation: a sign of flakiness, or a sign of a real bug?",
+      "prompt": "Read the two approaches below carefully, then click Continue — you'll analyze a full Toolshop historical data report yourself in the next case study.",
+      "body": {
+        "value": "## Same pass/fail fluctuation, two different reactions\n\n### ❌ Weak — jumping to a conclusion from the surface, without checking the code change history\n\n\"Test `test_checkout_apply_discount` just failed 4 out of the last 10 runs — the discount-code code must have just been changed and now has a bug, we need to tell the dev to check the logic right away.\" The team never checked whether the related code actually changed during the observation period before concluding this — and the dev wastes half a day combing through code that never changed at all during that period.\n\n### ✅ Strong — cross-checking the fluctuation against the code change history before concluding anything\n\n\"Test `test_checkout_apply_discount` fluctuated 6 pass/4 fail across the last 10 runs — before telling a dev, check the commit history and confirm: the discount-code code did NOT change at all throughout this period. Since the code didn't change but the result still fluctuates, this is a sign that the TEST ITSELF is unstable (flaky) — possibly due to timing/a race condition within the test itself, not a real bug in the product code. Prioritize investigating and fixing this test itself, don't tell a dev to fix product code.\"\n\n## The same principle applies to risk prediction\n\nNot just a single test's pass/fail rate — a MODULE's bug history + code change frequency also needs the same kind of cross-checking before you act: a module with little bug history that has JUST gone through a major code change can still be a high-risk area going forward, even if the historical numbers \"look\" reassuring.\n\n## Takeaway\n\nA fluctuating number (pass/fail rate) or a historical number (bugs per module) both need to be checked against FULL CONTEXT — did the code change or not, recently or long ago — before you conclude anything, applying the same skeptical lens you practiced in 3.2.2/5.3.2, now to test analytics data. In the next case study, you'll read a full Toolshop report and decide for yourself which conclusions are well-supported and which are overreach."
+      }
+    },
+    {
+      "id": "dlc2-test-analytics-1-a2",
+      "title": "Case study: Toolshop's historical test data analysis report",
+      "prompt": "Read the Toolshop historical test data analysis report below carefully (Table 1: execution history of 3 specific tests; Table 2: bug history + code change frequency by module). For each conclusion in the report, mark it as a WELL-SUPPORTED CONCLUSION (directly proven by the data) or OVERREACH (going beyond what the data actually proves).",
+      "scenario": {
+        "value": "## Historical Test Data Analysis Report — Toolshop\n\nThe Toolshop QE team compiled 2 sources of historical data to PROACTIVELY plan testing for the next sprint, instead of just waiting for a new bug report to show up.\n\n### Table 1: Execution history of 3 specific tests (last 10 runs each)\n\n| Test | Pass | Fail | Total runs | Did related code change during the observation period? |\n|---|---|---|---|---|\n| `test_checkout_apply_discount` | 6 | 4 | 10 | No — the discount-code code was not touched at all during these 10 runs |\n| `test_login_invalid_password` | 10 | 0 | 10 | No |\n| `test_search_filter_category` | 5 | 5 | 10 | Yes — the category filter code was changed 3 times during this period (new filter added, sort logic changed) |\n\n### Table 2: Bug history + code change frequency by module (last 6 months)\n\n| Module | Bugs found (6 months) | Code changes — commits (6 months) | Notes |\n|---|---|---|---|\n| Checkout | 12 | 45 | Changed steadily throughout the 6 months (new promo features added, continuous bug fixes) |\n| Payment Gateway Integration | 8 | 30 | 25/30 commits landed in the MOST RECENT MONTH ALONE — just went through a major refactor to switch payment gateway providers |\n| Wishlist | 1 | 3 | Barely changed in 6 months |\n| User Profile | 2 | 5 | Scattered changes, no major refactor |\n\nBased on the two tables above, the QE team drew several conclusions to propose a test plan for the next sprint."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "`test_checkout_apply_discount` fluctuated 6 pass/4 fail across 10 runs even though the discount-code code did NOT change during this period — this is a statistically reliable sign of a FLAKY TEST (the test itself is unstable), not a sign the product code has a real bug, and it should be prioritized for investigating the test's own timing/environment."
+        },
+        {
+          "id": "issue-2",
+          "text": "`test_search_filter_category` also fluctuated 5 pass/5 fail across 10 runs, so we can IMMEDIATELY conclude this is a flaky test exactly like the `test_checkout_apply_discount` case, and handle it the same way as an ordinary flaky test."
+        },
+        {
+          "id": "issue-3",
+          "text": "The Checkout module has both the highest number of bugs found (12/6 months) AND the highest code change frequency (45 commits/6 months) of all 4 modules — this is a reasonable basis to prioritize thorough testing of Checkout in the next sprint, even though no new bug has been reported yet."
+        },
+        {
+          "id": "issue-4",
+          "text": "Since Payment Gateway Integration's total 6-month bug count (8 bugs) is lower than Checkout's (12 bugs), we can conclude Payment Gateway Integration is currently SAFER than Checkout and doesn't need extra test priority in the next sprint."
+        },
+        {
+          "id": "issue-5",
+          "text": "25 of Payment Gateway Integration's 30 commits landed in the most recent month alone, due to a major refactor switching payment gateway providers — this is a NEW risk signal worth prioritizing for thorough testing next sprint, regardless of a lower 6-month total bug count than other modules, because future risk is tied to RECENT change."
+        },
+        {
+          "id": "issue-6",
+          "text": "The Wishlist module has barely changed (only 3 commits/6 months) and has very little bug history (1 bug) — this is a reasonable basis to rank Wishlist as LOWER priority for the upcoming in-depth test round, compared to Checkout or Payment Gateway Integration."
+        }
+      ]
+    }
+  ]
+}

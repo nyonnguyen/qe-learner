@@ -1,0 +1,35 @@
+{
+  "title": "Checkpoint: Asking Clear Questions — the Foundation Before Prompting AI",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "A colleague asks you to use AI to 'write test cases for the payment feature', with no other information provided. Based on the critical thinking you've learned (clarify before acting), what is the correct FIRST step?",
+      "options": [
+        { "id": "opt-1", "text": "Immediately copy that sentence verbatim into the AI and fully trust the result it returns." },
+        { "id": "opt-2", "text": "Guess reasonable business rules yourself (e.g. amount limits, payment methods) and put them straight into the prompt for the AI." },
+        { "id": "opt-3", "text": "Ask clarifying questions to the colleague/actual spec (which payment scope, what constraints, any cases to exclude) before drafting the prompt, to avoid letting the AI invent the missing context." },
+        { "id": "opt-4", "text": "No need to ask anything further, because AI always correctly infers the missing context." }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "A requirement is written as follows: 'Generate test cases for the account registration feature, ensuring the system sends a confirmation email within 24 hours of successful registration, but it must also finish immediately for a smooth experience.' Before turning this requirement into a prompt, what issue needs to be clarified first?",
+      "options": [
+        { "id": "opt-1", "text": "There's no issue at all; this sentence can be put straight into a prompt for the AI." },
+        { "id": "opt-2", "text": "The requirement has an internal contradiction (sending the email 'within 24 hours' but also demanding 'immediately') — the real timing needs to be clarified before it goes into the prompt, otherwise the AI will pick one of the two interpretations on its own and may get it wrong." },
+        { "id": "opt-3", "text": "The only issue is the missing output format, unrelated to the content of the requirement." },
+        { "id": "opt-4", "text": "All details about the email-sending timing should be dropped, because AI always picks the most reasonable timing on its own." }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "You're given only this: 'Test the shopping cart feature.' Before turning this request into a concrete question for the AI, which clarifying question below is MOST IMPORTANT to avoid letting the AI guess the scope on its own?",
+      "options": [
+        { "id": "opt-1", "text": "What flows does testing the shopping cart cover (add/remove/update quantity, applying discount codes...) and are there any business constraints that need to be known beforehand?" },
+        { "id": "opt-2", "text": "Which model version is the AI using?" },
+        { "id": "opt-3", "text": "Should the 'Add to cart' button be blue or red?" },
+        { "id": "opt-4", "text": "No need to ask anything further, because every tester automatically understands 'shopping cart' the same way." }
+      ]
+    }
+  ]
+}

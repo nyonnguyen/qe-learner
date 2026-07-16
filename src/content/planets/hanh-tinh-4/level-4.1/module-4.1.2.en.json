@@ -1,0 +1,54 @@
+{
+  "title": "Designing Test Hooks and Feature Toggles",
+  "objective": [
+    "Explain what a test-only API endpoint (test hook) and a feature toggle are, and why they are direct embodiments of Controllability (Module 4.1.1).",
+    "Given a specific implementation, identify whether a test hook/feature toggle is SAFELY gated/controlled or carries a real risk of leaking into production — based on 3 defensive principles: environment-gating defaulting to off, authentication even in non-prod, and not relying on human assumptions/memory."
+  ],
+  "theory": {
+    "value": "## Test Hooks and Feature Toggles: SAFE \"back doors\" for testing\n\nGood testability (Module 4.1.1) often requires opening up a few \"shortcuts\" that exist purely for testing — but a shortcut is only valuable if it's genuinely SAFE. This module teaches the 2 most common techniques, and — more importantly — how to make them safe.\n\n### Test-only API endpoint (test hook)\n\nAn endpoint that exists ONLY to serve testing — e.g., `/test/reset-db` (wipe + reload sample data), `/test/seed-order` (pre-create an order in a specific state), `/test/advance-clock` (fast-forward the system clock). This is a direct embodiment of Controllability — it lets tests create EXACTLY the situation needed, instead of waiting on luck.\n\n### Feature toggle (feature flag)\n\nA configuration flag that lets you turn a feature ON/OFF WITHOUT redeploying code — per environment (only enabled in staging), or per specific user (canary release — enabled for a small group of real users to try out before a full rollout). Lets you test a feature that is NOT YET finished/NOT YET ready to launch without affecting real users.\n\n## ⚠️ THE MOST IMPORTANT SAFETY WARNING IN THIS MODULE\n\n**A test hook/feature toggle that isn't tightly controlled IS a serious security vulnerability — not a \"theoretical risk\", but a type of bug that has REALLY happened.**\n\nIn fact, right within the infrastructure of the very QE-Learner project you're studying, an incident belonging to exactly this risk category was once recorded: a dev-only configuration flag (`ENABLE_DEV_LOGIN` — allowing login with any email, no password, for fast dev testing) was left DEFAULTING TO ON (`\"1\"`) directly in the sample configuration file. Because the way the application was packaged reused that same configuration file for EVERY deployment, this back door \"survived\" in EVERY environment, including production — regardless of the `NODE_ENV` variable's value. Anyone who knew the email of a real account (even an OAuth account) could log straight into that account with no password required.\n\nA test-only endpoint like `/test/reset-db`, or a feature toggle that enables an insufficiently vetted feature, if exposed to production, belongs to EXACTLY this same general risk category — differing only in specific detail (deleting real data instead of account takeover). The same defensive principles apply to both cases:\n\n### 3 mandatory defensive principles\n\n1. **Environment-gating — default to OFF, not default to ON.** A test hook should only be active when an environment variable/config flag is EXPLICITLY set (e.g., `ENABLE_TEST_HOOKS=true`), and the DEFAULT value (when nothing is set) must always be OFF — never leave it defaulting to on \"for convenience\", even just in a sample config file.\n2. **Authentication/access control even in NON-production environments.** Gating with an environment variable alone is NOT ENOUGH if the staging/test environment is still publicly reachable from the internet — the hook still needs a separate authentication layer (e.g., a secret header/token) so that not \"anyone can call it\" just because it's staging.\n3. **Don't let it leak out \"by accident\".** Don't rely on fragile assumptions like \"this URL isn't public so nobody probably knows about it\", \"there's a TODO comment reminding us to disable it before production\" — there must be a HARD-BLOCKING mechanism (build-time or runtime check), not dependent on human memory or on a \"secret route\" going undiscovered."
+  },
+  "activities": [
+    {
+      "id": "4.1.2-a1",
+      "title": "One Configuration Flag, One Account-Takeover Back Door",
+      "prompt": "Read the content below carefully, then click Continue — you'll apply the 3 defensive principles to review a specific test hook/feature toggle system in the next exercise.",
+      "body": {
+        "value": "## A \"Dev Convenience\" That Quietly Became a Back Door\n\nA dev team added a configuration flag to make login faster during development: just enter any email, and the system automatically creates/logs into that account without a password. Very convenient — while coding on a personal machine. But the sample configuration file used to bootstrap every environment had this flag's DEFAULT set to ON, and because the way the application was packaged reused that exact file on every deployment, this flag stayed ON in production — where thousands of real user accounts existed.\n\nThe consequence: anyone who knew (or guessed) a real account's email could log straight into that account, inheriting all its data/permissions, without ever knowing the password. A \"convenience meant only for devs\" — if not gated correctly — turns into one of the most serious vulnerabilities possible: mass account takeover.\n\nThe lesson here isn't about the specific \"login\" detail — it's the GENERAL PRINCIPLE: any mechanism added \"purely for dev/test convenience\" must be treated as a POTENTIAL security vulnerability until it's proven to be correctly gated. In the next exercise, you'll apply this exact mindset to review a test hook and a few other feature toggles."
+      }
+    },
+    {
+      "id": "4.1.2-a2",
+      "title": "Case Study: Safety Review of /test/reset-db and Its Feature Toggles",
+      "prompt": "A team is adding a `/test/reset-db` endpoint and 2 new feature toggles for an online tool-shop system (similar to Toolshop). Read each implementation below carefully and mark whether it's a genuine safety PROBLEM or a SAFE approach.",
+      "scenario": {
+        "value": "## The `/test/reset-db` Endpoint and 2 New Feature Toggles\n\n**The `/test/reset-db` endpoint** (wipes + reloads sample data for the test environment):\n\n- Implementation A: the endpoint only works when the environment variable `ENABLE_TEST_HOOKS=true` AND only accepts requests carrying an `X-Test-Secret` header that matches the configured secret value — if either condition is missing, it returns 404.\n- Implementation B (a different service in the same system): the endpoint checks no environment variable or authentication header at all, relying solely on the fact that the URL `/test/reset-db` \"isn't publicly announced so probably nobody will call it by mistake\".\n- The dev team left a comment `// TODO: remember to disable this route before deploying to production` right above the route declaration in Implementation B, instead of gating it with real configuration.\n\n**Feature toggle 1** (enables an experimental installment payment feature): its value is read from a JSON config file committed directly into a public GitHub repository, with a default value of `true` (on) for EVERY environment, including production.\n\n**Feature toggle 2** (enables the new checkout UI): defaults to `false` in every environment; only manually turned on via an environment variable that is SEPARATE per environment (e.g., only set to `true` in staging/canary), with the on-value never committed into code."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Implementation A of `/test/reset-db` (gated by `ENABLE_TEST_HOOKS=true` AND requiring a separate secret header) is a SAFE approach, not a problem."
+        },
+        {
+          "id": "issue-2",
+          "text": "Implementation B of `/test/reset-db` (checking no environment variable/header at all, relying only on the URL being 'not public') is a genuine safety problem — relying on a fragile assumption instead of a hard-blocking mechanism."
+        },
+        {
+          "id": "issue-3",
+          "text": "Leaving only a TODO comment reminding to disable the route before deploying to production (instead of gating with real configuration) is a genuine safety problem — it depends entirely on human memory, with no hard-blocking mechanism."
+        },
+        {
+          "id": "issue-4",
+          "text": "Feature toggle 1 (read from a JSON file committed publicly, defaulting to ON in every environment including production) is a genuine safety problem — it violates the default-must-be-OFF principle, and its on-value is exposed publicly to anyone viewing the repository."
+        },
+        {
+          "id": "issue-5",
+          "text": "Feature toggle 2 (defaulting to off in every environment, only enabled via an environment-specific variable, with the on-value never committed into code) is a SAFE approach, not a problem."
+        },
+        {
+          "id": "issue-6",
+          "text": "Implementation A requiring both an environment variable and a secret header is a genuine safety problem, because checking two conditions at once makes the endpoint more complex and harder to maintain."
+        }
+      ]
+    }
+  ]
+}

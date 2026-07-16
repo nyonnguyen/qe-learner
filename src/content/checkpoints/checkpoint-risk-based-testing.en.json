@@ -1,0 +1,35 @@
+{
+  "title": "Checkpoint: Risk-Based Testing",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "According to the ISTQB principle 'exhaustive testing is impossible', why does a test team need to rely on risk analysis to decide what to test first?",
+      "options": [
+        { "id": "opt-1", "text": "Because except for extremely trivial cases, it's impossible to test every possible combination of input/precondition/execution path — so risk analysis is needed to prioritize the right areas." },
+        { "id": "opt-2", "text": "Because risk analysis helps reduce the number of testers needed on a project, unrelated to whether everything can be tested or not." },
+        { "id": "opt-3", "text": "Because exhaustive testing is always technically feasible, it just takes too much time, so no one actually does it." },
+        { "id": "opt-4", "text": "Because risk in testing only relates to security vulnerabilities, unrelated to prioritizing test cases in general." }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "What does the ISTQB principle 'defect clustering' recommend for test planning?",
+      "options": [
+        { "id": "opt-1", "text": "Testing effort should be spread evenly across all modules, without distinguishing which modules have a higher defect density." },
+        { "id": "opt-2", "text": "Most defects tend to be concentrated in a small number of modules/features (similar to the Pareto 80/20 principle) — so testing should focus more heavily on the high-risk/high-defect-density areas." },
+        { "id": "opt-3", "text": "Defects are distributed randomly and evenly across the codebase, so it's impossible to predict in advance which module needs more thorough testing." },
+        { "id": "opt-4", "text": "Defect clustering is purely a theoretical phenomenon with no practical value for test planning." }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Given 3 risks for a new payment feature: (1) Displaying the wrong currency for international customers — Likelihood: Medium, Impact: Medium; (2) Customer charged twice when clicking the Place Order button repeatedly — Likelihood: High, Impact: High; (3) Shopping cart icon slightly misaligned on an old browser — Likelihood: Low, Impact: Low. According to the risk matrix (likelihood × impact), which risk should be TESTED FIRST?",
+      "options": [
+        { "id": "opt-1", "text": "(1) Wrong currency displayed, because any issue related to money is automatically the highest priority, regardless of likelihood." },
+        { "id": "opt-2", "text": "(2) Customer charged twice, because it's the only risk with both HIGH likelihood and HIGH impact — falling squarely into the Priority 1 cell of the risk matrix." },
+        { "id": "opt-3", "text": "(3) Misaligned cart icon, because UI defects must always be fixed first so as not to affect the user experience." },
+        { "id": "opt-4", "text": "All 3 risks are equally important, so they should be tested in the order listed above, with no priority ranking needed." }
+      ]
+    }
+  ]
+}

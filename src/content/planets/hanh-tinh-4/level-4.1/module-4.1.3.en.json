@@ -1,0 +1,57 @@
+{
+  "title": "Test Double: Stub, Mock, Fake, Spy — Which One to Use When?",
+  "objective": [
+    "Distinguish the 4 types of Test Double (Stub, Mock, Fake, Spy) based on exactly 2 criteria: whether the dependency needs its REAL BEHAVIOR to run or not, and whether you need to ASSERT on HOW it was called or not.",
+    "Choose the most suitable Test Double type for a given specific test situation, without confusing Stub with Mock (differ in whether call behavior is asserted) or Fake with Spy (differ in whether it's a replacement implementation or a wrapper around the real implementation)."
+  ],
+  "theory": {
+    "value": "## Test Double: 1 Shared Concept, 4 Different Types\n\nWhen testing a unit of code that depends on something else (an external service, a database, a function that sends email...), we usually don't want to depend on the REAL version of that thing during testing — it's slow, unstable (flaky), costly, or causes real side effects (sending a real email, charging a real fee). We replace it with a **Test Double** — a \"stunt double\" for that dependency. There are 4 types of Test Double, differing in HOW they behave and what you use them for:\n\n| Type | Behavior | What you care about when using it |\n|---|---|---|\n| **Stub** | Returns a FIXED/predetermined value when called | Just need a predictable input for the code under test — do NOT assert how it was called |\n| **Mock** | Same as Stub (returns a predetermined value), but you ASSERT on HOW it was called | Verify that an INTERACTION happened correctly — how many times called, with what parameters |\n| **Fake** | A REAL implementation that behaves CORRECTLY, but SIMPLIFIED | Need real behavior (real read/write works), just don't need \"production-grade\" |\n| **Spy** | WRAPS around a REAL implementation so real behavior still runs, while recording calls | Need both real behavior to happen AND to verify it was called correctly |\n\n### The Most Easily Confused Distinction: Stub vs Mock\n\nBoth return a predetermined value — the ONLY difference lies in whether you ASSERT on HOW it was called. If your test only uses the returned value to continue the code flow, that's a Stub. If your test has a step checking something like \"this function was called exactly once, with parameter X\", that's a Mock.\n\n### The Second Most Easily Confused Distinction: Fake vs Spy\n\nBoth let REAL BEHAVIOR happen — the difference lies in whether it's a simplified REPLACEMENT implementation (Fake, e.g. an in-memory database instead of a real database) or a WRAPPER around the actual PRODUCTION implementation itself, without changing its behavior at all (Spy).\n\n## Principle for Choosing the Right Type\n\nAsk 2 questions in sequence:\n\n1. Do I need the REAL BEHAVIOR of this dependency to happen? → No → Stub/Mock. Yes → Fake/Spy.\n2. Do I need to ASSERT on HOW it was called? → No → Stub/Fake. Yes → Mock/Spy."
+  },
+  "activities": [
+    {
+      "id": "4.1.3-a1",
+      "title": "4 Stunt Doubles, 4 Different Roles",
+      "prompt": "Read the content below carefully, then click Continue — you'll use exactly these 2 classification criteria to match each situation with the right Test Double in the next exercise.",
+      "body": {
+        "value": "## Don't Ask \"Which One Is More Fake\" — Ask the Right 2 Questions\n\nPeople new to Test Double often try to memorize 4 separate definitions and then guess. A much more reliable way is to always ask yourself the right 2 questions in order:\n\n**Question 1 — Do I need REAL behavior to happen?**\nIf the code you're testing just needs ONE predictable input value to keep running (e.g. \"assume the exchange rate service returns 24,000\"), you don't need real behavior — use Stub or Mock. If you need data to actually be stored/read/computed with correct logic (e.g. a shopping cart must actually accumulate when adding products), you need real behavior — use Fake or Spy.\n\n**Question 2 — Do I need to assert on HOW it was called?**\nIf you only need to grab the return value and move on, without caring about anything else — Stub (if no real behavior needed) or Fake (if real behavior needed). If the most important part of the test is whether THAT CALL happened correctly (right number of times, right parameters) — Mock (if no real behavior needed) or Spy (if real behavior still needs to run in parallel).\n\nThese 2 questions split the 4 Test Double types into exactly 4 cells of a 2x2 table — no gray area, no guesswork."
+      }
+    },
+    {
+      "id": "4.1.3-a2",
+      "title": "Match Each Situation With the Right Test Double Type",
+      "prompt": "Match each test situation below with the most suitable Test Double type and the reason why.",
+      "pairs": [
+        {
+          "id": "pair-stub",
+          "left": "Need to test the order confirmation email function WITHOUT actually sending a real email during the test — just need it to return a predetermined success result so the following logic can run.",
+          "right": "Stub — the EMAIL sending function just needs to return a predetermined success result so the ordering logic can continue running; no need to assert how it was called."
+        },
+        {
+          "id": "pair-mock",
+          "left": "Need to verify that the `sendOrderConfirmation()` function was called EXACTLY ONCE with the customer's correct email address after a successful order.",
+          "right": "Mock — the focus is on verifying the INTERACTION (number of calls, parameters), not just the return value."
+        },
+        {
+          "id": "pair-fake",
+          "left": "Need to test complex query logic on a database without wanting to depend on a real database running in CI, but still need real query/insert/update behavior to work correctly.",
+          "right": "Fake — a SIMPLIFIED in-memory implementation that still genuinely reads/writes correctly just like the real database."
+        },
+        {
+          "id": "pair-spy",
+          "left": "Need to wrap around a REAL pricing API (complex business logic, want to preserve real behavior) while also recording whether it was called with the correct parameters.",
+          "right": "Spy — WRAPS around the real implementation so real behavior still runs, while recording calls in parallel to verify."
+        },
+        {
+          "id": "pair-stub-2",
+          "left": "Need to test cart total calculation logic that depends on an external SHIPPING FEE service — just need that service to always return a fixed fee, without caring how many times it's called or with what parameters.",
+          "right": "Stub — the SHIPPING FEE service just needs to return a fixed fee to continue testing the total calculation logic; no need to assert how it's called."
+        },
+        {
+          "id": "pair-fake-2",
+          "left": "Need to test the entire flow of adding/removing products from the cart without wanting to depend on a real Redis running in CI, but still need set/get/expire behavior to work correctly just like real Redis.",
+          "right": "Fake — a SIMPLIFIED in-memory cache implementation that still genuinely works correctly just like real Redis."
+        }
+      ]
+    }
+  ]
+}

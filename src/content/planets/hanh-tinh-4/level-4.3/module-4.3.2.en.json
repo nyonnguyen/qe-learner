@@ -1,0 +1,57 @@
+{
+  "title": "Analyzing Performance Test Results — Finding the Bottleneck from the Numbers",
+  "objective": [
+    "Correctly read the meaning of the 3 core metrics — Throughput, Latency, Error Rate — across MULTIPLE increasing load stages, and explain why looking at a single 'Average' number at ONE point in time is not enough to conclude whether the system is healthy or has a problem.",
+    "Correctly identify the LOCATION (bottleneck) in the system based on how the 3 metrics change across load stages — recognizing the 'signature' of a bottleneck: throughput STOPS INCREASING (plateau) while latency SPIKES, even though the number of concurrent users keeps increasing."
+  ],
+  "theory": {
+    "value": "## The 3 core metrics — and why you must read all 3 together, across MULTIPLE stages\n\nYou already know p95/p99 response time, throughput, and concurrent users from Module 3.1.1. Here, we focus on a harder skill: **reading a performance test report across MULTIPLE increasing load stages to pinpoint EXACTLY where the bottleneck is**, instead of just looking at a single run.\n\n- **Throughput:** the number of requests the system processes per second. As load increases (more concurrent users), throughput SHOULD increase correspondingly — as long as the system still has spare capacity.\n- **Latency:** the response time of a request, which should be read as a percentile (p95/p99), NOT as the Average (the mean can be 'masked' by a large share of fast requests, while a small percentage of very slow requests still exist).\n- **Error Rate:** the percentage of failed requests (timeouts, 5xx errors...). A healthy system keeps error rate near 0% even under high load — a rising error rate is a sign the system has exceeded its capacity.\n\n## The 'signature' of a bottleneck: throughput PLATEAUS + latency SPIKES\n\nThis is the most important data-reading skill in this lesson. Imagine a table of numbers across 4 increasing load stages (100 → 200 → 400 → 800 concurrent users):\n\n| Stage | Concurrent Users | Throughput (req/s) | Latency p95 (ms) | Error Rate |\n|---|---|---|---|---|\n| 1 | 100 | 95 | 120 | 0% |\n| 2 | 200 | 190 | 130 | 0% |\n| 3 | 400 | 210 | 850 | 2% |\n| 4 | 800 | 205 | 2,100 | 15% |\n\nFrom stage 1 → 2, every metric is 'healthy': throughput nearly doubles just as load doubles, latency stays almost unchanged. This is the region where the system still has spare capacity.\n\nBut from stage 2 → 3, even though the number of concurrent users doubles (200 → 400), **throughput barely increases further** (190 → 210 req/s) while **p95 latency spikes almost 7x** (130ms → 850ms). This is precisely the classic 'signature' of a bottleneck: the system has HIT THE CEILING of its processing capacity right in this load range — every request beyond that capacity has to QUEUE UP, driving latency up while throughput can no longer increase (because the bottlenecked resource is exhausted).\n\nAt stage 4, throughput even DROPS SLIGHTLY (210 → 205) despite input load doubling again — along with error rate jumping to 15%. This is a sign the system has passed its saturation point and started to DEGRADE (requests timing out/failing increasingly), not simply 'unable to grow any further'.\n\n## From 'there is a bottleneck' to 'the bottleneck is WHERE' — needs additional breakdown data\n\nKnowing WHEN the bottleneck appears (between stages 2 and 3, around ~200 req/s) is only the first step. To know EXACTLY WHERE — which service, which resource — you need to cross-reference breakdown data per component at that exact point in time: does the application service's CPU increase accordingly? Does the time for a specific database query increase exactly when throughput plateaus? If the application service's CPU stays low (e.g. 35%) but the time for a specific DB query spikes at that exact moment, the evidence points squarely at the DATABASE layer, not the application layer — this is exactly the skill you'll practice in the next quiz, and how continuous monitoring (APM) provides this breakdown data will be covered in Module 4.3.3."
+  },
+  "activities": [
+    {
+      "id": "4.3.2-a1",
+      "title": "'Average looks fine' — while 2% of customers are waiting 3 seconds",
+      "prompt": "Read the story below carefully, then click Continue — in the next quiz, you'll read a set of numbers across multiple load stages yourself to pinpoint exactly where the bottleneck is.",
+      "body": {
+        "value": "## Same report, two very different ways of reading it\n\nAfter a load-test run, Toolshop's operations team opens the report to decide whether to keep increasing load or stop.\n\n### Weak — looking only at a single 'Average' number\n\n> \"Average response time is 180ms, below the 500ms threshold we set — the system is still fine, let's keep increasing the load and see.\"\n\nThe problem: the 180ms Average figure could be 'masking' an entirely different truth — while most requests are still fast, a small share (e.g. 5-10%) of requests are taking 2-3 SECONDS, and that share is GROWING with each load stage. By looking only at the Average, the operations team completely misses that throughput has stopped increasing even as load keeps rising — the EARLIEST and clearest sign that a bottleneck is about to fully manifest.\n\n### Strong — reading ALL 3 metrics, across MULTIPLE stages, not one number at one point in time\n\n> \"From stage 200 to 400 concurrent users, throughput is nearly flat (190 → 210 req/s) while p95 latency jumps almost 7x (130ms → 850ms). This is a sign the system has hit its processing ceiling right in this load range — we need to stop increasing load, cross-reference breakdown data (per-service CPU, per-query DB time) to pinpoint EXACTLY where the bottleneck is, before deciding whether to continue or optimize.\"\n\n### Why is the Strong approach far superior?\n\nThe Strong approach doesn't stop at a single number at one point in time — it compares the trend of ALL 3 metrics (throughput, p95 latency, error rate) ACROSS MULTIPLE consecutive load stages, and recognizes the exact 'signature' of a bottleneck (throughput plateau + latency spike) the moment it appears — instead of waiting until error rate is high to consider it a problem, by which point real damage (customers hitting errors/timeouts) has already occurred."
+      }
+    },
+    {
+      "id": "4.3.2-a2",
+      "title": "Reading a 4-stage load table — pinpointing the bottleneck's location",
+      "prompt": "Toolshop just ran a load test for the checkout flow, gradually increasing the number of concurrent users across 4 stages. Below is the complete table of numbers, along with additional breakdown data:\n\n| Stage | Concurrent Users | Throughput (req/s) | Latency p95 (ms) | Error Rate | Order Service CPU | Avg. time for 'check stock' query |\n|---|---|---|---|---|---|---|\n| 1 | 100 | 95 | 120 | 0% | 30% | 20ms |\n| 2 | 200 | 190 | 130 | 0% | 33% | 25ms |\n| 3 | 400 | 210 | 850 | 2% | 35% | 780ms |\n| 4 | 800 | 205 | 2,100 | 15% | 35% | 1,900ms |\n\nBased on this table, select ALL conclusions that are CORRECT about the location and nature of the bottleneck.",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "From stage 200 → 400 concurrent users, throughput barely increases (190 → 210 req/s) while p95 latency spikes almost 7x (130ms → 850ms) — this is the classic signature of a bottleneck: the system has hit its processing ceiling in this load range.",
+          "explanation": "Correct — throughput plateauing alongside a latency spike is exactly the bottleneck 'signature' covered in the theory."
+        },
+        {
+          "id": "opt-2",
+          "text": "Since Error Rate at the 400-user stage is still low (2%), we can conclude the system has no significant issues at this stage.",
+          "explanation": "Incorrect — even though error rate is still low, throughput has already plateaued and latency has already spiked several-fold, which is exactly the EARLY sign of a bottleneck; you shouldn't wait until error rate is high to consider it a problem."
+        },
+        {
+          "id": "opt-3",
+          "text": "The average time for the 'check stock' query jumps from 25ms to 780ms exactly at the stage where throughput starts to plateau (200 → 400 users) — this is concrete evidence pointing to the bottleneck's LOCATION at this database query layer.",
+          "explanation": "Correct — the timing of the DB query spike exactly matches the timing of the throughput plateau/latency spike, which is breakdown evidence pointing precisely to the bottleneck's location."
+        },
+        {
+          "id": "opt-4",
+          "text": "Order Service's CPU only rises slightly (30% → 35%) across all 4 load stages — showing the bottleneck is NOT at the application service's computation (CPU) layer, further reinforcing that the bottleneck is at the data/database layer.",
+          "explanation": "Correct — the application service's CPU staying low while latency spikes rules out a bottleneck at the service's computation layer, and points toward the DB query layer."
+        },
+        {
+          "id": "opt-5",
+          "text": "At the 800-user stage, throughput even drops slightly compared to the 400-user stage (210 → 205 req/s) despite input load doubling again — this is a sign the system has passed its saturation point and is DEGRADING (error rate jumping from 2% to 15%), not simply 'unable to grow any further'.",
+          "explanation": "Correct — throughput dropping alongside a spiking error rate is a sign the system has exceeded its load capacity, not just plateaued."
+        },
+        {
+          "id": "opt-6",
+          "text": "Since p95 Latency increases, the right solution right away is to add more hardware (scale) for Order Service.",
+          "explanation": "Incorrect — the data points to the bottleneck being at the DB query layer (check stock), not at Order Service; Order Service's CPU stays low (35%), so scaling more hardware for the application service would not fix the real problem."
+        }
+      ]
+    }
+  ]
+}

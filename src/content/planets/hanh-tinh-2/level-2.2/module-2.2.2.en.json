@@ -1,0 +1,101 @@
+{
+  "title": "Auditing Test Quality with AI",
+  "objective": [
+    "Explain why a 'green' test suite and high coverage % only prove that tests RUN, not that they actually TEST anything — and apply the 7 lenses correctly to assess the real quality of a test suite.",
+    "Identify the red flags of a 'fake test' — tautological tests, tests that only assert existence, snapshot tests with no business assertion — within a real test suite."
+  ],
+  "theory": {
+    "value": "## Core Principle\n\n**A 'green' test suite and high coverage % only prove that tests RUN — not that they actually TEST anything.** The job of auditing isn't counting how many tests pass or reading the coverage % on a dashboard — it's **judging what the test PROVES, not what it TOUCHES**. A test can run through the single most important line of code in the system and still protect nothing, if its assertion doesn't actually check business behavior.\n\n## 7 Lenses for Auditing a Test Suite\n\n| Lens | Question to Ask Yourself |\n|---|---|\n| 1. Business logic vs. framework | Is the test checking real BUSINESS LOGIC, or just checking that a framework/library behaves as documented? |\n| 2. Integration/e2e coverage | Is there any test that actually touches a real database/network/app, or is everything mocked? |\n| 3. Test value | Is this test protecting something important (money, security, scores/calculation results), or just protecting a detail nobody cares about? |\n| 4. Coverage gaps in high-risk areas | Is the highest-risk area of code (payment, authentication...) actually tested directly, or is it only 'covered by association' through another test (covered-via-parent)? |\n| 5. Isolation & anti-patterns | Does the test depend on run order, leftover data from a previous test, or other anti-patterns that make it unreliable? |\n| 6. Assertion quality | Does the assertion actually check an observable BEHAVIOR, or just a meaningless value (already mocked, or always true)? |\n| 7. Structure | Is the test easy to read, clearly named, and does each test check exactly one clear thing? |\n\n## Red Flags of a \"Fake Test\"\n\nA test is considered a **fake test** (a test that runs but protects nothing) if it falls into one of the following patterns:\n\n- **Asserting the exact value you just mocked (tautological):** the arrange step mocks a return value of X, then the assertion checks result = X — with no real system logic executed in between.\n- **Asserting technical details instead of user-visible behavior:** matching an i18n key, a `data-testid`, a CSS class... instead of the actual content/behavior a user experiences.\n- **Only \"harmless\" assertions:** `toBeDefined()`, `not.toThrow()`, \"renders without crashing\", or only matching a snapshot with no concrete business assertion.\n- **The 'delete the feature' test:** if you DELETE the feature this test supposedly covers entirely from the codebase and the test still PASSES unchanged — that's the strongest possible evidence it protects nothing.\n\n## Illustrative Example: A Tautological Test (reference material from the source repo)\n\n```js\n// This test PASSES forever and protects nothing\nit(\"calculates the order total correctly\", () => {\n  const calcTotal = jest.fn().mockReturnValue(100);\n  const result = calcTotal(cartItems);\n  expect(result).toBe(100); // ← only asserts the value that was just mocked, doesn't test real total-calculation logic\n});\n```\n\n**Quick check:** if the asserted value matches 1-to-1 with the value you just set/mocked in the arrange step, with no transformation by REAL code in between — it's almost certainly a tautological test."
+  },
+  "activities": [
+    {
+      "id": "2.2.2-a1",
+      "title": "A Green Test Doesn't Mean a Good Test",
+      "prompt": "Read the content below carefully, then click Continue — you'll use these exact 7 lenses and red flags in the next two exercises.",
+      "body": {
+        "value": "## Why Can High Coverage % Fool You?\n\nImagine a CI dashboard showing \"Coverage: 92%\" for Toolshop's payment feature — a number that sounds very reassuring. But coverage % only measures **which LINES OF CODE were RUN** while the tests executed — it tells you nothing about **whether the assertions actually check the right business behavior**. A line of code can be 'run through' by a completely tautological test (asserting the exact value that was just mocked), and that line still counts as 'covered' even though nothing was actually proven.\n\nThis is exactly why auditing test quality can't rely on coverage % or on the whole suite being 'green' (all passing). A good auditor always asks: **what does this test PROVE if I deliberately break the exact feature it claims to protect?**\n\nIn the next two exercises, you'll practice this exact skill: first spotting red flags in isolated assertion descriptions, then auditing an entire real test suite for Toolshop's 'Apply discount code at checkout' feature."
+      }
+    },
+    {
+      "id": "2.2.2-a2",
+      "title": "Spotting the Red Flags of a Fake Test",
+      "prompt": "Below are assertion descriptions from different tests. Select ALL the descriptions that are RED FLAGS of a fake test — meaning the test doesn't actually prove anything about business behavior.",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "The test calls the real API `GET /api/products/{id}` (running in docker compose) and asserts that the response body correctly returns the product matching the given id.",
+          "explanation": "This is a valid test — it runs a real integration against a real API and asserts correct business data; it is not a fake test."
+        },
+        {
+          "id": "opt-2",
+          "text": "The test mocks the `calculateDiscount()` function to return 50, then asserts `result === 50` with no real calculation logic running.",
+          "explanation": "Tautological — it asserts the exact value that was just mocked, without checking the real discount calculation logic."
+        },
+        {
+          "id": "opt-3",
+          "text": "The test only has `expect(screen.getByTestId('checkout-button')).toBeDefined()`, without checking any behavior when the button is clicked.",
+          "explanation": "Only asserts the element's existence (toBeDefined) — it doesn't prove the button actually works correctly when clicked."
+        },
+        {
+          "id": "opt-4",
+          "text": "The test submits the registration form with an email that already exists, and asserts that the error message 'Email already in use' displays correctly and the Submit button remains enabled (does not silently disable or succeed).",
+          "explanation": "This is a valid test — it correctly checks a negative-case behavior that the user actually sees."
+        },
+        {
+          "id": "opt-5",
+          "text": "The test only has `expect(() => renderComponent()).not.toThrow()`.",
+          "explanation": "Only checks that the component doesn't throw an error when rendering — it doesn't prove any business behavior."
+        },
+        {
+          "id": "opt-6",
+          "text": "The test takes a snapshot of the entire homepage HTML, with no specific assertion about content or behavior.",
+          "explanation": "Snapshot-only, with no business assertion — if the old snapshot was already wrong from the start, this test will stay 'green' forever."
+        },
+        {
+          "id": "opt-7",
+          "text": "The test simulates the payment gateway returning a timeout error, and asserts that the order correctly transitions to 'Payment failed' status and inventory is NOT deducted.",
+          "explanation": "This is a valid test — it correctly checks error-and-recovery behavior, an important coverage dimension."
+        },
+        {
+          "id": "opt-8",
+          "text": "If the `applyDiscountCode()` function were deleted entirely from the codebase, this test would still PASS unchanged, because it only asserts that the component renders without error.",
+          "explanation": "This is the classic 'delete the feature' check — if the feature is deleted entirely and the test still passes, it's certainly protecting nothing."
+        }
+      ]
+    },
+    {
+      "id": "2.2.2-a3",
+      "title": "Case Study: Auditing the 'Apply Discount Code at Checkout' Test Suite",
+      "prompt": "Read the descriptions of the 6 test cases below (Toolshop's `checkout.spec.js` file). For each statement, mark whether it is a REAL ISSUE (fake test/red flag) or NOT (a valid, reliable test).",
+      "scenario": {
+        "value": "## Test Suite: `checkout.spec.js` — Apply Discount Code at Checkout (Toolshop)\n\nBelow are descriptions of the 6 test cases currently in the automated suite for the 'Apply discount code at checkout' feature:\n\n1. **Test 1 — \"applies a valid discount code\":** mocks the `applyDiscount()` function to return `{ total: 90 }`, then asserts `result.total === 90`. No real discount calculation logic is called.\n2. **Test 2 — \"shows an error when the code doesn't exist\":** sends a real POST request to the `/api/cart/coupon` API with the code `FAKE123`, asserts the response returns status 404 and the message `\"Coupon not found\"`.\n3. **Test 3 — \"CouponInput component renders without error\":** `expect(() => render(<CouponInput />)).not.toThrow()`, no other assertion.\n4. **Test 4 — \"an expired discount code is rejected\":** seeds a real expired discount code into the test DB, submits that code through the real checkout form, asserts that the total is NOT deducted and the \"Discount code has expired\" message displays correctly.\n5. **Test 5 — \"Apply button exists\":** `expect(screen.getByTestId('apply-coupon-button')).toBeDefined()`, doesn't check the behavior when the button is clicked.\n6. **Test 6 — \"checkout page snapshot\":** takes a snapshot of the entire checkout page HTML, with no specific assertion other than the snapshot match."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Test 1 ('applies a valid discount code') is a fake test — it only asserts the exact value just mocked from `applyDiscount()`, without running any real discount calculation logic."
+        },
+        {
+          "id": "issue-2",
+          "text": "Test 2 ('shows an error when the code doesn't exist') is a valid test — it sends a real request to the API and correctly checks the returned status/message; it is not a fake test."
+        },
+        {
+          "id": "issue-3",
+          "text": "Test 3 ('CouponInput component renders without error') is a fake test — it only asserts that the component doesn't throw an error when rendering, without checking any behavior or content."
+        },
+        {
+          "id": "issue-4",
+          "text": "Test 4 ('an expired discount code is rejected') is a fake test, because it uses seeded data in the test DB instead of calling the real production API directly."
+        },
+        {
+          "id": "issue-5",
+          "text": "Test 5 ('Apply button exists') is a fake test — it only asserts the element's existence in the DOM (`toBeDefined()`), without checking whether clicking the button actually works."
+        },
+        {
+          "id": "issue-6",
+          "text": "Test 6 ('checkout page snapshot') is a fake test — it only matches an HTML snapshot with no business assertion at all; if the discount-code feature were removed entirely but the overall HTML layout didn't change much, this test could still keep passing."
+        }
+      ]
+    }
+  ]
+}

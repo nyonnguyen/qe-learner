@@ -1,0 +1,4 @@
+{
+  "title": "AI Observability — Monitoring Model Drift",
+  "objective": "Distinguish real signs of model drift/data drift from normal fluctuation when reading data that monitors an AI model's prediction quality over time."
+}

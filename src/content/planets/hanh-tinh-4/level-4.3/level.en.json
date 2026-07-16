@@ -1,0 +1,4 @@
+{
+  "title": "Performance & Scalability Architecture",
+  "objective": "Design the right performance-testing strategy for a multi-service distributed system, correctly read the three throughput/latency/error-rate metrics to pinpoint bottlenecks, understand the role of continuous APM monitoring in production, and choose the right optimization technique (caching/indexing) based on evidence rather than guesswork."
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Evaluating and Selecting AI Testing Tools",
+  "objective": [
+    "Identify the REAL criteria that determine the choice of an AI testing tool — the type of application under test (Web UI or API), the need for codeless operation, the priority given to self-healing locators, and enterprise budget — rather than choosing based on brand name/hype.",
+    "Correctly apply these criteria to select the best-fit tool (Test.ai/Mabl/Functionize, or no dedicated AI UI tool at all for API-only cases) for a specific combination of project requirements."
+  ],
+  "theory": {
+    "value": "## Same Category of \"AI Testing Tool\" — But No Single Right Choice for EVERY Project\n\nThe AI testing tool market has several names that come up repeatedly — Test.ai, Mabl, and Functionize are three examples illustrating different PRODUCT LINES. Important note: these commercial tools change features/pricing constantly over time, so the content below describes them at the level of STABLE, LONG-TERM PRODUCT LINE CHARACTERISTICS (market positioning, degree of codeless support, degree of self-healing, appropriate scale) — it does not claim specific feature/pricing details at any given moment, since that information may have already changed. What you need to learn here is the DECISION-MAKING PROCESS based on project criteria, not memorizing a fixed feature table.\n\n## 4 Decision Criteria\n\n1. **Type of application under test:** Web UI or pure API? If you only need to test an API (no user interface at all), specialized AI UI testing tools (Test.ai/Mabl/Functionize) are all UNSUITABLE — prioritize a traditional automation framework dedicated to APIs instead (as learned in Module 4.2.2).\n2. **Need for codeless operation:** does the team include members who can't code (e.g. BAs, manual testers) who need to operate the tool THEMSELVES, or can the whole team write automation code?\n3. **Priority on self-healing locators:** does the product's UI change frequently? If so, self-healing capability (the tool automatically adapting when selectors/locators change, reducing flaky tests caused by UI changes) is a VERY important criterion.\n4. **Enterprise budget:** does the organization have enough budget for an enterprise-scale license, or does it need a lighter, more accessible option?\n\n## Product Line Positioning (stable over time, not detailed features)\n\n| Tool | Product Line Positioning |\n|---|---|\n| **Test.ai** | A LIGHT, accessible choice — suitable when deep self-healing features aren't yet needed and budget is limited. |\n| **Mabl** | Balances codeless AND self-healing locators — suitable when both are needed, with a moderate-to-fairly-large budget, but not yet requiring the deepest enterprise-scale integration. |\n| **Functionize** | Positioned as enterprise-scale — deep self-healing, large-scale integration, suitable when budget is large enough and/or enterprise-level capability is needed beyond pure codeless needs. |\n\n## Decision Process\n\n1. Only need to test an API, no UI? → NONE of the tools above are needed — use a traditional automation framework for APIs, regardless of the other criteria.\n2. Have a UI to test, AND prioritize self-healing locators, AND budget is large enough? → **Functionize** (deep self-healing + enterprise scale).\n3. Have a UI to test, prioritize self-healing locators, but budget is moderate/limited? → **Mabl** (self-healing + codeless, more accessible than Functionize).\n4. Have a UI to test, DON'T prioritize self-healing, budget is large, but the team doesn't need codeless (can write code themselves)? → **Functionize** (leverage enterprise-scale integration capability even without needing self-healing).\n5. Have a UI to test, DON'T prioritize self-healing, budget is large, AND need codeless? → **Mabl** (easy-to-use codeless interface, strong enough for a large budget without needing Functionize's scale).\n6. Have a UI to test, DON'T prioritize self-healing, budget is limited (whether or not codeless is needed)? → **Test.ai** (a light choice, suitable when deep specialized features aren't needed yet)."
+  },
+  "activities": [
+    {
+      "id": "5.1.3-a1",
+      "title": "Choosing an AI Testing Tool for Its Pretty Demo — and the Price You Pay",
+      "prompt": "Read the story below carefully, then click Continue — you'll apply the 4 criteria you just learned to fill in an AI testing tool decision table in the next exercise.",
+      "body": {
+        "value": "## The Story: Choosing a Tool Because \"the Demo Looked Really Nice\"\n\nA QE team watches a demo of a well-known AI testing tool, sees a beautiful interface and very fast AI-generated test cases, and immediately decides to buy an enterprise license for the entire project — without carefully checking their actual requirements. Three months later, two problems surface: (1) a large part of their system is PURE internal APIs with no UI at all — but the tool they just bought is UI-testing-only, and provides zero help for the API portion; (2) the remaining UI part, while well-supported by the tool, doesn't actually need the expensive enterprise-scale features they paid for — because their product's UI is fairly stable and changes rarely, and the project's real budget is much smaller than the enterprise license they just signed.\n\nThe problem isn't that the tool is bad — the problem is choosing based on the IMPRESSION from a demo, instead of the ACTUAL project criteria: type of application under test (UI or API), real codeless need, degree of self-healing needed, and actual budget. In the next exercise, you'll apply these exact 4 criteria yourself through a full decision table."
+      }
+    },
+    {
+      "id": "5.1.3-a2",
+      "title": "Decision Matrix: Choosing the Right AI Testing Tool",
+      "prompt": "Below are 4 conditions about project requirements, with the condition combination for each rule already given. Fill in which tool (Test.ai/Mabl/Functionize/No dedicated AI UI tool needed) is recommended for each rule, based on the exact decision process learned in the theory section.",
+      "conditions": [
+        "Need to test Web UI (not pure API only)?",
+        "Need codeless capability (no coding knowledge required)?",
+        "Prioritize self-healing locators (auto-adapt when UI changes)?",
+        "Is enterprise budget large enough for an enterprise license?"
+      ],
+      "actions": ["Recommend Test.ai", "Recommend Mabl", "Recommend Functionize", "Recommend no dedicated AI UI tool needed (use a traditional framework)"]
+    }
+  ]
+}

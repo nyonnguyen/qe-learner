@@ -1,0 +1,54 @@
+{
+  "title": "Optimizing QE Costs",
+  "objective": [
+    "Distinguish an ORGANIZATION-level BUDGET ALLOCATION decision (when the QA budget is genuinely cut, e.g. by 30%) from the individual/task-level technical principle 'always keep the verify step when using AI' learned earlier — this is a prioritization problem with MANY different right/wrong choices depending on the situation, not a single principle to be applied mechanically to every case.",
+    "Apply the RISK-based prioritization principle when a QA budget must genuinely be cut: keep or strengthen protection for high-risk or high-revenue areas (e.g. the payment/checkout flow), and confidently cut lower-risk areas (redundant tools, low-usage/rarely-changed areas, underused licenses)."
+  ],
+  "theory": {
+    "value": "## This is NOT the \"always verify\" lesson from Planet 2\n\nIn Module 3.2.3, you learned a TECHNICAL principle that applies to EVERY situation: no matter how much AI speeds things up, the verify step must never be skipped — that is a SINGLE correct answer, with no exceptions. This module poses an ENTIRELY DIFFERENT problem — not an immutable principle, but an ORGANIZATION-level RESOURCE ALLOCATION decision, where the answer depends on THE SPECIFIC SITUATION: **when an organization's entire QA budget is genuinely cut (e.g. reduced by 30% compared to last year), you must decide what to KEEP and what to CUT** — a prioritization problem with many different right/wrong choices, not a single formula applied identically to every line item.\n\n## The most common mistake: cutting everything by an equal 30%\n\nMany organizations' first instinct when asked to cut 30% is to cut EVERY line item by an EQUAL 30% — 30% off tools, 30% off headcount, 30% off every test flow. This is about the worst thing you can do, because it treats EVERY line item as if it carried EQUAL RISK — when in reality, some items protect the flows that generate most of the revenue (e.g. checkout, payment), while others are merely redundant tools or tests for areas almost nobody uses.\n\n## The right principle: prioritize by RISK, don't cut evenly\n\nThe right decision is to RANK line items by the level of RISK/REVENUE they protect, then allocate the cut UNEVENLY:\n\n| Keep unchanged or strengthen | Cut first |\n|---|---|\n| Flows that generate most of the revenue (e.g. payment, checkout) | Tools that duplicate the function of other tools already in use (e.g. two test case management tools doing the same job) |\n| Flows with a history of serious production incidents | Software licenses rarely used (e.g. a load-testing tool that only runs once a year) |\n| Flows handling sensitive data security (payment, customer personal information) | Tests for areas with few real users (based on analytics data, not gut feeling) |\n| | Tests for areas that have barely changed over a long period |\n\nKey point: a CORRECT cut always comes with DATA-BASED JUSTIFICATION (revenue data, traffic data, incident history) — not a gut feeling that \"this one is probably less important.\"\n\n## A trap that's easy to fall into: confusing \"close to checkout\" with \"safe to cut\"\n\nAn item might look \"less important than checkout\" but actually sits directly on the path TO checkout (e.g. the cart flow) — cutting testing there can still create revenue risk equivalent to checkout itself, because a bug in the cart means a customer never even reaches the payment step. Risk assessment must look at the ENTIRE customer journey, not just each individual step in isolation.\n\n## Next exercise\n\nYou'll play the role of a Toolshop Budget Review Committee, examining 6 specific proposals to cut 30% of the QA budget — and distinguish which ones are SMART CUTS based on risk, and which ones are DANGEROUS CUTS that genuinely threaten quality."
+  },
+  "activities": [
+    {
+      "id": "6.2.1-a1",
+      "title": "Cutting an Even 30% vs. Cutting the Right Places — Two Companies, Two Very Different Outcomes",
+      "prompt": "Read the story below carefully, then click Continue — in the next exercise, you'll evaluate a list of specific QA budget cut proposals from Toolshop.",
+      "body": {
+        "value": "## Two companies, both hit with a 30% QA budget cut — two opposite reactions\n\n### ❌ Weak — cutting an even 30% across every line item\n\nAn e-commerce company receives an order to cut its QA budget by 30%. QA leadership decides on what seems like the \"fairest\" approach: reduce EVERY line item by an equal 30% — 30% off testing hours for the payment flow, 30% off testing hours for the company's About page, 30% off every tool license in use. A few months later, a small bug in the payment flow (caused by reduced test frequency) slips into production, disrupting payments for 3 hours right during a major sale — the estimated revenue loss is many times greater than the total amount saved by the cut.\n\n### ✅ Strong — prioritizing by risk, cutting unevenly\n\nAnother company, given a similar order, does things very differently: it reviews the entire QA budget, ranks every line item by the RISK/REVENUE it protects. The payment and checkout flows keep 100% of their budget (not even a change in test frequency). In exchange, the company cancels the license for a tool that duplicates another tool already in use, stops testing on old browser versions that make up under 0.5% of real traffic, and reduces the testing budget for a few static pages that have barely changed in the past 2 years. The total amount cut still reaches exactly 30% — but no high-risk item is affected.\n\n### Lesson\n\nThe same number, 30%, split two completely different ways — one pushes real risk straight into the areas that generate revenue, the other cuts exactly where it does the least harm. In the next exercise, you'll evaluate 6 specific Toolshop cut proposals using this exact principle."
+      }
+    },
+    {
+      "id": "6.2.1-a2",
+      "title": "Case Study: The Toolshop Budget Committee Cuts the QA Budget by 30%",
+      "prompt": "Toolshop has just received an order to cut its QA budget by 30% for next year. The budget committee has proposed the 6 cuts below. For each proposal, mark it as a DANGEROUS CUT (genuinely threatening quality, especially in high-risk/high-revenue areas) or a SMART CUT (based on low risk, backed by data).",
+      "scenario": {
+        "value": "## Toolshop's 6 proposed QA budget cuts (30%)\n\n1. Cancel the license for 1 of the 2 test case management tools the QA team currently runs in parallel, since the two tools duplicate each other's functionality almost entirely — consolidate into a single tool.\n2. Reduce the frequency of running the full regression suite for the CHECKOUT/PAYMENT flow from EVERY code merge down to ONCE A WEEK to save QA hours — even though this flow generates over 80% of Toolshop's revenue according to the latest quarterly financial report.\n3. Cancel the license for a dedicated load-testing tool currently used only ONCE A YEAR (right before the year-end sale) — instead, hire an external load-testing service on demand exactly when needed, rather than paying a year-round license fee for a tool that sits nearly unused the rest of the time.\n4. Eliminate a dedicated security testing position for the payment flow to save on personnel costs, reassigning security testing to the remaining QA staff as an added duty even though they have never received in-depth security training.\n5. Stop compatibility testing on old browser/device versions (Internet Explorer 11 and outdated Chrome/Firefox builds) — according to real analytics data, these browsers currently account for under 0.5% of Toolshop's total traffic.\n6. Cut the CART flow's testing budget by 70%, reasoning that \"the cart is simpler than checkout so it's lower risk\" — even though the cart is the step IMMEDIATELY BEFORE checkout in the purchase journey, and Toolshop once had a real incident where a quantity miscalculation bug in the cart caused numerous orders to be cancelled before customers could even reach payment."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Proposal 1 (consolidating 2 redundant test case management tools into 1) is a SMART CUT — it removes genuine redundancy (two tools doing the same job) without affecting any risk/revenue area."
+        },
+        {
+          "id": "issue-2",
+          "text": "Proposal 2 (reducing CHECKOUT/PAYMENT flow test frequency from every merge to once a week) is a DANGEROUS CUT — this flow generates over 80% of revenue; reducing test frequency means a bug could persist for an entire week before being caught, in exactly the highest-risk area that needs the strictest protection, not a cut."
+        },
+        {
+          "id": "issue-3",
+          "text": "Proposal 3 (cancelling the license for a load-testing tool used only once a year, switching to on-demand outsourcing) is a SMART CUT — it avoids paying a year-round license fee for a tool that's almost never used, while still ensuring load-testing happens at the exact moment it's needed most."
+        },
+        {
+          "id": "issue-4",
+          "text": "Proposal 4 (cutting the dedicated security testing position for the payment flow, handing it to QA staff without security expertise as an added duty) is a DANGEROUS CUT — security for the payment flow is an extremely high-risk area (customer financial data); assigning it to staff without in-depth training significantly increases the chance of missing serious security vulnerabilities."
+        },
+        {
+          "id": "issue-5",
+          "text": "Proposal 5 (stopping compatibility testing for old browsers making up under 0.5% of real traffic) is a SMART CUT — the decision is based on real analytics DATA (extremely low actual traffic), not gut feeling, following the correct principle of prioritizing by real risk/usage level."
+        },
+        {
+          "id": "issue-6",
+          "text": "Proposal 6 (cutting the cart testing budget by 70% on the assumption it's 'lower risk than checkout') is a DANGEROUS CUT — the cart sits directly on the path to checkout in the customer journey, and Toolshop had a real incident (a quantity miscalculation bug causing order cancellations) proving this is not the low-risk area it was assumed to be."
+        }
+      ]
+    }
+  ]
+}

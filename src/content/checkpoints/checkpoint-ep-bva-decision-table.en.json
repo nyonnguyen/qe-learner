@@ -1,0 +1,35 @@
+{
+  "title": "Checkpoint: EP / BVA / Decision Table — Knowing What 'Correct' Looks Like",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "According to Equivalence Partitioning (EP), choosing just one representative value for each partition of a valid age domain 18-60 (e.g. 10, 35, 70) relies on which assumption?",
+      "options": [
+        { "id": "opt-1", "text": "Every value within the same partition is processed by the system in the same way, so testing one representative value is enough." },
+        { "id": "opt-2", "text": "Because testing every value is feasible, just time-consuming, so it's shortened for speed." },
+        { "id": "opt-3", "text": "Because boundary values are always less important than values in the middle of a partition." },
+        { "id": "opt-4", "text": "Because invalid partitions never need to be tested." }
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "For the valid age domain 18-60, which pair of BOUNDARY points is correct to test according to Boundary Value Analysis (BVA)?",
+      "options": [
+        { "id": "opt-1", "text": "17 and 18 (min − 1 and min)." },
+        { "id": "opt-2", "text": "30 and 40 — two values in the middle of the valid partition, not boundary points." },
+        { "id": "opt-3", "text": "100 and 200 — both invalid values but far from the boundary, not the adjacent boundary points that should be prioritized." },
+        { "id": "opt-4", "text": "0 and 1 — unrelated to the boundary of the 18-60 domain." }
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "According to the purchase discount decision table (conditions: Is a VIP customer? and Order > 500,000 VND?), what benefit does a VIP customer with a 300,000 VND order (NOT greater than 500,000 VND) receive?",
+      "options": [
+        { "id": "opt-1", "text": "Only free shipping, not the 10% discount." },
+        { "id": "opt-2", "text": "Both free shipping AND the 10% discount." },
+        { "id": "opt-3", "text": "No benefit at all." },
+        { "id": "opt-4", "text": "Only the 10% discount, not free shipping." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "title": "ISTQB Advanced — Pairwise/Combinatorial Testing",
+  "objective": "Write a pairwise test suite for a feature with several independent parameters, reducing the number of test cases needed compared to testing every combination while still covering every pair of parameter values."
+}

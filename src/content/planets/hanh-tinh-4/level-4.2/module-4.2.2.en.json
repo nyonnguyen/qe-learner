@@ -1,0 +1,31 @@
+{
+  "title": "Choosing the Right Framework (Selenium, Cypress, Playwright, RestAssured)",
+  "objective": [
+    "Identify the REAL criteria that should drive automation framework selection — the test target (API or UI), the team's available language/skills, the need for cross-browser support, speed/stability, and the maturity of the community/documentation — rather than choosing based on trends or personal preference.",
+    "Apply these criteria correctly to choose the most suitable framework (Selenium/Cypress/Playwright for UI, RestAssured for API) for a specific combination of project requirements."
+  ],
+  "theory": {
+    "value": "## There is no 'best' framework — only the framework that fits YOUR project BEST\n\nA common mistake: choosing an automation framework based on 'whichever framework is trending' or 'the framework I used at my old company,' instead of the ACTUAL requirements of the current project. There are 5 criteria that truly differentiate frameworks:\n\n1. **Test target: API or UI?** — This is the FIRST question to answer. If you only need to test pure APIs (no user interface at all), a UI framework like Selenium/Cypress/Playwright is OVERKILL and unnecessarily complex.\n2. **The team's available language/skills** — a team comfortable with JavaScript/TypeScript will pick up Cypress/Playwright much faster than learning a new language; a team comfortable with Java is a better fit for Selenium or RestAssured (for API).\n3. **Cross-browser support needs** — do you need to test on Safari/WebKit TOO (not just Chrome)? This is a major differentiator among UI frameworks.\n4. **Speed & stability (low flakiness)** — a framework that runs faster and has fewer timeouts/flaky failures saves a great deal of CI time in the long run.\n5. **Mature community/documentation** — a framework with a large community and thorough documentation helps the team solve problems on their own faster, relying less on 1-2 internal experts.\n\n## Real-world characteristics of each tool\n\n| Tool | Target | Key strengths | Limitations to know |\n|---|---|---|---|\n| **Selenium** | UI | Widest BROWSER + LANGUAGE support (Java, Python, C#, JavaScript, Ruby...), the oldest and most mature ecosystem, strong backward compatibility with legacy infrastructure | Code tends to be more VERBOSE (lots of boilerplate), historically more prone to FLAKINESS (due to a less modern wait/synchronization mechanism) if not configured carefully |\n| **Cypress** | UI | Fast, excellent developer experience (DX) (visual debugging, auto-reload), easy to learn for JavaScript teams | Historically limited to SAME-ORIGIN/a single browser tab at a time, weaker cross-browser support (especially Safari/WebKit) than Playwright |\n| **Playwright** | UI | Modern, fast, smart auto-wait (significantly reduces flakiness), genuinely strong CROSS-BROWSER support (Chromium, Firefox, AND WebKit — used to emulate Safari), a rapidly growing ecosystem | Community/documentation is growing fast but still younger than Selenium's |\n| **RestAssured** | API (NOT for UI) | A Java library specialized for API testing, concise syntax (fluent/BDD-style: given/when/then), integrates well with an existing Java/JVM ecosystem | Only suited for teams already using Java; has absolutely no ability to test user interfaces |\n\n## A 3-step decision process\n\n1. Testing pure APIs, no UI? → Choose **RestAssured** right away (if the team uses Java) — no need to consider any UI framework.\n2. Have a UI to test, team comfortable with JavaScript/TypeScript? → Between **Cypress** and **Playwright**: if broad cross-browser support is needed (especially Safari/WebKit), prefer **Playwright**; otherwise, both are fine, with Cypress still a fast option with great DX.\n3. Have a UI to test but the team does NOT only use JavaScript (needs multiple languages), or needs browser/platform support BROADER than what Playwright/Cypress cover (e.g. legacy browsers, specialized desktop platforms)? → **Selenium** remains the option with the widest support range."
+  },
+  "activities": [
+    {
+      "id": "4.2.2-a1",
+      "title": "Choosing a framework by trend — and the price you pay",
+      "prompt": "Read the story below carefully, then click Continue — you'll apply the criteria you just learned to decide on the right framework via a decision table in the next exercise.",
+      "body": {
+        "value": "## Story: choosing a framework because 'other companies use it'\n\nA newly formed automation team heard Cypress was really trending, saw many blog posts praising its speed and great developer experience, and decided to use Cypress for THEIR ENTIRE project's automation — without carefully checking the actual requirements. Three months later, two major problems emerged: (1) a significant portion of their enterprise customers used Safari on macOS, but the team discovered Cypress's WebKit/Safari support was much weaker than Chrome's — a batch of bugs that only occurred on Safari were never caught by automated tests; (2) another part of the system was PURE internal APIs with no UI whatsoever — yet the team still tried to write tests for these APIs USING Cypress (a UI tool), making API testing far more complex and slower than using a specialized API testing library.\n\nThe problem isn't that Cypress is a bad tool — Cypress is still an excellent choice for the RIGHT situation (a JavaScript team, UI testing, no need for deep WebKit support). The problem is choosing a tool based on TRENDS instead of the ACTUAL criteria of the project: the test target (API or UI), real cross-browser needs, and the team's available language/skills."
+      }
+    },
+    {
+      "id": "4.2.2-a2",
+      "title": "Build a decision table: Choosing the Right Automation Framework",
+      "prompt": "Below are 3 conditions about project requirements, with each rule's condition combination already given. Fill in which framework (RestAssured/Playwright/Cypress/Selenium) is recommended for each rule, based on the criteria you just learned in the theory section.",
+      "conditions": [
+        "Need to test pure API, no UI?",
+        "Team only knows JavaScript/TypeScript?",
+        "Need cross-browser support including Safari/WebKit?"
+      ],
+      "actions": ["Recommend RestAssured", "Recommend Playwright", "Recommend Cypress", "Recommend Selenium"]
+    }
+  ]
+}

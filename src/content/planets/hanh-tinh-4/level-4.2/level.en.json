@@ -1,0 +1,4 @@
+{
+  "title": "Enterprise-Grade Automation Strategy",
+  "objective": "Make automation decisions at the enterprise level: know WHEN to automate (real ROI, not automate-everything), choose the right framework, design a durable framework structure, manage test data as code in CI/CD, and run parallel tests safely at scale."
+}

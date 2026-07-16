@@ -1,0 +1,4 @@
+{
+  "title": "Cloud Certification — Chaos Engineering & Resilience",
+  "objective": "Evaluate a chaos engineering plan for a system running on the cloud, distinguishing safe/valuable experiments from real risk when carried out on production."
+}

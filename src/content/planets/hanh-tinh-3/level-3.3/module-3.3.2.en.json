@@ -1,0 +1,36 @@
+{
+  "title": "Capstone: A Complete Set of Test Deliverables",
+  "objective": [
+    "Turn a test charter (Module 3.3.1) into concrete, executable test deliverables: a set of positive/negative/boundary test cases that closely track the identified risks, an automation test that ACTUALLY RUNS in a sandbox and proves it catches a bug, and a full bug report for a real defect in the same feature.",
+    "Reflect SPECIFICALLY (not generically) on using AI to boost productivity throughout a capstone project — stating clearly which tasks AI helped with, which results needed to be verified yourself, and estimating the time/effort saved."
+  ],
+  "theory": {
+    "value": "## From strategy to real deliverables\n\nYou now have a test charter for Wishlist from Module 3.3.1 — you know which risks are priorities, and what scope has been cut. This module (the longest in the whole course, with 4 graded exercises) turns that charter into 4 REAL DELIVERABLES, matching the original requirements of a capstone project: **Test Cases**, an **Automation Script**, a **Bug Report**, and a **reflection on using AI to boost productivity**.\n\n## No 'close enough' on the automation test\n\nUnlike previous theory-only exercises, the automation test in exercise 2 of this module is ACTUALLY RUN in a sandbox — a direct callback to Module 2.3.1: the exercise only passes when your test genuinely PASSES against the correct implementation AND FAILS against an implementation with a known bug. There's no way to 'describe your way through' this exercise — true to the principle that a test that never turns red is worthless, no matter how rigorous it reads.\n\n## Every deliverable must track the charter you wrote\n\nThe test cases in exercise 1 MUST originate from the very risks you ranked in 3.3.1 — not a generic set of test cases that could apply to any feature at all. This is where every skill built up across Planet 1-3 (test design, writing proper test cases, writing provably effective automated tests, bug analysis, using AI effectively) converges into ONE concrete, consistent set of deliverables you could bring to a real review."
+  },
+  "activities": [
+    {
+      "id": "3.3.2-a1",
+      "title": "Capstone: Write a Set of Test Cases for Wishlist (Positive/Negative/Boundary)",
+      "prompt": "Based on the risks identified in your 3.3.1 test charter, write 3 complete test cases for Toolshop's Wishlist feature — each box below is ONE complete test case (with ID, Title, Steps, Expected Result), following the standard structure learned in Module 1.3.1: (1) a POSITIVE case (happy path) — a logged-in customer adds 1 in-stock product to the wishlist; (2) a NEGATIVE case — the behavior when a customer who is NOT logged in clicks the favorite button; (3) a BOUNDARY case — adding a new product when the wishlist is EXACTLY at its maximum allowed limit (assume the limit is 20 products/account — this must be a risk that appeared in your charter). Each test case must be specific enough for another tester to execute it identically, with no ambiguity.",
+      "template": ["Test case 1 — Positive (happy path)", "Test case 2 — Negative (not logged in)", "Test case 3 — Boundary (at the maximum limit)"]
+    },
+    {
+      "id": "3.3.2-a2",
+      "title": "Capstone: A Real Automation Test for the Wishlist-Add Condition",
+      "prompt": "Write 1 test targeting the subjectUnderTest function below — the function that decides whether a product IS ALLOWED to be added to the Wishlist. The system will AUTOMATICALLY run your test against 2 real versions of this function (1 correct, 1 buggy) — the exercise only PASSES when your test PASSES against the correct version AND FAILS against the buggy version (i.e., it catches the actual real bug, true to the spirit of Module 2.3.1).",
+      "subjectDescription": "Write a function that checks whether a product IS ALLOWED to be added to a customer's Wishlist. The function receives `currentWishlist` (an array of productIds already in the customer's wishlist), `productId` (the product the customer wants to add), and `maxItems` (the maximum number of products allowed in one wishlist). The function returns `true` if adding is allowed, `false` if NOT allowed. Adding is NOT allowed when: (1) `productId` already exists in `currentWishlist` (avoid duplicates), OR (2) `currentWishlist` has already reached EXACTLY `maxItems` products (already full)."
+    },
+    {
+      "id": "3.3.2-a3",
+      "title": "Capstone: Bug Report — 500 Error When Adding an Out-of-Stock Product to Wishlist",
+      "prompt": "The following log (sanitized) appears when a LOGGED-IN customer clicks the heart icon (♡) to add a product that is CURRENTLY OUT OF STOCK to the Wishlist:\n\n```\nTypeError: Cannot read properties of undefined (reading 'stockStatus')\n  at WishlistService.addItem (wishlist.service.js:54)\n  at WishlistController.addToWishlist (wishlist.controller.js:29)\nStatus: 500\nRequest: POST /api/wishlist/add\nBody: { \"userId\": \"u_4471\", \"productId\": \"prod_9102\" }\n```\n\nYou have reproduced and CONFIRMED it yourself: the error occurs 100% of the time when adding a product that is CURRENTLY out of stock (because a separate inventory-sync process deletes the `inventory` field from the product record when it's out of stock, instead of setting it to 0) — it does not occur when adding an in-stock product, even one priced at 0 or deeply discounted. Write a complete bug report based ONLY on this confirmed root cause — you may briefly mention 1-2 other hypotheses you ruled out during investigation (e.g., error caused by a nonexistent productId, error caused by a malformed userId) to show you considered multiple possibilities before concluding.",
+      "requiredFields": ["Title", "Steps to Reproduce", "Expected Result", "Actual Result", "Severity"]
+    },
+    {
+      "id": "3.3.2-a4",
+      "title": "Capstone: Reflection — Using AI to Boost Productivity Throughout the Project",
+      "prompt": "Looking back at the entire capstone process you just went through on the Wishlist feature (charter in 3.3.1; test cases, automation test, bug report in 3.3.2) — describe SPECIFICALLY how you used AI (or would use it if you did it again) to boost productivity, without writing generic statements like 'AI made me faster'. State clearly: which SPECIFIC task AI helped with (e.g., suggesting extra risks for the charter, generating a test case skeleton, drafting a bug report from a log...); where the AI's output needed to be verified BY YOU (and what you found the AI got wrong or missed, if anything); and an estimate of the time/effort saved compared to doing it entirely by hand.",
+      "template": ["Which task AI helped with", "Where the AI's output needed to be verified", "Estimated time/effort saved"]
+    }
+  ]
+}

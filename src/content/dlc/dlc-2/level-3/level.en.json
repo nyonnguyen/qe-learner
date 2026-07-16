@@ -1,0 +1,4 @@
+{
+  "title": "Privacy Engineering — Testing Data Protection Mechanisms",
+  "objective": "Write a test case verifying that a privacy protection mechanism (e.g. a \"right to be forgotten\" deletion request) actually works as promised, not just trusting the documentation."
+}

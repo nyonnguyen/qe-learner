@@ -1,0 +1,57 @@
+{
+  "title": "Accessibility Testing",
+  "objective": [
+    "Explain why accessibility testing matters (ensuring users with visual/motor/hearing/cognitive disabilities can actually USE the product, not just that it 'looks fine') and state the WCAG's 4-principle POUR framework.",
+    "Correctly identify common accessibility violations for visually-impaired users in a specific interface description — alt text, contrast ratio, keyboard-only navigation, focus indicator, input labels."
+  ],
+  "theory": {
+    "value": "## Why does accessibility testing matter?\n\n**Accessibility testing** checks whether users with disabilities — visual, motor, hearing, cognitive — can actually USE the product. This is NOT about checking \"whether the interface looks fine\" — a page can look beautiful on screen but be completely useless to a customer using a screen reader (software that reads the screen aloud for visually-impaired users) if a product image has no description, or useless to a customer who cannot use a mouse (for motor reasons) if a button can't be operated with a keyboard.\n\n## WCAG and the 4 POUR principles\n\n**WCAG (Web Content Accessibility Guidelines)** is the industry-standard set of guidelines for web accessibility, published by the W3C. You don't need to memorize every detailed WCAG criterion — just know that it EXISTS as the reference standard, and that it's organized around **4 POUR principles**:\n\n- **Perceivable:** information must be presented in a way every sense can perceive (e.g., text alternatives for images, so a screen reader can read them aloud for visually-impaired users).\n- **Operable:** every interface element must be operable, even without a mouse.\n- **Understandable:** content and how the interface behaves must be clear and predictable.\n- **Robust:** content must work well with a wide range of assistive technologies, including ones that don't exist yet.\n\n## Specific things to check for visually-impaired users\n\nThis module focuses hands-on practice on the visually-impaired user group — the group where accessibility issues are most common and easiest to verify:\n\n- **Alt text on images:** every image that carries information (e.g., a product image) must have an `alt` attribute correctly describing its content. Missing `alt` = the screen reader has ABSOLUTELY NOTHING to read aloud to the user — to them, that image effectively doesn't exist.\n- **Color contrast ratio:** WCAG AA requires a minimum contrast ratio of **4.5:1** between text and background color for regular text (3:1 for large text) — faint text on a similar background means a low-vision user can't read it.\n- **Keyboard-only navigation:** EVERY interactive element (button, link, input, dropdown...) must be reachable (focusable via Tab key) and activatable (Enter/Space) without a mouse — many visually-impaired users don't use a mouse at all, navigating only by keyboard or an equivalent assistive device.\n- **Clear focus indicator:** when tabbing through each element, there must be a clear visual cue (e.g., a highlighted outline around the element) showing where focus currently is — otherwise, a low-vision user navigating by keyboard becomes completely lost.\n- **Real labels for inputs, not just placeholders:** every input field needs a properly associated `<label>` tag (or an equivalent `aria-label`) — a `placeholder` does NOT substitute for a real label, since it disappears the moment the user starts typing, and not every screen reader reliably announces placeholder content."
+  },
+  "activities": [
+    {
+      "id": "3.1.3-a1",
+      "title": "\"Looks fine\" and \"is usable\" are two different things",
+      "prompt": "Read the content below carefully, then click Continue — you'll apply these exact criteria in the next violation-identification quiz.",
+      "body": {
+        "value": "## A \"beautiful\" page can still be completely useless to a customer\n\nToolshop just launched a new product page interface — the design team is very proud, calling it \"beautiful and modern.\" But picture the experience of Lan, a visually-impaired customer using a screen reader to shop online:\n\n- She opens the product page — the screen reader reads out the product name, price... then goes silent at the product image, because the image has no `alt` text. She has no idea what the product looks like, and no way to find out.\n- She uses the Tab key to reach the \"Add to cart\" button — but this button only listens for a mouse `onclick` event, and cannot be focused via keyboard at all. To her, this button might as well not exist.\n- On the checkout form, the email input only has `placeholder=\"Enter your email\"` with no real label — the moment she starts typing, that hint text disappears, and she isn't sure she's typing into the right field.\n\nThis interface might be judged by the entire design team and the PM as \"beautiful, modern, ready to ship\" — because for a mouse user seeing colors and layout normally, everything \"looks fine.\" But for Lan, this product is essentially UNUSABLE. This is exactly why accessibility testing can't just be \"glancing at whether the interface looks okay\" — it requires checking each SPECIFIC criterion (alt text, contrast, keyboard nav, focus indicator, labels) independently of how good-looking the interface is."
+      }
+    },
+    {
+      "id": "3.1.3-a2",
+      "title": "Identifying accessibility violations for visually-impaired users",
+      "prompt": "Below are descriptions of different UI implementation approaches at Toolshop. Select ALL descriptions that are REAL accessibility violations for visually-impaired users.",
+      "options": [
+        {
+          "id": "opt-1",
+          "text": "The product image on the detail page has no `alt` attribute, only a `src` pointing to the image file.",
+          "explanation": "Violation — missing alt text means the screen reader has nothing at all to read aloud to a visually-impaired user; the image effectively doesn't exist for them."
+        },
+        {
+          "id": "opt-2",
+          "text": "The \"Add to cart\" button only listens for a mouse `onclick` event, cannot be focused via the Tab key, and doesn't respond to Enter/Space.",
+          "explanation": "Violation — this violates the Operable principle (POUR): a user navigating by keyboard will never be able to use this button."
+        },
+        {
+          "id": "opt-3",
+          "text": "The email input on the registration form only uses `placeholder=\"Enter your email\"` instead of attaching a real `<label>` tag to the input.",
+          "explanation": "Violation — placeholders disappear once the user starts typing and aren't reliably announced by every screen reader; the input needs a properly attached real label."
+        },
+        {
+          "id": "opt-4",
+          "text": "Text color `#767676` on a white `#FFFFFF` background reaches a contrast ratio of 4.54:1 — meeting the WCAG AA standard for regular text (minimum requirement of 4.5:1).",
+          "explanation": "NOT a violation — this contrast ratio meets the WCAG AA standard exactly; a low-vision user can still read it clearly."
+        },
+        {
+          "id": "opt-5",
+          "text": "Every interactive element on the page (buttons, links, inputs) displays a clear highlighted outline (focus ring) when focused via the Tab key.",
+          "explanation": "NOT a violation — this is the CORRECT implementation of a focus indicator, helping keyboard/low-vision users know exactly which element they're on."
+        },
+        {
+          "id": "opt-6",
+          "text": "The caption text color `#CCCCCC` on a white `#FFFFFF` background only reaches a contrast ratio of about 1.6:1, far below the WCAG AA minimum threshold of 4.5:1.",
+          "explanation": "Violation — the contrast ratio is far too low for a low-vision user to read the content, failing to meet the WCAG AA standard."
+        }
+      ]
+    }
+  ]
+}
