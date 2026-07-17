@@ -20,7 +20,8 @@
       "id": "2.3.1-a2",
       "title": "Exercise: Write a Test That Proves a Real Bug",
       "prompt": "Write a test targeting the subjectUnderTest function below. The system will AUTOMATICALLY run your test against 2 real versions of this function (one correct, one buggy) — you only PASS this exercise when your test PASSES against the correct version AND FAILS against the buggy version (i.e. it actually catches the real bug).",
-      "subjectDescription": "Write a function that calculates the price after a discount for Toolshop: it receives `price` (the original price, a positive number) and `discountPercent` (the discount percentage, which can be any number — including negative or greater than 100). The function returns the price AFTER the discount percentage has been applied. The returned price must never be less than 0, no matter what discountPercent is."
+      "subjectDescription": "Write a function that calculates the price after a discount for Toolshop: it receives `price` (the original price, a positive number) and `discountPercent` (the discount percentage, which can be any number — including negative or greater than 100). The function returns the price AFTER the discount percentage has been applied. The returned price must never be less than 0, no matter what discountPercent is.",
+      "starterCode": "// Function under test: subjectUnderTest(price, discountPercent)\n// Use assert(condition, \"error_message\") to write your test — a throw means FAIL.\n\n// 1) Normal case — fill in the expected value according to the description:\nassert(subjectUnderTest(100, 10) === 90, \"A 10% discount on a price of 100 must equal 90\");\n\n// 2) Important boundary case — discountPercent EXCEEDS 100%.\n// Is the discounted price allowed to be negative? Complete the assert() below:\n// assert(subjectUnderTest(100, 150) === ???, \"...\");"
     }
   ]
 }
