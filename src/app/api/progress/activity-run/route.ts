@@ -4,7 +4,8 @@ import type { Prisma } from "@prisma/client";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { findModuleById, getContentGraph } from "@/lib/content";
+import { findModuleById, getBadgeDefinitions, getContentGraph } from "@/lib/content";
+import { notifySystemEvent } from "@/lib/notifications";
 import {
   computeRollupXp,
   computeUnlockState,
@@ -239,6 +240,22 @@ export async function POST(request: Request) {
       );
     }
     throw err;
+  }
+
+  // System notifications (docs/DESIGN.md §59.4) — deliberately OUTSIDE the
+  // transaction above and after it has committed: a badge notification failing
+  // must never roll back real progress/XP. `notifySystemEvent` also swallows
+  // its own errors for the same reason.
+  if (result.newlyEarnedBadges.length > 0) {
+    const badgeTitles = new Map(getBadgeDefinitions().map((b) => [b.id, b.name]));
+    for (const badgeId of result.newlyEarnedBadges) {
+      await notifySystemEvent({
+        userIds: [userId],
+        title: `Bạn vừa nhận huy hiệu "${badgeTitles.get(badgeId) ?? badgeId}"`,
+        body: "Mở hồ sơ để xem bộ sưu tập huy hiệu của bạn.",
+        linkHref: "/profile",
+      });
+    }
   }
 
   return NextResponse.json(result, { status: 200 });

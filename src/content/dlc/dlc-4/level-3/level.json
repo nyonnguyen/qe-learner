@@ -1,0 +1,6 @@
+{
+  "id": "dlc4-l3",
+  "order": 3,
+  "title": "Đa nhà cung cấp & Môi trường lab viễn thông",
+  "objective": "Giải thích được vì sao QA viễn thông đòi hỏi kiểm thử failover THẬT ở chuẩn five nines, hiểu rủi ro interop khi thiết bị đa vendor cùng vận hành, và biết dùng công cụ lab (GNS3/SNMP simulator) để đánh giá đúng một kế hoạch rollout quy mô lớn."
+}

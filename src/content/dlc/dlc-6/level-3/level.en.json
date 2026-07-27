@@ -1,0 +1,4 @@
+{
+  "title": "Testing Payments & Fintech Compliance",
+  "objective": "Write a test case verifying the idempotency-key mechanism that prevents double-charging on a payment API, and explain fintech-specific compliance risks (reconciliation, chargebacks, KYC/AML, PCI-DSS)."
+}

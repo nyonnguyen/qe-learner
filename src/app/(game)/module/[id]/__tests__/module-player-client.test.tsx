@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -62,6 +62,12 @@ describe("ModulePlayerClient", () => {
   });
 
   it("sequences activities, accumulates session XP, and shows a summary screen with newly-earned badges", async () => {
+    // Longest test in this file (theory screen + 2 full activity round-trips)
+    // — default 5000ms timeout is occasionally too tight under full-suite
+    // parallel load (many worker threads/files contending for CPU), even
+    // though it's well under 5s in isolation. Not a logic bug: verified this
+    // exact test passes standalone every time; only flakes when the whole
+    // suite runs together.
     const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
     fetchMock
       .mockResolvedValueOnce(
@@ -92,6 +98,11 @@ describe("ModulePlayerClient", () => {
       />
     );
 
+    // Theory screen shown first — must click "Bắt đầu" to reach activity 1.
+    expect(screen.getByRole("heading", { name: "[fixture] Module" })).toBeInTheDocument();
+    expect(screen.getByText("[fixture] theory")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Bắt đầu" }));
+
     expect(screen.getByText("Hoạt động 1/2")).toBeInTheDocument();
 
     // Activity 1: reading.
@@ -114,6 +125,8 @@ describe("ModulePlayerClient", () => {
     expect(summary).toHaveTextContent("+150 XP");
     expect(summary).toHaveTextContent("badge-x");
     expect(summary).toHaveTextContent("Hoàn thành module!");
+    // Both activities scored 100 -> average score badge shows 100/100.
+    expect(summary).toHaveTextContent("100/100");
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock).toHaveBeenNthCalledWith(
@@ -131,6 +144,101 @@ describe("ModulePlayerClient", () => {
         }),
       })
     );
+  }, 15000);
+
+  it("summary score badge is the average of every activity's last score, not just the last one", async () => {
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse({ xp: 20, xpAwarded: 20, moduleStatus: { m1: "IN_PROGRESS" }, badges: [], newlyEarnedBadges: [] })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ xp: 20, xpAwarded: 0, moduleStatus: { m1: "IN_PROGRESS" }, badges: [], newlyEarnedBadges: [] })
+      );
+
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <ModulePlayerClient
+        module={twoActivityModule}
+        backHref="/planet/planet-fixture-beta"
+        backLabel="[fixture] Module"
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Bắt đầu" }));
+
+    // Activity 1: reading -> always scores 100.
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await screen.findByRole("status");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
+
+    // Activity 2: quiz-mcq -> select the wrong option -> scores 0. "Tiếp
+    // tục" still advances even on a failed attempt (retry is optional).
+    await screen.findByText("Hoạt động 2/2");
+    await user.click(screen.getByRole("radio", { name: "Wrong" }));
+    await user.click(screen.getByRole("button", { name: "Nộp bài" }));
+    await screen.findByText(/Chưa đạt. Điểm: 0\/100/);
+    await user.click(screen.getByRole("button", { name: "Xem tổng kết" }));
+
+    const summary = await screen.findByTestId("module-summary");
+    // (100 + 0) / 2 = 50.
+    expect(summary).toHaveTextContent("50/100");
+  });
+
+  it("starts on the theory screen, showing module title/objective/theory before any activity", async () => {
+    renderWithQueryClient(
+      <ModulePlayerClient
+        module={twoActivityModule}
+        backHref="/planet/planet-fixture-beta"
+        backLabel="[fixture] Module"
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "[fixture] Module" })).toBeInTheDocument();
+    expect(screen.getByText("[fixture] objective")).toBeInTheDocument();
+    expect(screen.getByText("[fixture] theory")).toBeInTheDocument();
+    // No activity/progress UI yet — still on the theory screen.
+    expect(screen.queryByText(/Hoạt động/)).not.toBeInTheDocument();
+  });
+
+  it("'Xem lại' review drawer always includes the theory (even on the first activity), then lists prior activities once advanced (docs/DESIGN.md §52.4/§53)", async () => {
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ xp: 20, xpAwarded: 20, moduleStatus: { m1: "IN_PROGRESS" }, badges: [], newlyEarnedBadges: [] })
+    );
+
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <ModulePlayerClient
+        module={twoActivityModule}
+        backHref="/planet/planet-fixture-beta"
+        backLabel="[fixture] Module"
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Bắt đầu" }));
+
+    // On activity 1: no prior activity yet, but the theory is still reachable.
+    await user.click(screen.getByRole("button", { name: /Xem lại/ }));
+    let dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Lý thuyết: [fixture] Module")).toBeInTheDocument();
+    expect(dialog.getByText("[fixture] theory")).toBeInTheDocument();
+    expect(dialog.queryByText(/\[fixture\] Reading/)).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    // Activity 1: reading -> advance to activity 2.
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await screen.findByRole("status");
+    await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await screen.findByText("Hoạt động 2/2");
+
+    await user.click(screen.getByRole("button", { name: /Xem lại/ }));
+    dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText(/\[fixture\] Reading/)).toBeInTheDocument();
+    expect(dialog.getByText("[fixture] Đọc và tiếp tục")).toBeInTheDocument();
+    // Activity 2 (current position) hasn't been passed through — not listed.
+    expect(dialog.queryByText(/\[fixture\] Quiz/)).not.toBeInTheDocument();
   });
 
   it("shows an error message and does not advance when the submit request fails", async () => {
@@ -146,6 +254,7 @@ describe("ModulePlayerClient", () => {
       />
     );
 
+    await user.click(screen.getByRole("button", { name: "Bắt đầu" }));
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
@@ -169,6 +278,7 @@ describe("ModulePlayerClient", () => {
       />
     );
 
+    await user.click(screen.getByRole("button", { name: "Bắt đầu" }));
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Tiếp tục" }));
     await screen.findByRole("status");
@@ -239,6 +349,7 @@ describe("ModulePlayerClient", () => {
       />
     );
 
+    await user.click(screen.getByRole("button", { name: "Bắt đầu" }));
     await user.click(screen.getByRole("button", { name: "Chạy test" }));
     await screen.findByRole("status");
 

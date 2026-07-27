@@ -37,10 +37,44 @@ const DLC_CONTENT_ROOT = path.join(process.cwd(), "src", "content", "dlc");
 // bug to catch immediately, not something to paper over with the fixture.
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// In-memory cache (docs/DESIGN.md §55.2) — every `page.tsx` under `(game)`
+// calls `getRequestLocale()` -> `cookies()`, which opts the whole route out of
+// Next.js's Full Route Cache (always dynamic), so without this the
+// `readFileSync`/`readdirSync` walk in `loader.ts` re-ran on EVERY request.
+// Content only changes at redeploy time (no runtime content-editing
+// mechanism), so caching forever (no TTL/invalidation) per process is safe.
+// Keyed by the same arguments each function is called with (locale, plus
+// checkpointId for the per-checkpoint quiz) so different locales/checkpoints
+// don't collide.
+//
+// Deliberately does NOT wrap the `CONTENT_SOURCE === "fixture"` branch below
+// — that branch already returns the fixture's own module-level constant
+// object directly (no per-call work to cache), and the existing test suite
+// is written against that exact behavior; routing it through this cache too
+// would change nothing observable but adds risk for no benefit.
+//
+// Safe to return the cached array/object as-is (no defensive copy) rather
+// than a fresh clone per call: audited every caller of `getContentGraph`/
+// `getBadgeDefinitions`/`getCheckpointQuiz` (progress API routes, `map`/
+// `planet`/`module`/`checkpoint` page.tsx, `findModuleById`) and none mutates
+// the `Planet[]`/`BadgeDefinition[]`/`CheckpointQuiz` it receives — read-only
+// traversal/lookup only (any list re-ordering done by a caller, e.g.
+// `planet-page-client.tsx`, already copies with `[...array].sort(...)` first).
+// ---------------------------------------------------------------------------
+
+const contentGraphCache = new Map<Locale, Planet[]>();
+const badgeDefinitionsCache = new Map<Locale, BadgeDefinition[]>();
+const checkpointQuizCache = new Map<string, CheckpointQuiz | null>();
+
 export function getContentGraph(locale: Locale = "vi"): Planet[] {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureContentGraph;
+  const cached = contentGraphCache.get(locale);
+  if (cached) return cached;
   const real = loadContentGraphFromDir(CONTENT_ROOT, locale);
-  return real.length > 0 ? real : devFixtureContentGraph;
+  const result = real.length > 0 ? real : devFixtureContentGraph;
+  contentGraphCache.set(locale, result);
+  return result;
 }
 
 /**
@@ -67,8 +101,12 @@ export function getDlcGraph(locale: Locale = "vi"): Planet[] {
  */
 export function getBadgeDefinitions(locale: Locale = "vi"): BadgeDefinition[] {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureBadgeDefinitions;
+  const cached = badgeDefinitionsCache.get(locale);
+  if (cached) return cached;
   const real = loadBadgeDefinitionsFromFile(BADGES_FILE, locale);
-  return real.length > 0 ? real : devFixtureBadgeDefinitions;
+  const result = real.length > 0 ? real : devFixtureBadgeDefinitions;
+  badgeDefinitionsCache.set(locale, result);
+  return result;
 }
 
 /**
@@ -79,8 +117,12 @@ export function getBadgeDefinitions(locale: Locale = "vi"): BadgeDefinition[] {
  */
 export function getCheckpointQuiz(checkpointId: string, locale: Locale = "vi"): CheckpointQuiz | null {
   if (process.env.CONTENT_SOURCE === "fixture") return devFixtureCheckpointQuizzes[checkpointId] ?? null;
+  const cacheKey = `${checkpointId}::${locale}`;
+  if (checkpointQuizCache.has(cacheKey)) return checkpointQuizCache.get(cacheKey) ?? null;
   const real = loadCheckpointQuizFromFile(path.join(CHECKPOINTS_DIR, `${checkpointId}.json`), locale);
-  return real ?? devFixtureCheckpointQuizzes[checkpointId] ?? null;
+  const result = real ?? devFixtureCheckpointQuizzes[checkpointId] ?? null;
+  checkpointQuizCache.set(cacheKey, result);
+  return result;
 }
 
 export interface ModuleLocation {

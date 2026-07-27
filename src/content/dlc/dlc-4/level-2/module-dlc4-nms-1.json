@@ -1,0 +1,78 @@
+{
+  "id": "dlc4-nms-1",
+  "order": 1,
+  "title": "NMS/EMS: Giám sát & điều phối mạng viễn thông",
+  "track": "both",
+  "objective": [
+    "Giải thích được kiến trúc NMS tập trung kiểu 5620 SAM — NE gửi SNMP trap, hệ thống chuyển thành alarm rồi forward qua northbound interface (NBI, XML/JMS) cho OSS client — và giải thích được vì sao NBI phải được coi là một HỢP ĐỒNG (contract) mà OSS phụ thuộc, không phải chi tiết nội bộ có thể đổi tuỳ ý.",
+    "Nhận diện đúng đâu là RỦI RO THẬT và đâu là THỰC HÀNH ĐÚNG trong một tình huống alarm storm giả định — phân biệt alarm gốc (root-cause) cần xử lý ngay với alarm thứ cấp hợp lý, và giải thích được vì sao redundancy/failover của chính hệ thống giám sát cũng phải được kiểm thử không mất alarm đang xử lý."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Kiến trúc NMS tập trung kiểu 5620 SAM: từ SNMP trap tới alarm cho OSS\n\nMột hệ thống NMS (Network Management System) kiểu 5620 SAM (Service Aware Manager) tự động **discovery** (phát hiện) các NE (Network Element — thiết bị mạng) và dựng lại **topology** (sơ đồ liên kết) giữa chúng. Khi một NE gặp sự cố (mất kết nối, quá tải, lỗi phần cứng...), nó gửi một **SNMP trap** — một thông báo chủ động, không cần NMS hỏi trước — tới NMS. NMS nhận trap, diễn giải và chuyển đổi thành một **alarm** có cấu trúc (mức độ nghiêm trọng, thiết bị liên quan, thời điểm), rồi **forward alarm đó qua JMS** (một hàng đợi message trung gian) tới các OSS client (hệ thống vận hành/kinh doanh phía trên) đã đăng ký (subscribe) đúng topic liên quan.\n\n## Northbound Interface (NBI) là một HỢP ĐỒNG, không phải chi tiết nội bộ\n\nGiao diện gửi dữ liệu ra bên ngoài của NMS cho các hệ thống OSS phía trên — gọi là **northbound interface (NBI)**, thường dùng định dạng **XML qua JMS** — phải được coi là một **HỢP ĐỒNG (contract)**: nhiều hệ thống OSS khác (billing, ticketing, dashboard giám sát...) được xây dựng và PHỤ THUỘC vào đúng cấu trúc schema đó. Nếu đội phát triển NMS đổi một field trong schema NBI (đổi tên, đổi kiểu dữ liệu, xoá field) mà không kiểm thử lại hợp đồng đó với các OSS client thực tế đang tiêu thụ dữ liệu, hậu quả là TOÀN BỘ hệ thống OSS phía sau có thể gãy âm thầm — dù bản thân NMS vẫn hoạt động hoàn toàn bình thường.\n\n## Provisioning: kích hoạt dịch vụ cần cả đường ROLLBACK\n\nMột nghiệp vụ quan trọng khác của NMS là **provisioning workflow** — quy trình kích hoạt một dịch vụ mạng mới cho khách hàng (vd một kênh IP/MPLS, một dịch vụ Ethernet) trên các NE liên quan. Vì workflow này thường chạy qua NHIỀU bước cấu hình trên NHIỀU thiết bị, test không thể chỉ kiểm tra \"provisioning thành công\" — mà PHẢI kiểm tra cả đường **rollback** khi provisioning THẤT BẠI giữa chừng (vd bước 3/5 lỗi): hệ thống có tự động hoàn tác đúng các bước 1-2 đã áp dụng hay không, tránh để lại cấu hình dở dang gây xung đột cho lần thử provisioning tiếp theo.\n\n## Redundancy: phần cứng phải khớp, và failover không được làm mất alarm\n\nĐể tránh chính NMS trở thành điểm lỗi duy nhất, cluster chính có một **redundant pair** — một server dự phòng cấu hình PHẦN CỨNG khớp với server chính, sẵn sàng tiếp quản khi server chính gặp sự cố. Một chi tiết vận hành dễ bị bỏ sót: **auxiliary collector** (thành phần phụ trợ thu thập dữ liệu) không được đặt CHUNG server với server chính — nếu đặt chung, một sự cố phần cứng duy nhất có thể làm mất luôn cả hai. Khi test failover của chính hệ thống giám sát, tiêu chí bắt buộc là: không có alarm/event nào ĐANG XỬ LÝ tại thời điểm chuyển đổi bị mất — vì nếu NMS tự đánh mất dữ liệu giám sát trong lúc chính nó gặp sự cố, đó là lúc đáng tin cậy nhất mà nó lại KHÔNG đáng tin cậy nhất.\n\n## Alarm storm: correlate về đúng 1 root-cause, không phải \"hiện càng nhiều càng an toàn\"\n\nMột sự cố vật lý duy nhất (đứt cáp quang, mất nguồn tại một node trung tâm) có thể khiến HÀNG LOẠT NE phụ thuộc gửi trap gần như ĐỒNG THỜI — gọi là **alarm storm**. Một hệ thống fault management THIẾT KẾ TỐT phải có logic **correlation** (tương quan) dựa trên TOPOLOGY đã biết trước: nhóm toàn bộ các trap có liên quan về đúng MỘT alarm gốc (root-cause), và đánh dấu các trap còn lại là alarm THỨ CẤP — thay vì hiển thị hàng trăm alarm rời rạc làm ngập màn hình NOC (Network Operations Center), khiến operator khó xác định đâu mới là vấn đề cần xử lý ngay. Thiết kế đúng logic correlation này là MỘT HẠNG MỤC QA quan trọng của hệ thống giám sát — không phải \"cứ hiện càng nhiều cảnh báo càng an toàn\"."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc4-nms-1-a1",
+      "type": "reading",
+      "title": "Một field đổi tên trong NBI — và cả hệ thống billing phía sau gãy âm thầm",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một tình huống alarm storm giả định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một field đổi tên trong NBI — và cả hệ thống billing phía sau gãy âm thầm\n\n### ❌ Yếu (Weak) — coi NBI là chi tiết nội bộ, đổi tuỳ ý không báo trước\n\nĐội phát triển NMS cần chuẩn hoá lại tên field trong message XML gửi qua northbound interface (NBI) — đổi field `serviceId` thành `svcIdentifier` cho \"nhất quán\" với các module nội bộ khác. Vì xem đây là một thay đổi thuần kỹ thuật bên trong hệ thống NMS, đội chỉ test nội bộ (NMS tự sinh và tự đọc lại message đúng định dạng mới), rồi phát hành bản cập nhật mà không thông báo cho các đội vận hành OSS phía sau.\n\nMột tuần sau, đội vận hành hệ thống billing (tính cước dịch vụ dựa trên alarm/event nhận từ NBI) phát hiện báo cáo cước tháng đó bị thiếu dữ liệu cho một nhóm dịch vụ — vì hệ thống billing của họ đọc field `serviceId` để đối chiếu dịch vụ, và khi field đó biến mất (đổi tên), toàn bộ event liên quan bị đối sánh SAI hoặc bị bỏ qua âm thầm, không hề có lỗi/exception nào hiện ra để cảnh báo sớm.\n\n### ✅ Mạnh (Strong) — coi NBI là hợp đồng, mọi thay đổi schema đều qua contract test\n\nMột đội khác, trước khi đổi bất kỳ field nào trong message NBI, đầu tiên liệt kê ĐẦY ĐỦ các OSS client đang tiêu thụ dữ liệu qua NBI đó, rồi chạy một bộ **contract test** mô phỏng đúng các OSS client thực tế (dùng dữ liệu/schema thật họ đang phụ thuộc) để xác nhận: các field cũ vẫn tồn tại (hoặc có kế hoạch chuyển đổi/thông báo trước rõ ràng cho từng bên phụ thuộc), không có OSS client nào gãy khi nhận message theo schema mới. Chỉ khi TẤT CẢ contract test này pass, bản thay đổi NBI mới được phát hành.\n\n## Bài học\n\nNorthbound interface không phải \"chi tiết triển khai nội bộ có thể đổi tuỳ ý miễn NMS tự hoạt động đúng\" — nó là một HỢP ĐỒNG mà nhiều hệ thống khác đang phụ thuộc. Test nội bộ (NMS tự sinh, tự đọc) không thể phát hiện được lỗi kiểu này — chỉ có contract test với các OSS client thực tế mới bắt được rủi ro gãy âm thầm phía sau, một loại lỗi đặc biệt nguy hiểm vì KHÔNG hề tạo ra bất kỳ exception/cảnh báo nào."
+      }
+    },
+    {
+      "id": "dlc4-nms-1-a2",
+      "type": "case-study",
+      "title": "Case study: Xử lý một sự cố alarm storm tại NOC",
+      "xp": 60,
+      "prompt": "Đọc kỹ 7 bước/quyết định của đội vận hành NOC khi xử lý sự cố alarm storm dưới đây (giả định). Với mỗi bước, hãy đánh dấu đó là một RỦI RO THẬT hay một THỰC HÀNH ĐÚNG.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Xử lý sự cố alarm storm tại một mạng viễn thông (giả định)\n\nMột kỹ sư QA từng làm việc với hệ thống giám sát mạng kiểu 5620 SAM kể lại một sự cố alarm storm điển hình (dựa trên lớp sự cố thật trong vận hành NMS, không khẳng định đây là sự cố cụ thể đã xảy ra đúng như vậy): lúc 02:14 sáng, một sự cố mất nguồn (power outage) xảy ra tại một node mạng trung tâm của một khu vực. Trong vòng 90 giây, hệ thống NMS nhận được hơn 300 SNMP trap — từ chính node bị mất nguồn VÀ từ hàng chục thiết bị mạng phụ thuộc (mất kết nối uplink do node trung tâm ngừng hoạt động). Dưới đây là 7 bước/quyết định của đội vận hành NOC khi xử lý sự cố này.\n\n1. **Correlation tự động theo topology:** Correlation engine của NMS tự động nhóm hơn 300 trap nhận trong 90 giây thành 1 alarm gốc duy nhất (\"Mất nguồn tại node X\"), đồng thời đánh dấu toàn bộ trap từ các thiết bị phụ thuộc (được biết trước có liên kết uplink qua node X trong topology) là alarm THỨ CẤP, liên kết trực tiếp tới alarm gốc. NOC chỉ nhận 1 thông báo ưu tiên xử lý ngay, kèm danh sách đầy đủ các alarm thứ cấp liên quan để tham khảo khi cần.\n2. **Auto-clear alarm thứ cấp không cần xác nhận:** Ngay khi alarm gốc được đánh dấu \"đã xử lý\" (nguồn điện khôi phục), hệ thống TỰ ĐỘNG xoá (auto-clear) toàn bộ hơn 300 alarm thứ cấp khỏi màn hình NOC mà KHÔNG yêu cầu operator xác nhận riêng rằng từng thiết bị phụ thuộc đã thực sự online trở lại bình thường.\n3. **Redundant server failover không mất alarm đang xử lý:** Trong lúc alarm storm đang diễn ra, cluster NMS chính gặp sự cố phần cứng và failover sang server dự phòng (redundant pair, cấu hình phần cứng khớp với server chính). Toàn bộ các alarm đang ở trạng thái \"đang xử lý\" tại thời điểm failover được đồng bộ đầy đủ sang server dự phòng, không có alarm nào bị mất trong quá trình chuyển đổi.\n4. **Alarm suppression trong maintenance window đã duyệt:** Ba giờ trước sự cố, đội vận hành đã có 1 maintenance window được phê duyệt để bảo trì định kỳ một thiết bị khác (không liên quan) — hệ thống áp dụng suppression rule cho alarm của ĐÚNG thiết bị đó trong ĐÚNG khung giờ đã duyệt, không ảnh hưởng tới alarm của các thiết bị khác.\n5. **Suppression rule bị cấu hình sai phạm vi:** Rule suppression ở bước 4, do cấu hình sai phạm vi (áp dụng theo NHÓM thiết bị thay vì đúng 1 thiết bị), vô tình che luôn alarm liên quan sự cố mất nguồn (node X) — vì node X thuộc cùng nhóm thiết bị với thiết bị đang bảo trì — khiến operator suýt không nhận được cảnh báo mất nguồn kịp thời (chỉ phát hiện được nhờ correlation engine vẫn ghi log nội bộ dù không hiện popup).\n6. **Rate-limit forwarding alarm qua NBI cho OSS không phân biệt mức độ nghiêm trọng:** để tránh OSS client bị quá tải khi có storm, hệ thống giới hạn tốc độ forward alarm qua NBI (JMS) xuống tối đa 50 message/giây cho MỌI loại alarm, kể cả alarm gốc mức độ nghiêm trọng cao nhất — khiến chính alarm gốc \"Mất nguồn tại node X\" bị xếp hàng chờ và tới tay OSS chậm hơn 2 phút so với thời điểm nó thực sự xảy ra.\n7. **Ghi log/lưu trữ đầy đủ toàn bộ trap gốc:** dù đã correlate và chỉ hiển thị 1 alarm gốc cho operator, hệ thống vẫn lưu trữ đầy đủ toàn bộ hơn 300 trap gốc (dữ liệu thô, chưa qua correlation) trong ít nhất 90 ngày, phục vụ điều tra sâu hơn/kiểm toán về sau nếu cần."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Bước 1 (correlation engine tự động nhóm hơn 300 trap thành 1 alarm gốc dựa trên topology, đánh dấu các trap còn lại là alarm thứ cấp liên kết rõ ràng) là một THỰC HÀNH ĐÚNG — đúng bản chất alarm correlation: giúp operator tập trung vào đúng root-cause thay vì bị ngập bởi hàng trăm alarm rời rạc.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Bước 2 (tự động xoá toàn bộ 300+ alarm thứ cấp ngay khi alarm gốc được đánh dấu đã xử lý, không xác nhận riêng từng thiết bị phụ thuộc đã online lại bình thường) là một RỦI RO THẬT — một vài thiết bị phụ thuộc có thể không tự phục hồi đúng cách sau khi mất nguồn (vd cần reset thủ công); auto-clear hàng loạt không xác nhận có thể che giấu các thiết bị thực sự vẫn còn lỗi.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Bước 3 (redundant server failover đồng bộ đầy đủ các alarm đang xử lý, không mất alarm nào trong lúc chuyển đổi) là một THỰC HÀNH ĐÚNG — đúng tiêu chí bắt buộc khi test failover của chính hệ thống giám sát: không được mất dữ liệu giám sát ngay lúc chính hệ thống gặp sự cố.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Bước 4 (suppression rule áp dụng ĐÚNG phạm vi 1 thiết bị đang bảo trì, trong ĐÚNG khung giờ đã duyệt) là một THỰC HÀNH ĐÚNG — alarm suppression có phạm vi chính xác, không ảnh hưởng tới các thiết bị/alarm khác ngoài phạm vi bảo trì đã duyệt.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-5",
+          "text": "Bước 5 (suppression rule bị cấu hình sai phạm vi theo NHÓM thiết bị, vô tình che luôn alarm mất nguồn thật của node X) là một RỦI RO THẬT — phạm vi suppression rule sai gây nguy cơ bỏ sót một cảnh báo THẬT và nghiêm trọng, chỉ vì thiết bị đó tình cờ thuộc cùng nhóm với thiết bị đang bảo trì.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-6",
+          "text": "Bước 6 (rate-limit forward alarm qua NBI áp dụng đồng đều cho MỌI mức độ nghiêm trọng, khiến alarm gốc nghiêm trọng nhất bị trễ 2 phút giống các alarm thứ cấp) là một RỦI RO THẬT — rate-limit không phân biệt severity khiến chính alarm quan trọng nhất tới tay OSS chậm nhất, ngược với thứ tự ưu tiên đáng lẽ phải có.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-7",
+          "text": "Bước 7 (vẫn lưu trữ đầy đủ toàn bộ trap gốc chưa qua correlation trong ít nhất 90 ngày, dù chỉ hiển thị 1 alarm gốc cho operator) là một THỰC HÀNH ĐÚNG — giữ lại dữ liệu thô phục vụ điều tra sâu/kiểm toán sau này, không đánh mất thông tin chỉ vì đã correlate để hiển thị gọn cho operator.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

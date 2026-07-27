@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import type { ClientSafeActivity } from "@/schemas/content";
 import { Button } from "@/components/ui/button";
+import { MarkdownContent } from "@/components/ui/markdown-content";
 
 export type CodeSandboxActivityData = Extract<ClientSafeActivity, { type: "code-sandbox" }>;
 
@@ -83,9 +84,9 @@ export function CodeSandboxActivity({ activity, moduleId, onSubmit }: CodeSandbo
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground">{activity.prompt}</p>
 
-      <div className="rounded-xl border border-border bg-card p-3 text-sm">
-        <p className="font-medium">Mô tả hàm cần test:</p>
-        <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{activity.subjectDescription}</p>
+      <div className="rounded-xl border border-border bg-card p-3">
+        <p className="text-sm font-medium">Mô tả hàm cần test:</p>
+        <MarkdownContent text={activity.subjectDescription} className="mt-1 text-muted-foreground" />
       </div>
 
       <label className="flex flex-col gap-1 text-sm">

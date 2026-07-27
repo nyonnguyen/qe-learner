@@ -104,7 +104,41 @@ export const vi = {
   "settings.display.sizeXl": "Rất lớn",
   "settings.display.familyDefault": "Mặc định",
   "settings.display.familyAccessible": "Dễ đọc hơn",
+// --- Notification + Nhóm thảo luận (docs/DESIGN.md §59.7) ---
+  // Chỉ 2 trang học viên nhìn thấy được dịch; /admin/* cố ý giữ tiếng Việt.
+  "nav.notifications": "Thông báo",
+  "nav.rooms": "Nhóm thảo luận",
+  "nav.admin": "Admin",
+
+  "notifications.title": "Thông báo",
+  "notifications.subtitle": "Thông báo hệ thống, tin từ admin và gợi ý bài học dành riêng cho bạn.",
+  "notifications.loading": "Đang tải thông báo…",
+  "notifications.loadError": "Không tải được thông báo. Thử lại sau.",
+  "notifications.empty": "Bạn chưa có thông báo nào.",
+  "notifications.allRead": "Bạn đã đọc hết thông báo.",
+  "notifications.unreadCount": "{count} thông báo chưa đọc",
+  "notifications.markAllRead": "Đánh dấu đã đọc tất cả",
+  "notifications.markRead": "Đánh dấu đã đọc",
+  "notifications.openLink": "Mở phần học",
+  "notifications.unreadDot": "Chưa đọc",
+
+  "rooms.title": "Nhóm thảo luận",
+  "rooms.subtitle": "Thảo luận cùng các học viên khác trong nhóm bạn được thêm vào.",
+  "rooms.manage": "Quản lý nhóm",
+  "rooms.loading": "Đang tải…",
+  "rooms.loadError": "Không tải được nội dung nhóm. Thử lại sau.",
+  "rooms.empty": "Chưa có tin nhắn nào — hãy mở đầu cuộc thảo luận.",
+  "rooms.emptyList": "Bạn chưa thuộc nhóm nào. Admin sẽ thêm bạn vào nhóm khi có buổi học/thảo luận chung.",
+  "rooms.members": "thành viên",
+  "rooms.messages": "tin nhắn",
+  "rooms.newBadge": "mới",
+  "rooms.messageLabel": "Nội dung tin nhắn",
+  "rooms.placeholder": "Nhập tin nhắn… (Enter để gửi, Shift+Enter để xuống dòng)",
+  "rooms.send": "Gửi",
+  "rooms.sending": "Đang gửi…",
+  "rooms.formatHint": "Hỗ trợ markdown cơ bản (**đậm**, `code`), emoji, link web; link YouTube/Vimeo sẽ được nhúng video.",
 };
+
 
 export type TranslationKey = keyof typeof vi;
 
@@ -200,4 +234,36 @@ export const en: Record<TranslationKey, string> = {
   "settings.display.sizeXl": "Extra large",
   "settings.display.familyDefault": "Default",
   "settings.display.familyAccessible": "Accessible",
+"nav.notifications": "Notifications",
+  "nav.rooms": "Discussion",
+  "nav.admin": "Admin",
+
+  "notifications.title": "Notifications",
+  "notifications.subtitle": "System alerts, admin messages and learning recommendations for you.",
+  "notifications.loading": "Loading notifications…",
+  "notifications.loadError": "Couldn't load notifications. Try again later.",
+  "notifications.empty": "You have no notifications yet.",
+  "notifications.allRead": "You're all caught up.",
+  "notifications.unreadCount": "{count} unread notifications",
+  "notifications.markAllRead": "Mark all as read",
+  "notifications.markRead": "Mark as read",
+  "notifications.openLink": "Open lesson",
+  "notifications.unreadDot": "Unread",
+
+  "rooms.title": "Discussion groups",
+  "rooms.subtitle": "Talk with the other learners in the groups you've been added to.",
+  "rooms.manage": "Manage groups",
+  "rooms.loading": "Loading…",
+  "rooms.loadError": "Couldn't load this group. Try again later.",
+  "rooms.empty": "No messages yet — start the conversation.",
+  "rooms.emptyList": "You're not in any group yet. An admin adds you when a shared session starts.",
+  "rooms.members": "members",
+  "rooms.messages": "messages",
+  "rooms.newBadge": "new",
+  "rooms.messageLabel": "Message body",
+  "rooms.placeholder": "Type a message… (Enter to send, Shift+Enter for a new line)",
+  "rooms.send": "Send",
+  "rooms.sending": "Sending…",
+  "rooms.formatHint": "Basic markdown (**bold**, `code`), emoji and web links supported; YouTube/Vimeo links are embedded.",
 };
+

@@ -48,6 +48,19 @@ describe("FlashcardActivity", () => {
     expect(onSubmit).toHaveBeenCalledWith({ viewedCardIds: ["c1"] });
   });
 
+  it("colors a card's front face once it has been viewed, not just the small checkmark icon", async () => {
+    const user = userEvent.setup();
+    render(<FlashcardActivity activity={activity} onSubmit={vi.fn()} />);
+
+    expect(screen.getByText("Front 2").parentElement?.className).not.toMatch(/primary/);
+
+    await user.click(screen.getByText("Front 1")); // flip to back
+    await user.click(screen.getByText("Back 1")); // flip back to front
+
+    expect(screen.getByText("Front 1").parentElement?.className).toMatch(/border-primary/);
+    expect(screen.getByText("Front 2").parentElement?.className).not.toMatch(/primary/);
+  });
+
   it("allows submitting with every card viewed", async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();

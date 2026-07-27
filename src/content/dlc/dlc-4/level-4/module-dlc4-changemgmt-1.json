@@ -1,0 +1,78 @@
+{
+  "id": "dlc4-changemgmt-1",
+  "order": 1,
+  "title": "Change Management & Sự cố thực tế trong mạng viễn thông",
+  "track": "both",
+  "objective": [
+    "Giải thích được vị trí của QA trong quy trình ITIL change management (recorded → evaluated → authorized → prioritized → planned → tested → implemented → documented → reviewed) mà TM Forum eTOM dùng làm khung cho vận hành mạng viễn thông — bước `tested` là MỘT BƯỚC BẮT BUỘC trong quy trình, không phải \"ship khi nào xanh\".",
+    "Giải thích được 2 lớp lỗi thật kinh điển minh hoạ hậu quả khi bước test/quy trình bị bỏ sót — DNS cache poisoning kiểu Kaminsky (CVE-2008-1447) và DHCP starvation/rogue server — và áp dụng được bài học đó khi review một change request cụ thể."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## ITIL change management và TM Forum eTOM: QA là MỘT BƯỚC BẮT BUỘC, không đứng ngoài\n\nVận hành mạng viễn thông dùng khung quy trình ITIL change management, được TM Forum eTOM (một khung quy trình chuẩn cho ngành viễn thông) áp dụng cho toàn bộ vòng đời một thay đổi trước khi lên production, gồm các bước tuần tự: **recorded** (ghi nhận yêu cầu thay đổi) → **evaluated** (đánh giá tác động/rủi ro) → **authorized** (được phê duyệt bởi người/hội đồng có thẩm quyền) → **prioritized** (xếp mức ưu tiên) → **planned** (lên kế hoạch triển khai) → **tested** (kiểm thử) → **implemented** (triển khai thật) → **documented** (ghi lại đầy đủ những gì đã làm) → **reviewed** (soát xét lại sau khi triển khai). Điểm mấu chốt: bước **tested** là MỘT BƯỚC BẮT BUỘC nằm NGAY GIỮA quy trình, không phải một hoạt động tách rời đứng ngoài quy trình tổ chức — một thay đổi KHÔNG được phép nhảy thẳng từ `authorized` sang `implemented` mà bỏ qua `tested`, dù áp lực thời gian lớn tới đâu.\n\n## Lớp lỗi 1: DNS cache poisoning kiểu Kaminsky (CVE-2008-1447, 2008)\n\nGiao thức DNS truyền thống dùng **Query ID 16-bit** để khớp câu trả lời (response) với đúng câu hỏi (query) đã gửi. Nhà nghiên cứu Dan Kaminsky phát hiện: vì Query ID chỉ có 16-bit (65536 giá trị) VÀ response có thể DỰ ĐOÁN được (nguồn cổng UDP gửi query thường cố định hoặc dễ đoán), kẻ tấn công có thể gửi ồ ạt hàng loạt response GIẢ MẠO cho một sub-domain NGẪU NHIÊN chưa từng tồn tại (vd `random123.example.com`) — mỗi response giả mạo là MỘT CƠ HỘI đoán trúng Query ID, và vì domain ngẫu nhiên đó chưa có trong cache, resolver sẽ chấp nhận response ĐẦU TIÊN khớp Query ID, dù đó là response giả mạo chứa dữ liệu độc (trỏ tên miền thật sang địa chỉ IP của kẻ tấn công). Bản vá phổ biến nhất là **random hoá cổng nguồn (source port)** của mỗi query — tăng số bit cần đoán đúng, khiến tấn công khó hơn nhiều. Nhưng bản vá này KHÔNG TRIỆT ĐỂ: một số thiết bị NAT/firewall trung gian trên đường đi có xu hướng **chuẩn hoá lại (normalize) cổng nguồn** (vd ép về một dải cổng hẹp hơn để đơn giản hoá bảng NAT), vô tình làm giảm hiệu quả của việc random hoá cổng. Bài học QA: cần test CẢ HAI khía cạnh — độ ngẫu nhiên (entropy) thực tế của cổng nguồn ĐƯỢC SINH RA bởi server DNS, LẪN hành vi của các thiết bị trung gian (NAT/firewall) trên đường đi có vô tình làm giảm entropy đó hay không — chỉ test server DNS đơn lẻ, tách biệt khỏi đường mạng thật, sẽ bỏ lọt rủi ro này.\n\n## Lớp lỗi 2: DHCP starvation và rogue server\n\nMột kiểu tấn công khác nhắm vào DHCP: kẻ tấn công dùng công cụ (vd công cụ kinh điển tên **Gobbler**) gửi hàng loạt request DHCP với địa chỉ MAC GIẢ MẠO khác nhau, xin cấp phát IP liên tục cho tới khi TOÀN BỘ scope DHCP hợp lệ bị chiếm hết (**DHCP starvation** — làm cạn kiệt scope). Sau khi scope hợp lệ đã cạn, kẻ tấn công chèn một **rogue DHCP server** (server DHCP giả mạo do chính kẻ tấn công dựng lên) vào mạng — vì server hợp lệ không còn IP để cấp, client mới sẽ nhận response từ rogue server thay thế, cho phép kẻ tấn công kiểm soát default gateway/DNS server mà client nhận được. Biện pháp giảm thiểu chuẩn: **DHCP snooping** — phân loại cổng switch thành `trusted` (được phép chuyển tiếp response DHCP, thường là cổng nối server DHCP hợp lệ) và `untrusted` (chặn mọi response DHCP từ cổng này, vì client thường không phải là nơi hợp lệ để trả lời DHCP), kết hợp **rate-limit số request DHCP mỗi cổng** và **giới hạn số lease cấp cho mỗi địa chỉ MAC**. Bài học QA: cần có test case riêng cho kịch bản \"một client bất thường xin quá nhiều lease trong thời gian ngắn\" — không chỉ test luồng DORA hợp lệ của một client bình thường.\n\n## Vì sao 2 lớp lỗi này gắn với change management\n\nCả 2 lớp lỗi trên đều là loại rủi ro mà một bước **tested** đầy đủ trong quy trình change management đáng lẽ phải bắt được TRƯỚC KHI thay đổi (vd thêm rule tường lửa mới, thay đổi cấu hình DHCP/DNS) được `implemented` lên production — nếu quy trình bỏ qua/làm hời hợt bước test entropy nguồn ngẫu nhiên, hành vi NAT, hay rate-limit theo MAC, rủi ro thật sẽ chỉ lộ ra SAU KHI đã lên production, đúng lúc tổn thất đã xảy ra."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc4-changemgmt-1-a1",
+      "type": "reading",
+      "title": "Bỏ qua bước \"tested\" vì deadline gấp — cái giá phải trả",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ review một change request cụ thể qua lăng kính quy trình change management ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Bỏ qua bước \"tested\" vì deadline gấp — cái giá phải trả\n\n### ❌ Yếu (Weak) — nhảy thẳng từ \"authorized\" sang \"implemented\", bỏ qua \"tested\" vì gấp\n\nMột change request thêm 1 rule tường lửa mới (mở thêm 1 cổng dịch vụ cho một đối tác mới) đã được `evaluated` và `authorized` đúng quy trình. Nhưng vì đối tác yêu cầu gấp \"phải xong trong ngày\", và lịch `tested` theo kế hoạch ban đầu rơi vào đúng ngày hôm sau, quản lý dự án quyết định bỏ qua bước `tested`, triển khai thẳng (`implemented`) rule mới ngay trong ngày để kịp deadline — với lý do \"chỉ là mở thêm 1 cổng, chắc không sao\".\n\nHai tuần sau, đội bảo mật phát hiện rule tường lửa mới vô tình cho phép một luồng traffic đi qua theo cách không đúng thiết kế ban đầu — traffic đó lẽ ra phải bị chặn ở một lớp lọc khác, nhưng rule mới (chưa từng qua bước test tích hợp với các rule sẵn có) vô tình mở một đường tắt. Không có bước `tested` nào phát hiện ra tương tác bất ngờ này TRƯỚC khi nó lên production.\n\n### ✅ Mạnh (Strong) — giữ đúng bước \"tested\" dù áp lực deadline\n\nMột đội khác, khi gặp yêu cầu tương tự với deadline gấp, từ chối bỏ qua bước `tested` — thay vào đó, họ thương lượng với đối tác một mốc thời gian thực tế hơn (chỉ trễ 1 ngày so với yêu cầu ban đầu) để có đủ thời gian chạy bộ test tích hợp rule mới với toàn bộ rule tường lửa hiện có. Bộ test này phát hiện chính xác một xung đột tương tự (rule mới vô tình mở đường cho một luồng traffic đáng lẽ phải bị chặn) — TRƯỚC khi triển khai — và rule được điều chỉnh lại trước khi `implemented`.\n\n## Bài học\n\nBước `tested` trong quy trình change management không phải một thủ tục có thể bỏ qua khi \"gấp\" hay \"chỉ là thay đổi nhỏ\" — nó là bước duy nhất phát hiện được các tương tác bất ngờ giữa thay đổi mới và hệ thống hiện có TRƯỚC KHI thay đổi đó ảnh hưởng thật tới production. QA không đứng ngoài quy trình tổ chức này — QA CHÍNH LÀ bước `tested` bắt buộc đó."
+      }
+    },
+    {
+      "id": "dlc4-changemgmt-1-a2",
+      "type": "case-study",
+      "title": "Case study: Review 1 change request thêm rule tường lửa mới",
+      "xp": 60,
+      "prompt": "Đọc kỹ 7 bước trong hồ sơ change request dưới đây (giả định, thêm 1 rule tường lửa mới trước khi lên production). Với mỗi bước, hãy đánh dấu đó là một BƯỚC ĐÃ ĐỦ theo đúng quy trình change management hay một RỦI RO THẬT đang bị bỏ sót (có thể để lọt lỗi kiểu Kaminsky/DHCP-starvation nêu ở phần lý thuyết).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Change request: thêm 1 rule tường lửa mới cho phép traffic DHCP/DNS từ một mạng đối tác (giả định)\n\nMột kỹ sư QA từng review change request tương tự kể lại quy trình điển hình (dựa trên 2 lớp lỗi thật đã nêu ở phần lý thuyết — Kaminsky DNS cache poisoning và DHCP starvation/rogue server — không khẳng định đây là change request cụ thể đã xảy ra đúng như vậy). Change request: mở 1 rule tường lửa mới cho phép traffic DNS/DHCP đi qua giữa mạng nội bộ và một mạng đối tác mới kết nối. Hồ sơ change request ghi nhận 7 bước sau:\n\n1. **Recorded:** change request được ghi nhận đầy đủ trong hệ thống quản lý thay đổi, kèm mô tả rõ: rule nào, cổng nào, traffic hướng nào, lý do nghiệp vụ.\n2. **Evaluated:** đội đánh giá tác động chỉ xét tới việc rule mới có làm gián đoạn traffic hiện có hay không (kiểm tra không xung đột với rule khác đang tồn tại), KHÔNG xét tới rủi ro bảo mật của việc mở thêm đường truyền DNS/DHCP cho một mạng đối tác mới (vd rủi ro cache poisoning, rogue DHCP server từ phía mạng đối tác).\n3. **Authorized:** rule được phê duyệt bởi đúng hội đồng thay đổi (CAB) có thẩm quyền, đúng quy trình.\n4. **Tested — chỉ test chức năng cơ bản:** bước test chỉ xác nhận traffic DNS/DHCP hợp lệ đi qua được rule mới đúng như mong đợi (vd 1 DNS query từ mạng đối tác nhận được response đúng) — KHÔNG có test case nào kiểm tra độ ngẫu nhiên (entropy) của cổng nguồn DNS server có bị thiết bị NAT/firewall trung gian chuẩn hoá lại (giảm entropy) hay không, và KHÔNG có test case nào cho kịch bản một client gửi bất thường nhiều request DHCP xin lease trong thời gian ngắn.\n5. **Implemented:** rule được triển khai đúng trong maintenance window đã phê duyệt.\n6. **Documented:** toàn bộ thay đổi (rule cụ thể, người triển khai, thời gian) được ghi lại đầy đủ sau khi triển khai.\n7. **Reviewed:** một tuần sau triển khai, đội tổ chức buổi soát xét (review) riêng để xác nhận rule mới không gây sự cố gì bất thường trong tuần đầu vận hành — nhưng buổi soát xét CHỈ dựa trên việc \"chưa có ai báo lỗi\", không chủ động chạy lại test entropy/rate-limit đã bị bỏ sót ở bước 4."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Bước 1 (Recorded đầy đủ: rule nào, cổng nào, traffic hướng nào, lý do nghiệp vụ) là một BƯỚC ĐÃ ĐỦ — ghi nhận rõ ràng, đầy đủ thông tin cần thiết để các bước sau tham chiếu.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Bước 2 (Evaluated chỉ xét xung đột với rule hiện có, KHÔNG xét rủi ro bảo mật DNS/DHCP khi mở đường cho mạng đối tác mới) là một RỦI RO THẬT đang bị bỏ sót — đánh giá tác động không đầy đủ ngay từ bước evaluated khiến các rủi ro bảo mật đặc thù (cache poisoning, rogue DHCP server) có nguy cơ không bao giờ được xem xét ở bất kỳ bước nào sau đó.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Bước 3 (Authorized đúng bởi hội đồng thay đổi có thẩm quyền) là một BƯỚC ĐÃ ĐỦ — đúng quy trình phê duyệt.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Bước 4 (Tested chỉ kiểm tra chức năng cơ bản, KHÔNG có test entropy cổng nguồn DNS/hành vi NAT trung gian, KHÔNG có test rate-limit DHCP theo client) là một RỦI RO THẬT đang bị bỏ sót — đây chính xác là lớp lỗi Kaminsky (thiếu test entropy + hành vi NAT) và DHCP starvation (thiếu test rate-limit theo MAC/client) đã nêu ở phần lý thuyết; bỏ sót ở đúng bước `tested` là bỏ sót cơ hội duy nhất bắt được rủi ro này trước khi lên production.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Bước 5 (Implemented đúng trong maintenance window đã phê duyệt) là một BƯỚC ĐÃ ĐỦ — đúng nguyên tắc chỉ triển khai thay đổi mạng lõi trong khung giờ đã duyệt.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Bước 6 (Documented đầy đủ rule/người triển khai/thời gian sau khi triển khai) là một BƯỚC ĐÃ ĐỦ — ghi lại đầy đủ phục vụ truy vết/kiểm toán sau này.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-7",
+          "text": "Bước 7 (Reviewed chỉ dựa trên \"chưa có ai báo lỗi\", không chủ động chạy lại test entropy/rate-limit đã bị bỏ sót ở bước 4) là một RỦI RO THẬT đang bị bỏ sót — \"chưa có ai báo lỗi\" không đồng nghĩa \"không có rủi ro\", đặc biệt với các lớp lỗi kiểu Kaminsky/DHCP-starvation vốn có thể âm thầm tồn tại nhiều tháng trước khi bị khai thác hoặc bị phát hiện tình cờ; bước reviewed đáng lẽ phải chủ động bù lại đúng phần test đã bị bỏ sót, không chỉ chờ báo cáo sự cố.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

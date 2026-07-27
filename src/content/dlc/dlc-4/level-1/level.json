@@ -1,0 +1,6 @@
+{
+  "id": "dlc4-l1",
+  "order": 1,
+  "title": "DDI — Quản lý DNS/DHCP/IP tập trung",
+  "objective": "Hiểu kiến trúc DDI tập trung kiểu VitalQIP (Enterprise Server sinh và verify cấu hình trước khi push ra server vùng), vòng đời DORA/lease renewal, DHCP failover (MCLT) và cơ chế đồng bộ zone DNS (serial/NOTIFY/AXFR-IXFR) đủ để nhận diện đúng rủi ro khi các cơ chế này bị cấu hình hoặc kiểm thử thiếu sót."
+}

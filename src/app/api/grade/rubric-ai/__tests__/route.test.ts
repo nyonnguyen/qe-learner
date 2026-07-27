@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.fn();
 const getContentGraph = vi.fn();
+const getDlcGraph = vi.fn();
 const findModuleById = vi.fn();
 const gradeWithRubricAi = vi.fn();
 const resolveAiProviderForUser = vi.fn();
@@ -12,6 +13,7 @@ class MockAiQuotaExceededError extends Error {}
 vi.mock("@/lib/auth", () => ({ auth: (...args: unknown[]) => auth(...args) }));
 vi.mock("@/lib/content", () => ({
   getContentGraph: (...args: unknown[]) => getContentGraph(...args),
+  getDlcGraph: (...args: unknown[]) => getDlcGraph(...args),
   findModuleById: (...args: unknown[]) => findModuleById(...args),
 }));
 vi.mock("@/lib/grading/rubric-ai", () => ({ gradeWithRubricAi: (...args: unknown[]) => gradeWithRubricAi(...args) }));
@@ -48,6 +50,7 @@ describe("POST /api/grade/rubric-ai", () => {
   beforeEach(() => {
     auth.mockReset();
     getContentGraph.mockReset();
+    getDlcGraph.mockReset();
     findModuleById.mockReset();
     gradeWithRubricAi.mockReset();
     resolveAiProviderForUser.mockReset();
@@ -113,6 +116,21 @@ describe("POST /api/grade/rubric-ai", () => {
       { id: "claude" },
       expect.any(Function)
     );
+  });
+
+  it("falls back to the DLC graph when the module isn't found in the main content graph (docs/DESIGN.md §46/§57 DLC testcase-writer/bug-report activities)", async () => {
+    auth.mockResolvedValueOnce({ user: { id: "u1" } });
+    // First call (main planets) misses, second call (DLC graph) hits.
+    findModuleById.mockReturnValueOnce(null).mockReturnValueOnce({ module: { activities: [rubricAiActivity] } });
+    gradeWithRubricAi.mockResolvedValueOnce({ score: 85, passed: true, feedback: { aiFeedback: "Tốt", gradingNote: "rubric-ai" } });
+
+    const { POST } = await import("../route");
+    const response = await POST(makeRequest({ moduleId: "dlc4-ddi-1", activityId: "a1", values: ["TC-01", "Đăng nhập"] }));
+
+    expect(response.status).toBe(200);
+    expect(findModuleById).toHaveBeenCalledTimes(2);
+    expect(findModuleById).toHaveBeenNthCalledWith(1, getContentGraph.mock.results[0]?.value, "dlc4-ddi-1");
+    expect(findModuleById).toHaveBeenNthCalledWith(2, getDlcGraph.mock.results[0]?.value, "dlc4-ddi-1");
   });
 
   it("grades a valid rubric-ai prompt-writer activity too", async () => {

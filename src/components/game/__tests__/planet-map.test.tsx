@@ -61,4 +61,15 @@ describe("PlanetMap", () => {
       "COMING_SOON",
     ]);
   });
+
+  // docs/DESIGN.md §52.4 — Planet Map score badge.
+  it("renders a score badge (reusing ScoreBadge/getScoreTier from §52.1) on a node that has a score", () => {
+    render(<PlanetMap nodes={buildNodes([{ score: 90 }])} />);
+    expect(screen.getByText("90/100")).toBeInTheDocument();
+  });
+
+  it("renders no score badge for a node without a score", () => {
+    render(<PlanetMap nodes={buildNodes()} />);
+    expect(screen.queryByText(/\/100/)).not.toBeInTheDocument();
+  });
 });

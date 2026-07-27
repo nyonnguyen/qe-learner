@@ -1,0 +1,4 @@
+{
+  "title": "Multi-Vendor Interop & Telecom Lab Environments",
+  "objective": "Explain why telecom QA demands REAL failover testing at a five-nines standard, understand the interop risks that arise when multi-vendor equipment operates together, and know how to use lab tooling (GNS3/SNMP simulator) to properly evaluate a large-scale rollout plan."
+}

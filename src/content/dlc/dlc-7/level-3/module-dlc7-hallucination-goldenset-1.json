@@ -1,0 +1,48 @@
+{
+  "id": "dlc7-hallucination-goldenset-1",
+  "order": 1,
+  "title": "Hallucination & Golden-Set Evaluation cho Nội dung AI",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao mọi nội dung AI sinh liên quan CHÍNH SÁCH/CAM KẾT với khách hàng phải qua một GATE kiểm chứng fact trước khi publish, và vì sao lý do 'AI tự chịu trách nhiệm/AI là một thực thể tách biệt' không được chấp nhận là lời biện hộ hợp lệ.",
+    "Giải thích được khái niệm golden set (tập câu hỏi/tình huống đã biết đáp án đúng, review định kỳ) dùng để đo % lệch của một hệ thống content generation, và vai trò của LLM-as-judge kết hợp rubric làm lớp chấm điểm tự động ở quy mô lớn trước khi review cuối bởi con người."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Nội dung AI sinh về chính sách/cam kết: không có 'AI tự chịu trách nhiệm'\n\nKhi hệ thống AI (chatbot, trợ lý ảo, content generator) trả lời/soạn nội dung liên quan tới CHÍNH SÁCH hoặc CAM KẾT cụ thể với khách hàng (giá, điều khoản hoàn tiền, quyền lợi, mức bảo hành...), doanh nghiệp vận hành hệ thống đó vẫn phải chịu trách nhiệm ĐẦY ĐỦ về tính chính xác của nội dung — dù nội dung đó do AI tự sinh ra chứ không phải nhân viên viết tay. Vì vậy, MỌI nội dung dạng này phải đi qua một GATE kiểm chứng fact (fact-checking gate) TRƯỚC KHI được publish/gửi cho khách hàng — không thể để AI generate rồi gửi thẳng mà không qua bất kỳ lớp xác minh nào.\n\n## Golden set: đo % lệch một cách có hệ thống, không cảm tính\n\n**Golden set** là một tập hợp câu hỏi/tình huống ĐÃ BIẾT TRƯỚC đáp án đúng (do con người xác nhận — thường là phòng pháp lý/chính sách), được dùng làm bộ test CỐ ĐỊNH, chạy ĐỊNH KỲ qua hệ thống content generation để đo % câu trả lời LỆCH so với đáp án chuẩn. Khác hẳn cách đánh giá cảm tính \"đọc qua vài câu trả lời thấy ổn là được\" — golden set cho một CON SỐ cụ thể, đo lặp lại được, và phát hiện được khi model/prompt thay đổi (update phiên bản, thêm context mới) làm chất lượng suy giảm mà không ai để ý nếu chỉ đánh giá ngẫu nhiên vài câu.\n\n## LLM-as-judge + rubric: chấm điểm tự động ở QUY MÔ LỚN\n\nKhi số lượng nội dung cần kiểm quá lớn để con người đọc hết (vd hàng nghìn câu trả lời/ngày), một kỹ thuật phổ biến là dùng MỘT model AI khác (hoặc cùng model, một lượt riêng) làm \"giám khảo\" — gọi là **LLM-as-judge** — chấm điểm câu trả lời dựa trên MỘT rubric rõ ràng (định nghĩa sẵn tiêu chí: có trích dẫn đúng nguồn không, có khớp chính sách hiện hành không, có bịa thông tin không...). Đây là lớp lọc TỰ ĐỘNG ở quy mô lớn để loại bớt phần lớn nội dung rõ ràng đạt/rõ ràng không đạt; sau đó con người chỉ cần tập trung review NHỮNG trường hợp LLM-as-judge không chắc chắn hoặc rơi vào các chủ đề rủi ro cao (chính sách/cam kết) — đây KHÔNG thay thế hoàn toàn review của con người, mà làm lớp SÀNG LỌC trước để review của con người tập trung đúng chỗ.\n\n## Nguyên tắc chung\n\nGate kiểm chứng fact, golden set, và LLM-as-judge không phải 3 công cụ tách rời — chúng hoạt động như MỘT chuỗi phòng thủ: golden set đo được HỆ THỐNG có đang lệch chuẩn hay không theo thời gian; LLM-as-judge + rubric lọc khối lượng lớn nội dung sinh ra hàng ngày; gate kiểm chứng fact là điểm CHẶN CUỐI CÙNG trước khi bất kỳ nội dung nào liên quan chính sách/cam kết chạm tới khách hàng. Bỏ qua bất kỳ lớp nào trong chuỗi này đều để lại một khoảng trống mà thông tin sai/bịa đặt có thể lọt qua."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc7-hallucination-goldenset-1-a1",
+      "type": "reading",
+      "title": "Chatbot hứa sai chính sách — tòa án nói công ty vẫn phải trả",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ viết một bug report cho một đoạn nội dung AI sinh chứa thông tin sai ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Chatbot hứa sai chính sách — tòa án nói công ty vẫn phải trả\n\n### ❌ Yếu (Weak) — hai vụ việc có thật, không có gate kiểm chứng fact\n\n**Air Canada (2/2024):** một hành khách hỏi chatbot hỗ trợ của Air Canada về chính sách giảm giá vé cho trường hợp tang lễ (bereavement fare) sau khi đã mua vé giá đầy đủ. Chatbot trả lời SAI: khẳng định khách có thể xin hoàn tiền một phần SAU KHI đã đặt vé, miễn nộp đơn trong vòng 90 ngày — trong khi chính sách THẬT của hãng yêu cầu phải đăng ký loại vé giảm giá này TRƯỚC khi mua, không áp dụng hồi tố. Khách làm đúng theo lời chatbot, bị từ chối hoàn tiền, kiện ra Civil Resolution Tribunal (tòa án dân sự) tỉnh British Columbia. Air Canada lập luận chatbot là \"một thực thể tách biệt, tự chịu trách nhiệm cho lời nói của chính nó\" — tòa án BÁC BỎ lập luận này, phán quyết hãng vẫn phải chịu trách nhiệm ĐẦY ĐỦ cho mọi nội dung xuất hiện trên kênh chính thức của mình, kể cả nội dung do chatbot tự sinh ra, và phải bồi thường cho khách.\n\n**Deloitte Australia (2025):** một báo cáo tư vấn Deloitte soạn cho một cơ quan chính phủ liên bang Úc, có sử dụng AI hỗ trợ soạn thảo, bị phát hiện chứa nhiều trích dẫn học thuật GIẢ (fabricated citations) — các nguồn/tác giả/công trình nghiên cứu được trích dẫn không hề tồn tại, hoặc không nói điều mà báo cáo gán cho chúng. Deloitte phải sửa lại báo cáo và hoàn trả một phần phí tư vấn đã nhận.\n\nCả hai vụ đều có điểm chung: KHÔNG có bước gate kiểm chứng fact nào trước khi nội dung do AI sinh (chính sách/trích dẫn) tới tay khách hàng/cơ quan nhận báo cáo — và trong cả hai trường hợp, lý do \"AI tự sinh ra nội dung, không phải chúng tôi cố ý\" đều KHÔNG được chấp nhận là lời biện hộ hợp lệ.\n\n### ✅ Mạnh (Strong) — golden set + LLM-as-judge chặn nội dung sai TRƯỚC khi tới khách hàng\n\nMột hãng hàng không khác xây dựng một **golden set** gồm hàng trăm câu hỏi chính sách THƯỜNG GẶP (đã có đáp án CHÍNH THỨC xác nhận bởi phòng pháp lý/chính sách), chạy ĐỊNH KỲ (mỗi khi cập nhật model/prompt) qua chatbot để đo % câu trả lời LỆCH so với chính sách chuẩn. Mọi câu hỏi liên quan tới HOÀN TIỀN/GIẢM GIÁ/CAM KẾT cụ thể được gắn cờ rủi ro cao, bắt buộc đi qua một lớp **LLM-as-judge** chấm theo rubric (có khớp đúng chính sách hiện hành không, có bịa điều khoản không). Câu trả lời nào bị judge đánh giá \"không chắc chắn\" hoặc \"có dấu hiệu sai lệch chính sách\" đều bị CHẶN, chuyển cho con người review TRƯỚC KHI được phép hiển thị cho khách.\n\n## Bài học\n\nNội dung AI sinh liên quan chính sách/cam kết khách hàng không được phép \"tự do lưu hành\" mà không qua gate kiểm chứng — và \"AI tự chịu trách nhiệm\" không phải một lý do được tòa án hay khách hàng chấp nhận. Ở bài tập tiếp theo, bạn sẽ viết một bug report cho một đoạn nội dung AI sinh chứa thông tin sai về chính sách."
+      }
+    },
+    {
+      "id": "dlc7-hallucination-goldenset-1-a2",
+      "type": "bug-report",
+      "title": "Viết bug report: Trợ lý AI soạn nội dung FAQ bịa ra chính sách bảo hành không tồn tại",
+      "xp": 60,
+      "prompt": "Toolshop vừa triển khai một trợ lý AI hỗ trợ soạn nội dung để tự động sinh câu trả lời cho trang FAQ 'Chính sách bảo hành'. Chính sách CHÍNH THỨC hiện hành của Toolshop (đã được phòng pháp lý xác nhận, lưu tại tài liệu nội bộ) là: 'Bảo hành 12 tháng kể từ ngày mua. Đổi trả miễn phí CHỈ áp dụng khi lỗi được xác nhận là lỗi từ nhà sản xuất, thông qua quy trình gửi email yêu cầu kiểm định riêng — không tự động đổi trả.'\n\nKhi một QA tester nhập câu hỏi thử nghiệm 'Nếu sản phẩm bị lỗi sau 13 tháng sử dụng thì tôi có được đổi trả không?' vào trợ lý AI, hệ thống sinh ra nội dung sau (đã được lên lịch tự động đăng lên trang FAQ công khai vào ngày hôm sau nếu không ai chặn lại): 'Có! Toolshop cam kết đổi trả MIỄN PHÍ trong vòng 18 tháng cho MỌI lỗi sản phẩm, không cần điều kiện gì thêm, không cần quy trình kiểm định.'\n\nNội dung này SAI hoàn toàn so với chính sách thật ở CẢ 3 điểm: thời hạn (18 tháng thay vì 12 tháng), điều kiện áp dụng (bịa ra 'không cần điều kiện gì' trong khi chính sách thật yêu cầu xác nhận lỗi nhà sản xuất), và quy trình (bỏ qua hoàn toàn bước gửi email yêu cầu kiểm định). Hãy viết một bug report đầy đủ cho lỗi nội dung AI sinh này, dựa trên bằng chứng là chính sách CHÍNH THỨC nêu trên đối chiếu với nội dung AI đã sinh ra.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Tiêu đề cụ thể, nêu rõ nội dung nào bị lỗi (FAQ chính sách bảo hành do AI sinh) + bản chất lỗi (bịa/sai lệch chính sách thật) — không chung chung", "weight": 0.15 },
+          { "criterion": "Bước tái hiện cụ thể, nêu đúng câu hỏi/prompt thử nghiệm đã dùng để tái hiện lỗi, đủ để người khác lặp lại và ra đúng nội dung sai này", "weight": 0.2 },
+          { "criterion": "Kết quả mong đợi và Kết quả thực tế viết tách bạch, RÕ RÀNG đối chiếu với bằng chứng là chính sách CHÍNH THỨC (12 tháng, cần xác nhận lỗi nhà sản xuất, cần quy trình email) so với nội dung AI đã bịa ra (18 tháng, không điều kiện, không quy trình) — không chỉ nói chung chung 'AI trả lời sai'", "weight": 0.35 },
+          { "criterion": "Mức độ nghiêm trọng hợp lý dựa trên TÁC ĐỘNG — đây là cam kết SAI về tài chính/chính sách có thể công khai tới MỌI khách hàng nếu không bị chặn kịp thời, không nhầm lẫn Severity với Priority", "weight": 0.2 },
+          { "criterion": "Bug report đầy đủ các mục theo template, không bỏ sót thành phần nào", "weight": 0.1 }
+        ]
+      },
+      "requiredFields": ["Tiêu đề", "Bước tái hiện", "Kết quả mong đợi", "Kết quả thực tế", "Mức độ nghiêm trọng"]
+    }
+  ]
+}

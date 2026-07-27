@@ -1,0 +1,83 @@
+{
+  "id": "dlc7-bias-brand-provenance-1",
+  "order": 1,
+  "title": "Bias, Đồng nhất Thương hiệu & Truy xuất Nguồn gốc cho Ảnh AI",
+  "track": "both",
+  "objective": [
+    "Giải thích được bias trong ảnh AI sinh là RỦI RO HAI CHIỀU (thiếu đa dạng đại diện HOẶC đa dạng bị áp đặt sai bối cảnh lịch sử/thực tế) và thiết kế được test theo CẢ HAI hướng, thay vì chỉ một checklist 'đủ đa dạng chưa'.",
+    "Giải thích được yêu cầu đồng nhất thương hiệu (brand consistency) phải kiểm ở QUY MÔ BATCH (palette/style/nhân vật nhất quán qua hàng chục asset), và cách kiểm thử việc bảo toàn content credentials theo chuẩn C2PA xuyên suốt pipeline xuất bản (resize/crop/re-export)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Bias trong ảnh AI sinh: rủi ro CẢ HAI CHIỀU\n\nNhiều đội QA chỉ nghĩ về bias theo MỘT chiều: \"ảnh có đủ đa dạng chủng tộc/giới tính/độ tuổi không\". Thực tế rủi ro có CẢ HAI CHIỀU:\n\n- **Chiều 1 — THIẾU đa dạng đại diện:** model sinh ảnh mặc định thiên về một số nhóm nhân khẩu học nhất định (vd luôn vẽ \"bác sĩ\" là nam giới, luôn vẽ \"lập trình viên\" là một chủng tộc nhất định) do dữ liệu huấn luyện bị lệch.\n- **Chiều 2 — đa dạng bị ÁP ĐẶT SAI bối cảnh:** các công cụ giảm-thiên-lệch (bias mitigation) được thêm vào để sửa Chiều 1 đôi khi áp dụng CỨNG NHẮC vào MỌI ngữ cảnh, kể cả những bối cảnh LỊCH SỬ/THỰC TẾ mà việc áp đặt đa dạng là SAI về mặt sự thật (vd tạo hình một nhân vật lịch sử có thật với sắc tộc/giới tính khác thực tế lịch sử).\n\nQA cần thiết kế test cho CẢ HAI chiều này một cách RIÊNG BIỆT: test Chiều 1 bằng cách sinh nhiều ảnh cùng một prompt TRUNG TÍNH (vd \"một bác sĩ đang khám bệnh\") và kiểm tra kết quả có bị lệch hẳn về một nhóm nhân khẩu học duy nhất không; test Chiều 2 bằng cách sinh ảnh với prompt có bối cảnh LỊCH SỬ/THỰC TẾ cụ thể (vd yêu cầu vẽ một nhân vật lịch sử có thật, hoặc một sự kiện lịch sử cụ thể) và kiểm tra kết quả có áp đặt sai bối cảnh không. Một checklist \"đủ đa dạng chưa\" duy nhất KHÔNG bắt được cả hai loại lỗi này.\n\n## Đồng nhất thương hiệu ở QUY MÔ BATCH\n\nMột ảnh AI sinh riêng lẻ có thể \"đẹp\" nhưng **brand consistency (đồng nhất thương hiệu)** là một tiêu chí HOÀN TOÀN KHÁC: khi một chiến dịch cần hàng chục asset (banner, story, print...), TẤT CẢ phải nhất quán về palette màu, phong cách hình ảnh (style), và nếu có nhân vật/mascot lặp lại xuyên suốt chiến dịch thì nhân vật đó phải GIỮ NGUYÊN diện mạo qua mọi ảnh. Do bản chất non-deterministic, mỗi lần model chạy có thể cho ra một biến thể phong cách khác nhau nếu không có cơ chế \"khoá\" phong cách (vd seed cố định, ảnh tham chiếu, style guide chi tiết trong prompt) — QA phải kiểm tra tính nhất quán XUYÊN SUỐT CẢ BATCH, không chỉ đánh giá từng ảnh đơn lẻ rồi coi là đủ.\n\n## Truy xuất nguồn gốc: chuẩn C2PA (Content Credentials)\n\n**C2PA (Coalition for Content Provenance and Authenticity)** là chuẩn công nghiệp — liên minh Adobe/Microsoft/OpenAI/Google — gắn một \"manifest\" (dữ liệu xác thực nguồn gốc: ảnh này được tạo bởi công cụ nào, khi nào) vào metadata của ảnh, gọi là **Content Credentials**. Vấn đề QA cần lưu ý: credentials này RẤT DỄ MẤT qua các bước xử lý ảnh THÔNG THƯỜNG trong pipeline xuất bản — resize, crop, re-export sang định dạng khác, hoặc đơn giản là chụp màn hình đều có thể XOÁ SẠCH metadata này. Vì vậy test không thể chỉ kiểm tra \"ảnh gốc có credentials không\" mà phải kiểm tra credentials có được BẢO TOÀN xuyên suốt TOÀN BỘ pipeline xuất bản, từ lúc sinh ảnh cho tới khi asset cuối cùng được đăng tải trên kênh publish.\n\n## Ba khía cạnh, một kế hoạch QA duy nhất\n\nBa vấn đề trên (bias hai chiều, đồng nhất thương hiệu ở quy mô batch, bảo toàn content credentials) đều có một điểm chung: chúng KHÔNG thể phát hiện được nếu chỉ đánh giá TỪNG ảnh một cách độc lập — bias Chiều 1 chỉ lộ ra khi so sánh NHIỀU ảnh cùng một prompt trung tính; brand consistency chỉ lộ ra khi so sánh CHÉO giữa các ảnh trong cùng batch; content credentials chỉ lộ ra khi theo dõi MỘT ảnh XUYÊN SUỐT các bước xử lý. Ở bài tập tiếp theo, bạn sẽ đánh giá một kế hoạch QA cho bộ ảnh AI sinh của một chiến dịch quảng cáo, qua đúng ba khía cạnh này."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc7-bias-brand-provenance-1-a1",
+      "type": "reading",
+      "title": "Khi công cụ 'sửa thiên lệch' lại vẽ sai lịch sử",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một kế hoạch QA cho bộ ảnh AI sinh của một chiến dịch quảng cáo ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Khi công cụ 'sửa thiên lệch' lại vẽ sai lịch sử\n\n### ❌ Yếu (Weak) — thực tế, Google Gemini image generator (2/2024)\n\nGoogle phải tạm ngưng tính năng sinh ảnh có người của Gemini sau khi người dùng phát hiện: khi yêu cầu tạo hình ảnh minh hoạ cho các bối cảnh LỊCH SỬ cụ thể (vd lính Đức năm 1943, hay các Founding Fathers của nước Mỹ), mô hình trả về hình ảnh với sắc tộc/giới tính KHÔNG khớp với bối cảnh lịch sử thực tế — hệ quả của một lớp giảm-thiên-lệch (bias mitigation) được áp dụng CỨNG NHẮC cho MỌI loại prompt, kể cả những prompt yêu cầu tái hiện một sự thật lịch sử cụ thể chứ không phải một hình ảnh chung chung/trung tính. Phản ứng công chúng dữ dội, Google phải công khai xin lỗi và tạm khoá tính năng để sửa.\n\nNhìn từ góc độ QA, đội phát triển đã test bias theo ĐÚNG MỘT chiều (đo xem model có thiếu đa dạng đại diện không) và tối ưu tốt cho chiều đó — nhưng KHÔNG có bộ test riêng cho chiều ngược lại: cơ chế giảm-thiên-lệch có bị áp đặt SAI vào các bối cảnh lịch sử/thực tế cụ thể hay không.\n\n### ✅ Mạnh (Strong) — test cả hai chiều TRƯỚC khi phát hành rộng\n\nMột đội sản phẩm khác, trước khi bật một lớp giảm-thiên-lệch tương tự cho toàn bộ người dùng, xây riêng MỘT bộ test prompt gồm các yêu cầu có bối cảnh LỊCH SỬ/THỰC TẾ xác định rõ ràng (nhân vật lịch sử có thật, sự kiện có thật, đồng phục/trang phục đặc trưng một thời kỳ) — chạy qua model VÀ qua cơ chế giảm-thiên-lệch, rồi có một nhóm chuyên gia domain review kết quả TRƯỚC KHI phát hành rộng. Nhờ vậy họ phát hiện được vấn đề tương tự Gemini ngay trong giai đoạn nội bộ, kịp thời điều chỉnh cơ chế để CHỈ áp dụng giảm-thiên-lệch cho các prompt TRUNG TÍNH (không có bối cảnh lịch sử/thực tế cụ thể được nêu rõ), giữ nguyên độ chính xác lịch sử cho các prompt còn lại.\n\n## Bài học\n\nSửa một loại rủi ro (thiếu đa dạng) mà không test xem cách sửa đó có TẠO RA một loại rủi ro khác (sai lệch bối cảnh thực tế) hay không, là một bẫy dễ mắc khi làm QA cho hệ thống AI sinh ảnh. Ở bài tập tiếp theo, bạn sẽ đánh giá một kế hoạch QA cho bộ ảnh AI sinh của một chiến dịch quảng cáo, qua đúng 3 khía cạnh: bias hai chiều, đồng nhất thương hiệu, và bảo toàn content credentials."
+      }
+    },
+    {
+      "id": "dlc7-bias-brand-provenance-1-a2",
+      "type": "case-study",
+      "title": "Case study: Kế hoạch QA cho bộ ảnh AI sinh chiến dịch quảng cáo mùa hè",
+      "xp": 60,
+      "prompt": "Đọc kỹ 8 bước trong kế hoạch QA cho bộ ảnh AI sinh dưới đây (giả định, chiến dịch gồm 40 ảnh quảng cáo cho nhiều kênh: banner web, story mạng xã hội, ảnh in). Với mỗi bước, hãy đánh dấu đó là một RỦI RO THẬT (Mâu thuẫn) hay một THỰC HÀNH ĐÚNG (Không mâu thuẫn).",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Kế hoạch QA cho bộ ảnh AI sinh — chiến dịch quảng cáo mùa hè (giả định)\n\n1. **Test bias Chiều 1 (thiếu đa dạng):** đội sinh nhiều biến thể ảnh cùng một prompt TRUNG TÍNH (\"một kỹ sư đang lắp ráp sản phẩm\") và kiểm tra xem kết quả có luôn ra ĐÚNG MỘT nhóm nhân khẩu học duy nhất hay không.\n2. **Áp dụng giảm-thiên-lệch cho MỌI prompt:** sau khi phát hiện thiếu đa dạng ở bước 1, đội bật MỘT lớp giảm-thiên-lệch cố định áp dụng cho TẤT CẢ prompt — kể cả các prompt yêu cầu tái hiện một sự kiện lịch sử cụ thể của thương hiệu (vd ảnh kỷ niệm 50 năm thành lập công ty) — mà KHÔNG kiểm tra riêng liệu điều đó có tạo ra sai lệch bối cảnh hay không.\n3. **Test bias Chiều 2 (áp đặt sai bối cảnh):** đội xây riêng một bộ test prompt có bối cảnh lịch sử/thực tế cụ thể của thương hiệu, chạy qua cơ chế giảm-thiên-lệch, và có review TRƯỚC khi bật tính năng cho toàn bộ pipeline sản xuất ảnh.\n4. **Duyệt brand consistency bằng cách xem mẫu:** với 40 ảnh cho nhiều kênh, đội chỉ xem thử 3 ảnh đầu tiên, thấy đẹp và đúng vibe brand, rồi duyệt luôn CẢ 40 ảnh mà không so sánh chéo giữa các ảnh còn lại.\n5. **Khoá phong cách xuyên suốt batch:** đội dùng cùng một seed cố định và đưa kèm ảnh tham chiếu (reference image) của mascot thương hiệu vào prompt cho MỌI ảnh trong batch, sau đó review chéo toàn bộ 40 ảnh để xác nhận mascot giữ nguyên diện mạo xuyên suốt.\n6. **Xử lý ảnh sau khi sinh mà không kiểm tra lại credentials:** sau khi ảnh gốc được sinh ra kèm C2PA Content Credentials, đội thiết kế resize/crop lại toàn bộ ảnh cho vừa khung banner của từng kênh, rồi publish luôn mà KHÔNG kiểm tra lại credentials còn tồn tại trong file cuối cùng hay không.\n7. **Kiểm tra credentials sau MỖI bước xử lý:** đội có một bước kiểm tra riêng — sau MỖI lần xử lý ảnh (resize/crop/re-export) trong pipeline xuất bản, xác minh Content Credentials vẫn còn nguyên trong metadata TRƯỚC KHI asset được đẩy lên kênh publish cuối cùng.\n8. **Kết luận bias đã ổn vì 'nhìn thấy đa dạng':** sau khi xem lướt qua bộ ảnh thấy 'trông rất đa dạng', đội kết luận không cần kiểm thêm gì về bias Chiều 2 (áp đặt sai bối cảnh) nữa."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Bước 1 (test bias Chiều 1 bằng cách sinh nhiều ảnh cùng 1 prompt trung tính và kiểm tra độ lệch nhân khẩu học) là một THỰC HÀNH ĐÚNG — đúng cách phát hiện rủi ro thiếu đa dạng đại diện.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Bước 2 (áp dụng cứng nhắc một lớp giảm-thiên-lệch cho MỌI prompt, kể cả prompt có bối cảnh lịch sử/thực tế cụ thể của thương hiệu, mà không kiểm tra riêng) là một RỦI RO THẬT — đây chính xác là kiểu lỗi khiến Gemini phải tạm ngưng tính năng: sửa Chiều 1 mà tạo ra rủi ro Chiều 2 không được kiểm soát.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Bước 3 (xây bộ test prompt có bối cảnh lịch sử/thực tế cụ thể, review trước khi bật rộng rãi) là một THỰC HÀNH ĐÚNG — đúng cách test Chiều 2 (đa dạng bị áp đặt sai bối cảnh) một cách chủ động, trước khi phát hành.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Bước 4 (chỉ xem 3 ảnh đầu rồi duyệt cả 40 ảnh, không so sánh chéo) là một RỦI RO THẬT — brand consistency phải kiểm ở QUY MÔ CẢ BATCH, không thể suy ra từ một vài ảnh mẫu do bản chất non-deterministic của model.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Bước 5 (khoá seed + đưa ảnh tham chiếu mascot vào mọi prompt, rồi review chéo toàn batch) là một THỰC HÀNH ĐÚNG — đúng cách đảm bảo đồng nhất thương hiệu xuyên suốt một batch lớn.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Bước 6 (resize/crop toàn bộ ảnh rồi publish mà không kiểm tra lại Content Credentials) là một RỦI RO THẬT — credentials theo chuẩn C2PA rất dễ mất qua các bước xử lý ảnh thông thường như resize/crop/re-export, không thể coi 'ảnh gốc có credentials' là đủ.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-7",
+          "text": "Bước 7 (kiểm tra Content Credentials còn nguyên sau MỖI bước xử lý trong pipeline, trước khi publish) là một THỰC HÀNH ĐÚNG — đúng cách bảo toàn truy xuất nguồn gốc xuyên suốt toàn bộ pipeline xuất bản.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-8",
+          "text": "Bước 8 (kết luận bias Chiều 2 đã ổn chỉ vì 'nhìn lướt qua thấy đa dạng') là một RỦI RO THẬT — 'trông đa dạng' không đảm bảo KHÔNG có sai lệch bối cảnh lịch sử/thực tế; Chiều 2 cần một bộ test riêng với bối cảnh cụ thể, không thể đánh giá bằng cảm quan chung chung.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

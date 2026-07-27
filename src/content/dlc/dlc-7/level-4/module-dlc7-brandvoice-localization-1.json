@@ -1,0 +1,51 @@
+{
+  "id": "dlc7-brandvoice-localization-1",
+  "order": 1,
+  "title": "Brand Voice & Localization QA cho Nội dung AI",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao giọng văn thương hiệu (brand voice) cần một RUBRIC cụ thể để chấm nội dung AI sinh, thay vì cảm nhận chủ quan, và cách back-translation (dịch xuôi rồi dịch ngược) giúp phát hiện lỗi mất nghĩa/idiom khi QA nội dung đã dịch bởi AI.",
+    "Áp dụng đúng khung MQM (Multidimensional Quality Metrics: LOẠI lỗi × MỨC ĐỘ nghiêm trọng) để xây một bảng quyết định ra kết quả accept/reject/human-review cho nội dung đã dịch/viết bởi AI ở quy mô lớn."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Giọng văn thương hiệu (brand voice) cần RUBRIC, không phải cảm nhận\n\nBrand voice — formal/informal, mức độ hài hước, cụm từ CẤM dùng — là những đặc trưng thường chỉ tồn tại trong đầu một vài người (brand manager, content lead) chứ chưa được viết thành tiêu chí RÕ RÀNG. Khi AI sinh hàng loạt nội dung (bài đăng mạng xã hội, email marketing, mô tả sản phẩm), việc chấm \"nội dung này có đúng giọng thương hiệu không\" KHÔNG THỂ dựa vào cảm nhận chủ quan của một người đọc lướt qua — cần một RUBRIC cụ thể (vd: có dùng đúng mức độ trang trọng/thân mật theo quy định không? có chứa từ/cụm từ nằm trong danh sách cấm của thương hiệu không? mức độ hài hước có vượt ngưỡng cho phép trong ngữ cảnh nghiêm túc không?) để nhiều người chấm ra CÙNG một kết quả nhất quán, và để có thể áp dụng rule tự động khi khối lượng nội dung quá lớn.\n\n## Back-translation: bắt lỗi mất nghĩa khi QA nội dung đã dịch bởi AI\n\nMột kỹ thuật hiệu quả để QA nội dung ĐÃ ĐƯỢC AI DỊCH sang ngôn ngữ khác: **back-translation** (dịch xuôi rồi dịch ngược) — lấy bản dịch, dịch NGƯỢC LẠI về ngôn ngữ gốc (bằng một hệ thống dịch độc lập, hoặc bằng chính AI nhưng ở một lượt riêng), rồi so sánh bản dịch-ngược với văn bản GỐC BAN ĐẦU. Nếu ý nghĩa/idiom bị MẤT hoặc BIẾN DẠNG qua vòng dịch xuôi-ngược, đó là dấu hiệu RÕ RÀNG bản dịch xuôi có vấn đề — kể cả khi bản dịch xuôi đọc lên \"nghe có vẻ trôi chảy\" với người không biết ngôn ngữ gốc. Kỹ thuật này đặc biệt hữu ích với các idiom/thành ngữ, câu slogan chơi chữ — những thứ dễ bị dịch \"đúng nghĩa đen\" nhưng MẤT hoàn toàn hiệu ứng/ý nghĩa văn hoá gốc.\n\n## Khung MQM: đo lỗi dịch theo 2 chiều để ra quyết định ở QUY MÔ LỚN\n\nKhi khối lượng nội dung cần QA quá lớn để đọc từng câu, ngành dịch thuật dùng khung **MQM (Multidimensional Quality Metrics — do TAUS/QTLaunchPad phát triển)** để đo lỗi dịch theo HAI CHIỀU:\n\n- **LOẠI lỗi:** accuracy (sai nghĩa so với gốc), fluency (câu văn ngôn ngữ đích không tự nhiên), terminology (dùng sai thuật ngữ chuyên ngành/thương hiệu đã quy định), locale-convention (sai quy ước địa phương — định dạng ngày/tiền tệ, đơn vị đo).\n- **MỨC ĐỘ:** minor (lỗi nhỏ, không ảnh hưởng hiểu nội dung), major (gây hiểu sai đáng kể hoặc ảnh hưởng trải nghiệm), critical (gây hiểu sai nghiêm trọng về chính sách/an toàn/pháp lý, hoặc xúc phạm văn hoá).\n\nKết hợp LOẠI × MỨC ĐỘ cho phép ra quyết định accept/reject/human-review ở QUY MÔ LỚN theo một bộ quy tắc RÕ RÀNG, nhất quán — thay vì để mỗi người review tự quyết định theo cảm tính. Một bộ quy tắc hợp lý: bất kỳ lỗi nào ở mức CRITICAL đều KHÔNG được tự động Accept, bất kể thuộc loại lỗi gì; lỗi MINOR thuộc loại fluency/locale-convention (không ảnh hưởng nghĩa) có thể tự động Accept vì ít rủi ro; các trường hợp còn lại (major, hoặc minor accuracy/terminology) nên chuyển review thủ công thay vì tự tin quyết định máy móc.\n\n## Bài tập tiếp theo\n\nỞ bài tập tiếp theo, bạn sẽ xây một bảng quyết định áp dụng đúng nguyên tắc LOẠI lỗi × MỨC ĐỘ nghiêm trọng của khung MQM để quyết định accept/reject/human-review cho nội dung đã dịch bởi AI."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc7-brandvoice-localization-1-a1",
+      "type": "reading",
+      "title": "Một câu slogan dịch đúng nghĩa đen, sai hoàn toàn tinh thần",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ xây một bảng quyết định áp dụng khung MQM ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một câu slogan dịch đúng nghĩa đen, sai hoàn toàn tinh thần\n\n### ❌ Yếu (Weak) — không kiểm tra ngược, chỉ đọc lướt thấy 'ổn'\n\nMột công ty bán lẻ dùng AI dịch slogan tiếng Anh \"We've got you covered\" (một idiom phổ biến, nghĩa là \"chúng tôi lo liệu/bảo vệ bạn đầy đủ\") sang tiếng Việt cho chiến dịch bảo hiểm sản phẩm. AI dịch ĐÚNG NGHĨA ĐEN từng chữ, cho ra một câu tiếng Việt nghe kỳ quặc và tối nghĩa, hoàn toàn KHÔNG truyền tải được ý \"chúng tôi bảo vệ/lo cho bạn\" mà người đọc bản gốc cảm nhận. Đội marketing không đọc kỹ bản tiếng Việt (phần lớn không rành tiếng Anh để so sánh ngược lại), chỉ thấy \"câu ngắn gọn, có vẻ ổn\" rồi duyệt đăng poster tại 200 cửa hàng. Khách hàng nói tiếng Việt phản ánh câu slogan \"không hiểu đang nói gì\", công ty phải thu hồi và in lại toàn bộ poster.\n\n### ✅ Mạnh (Strong) — back-translation phát hiện lỗi TRƯỚC khi duyệt\n\nMột công ty khác, trước khi duyệt bất kỳ bản dịch AI nào cho nội dung marketing công khai, luôn chạy bước **back-translation**: dịch bản tiếng Việt AI vừa tạo NGƯỢC LẠI sang tiếng Anh (bằng một hệ thống độc lập), rồi so sánh với slogan tiếng Anh GỐC. Với câu tương tự \"We've got you covered\", bản dịch-ngược ra một câu tiếng Anh hoàn toàn lệch nghĩa so với gốc (theo nghĩa đen, không còn mang ý idiom \"chăm sóc/bảo vệ\") — dấu hiệu RÕ RÀNG cho thấy bản dịch xuôi có vấn đề, dù đọc lướt \"nghe có vẻ ổn\". Đội phát hiện lỗi NGAY trong bước rà soát nội bộ, gửi lại cho một người dịch bản địa (native speaker) viết lại slogan truyền tải đúng Ý NGHĨA (không dịch từng chữ), rồi mới duyệt đăng.\n\n## Bài học\n\nMột bản dịch AI có thể \"đọc trôi chảy\" nhưng vẫn SAI hoàn toàn ý nghĩa gốc — back-translation là cách phát hiện những lỗi kiểu này một cách CÓ HỆ THỐNG, không phụ thuộc vào việc người review có rành cả hai ngôn ngữ hay không. Ở bài tập tiếp theo, bạn sẽ xây một bảng quyết định áp dụng khung MQM để quyết định accept/reject/human-review cho nội dung đã dịch bởi AI."
+      }
+    },
+    {
+      "id": "dlc7-brandvoice-localization-1-a2",
+      "type": "decision-table",
+      "title": "Xây bảng quyết định: Accept/Reject/Human-review cho nội dung dịch AI theo khung MQM",
+      "xp": 60,
+      "prompt": "Dưới đây là các điều kiện phân loại một lỗi dịch nội dung AI theo khung MQM (mức độ nghiêm trọng × loại lỗi), đã cho sẵn tổ hợp điều kiện của từng rule. Áp dụng đúng nguyên tắc: bất kỳ lỗi nào ở mức Critical đều KHÔNG được tự động Accept; lỗi Minor thuộc loại Fluency/Locale-convention (không ảnh hưởng nghĩa) có thể tự động Accept; mọi trường hợp còn lại (Major ở bất kỳ loại nào, hoặc Minor thuộc Accuracy/Terminology) nên chuyển review thủ công. Hãy điền đúng hành động (Accept/Reject/Human review) được kích hoạt cho mỗi rule.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "conditions": [
+        "Mức độ nghiêm trọng = Critical?",
+        "Mức độ nghiêm trọng = Major?",
+        "Lỗi thuộc loại Accuracy hoặc Terminology (ảnh hưởng nghĩa/thuật ngữ)?"
+      ],
+      "actions": ["Chấp nhận (Accept)", "Từ chối (Reject)", "Chuyển review thủ công (Human review)"],
+      "rules": [
+        { "id": "rule-1", "conditionValues": [true, false, true], "actionValues": [false, true, false] },
+        { "id": "rule-2", "conditionValues": [true, false, false], "actionValues": [false, false, true] },
+        { "id": "rule-3", "conditionValues": [false, true, true], "actionValues": [false, false, true] },
+        { "id": "rule-4", "conditionValues": [false, true, false], "actionValues": [false, false, true] },
+        { "id": "rule-5", "conditionValues": [false, false, true], "actionValues": [false, false, true] },
+        { "id": "rule-6", "conditionValues": [false, false, false], "actionValues": [true, false, false] }
+      ]
+    }
+  ]
+}

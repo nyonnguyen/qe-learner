@@ -13,6 +13,10 @@ export interface ProgressStateResponse {
   moduleStatus: Record<string, ModuleNavStatus>;
   badges: string[];
   checkpoints: Record<string, boolean>;
+  /** Average of each activity's BEST score across attempts, grouped by
+   * moduleId (docs/DESIGN.md §52.4) — feeds the Planet Map score badge.
+   * Modules with no attempts yet have no entry (never a synthetic 0). */
+  moduleScore: Record<string, number>;
 }
 
 async function fetchProgressState(): Promise<ProgressStateResponse> {
@@ -23,9 +27,18 @@ async function fetchProgressState(): Promise<ProgressStateResponse> {
   return response.json();
 }
 
-export function useProgressState() {
+/**
+ * `initialData` (docs/DESIGN.md §55.3) — when the caller already has the
+ * state computed server-side (`getProgressStateForUser`, same page's
+ * `page.tsx`, in parallel with `getContentGraph()`), pass it through here so
+ * TanStack Query seeds the cache with it instead of showing a loading state
+ * and firing a redundant `fetch` on mount. `undefined` (the default) keeps
+ * today's behavior exactly — a normal client-side fetch on mount.
+ */
+export function useProgressState(initialData?: ProgressStateResponse) {
   return useQuery({
     queryKey: ["progress-state"],
     queryFn: fetchProgressState,
+    initialData,
   });
 }

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -206,5 +207,25 @@ html[data-font-family="accessible"] body {
   }
   50% {
     opacity: calc(var(--star-opacity, 0.6) * 0.25);
+  }
+}
+
+/* Blink cho menu "Nhóm thảo luận" khi có tin nhắn chưa đọc (docs/DESIGN.md
+   §59.5 — người dùng yêu cầu trực tiếp). Chỉ chạy khi user KHÔNG bật
+   prefers-reduced-motion, đúng pattern `.star` ở trên; badge số đếm vẫn hiện
+   trong cả 2 trường hợp nên tín hiệu không phụ thuộc riêng vào animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .qe-blink {
+    animation: qe-blink 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes qe-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
   }
 }

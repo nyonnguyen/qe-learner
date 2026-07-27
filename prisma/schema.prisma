@@ -4,7 +4,7 @@
 // đó là static content trong src/content. DB chỉ lưu người dùng & tiến độ.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   // LESSON (docs/lessons/LESSONS-LEARNED.md, [2026-07-11] "Prisma OpenSSL
   // engine mismatch across Docker build stages"): `builder` stage lacked
   // `openssl` at `prisma generate` time, so Prisma guessed the wrong engine
@@ -39,13 +39,24 @@ model User {
   aiKeyEncrypted String? @db.Text
   aiKeyProvider  String?
 
-  accounts     Account[]
-  sessions     Session[]
-  progress     ModuleProgress[]
-  activityRuns ActivityRun[]
-  badges       UserBadge[]
-  checkpoints  CheckpointResult[]
-  aiUsage      AiUsage?
+  // Presence (docs/DESIGN.md §59.3) — written by `POST /api/presence/heartbeat`
+  // every ~25s while the user has a `(game)` page open. Overwritten in place,
+  // no history table: the admin dashboard only needs "where is this learner
+  // RIGHT NOW". `lastSeenModuleId` is derived server-side from the request
+  // path (never trusted from the client) and is NULL on non-module pages.
+  lastSeenAt       DateTime?
+  lastSeenModuleId String?
+
+  accounts        Account[]
+  sessions        Session[]
+  progress        ModuleProgress[]
+  activityRuns    ActivityRun[]
+  badges          UserBadge[]
+  checkpoints     CheckpointResult[]
+  aiUsage         AiUsage?
+  notifications   Notification[]
+  roomMemberships RoomMember[]
+  roomMessages    RoomMessage[]
 }
 
 enum Track {
@@ -129,7 +140,6 @@ model ActivityRun {
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, moduleId])
   // Defense-in-depth against the 2026-07-05 concurrent-submission race (see
   // docs/lessons/LESSONS-LEARNED.md): the write path also takes a Postgres
   // advisory xact lock keyed on userId so concurrent requests from the same
@@ -138,6 +148,7 @@ model ActivityRun {
   // NEVER both commit the same (userId, moduleId, activityId, attempt) —
   // the loser gets a unique-violation instead of a silent duplicate attempt.
   @@unique([userId, moduleId, activityId, attempt])
+  @@index([userId, moduleId])
 }
 
 // ---------------------------------------------------------------------------
@@ -199,4 +210,93 @@ model AiExtensionCode {
   expiresAt        DateTime
   redeemedByUserId String?
   redeemedAt       DateTime?
+}
+
+// ---------------------------------------------------------------------------
+// Lớp xã hội & quản trị (docs/DESIGN.md §59) — Notification + Nhóm thảo luận.
+// ---------------------------------------------------------------------------
+
+// One row per (user, notification). `dedupeKey` powers coalescing (§59.4): a
+// busy discussion room must NOT push one row per message into every member's
+// list, so room notifications reuse a single row per (user, room) keyed
+// `"room:<roomId>"` and just refresh body/createdAt/readAt. Notifications with
+// no coalescing (admin messages, recommendations, system events) leave it NULL
+// — Postgres treats NULLs as distinct in a unique index, so unlimited rows.
+model Notification {
+  id              String           @id @default(cuid())
+  userId          String
+  type            NotificationType
+  title           String
+  body            String           @db.Text
+  // Internal, relative deep link ("/module/2.1.3"). Validated by
+  // `isSafeInternalHref` (src/lib/notifications/link.ts) at write time AND at
+  // render time — admin types it, but it renders in OTHER users' UI (§59.4).
+  linkHref        String?
+  readAt          DateTime?
+  createdByUserId String?
+  dedupeKey       String?
+  createdAt       DateTime         @default(now())
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+enum NotificationType {
+  ADMIN_MESSAGE // admin gửi thủ công
+  RECOMMENDATION // admin gợi ý module/level cụ thể (có linkHref)
+  SYSTEM // sự kiện hệ thống tự động (badge mới, trượt checkpoint)
+  ROOM_MESSAGE // tin nhắn nhóm chưa đọc (coalesced qua dedupeKey)
+}
+
+// Nhóm thảo luận — chỉ admin tạo (§59.5). `archivedAt` để ẩn nhóm cũ mà không
+// xoá lịch sử chat.
+model DiscussionRoom {
+  id              String        @id @default(cuid())
+  name            String
+  description     String?
+  createdByUserId String
+  createdAt       DateTime      @default(now())
+  archivedAt      DateTime?
+  members         RoomMember[]
+  messages        RoomMessage[]
+}
+
+// `lastReadAt` is the SINGLE source of truth for "unread" (count messages with
+// `createdAt > lastReadAt`) — no separate read-receipt table. A row here is
+// also the ONLY thing that authorizes reading/posting in a room: no row => 404
+// (not 403 — don't leak that the room exists), admins included (§59.5).
+model RoomMember {
+  id         String         @id @default(cuid())
+  roomId     String
+  userId     String
+  role       RoomRole       @default(MEMBER)
+  lastReadAt DateTime?
+  joinedAt   DateTime       @default(now())
+  room       DiscussionRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+enum RoomRole {
+  OWNER
+  MEMBER
+}
+
+// `body` stores the RAW markdown the user typed; all parsing/rendering
+// (markdown, auto-link, video embed, emoji) happens client-side (§59.5) so
+// changing how messages render never needs a data migration.
+model RoomMessage {
+  id        String         @id @default(cuid())
+  roomId    String
+  userId    String
+  body      String         @db.Text
+  createdAt DateTime       @default(now())
+  room      DiscussionRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
 }

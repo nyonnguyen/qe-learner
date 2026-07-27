@@ -1,0 +1,78 @@
+{
+  "id": "dlc4-interop-1",
+  "order": 1,
+  "title": "Đa nhà cung cấp & Môi trường lab viễn thông",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao QA viễn thông vận hành khác hẳn QA web/app thông thường — yêu cầu \"five nines\" (99.999%) đòi hỏi failover/HA phải được TEST THẬT chứ không chỉ tin cấu hình đúng trên giấy, và maintenance window nghiêm ngặt giới hạn khi nào một thay đổi được phép lên production.",
+    "Giải thích được rủi ro interop khi thiết bị đa vendor (Nortel/Alcatel-Lucent/Cisco) cùng vận hành trong một mạng dù mỗi hãng đều tuân RFC, và biết cách dùng công cụ lab (GNS3, SNMP simulator) để đánh giá đúng một kế hoạch rollout nâng cấp firmware ở quy mô lớn."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao QA viễn thông khác web/app QA: chuẩn \"five nines\"\n\nPhần lớn hệ thống web/app chấp nhận một mức downtime nhất định (vd 99.9% — khoảng 8.76 giờ downtime/năm) mà ít ai để ý. Hạ tầng viễn thông lõi thường được yêu cầu ở chuẩn **\"five nines\" (99.999%)** — tương đương chưa tới **5.26 phút downtime MỖI NĂM**. Ở mức yêu cầu này, một nguyên tắc QA sống còn được đúc kết: **\"failover chưa từng được test không phải là failover\"** — một cấu hình HA (high-availability)/failover TRÔNG có vẻ đúng trên giấy (2 thiết bị active-passive, heartbeat đã cấu hình...) là VÔ NGHĨA nếu chưa từng được kích hoạt THẬT (ngắt kết nối thật, rút nguồn thật, theo dõi thời gian chuyển đổi thật) để xác nhận nó THỰC SỰ chuyển đổi đúng khi cần — không phải chỉ tin vào tài liệu cấu hình.\n\n## Maintenance window nghiêm ngặt\n\nKhác với nhiều môi trường web/app có thể deploy bất cứ lúc nào miễn CI/CD xanh, hạ tầng mạng viễn thông chỉ cho phép thay đổi lên production trong **maintenance window đã được phê duyệt** trước — một khung giờ cụ thể (thường vào ban đêm, giờ ít lưu lượng nhất) đã qua đánh giá rủi ro và thông báo trước cho các bên liên quan. Nguyên tắc này không phải thủ tục hành chính rườm rà: một thay đổi mạng lõi ảnh hưởng hàng nghìn thuê bao cùng lúc, nên KHÔNG được thực hiện tuỳ hứng ngoài khung giờ đã duyệt, kể cả khi có vẻ là một thay đổi nhỏ.\n\n## Đa vendor: cùng tuân RFC vẫn có thể lệch nhau\n\nMột mạng viễn thông thực tế hiếm khi chỉ dùng thiết bị của MỘT hãng — thường có sự kết hợp của nhiều vendor (vd Nortel, Alcatel-Lucent, Cisco) tuỳ theo lịch sử đầu tư hạ tầng qua nhiều năm. Vấn đề: dù mỗi hãng đều tuyên bố tuân thủ đúng RFC chuẩn, việc TRIỂN KHAI CỤ THỂ (MIB — Management Information Base, hành vi firmware ở các trường hợp biên) vẫn có thể lệch nhau giữa các hãng. Hậu quả là những lỗi **interop** (tương tác) chỉ xuất hiện khi các thiết bị KHÁC HÃNG thực sự giao tiếp với nhau — một bộ test chỉ chạy trên thiết bị đơn-vendor (dù đầy đủ, kỹ lưỡng) sẽ KHÔNG BAO GIỜ phát hiện được lớp lỗi này.\n\n## Công cụ lab thay cho mạng carrier thật: GNS3 và SNMP simulator\n\nKhông thể (và không nên) test mọi kịch bản trực tiếp trên mạng carrier thật đang phục vụ thuê bao. Hai công cụ lab phổ biến thay thế:\n\n- **GNS3** — giả lập TOPOLOGY mạng đa vendor trên máy tính thông thường, cho phép dựng lại một sơ đồ mạng phức tạp (nhiều hãng, nhiều lớp) để test hành vi tương tác mà không cần hàng nghìn thiết bị vật lý.\n- **SNMP simulator** — giả lập HÀNH VI trap/MIB của thiết bị thật (phản hồi SNMP, gửi trap theo kịch bản định trước), cho phép test hành vi fault-management/monitoring mà không cần kích hoạt sự cố thật trên thiết bị thật.\n\nHai công cụ này cho phép QA viễn thông thiết kế môi trường test gần với thực tế đa vendor mà không phải đánh đổi bằng rủi ro trên mạng đang vận hành.\n\n## Rolling upgrade quy mô hàng nghìn thiết bị\n\nKhi nâng cấp firmware/patch cho một mạng có hàng nghìn thiết bị, KHÔNG được áp dụng đồng loạt cho toàn mạng cùng lúc — nguyên tắc **rolling upgrade** yêu cầu nâng cấp theo từng lô nhỏ (bắt đầu bằng một lô pilot rất nhỏ), xác nhận ổn định rồi mới mở rộng dần. Nếu bản nâng cấp có lỗi mà cả mạng cùng nhận nó một lúc, hậu quả là TOÀN BỘ mạng cùng gặp sự cố đồng thời — đúng loại thảm hoạ mà quy trình rolling upgrade được thiết kế để tránh."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc4-interop-1-a1",
+      "type": "reading",
+      "title": "\"Failover chưa từng test không phải là failover\"",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một kế hoạch rollout nâng cấp firmware đa vendor ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## \"Failover chưa từng test không phải là failover\"\n\n### ❌ Yếu (Weak) — tin vào tài liệu cấu hình, chưa từng kích hoạt failover thật\n\nĐội hạ tầng triển khai 2 thiết bị biên (edge router) ở chế độ active-passive, cấu hình heartbeat giữa 2 thiết bị để thiết bị dự phòng tự động tiếp quản khi thiết bị chính gặp sự cố. Tài liệu triển khai ghi rõ \"đã cấu hình HA đầy đủ\", và vì tài liệu cấu hình trông có vẻ đúng — khớp best practice của hãng sản xuất — đội vận hành coi như HA đã sẵn sàng, không lên lịch một lần diễn tập failover thật nào trước khi đưa vào production.\n\nBa tháng sau, thiết bị chính gặp sự cố phần cứng thật trong giờ cao điểm. Thiết bị dự phòng KHÔNG tiếp quản như kỳ vọng — điều tra sau sự cố phát hiện: heartbeat giữa 2 thiết bị được cấu hình đi qua đúng 1 VLAN, và VLAN đó lại phụ thuộc vào chính switch mà thiết bị chính vừa gặp sự cố — nghĩa là khi thiết bị chính \"chết\", tín hiệu heartbeat báo \"tôi vẫn sống\" cũng không thể gửi đi, nhưng thiết bị dự phòng lại hiểu SAI thành \"mất tín hiệu do lỗi mạng tạm thời\", không dám tự tiếp quản vì lo gây ra tình huống 2 thiết bị cùng active (split-brain). Hàng nghìn thuê bao mất kết nối trong hơn 20 phút.\n\n### ✅ Mạnh (Strong) — bắt buộc diễn tập failover thật trước khi go-live, và định kỳ sau đó\n\nMột đội khác có quy định QA bắt buộc: BẤT KỲ cấu hình HA/failover nào cũng phải được diễn tập THẬT (rút nguồn/ngắt kết nối thật thiết bị chính trong một cửa sổ bảo trì đã duyệt, đo thời gian chuyển đổi thật) trước khi được coi là sẵn sàng cho production — và lặp lại diễn tập này định kỳ (vd mỗi quý) để phát hiện sớm nếu có thay đổi hạ tầng nào vô tình làm hỏng đường heartbeat. Trong một lần diễn tập định kỳ, đội này phát hiện chính xác lỗi \"heartbeat đi chung VLAN với đường chính\" nêu trên — TRƯỚC khi nó gây sự cố thật — và sửa lại bằng cách tách heartbeat sang một đường vật lý độc lập hoàn toàn.\n\n## Bài học\n\nMột cấu hình HA/failover \"đúng trên giấy\" không có nghĩa gì nếu chưa từng được kích hoạt thật. Ở chuẩn \"five nines\", niềm tin vào tài liệu cấu hình không thay thế được việc DIỄN TẬP THẬT — và diễn tập định kỳ, không chỉ một lần trước go-live, mới phát hiện được các lỗi âm thầm phát sinh do thay đổi hạ tầng theo thời gian."
+      }
+    },
+    {
+      "id": "dlc4-interop-1-a2",
+      "type": "case-study",
+      "title": "Case study: Đánh giá kế hoạch rollout nâng cấp firmware cho mạng đa vendor",
+      "xp": 60,
+      "prompt": "Đọc kỹ 7 bước trong kế hoạch rollout nâng cấp firmware dưới đây (giả định, cho một mạng có cả thiết bị Nortel lẫn Alcatel-Lucent). Với mỗi bước, hãy đánh dấu đó là một RỦI RO THẬT bị thiếu sót hay một BƯỚC ĐÃ ĐỦ.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Kế hoạch rollout nâng cấp firmware cho mạng đa vendor (giả định)\n\nMột kỹ sư QA từng đánh giá kế hoạch rollout nâng cấp firmware cho một mạng vận hành cả thiết bị Nortel lẫn Alcatel-Lucent kể lại quy trình review điển hình (dựa trên lớp rủi ro thật trong nâng cấp mạng đa vendor quy mô lớn, không khẳng định đây là kế hoạch cụ thể đã xảy ra đúng như vậy). Kế hoạch rollout gồm 7 bước sau:\n\n1. **Test trên môi trường GNS3 trước:** trước khi động vào mạng thật, đội dựng lại đúng topology mạng (bao gồm cả thiết bị Nortel lẫn Alcatel-Lucent) trên GNS3, cài đặt firmware mới trên bản giả lập và chạy các kịch bản cơ bản để xác nhận không có lỗi hiển nhiên.\n2. **Chỉ test theo tài liệu RFC, không kiểm tra chênh lệch MIB thực tế giữa 2 hãng:** đội tin rằng vì cả Nortel lẫn Alcatel-Lucent đều công bố tuân thủ đúng chuẩn SNMP/MIB theo RFC, nên không cần kiểm tra riêng xem 2 hãng có triển khai MIB theo đúng cùng cách hay không — bỏ qua bước so sánh hành vi MIB thực tế giữa 2 loại thiết bị.\n3. **Có lô pilot nhỏ trước khi rollout toàn mạng:** kế hoạch chỉ định rõ: nâng cấp trước cho một lô pilot gồm 20 thiết bị (đại diện cả 2 hãng) tại một khu vực ít quan trọng, theo dõi ổn định trong 1 tuần, rồi mới quyết định có mở rộng ra toàn mạng hay không.\n4. **Không có kế hoạch rollback nếu firmware mới gây lỗi giữa chừng rollout:** kế hoạch không đề cập cách xử lý nếu một lô thiết bị sau khi nâng cấp gặp sự cố — không có phiên bản firmware cũ được lưu sẵn để khôi phục nhanh, cũng không có bước xác nhận trước rằng việc hạ cấp (downgrade) về firmware cũ là khả thi.\n5. **Rollout được lên lịch đúng trong maintenance window đã phê duyệt:** toàn bộ các đợt nâng cấp (kể cả lô pilot lẫn các lô mở rộng sau đó) đều được lên lịch trong khung giờ maintenance window đã phê duyệt trước, có thông báo cho các bên liên quan.\n6. **Theo dõi alarm/monitoring trong suốt quá trình rollout:** đội thiết lập theo dõi alarm liên tục qua hệ thống NMS trong suốt thời gian rollout, để phát hiện sớm nếu một thiết bị nào đó gặp sự cố ngay sau khi nâng cấp.\n7. **Mở rộng rollout ra toàn bộ mạng còn lại chỉ trong 1 lô duy nhất, ngay sau khi lô pilot ổn định:** sau khi lô pilot 20 thiết bị chạy ổn định 1 tuần, đội quyết định nâng cấp TOÀN BỘ số thiết bị còn lại (hàng nghìn thiết bị) trong CÙNG MỘT lần rollout duy nhất, thay vì tiếp tục chia thành nhiều lô nhỏ hơn để mở rộng dần."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Bước 1 (test trên GNS3 với đúng topology đa vendor trước khi động vào mạng thật) là một BƯỚC ĐÃ ĐỦ — đúng cách dùng công cụ lab để xác nhận sơ bộ trước khi rủi ro tới mạng thật.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Bước 2 (chỉ tin vào việc cả 2 hãng cùng tuân RFC, không kiểm tra chênh lệch MIB thực tế giữa Nortel và Alcatel-Lucent) là một RỦI RO THẬT bị thiếu sót — cùng tuân RFC không đảm bảo cùng cách triển khai MIB; bỏ qua bước so sánh hành vi thực tế giữa 2 hãng có thể để lọt lỗi interop chỉ xuất hiện khi 2 loại thiết bị thực sự giao tiếp với nhau.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-3",
+          "text": "Bước 3 (có lô pilot nhỏ đại diện cả 2 hãng, theo dõi ổn định trước khi quyết định mở rộng) là một BƯỚC ĐÃ ĐỦ — đúng nguyên tắc rolling upgrade: xác nhận ổn định ở quy mô nhỏ trước khi mở rộng.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-4",
+          "text": "Bước 4 (không có kế hoạch rollback, không xác nhận trước khả năng downgrade về firmware cũ) là một RỦI RO THẬT bị thiếu sót — nếu firmware mới gây lỗi giữa chừng, thiếu kế hoạch rollback khiến đội không có cách khôi phục nhanh, kéo dài thời gian sự cố ảnh hưởng thuê bao.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Bước 5 (toàn bộ đợt nâng cấp được lên lịch trong maintenance window đã phê duyệt, có thông báo trước) là một BƯỚC ĐÃ ĐỦ — đúng nguyên tắc thay đổi mạng lõi chỉ thực hiện trong khung giờ đã duyệt.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Bước 6 (theo dõi alarm liên tục qua NMS trong suốt quá trình rollout để phát hiện sớm sự cố) là một BƯỚC ĐÃ ĐỦ — giám sát chủ động trong lúc rollout giúp phát hiện sớm vấn đề thay vì chỉ chờ báo cáo từ khách hàng.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-7",
+          "text": "Bước 7 (mở rộng rollout ra TOÀN BỘ số thiết bị còn lại trong 1 lô duy nhất, thay vì tiếp tục chia nhỏ dần) là một RỦI RO THẬT bị thiếu sót — vi phạm chính nguyên tắc rolling upgrade mà bước 3 vừa áp dụng đúng: nếu firmware có lỗi ẩn chỉ xuất hiện ở quy mô lớn hơn lô pilot (vd tải cao hơn, cấu hình khác ở vùng khác), toàn bộ phần còn lại của mạng sẽ cùng gặp sự cố đồng thời — đúng thảm hoạ mà rolling upgrade từng bước được thiết kế để tránh.",
+          "isConflict": true
+        }
+      ]
+    }
+  ]
+}

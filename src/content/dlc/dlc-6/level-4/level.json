@@ -1,0 +1,6 @@
+{
+  "id": "dlc6-l4",
+  "order": 4,
+  "title": "QA cho Sàn Giao dịch & Ví Crypto",
+  "objective": "Đánh giá đúng một kế hoạch QA sàn giao dịch/ví crypto giả định qua các rủi ro vận hành đặc thù (matching engine, ví nóng/lạnh, reorg, race condition, load test biến động giá)."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "dlc7-prompt-to-output-1",
+  "order": 1,
+  "title": "Kiểm thử Output AI Graphic Design khớp Brief",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao output của mô hình sinh ảnh AI là KHÔNG XÁC ĐỊNH (non-deterministic) và vì thế QA phải định nghĩa TRƯỚC một 'Definition of Done' rõ ràng cho MỘT BATCH ảnh, thay vì duyệt từng ảnh theo cảm tính 'nhìn đẹp là được'.",
+    "Liệt kê được các tiêu chí cụ thể cần kiểm trong Definition of Done cho ảnh AI sinh (bố cục/tỷ lệ khung hình đúng brief, đúng số lượng đối tượng, không lỗi giải phẫu điển hình, độ phân giải/định dạng đúng kênh xuất bản), và phân biệt được phần nào nên kiểm bằng checklist thủ công, phần nào nên kiểm bằng rule tự động (vd OCR)."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Ảnh AI sinh ra: mỗi lần một kết quả khác — QA phải khác cách nghĩ\n\nVới phần mềm truyền thống, cùng một input luôn cho ra cùng một output — nếu sai, sai một cách LẶP LẠI, dễ tái hiện. Mô hình sinh ảnh AI (diffusion model) lại hoàn toàn khác: **output là KHÔNG XÁC ĐỊNH (non-deterministic)** — cùng một prompt, chạy lại 10 lần, có thể ra 10 tấm ảnh khác nhau về bố cục, số lượng đối tượng, chi tiết nhỏ. Hệ quả với QA: không thể \"duyệt 1 tấm mẫu rồi coi cả batch đạt\" — MỖI ảnh trong batch phải được kiểm riêng theo cùng MỘT bộ tiêu chí đã định nghĩa TRƯỚC, gọi là **Definition of Done (DoD)**, thay vì để người duyệt tự quyết theo cảm tính \"nhìn đẹp là được\" — vốn không nhất quán giữa người này với người khác, và giữa lần duyệt này với lần duyệt khác.\n\n## Definition of Done cho MỘT BATCH ảnh AI sinh gồm những gì\n\n- **Bố cục/tỷ lệ khung hình đúng brief:** brief yêu cầu ảnh vuông 1:1 cho social feed nhưng model trả về ảnh 16:9 — FAIL ngay cả khi bản thân tấm ảnh rất đẹp.\n- **Đúng số lượng đối tượng:** brief yêu cầu \"3 sản phẩm xếp trên kệ\" nhưng ảnh sinh ra chỉ có 2, hoặc lẫn thêm một sản phẩm không có trong brief.\n- **Không lỗi giải phẫu điển hình:** ngón tay thừa/thiếu, bàn tay biến dạng, khuôn mặt méo ở background, và đặc biệt — **chữ trong ảnh (packaging, biển hiệu, banner) bị bóp méo, không đọc được** — đây là lỗi KINH ĐIỂN của mô hình diffusion, vì model học PATTERN hình ảnh của chữ chứ không thực sự \"hiểu\" mình đang vẽ chữ gì.\n- **Độ phân giải/định dạng đúng kênh xuất bản:** banner web cần đúng kích thước pixel, ảnh in cần đúng DPI/color profile — sai một trong hai khiến asset không dùng được dù nội dung hoàn toàn đúng brief.\n\n## Kiểm bằng gì: checklist thủ công KẾT HỢP rule tự động\n\nCon người giỏi đánh giá tổng thể (\"bố cục có đúng CẢM GIÁC thương hiệu không\", \"lỗi giải phẫu có rõ ràng/phản cảm không\") nhưng dễ bỏ sót khi phải kiểm hàng chục/hàng trăm ảnh trong một batch lớn — đặc biệt các lỗi nhỏ như chữ trong ảnh bị méo ở một góc khuất. Cách làm đúng là KẾT HỢP: checklist thủ công cho phần cần đánh giá thẩm mỹ/ngữ cảnh, CỘNG rule tự động cho phần đo được khách quan — ví dụ chạy **OCR (nhận dạng ký tự quang học)** quét chữ trong từng ảnh để xác nhận chữ ĐỌC ĐƯỢC ĐÚNG NỘI DUNG brief yêu cầu, kiểm tra kích thước pixel/tỷ lệ khung hình bằng code thay vì nhìn bằng mắt áng chừng. Rule tự động chạy hàng loạt, không mệt mỏi, không bỏ sót; con người vẫn cần cho phần đánh giá ngữ cảnh/thẩm mỹ mà rule không đo được.\n\n## \"Nhìn qua thấy đẹp là duyệt\" — bẫy nguy hiểm nhất\n\nSai lầm phổ biến nhất khi QA ảnh AI sinh: người duyệt chỉ lướt qua, thấy \"đẹp, đúng vibe\" rồi duyệt cả batch — mà không đối chiếu từng tiêu chí cụ thể trong DoD. Một tấm ảnh có thể rất đẹp về mặt thẩm mỹ nhưng SAI hoàn toàn về số lượng đối tượng, tỷ lệ khung hình, hoặc chứa chữ không đọc được — những lỗi này hoàn toàn không liên quan tới việc ảnh \"có đẹp hay không\". Ở bài đọc tiếp theo, bạn sẽ thấy điều gì xảy ra khi TOÀN BỘ một chiến dịch marketing được duyệt chỉ dựa trên việc \"ảnh trông hoành tráng\", mà không có bất kỳ bước nào đối chiếu với KHẢ NĂNG THỰC THI THẬT đằng sau nó."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc7-prompt-to-output-1-a1",
+      "type": "reading",
+      "title": "Vé bán hết veo nhờ ảnh AI — sự kiện chỉ là một nhà kho trống",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ viết một test case duyệt một batch ảnh AI sinh cho chiến dịch marketing ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Vé bán hết veo nhờ ảnh AI — sự kiện chỉ là một nhà kho trống\n\n### ❌ Yếu (Weak) — thực tế, \"Willy's Chocolate Experience\" tại Glasgow (2/2024)\n\nMột đơn vị tổ chức sự kiện tại Glasgow quảng bá \"Willy's Chocolate Experience\" bằng loạt ảnh quảng cáo do AI sinh: những căn phòng kẹo khổng lồ kiểu Willy Wonka, thác socola tuôn chảy, nhân vật kỳ ảo hoành tráng. Vé bán hết nhanh chóng — hoàn toàn dựa vào những hình ảnh này. Ngày sự kiện diễn ra, khách tới nơi phát hiện: một nhà kho trống trải, vài món trang trí dựng tạm bợ (vài quả bóng bay, một máy phun khói, kẹo dẻo rẻ tiền phát cho trẻ em), diễn viên đọc một kịch bản rời rạc, thiếu mạch lạc. Khách phẫn nộ, một số người gọi cảnh sát, đơn vị tổ chức phải công khai xin lỗi và hoàn tiền hàng loạt — sự việc lan truyền khắp thế giới như một ví dụ kinh điển về khoảng cách giữa quảng cáo AI-generated và thực tế.\n\nNhìn từ góc độ QA, gốc rễ vấn đề không phải \"ảnh AI xấu\" — ảnh rất đẹp, đúng brief marketing đề ra. Vấn đề là KHÔNG hề có bất kỳ bước **acceptance test** nào đối chiếu asset quảng cáo với KHẢ NĂNG THỰC THI THẬT của sự kiện trước khi công bố/bán vé. Không ai đặt câu hỏi QA cơ bản nhất: \"Chúng ta có dựng được đúng những gì hình ảnh này thể hiện không? Nếu không, khoảng cách đó lớn tới đâu?\"\n\n### ✅ Mạnh (Strong) — một bước acceptance test đối chiếu ảnh với thực tế, trước khi bán bất kỳ vé nào\n\nMột đơn vị tổ chức sự kiện khác, trước khi công bố bất kỳ ảnh quảng cáo AI sinh nào ra công chúng, đưa asset đó qua một bước gọi là \"feasibility acceptance test\": một nhóm ĐỘC LẬP với marketing đối chiếu TỪNG chi tiết chính trong ảnh (bối cảnh, đạo cụ, quy mô không gian, số lượng diễn viên/nhân vật) với ngân sách và kế hoạch thi công THẬT đã được duyệt. Nếu ảnh thể hiện \"một thác socola khổng lồ\" nhưng ngân sách/kế hoạch chỉ đủ dựng một máy phun sương nhỏ, asset đó bị TỪ CHỐI hoặc brief quảng cáo phải được chỉnh sửa cho khớp với thực tế TRƯỚC KHI bất kỳ vé nào được bán ra.\n\n## Bài học\n\nẢnh AI sinh có thể đẹp/hoành tráng tới đâu cũng không nói lên được gì về khả năng THỰC THI THẬT đằng sau nó. Nếu không có bước acceptance test đối chiếu asset với thực tế trước khi publish, \"quảng cáo giống demo\" có thể biến thành một lời hứa mà không ai có ý định (hoặc khả năng) giữ. Ở bài tập tiếp theo, bạn sẽ viết một test case duyệt một batch ảnh AI sinh cho chiến dịch marketing, dựa trên Definition of Done đã học."
+      }
+    },
+    {
+      "id": "dlc7-prompt-to-output-1-a2",
+      "type": "testcase-writer",
+      "title": "Thực hành: Viết test case duyệt batch ảnh AI sinh cho chiến dịch Tết của một chuỗi cà phê",
+      "xp": 60,
+      "prompt": "Một agency marketing chuẩn bị chiến dịch quảng cáo Tết cho một chuỗi cà phê. Brief yêu cầu mô hình AI sinh MỘT BATCH 20 ảnh quảng cáo cho story Instagram, với các tiêu chí sau: (1) tỷ lệ khung hình DỌC 9:16; (2) mỗi ảnh có ĐÚNG 2 ly cà phê đặt trên bàn gỗ; (3) mỗi ảnh có một tấm biển nhỏ trong khung hình với dòng chữ 'Ưu đãi 20%' phải đọc được rõ ràng, không bị bóp méo; (4) độ phân giải tối thiểu 1080x1920px, định dạng PNG.\n\nĐội thiết kế chạy prompt qua mô hình sinh ảnh và nhận về 20 ảnh. Một bạn designer xem lướt qua vài ảnh đầu trong 5 phút, thấy 'ảnh nào cũng đẹp, đúng vibe Tết, màu sắc ổn' rồi duyệt CẢ BATCH để đội social media đăng ngay hôm sau — không đối chiếu riêng từng ảnh với 4 tiêu chí trên.\n\nHãy viết 1 test case đầy đủ để kiểm tra batch 20 ảnh này TRƯỚC KHI duyệt xuất bản, dựa trên Definition of Done đã học (bố cục/tỷ lệ khung hình, đúng số lượng đối tượng, không lỗi giải phẫu điển hình, chữ trong ảnh đọc được đúng nội dung, đúng độ phân giải/định dạng) — kết hợp cả kiểm tra thủ công và rule tự động (vd OCR quét chữ trong ảnh). Điền đầy đủ theo template, càng cụ thể càng tốt.",
+      "grading": {
+        "mode": "rubric-ai",
+        "passingScore": 70,
+        "rubric": [
+          { "criterion": "Test case kiểm tra bố cục/tỷ lệ khung hình của TỪNG ảnh trong batch đúng brief (dọc 9:16) — không chỉ kiểm 1 ảnh mẫu rồi suy ra cả batch", "weight": 0.2 },
+          { "criterion": "Test case kiểm tra đúng số lượng đối tượng theo brief (ĐÚNG 2 ly cà phê trên bàn gỗ ở mỗi ảnh, không thiếu/không thừa)", "weight": 0.15 },
+          { "criterion": "Test case có bước kiểm tra lỗi giải phẫu điển hình (ngón tay thừa/thiếu, tay/mặt biến dạng nếu ảnh có xuất hiện người) bằng review thủ công", "weight": 0.15 },
+          { "criterion": "Test case kiểm tra chữ 'Ưu đãi 20%' trên tấm biển trong ảnh ĐỌC ĐƯỢC ĐÚNG NỘI DUNG bằng công cụ tự động (OCR) — không chỉ 'nhìn qua thấy có chữ là được'", "weight": 0.2 },
+          { "criterion": "Test case kiểm tra độ phân giải (tối thiểu 1080x1920px) và định dạng file (PNG) đúng yêu cầu kênh xuất bản", "weight": 0.15 },
+          { "criterion": "Test case đủ các mục theo template, trình bày cụ thể, rõ ràng — không mơ hồ kiểu 'kiểm tra ảnh đẹp là duyệt'", "weight": 0.15 }
+        ]
+      },
+      "template": ["ID", "Tiêu đề", "Tiền điều kiện", "Các bước thực hiện", "Kết quả mong đợi"]
+    }
+  ]
+}

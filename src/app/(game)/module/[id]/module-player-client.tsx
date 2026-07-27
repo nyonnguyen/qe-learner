@@ -11,6 +11,9 @@ import type { ModuleNavStatus } from "@/lib/game";
 import { gradeActivity, type GradeResult } from "@/lib/grading";
 import { ActivityRenderer } from "@/components/activities/activity-renderer";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MarkdownContent } from "@/components/ui/markdown-content";
+import { ScoreBadge } from "@/components/game/score-badge";
+import { ActivityReviewDrawer } from "@/components/game/activity-review-drawer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -94,7 +97,7 @@ interface ActivityRunRecord {
   lastResult?: GradeResult;
 }
 
-type Phase = "answering" | "feedback" | "summary";
+type Phase = "theory" | "answering" | "feedback" | "summary";
 
 interface ActivityRunResponse {
   xp: number;
@@ -105,8 +108,10 @@ interface ActivityRunResponse {
 }
 
 /**
- * Module Player (§13.4 DESIGN.md) — sequences `module.activities[]` one at a
- * time. Each activity: render via `ActivityRenderer` -> user submits ->
+ * Module Player (§13.4 DESIGN.md) — opens on a `TheoryScreen` (module's
+ * `theory`, read once before activity 0 starts, §53) then sequences
+ * `module.activities[]` one at a time. Each activity: render via
+ * `ActivityRenderer` -> user submits ->
  * `gradeCurrentActivity()` grades it (CLIENT-SIDE `gradeActivity()` for
  * instant feedback on every type except `rubric-ai`, which needs a
  * server round-trip — see its comment, §21 DESIGN.md) -> the result is
@@ -130,7 +135,7 @@ export function ModulePlayerClient({
   const [index, setIndex] = useState(0);
   const [attemptCounters, setAttemptCounters] = useState<Record<string, number>>({});
   const [records, setRecords] = useState<Record<string, ActivityRunRecord>>({});
-  const [phase, setPhase] = useState<Phase>("answering");
+  const [phase, setPhase] = useState<Phase>("theory");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [sessionXp, setSessionXp] = useState(0);
@@ -211,6 +216,17 @@ export function ModulePlayerClient({
     }
   }
 
+  if (phase === "theory") {
+    return (
+      <TheoryScreen
+        module={module}
+        backHref={backHref}
+        backLabel={backLabel}
+        onStart={() => setPhase("answering")}
+      />
+    );
+  }
+
   if (phase === "summary") {
     return (
       <SummaryScreen
@@ -219,6 +235,8 @@ export function ModulePlayerClient({
         sessionBadges={sessionBadges}
         moduleCompleted={lastModuleStatus === "COMPLETED"}
         shouldReduceMotion={Boolean(shouldReduceMotion)}
+        activities={activities}
+        records={records}
       />
     );
   }
@@ -240,9 +258,17 @@ export function ModulePlayerClient({
           <span>
             Hoạt động {index + 1}/{activities.length}
           </span>
-          <span>
-            {attemptedCount}/{activities.length} đã nộp
-          </span>
+          <div className="flex items-center gap-3">
+            <span>
+              {attemptedCount}/{activities.length} đã nộp
+            </span>
+            <ActivityReviewDrawer
+              activities={activities}
+              index={index}
+              theory={module.theory}
+              moduleTitle={module.title}
+            />
+          </div>
         </div>
         <div
           role="progressbar"
@@ -286,6 +312,52 @@ export function ModulePlayerClient({
           Đang chấm bài…
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Shown once before the first activity of a module-player session
+ * (docs/DESIGN.md §53) — the module's `theory` (required on every module,
+ * §5.2) is authored specifically because activities reference it (e.g.
+ * module 1.2.4's `state-diagram` prompt says "Dựa vào mô tả luồng rút tiền
+ * của máy ATM ở phần lý thuyết"), so it must be read before answering, not
+ * just available on request. Renders the same inline-`MdxRef` pattern as
+ * `ReadingActivity`/`CaseStudyActivity`, through `MarkdownContent`.
+ */
+function TheoryScreen({
+  module,
+  backHref,
+  backLabel,
+  onStart,
+}: {
+  module: ClientSafeContentModule;
+  backHref: string;
+  backLabel: string;
+  onStart: () => void;
+}) {
+  const theoryText =
+    module.theory.source === "inline" ? module.theory.value : `[Nội dung tệp: ${module.theory.path}]`;
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      <Link href={backHref} className="w-fit text-sm text-muted-foreground hover:text-foreground">
+        ← {backLabel}
+      </Link>
+      <div className="flex flex-col gap-2">
+        <h1 className="font-heading text-2xl font-semibold">{module.title}</h1>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+          {module.objective.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <MarkdownContent text={theoryText} />
+      </div>
+      <Button type="button" onClick={onStart} className="self-start">
+        Bắt đầu
+      </Button>
     </div>
   );
 }
@@ -335,14 +407,23 @@ function SummaryScreen({
   sessionBadges,
   moduleCompleted,
   shouldReduceMotion,
+  activities,
+  records,
 }: {
   backHref: string;
   sessionXp: number;
   sessionBadges: string[];
   moduleCompleted: boolean;
   shouldReduceMotion: boolean;
+  activities: ClientSafeActivity[];
+  records: Record<string, ActivityRunRecord>;
 }) {
   const showConfetti = moduleCompleted && !shouldReduceMotion;
+  // Every activity has a record by the time `phase === "summary"` is
+  // reached — the player never auto-skips a passed activity (docs/DESIGN.md
+  // §52.1), so `lastResult` below can't be missing here.
+  const averageScore =
+    activities.reduce((sum, activity) => sum + records[activity.id]!.lastResult!.score, 0) / activities.length;
 
   return (
     <div
@@ -354,6 +435,7 @@ function SummaryScreen({
       <h1 className="font-heading text-2xl font-semibold">
         {moduleCompleted ? "Hoàn thành module!" : "Đã nộp xong toàn bộ hoạt động"}
       </h1>
+      <ScoreBadge percent={averageScore} />
       <p className="text-lg">
         <span className="font-semibold text-primary">+{sessionXp} XP</span> trong phiên này.
       </p>

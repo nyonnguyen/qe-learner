@@ -1,0 +1,4 @@
+{
+  "title": "QA for Exchanges & Crypto Wallets",
+  "objective": "Correctly assess a hypothetical exchange/crypto wallet QA plan against domain-specific operational risks (matching engine, hot/cold wallets, reorgs, race conditions, volatility-spike load testing)."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "dlc-7",
+  "slug": "dlc-7",
+  "order": 7,
+  "title": "DLC 7: AI Creative QA",
+  "subtitle": "Ảnh và nội dung do AI sinh ra có thể trông đẹp/mượt tới đâu cũng cần một cổng kiểm thử riêng trước khi xuất bản — học cách QA chất lượng OUTPUT của các hệ thống AI sáng tạo. Nội dung tự do, không bắt buộc.",
+  "theme": "dlc-ai-creative"
+}

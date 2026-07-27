@@ -1,0 +1,4 @@
+{
+  "title": "Special Considerations for Testing Blockchain/Smart Contracts",
+  "objective": "Correctly identify the aspects of smart contract testing that differ from ordinary web/backend testing (immutability, determinism, gas, mainnet-fork, analysis toolchains) through a hypothetical test plan inspired by the 2016 DAO hack."
+}

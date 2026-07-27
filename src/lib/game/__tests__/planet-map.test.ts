@@ -89,4 +89,36 @@ describe("computePlanetMapNodes", () => {
     expect(alpha.status).toBe("LOCKED");
     expect(alpha.clickable).toBe(false);
   });
+
+  // docs/DESIGN.md §52.4 — Planet Map score badge.
+  it("a node's score is the average of its planet's moduleScore entries", () => {
+    const moduleStatus = computeUnlockState(devFixtureContentGraph, [], []);
+    const nodes = computePlanetMapNodes(devFixtureContentGraph, moduleStatus, {
+      "fxa-1-1": 80,
+      "fxa-1-2": 100,
+    });
+    const alpha = nodes.find((n) => n.order === 1)!;
+    expect(alpha.score).toBe(90);
+  });
+
+  it("a node has no score when none of its modules have a moduleScore entry (never a synthetic 0)", () => {
+    const moduleStatus = computeUnlockState(devFixtureContentGraph, [], []);
+    const nodes = computePlanetMapNodes(devFixtureContentGraph, moduleStatus, {});
+    const alpha = nodes.find((n) => n.order === 1)!;
+    expect(alpha.score).toBeUndefined();
+  });
+
+  it("a node's score averages only the modules that HAVE an entry, skipping unattempted ones", () => {
+    const moduleStatus = computeUnlockState(devFixtureContentGraph, [], []);
+    // fxa-1-1/fxa-1-2 is one planet (order 1); only fxa-1-1 has been attempted.
+    const nodes = computePlanetMapNodes(devFixtureContentGraph, moduleStatus, { "fxa-1-1": 60 });
+    const alpha = nodes.find((n) => n.order === 1)!;
+    expect(alpha.score).toBe(60);
+  });
+
+  it("defaults to no score at all when `moduleScore` is omitted", () => {
+    const moduleStatus = computeUnlockState(devFixtureContentGraph, [], []);
+    const nodes = computePlanetMapNodes(devFixtureContentGraph, moduleStatus);
+    expect(nodes.every((n) => n.score === undefined)).toBe(true);
+  });
 });

@@ -1,0 +1,6 @@
+{
+  "id": "dlc6-l3",
+  "order": 3,
+  "title": "Kiểm thử Thanh toán & Tuân thủ Fintech",
+  "objective": "Viết được test case xác minh cơ chế idempotency key chống double-charge cho một API thanh toán, và giải thích được các rủi ro tuân thủ fintech đặc thù (reconciliation, chargeback, KYC/AML, PCI-DSS)."
+}

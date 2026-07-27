@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { z } from "zod";
 
 import type { QuizMcqActivitySchema } from "@/schemas/content";
+import { useShuffledOnMount } from "@/hooks/use-shuffled-on-mount";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,10 @@ export interface QuizMcqActivityProps {
  * Space — native button semantics, no drag/mouse-only path). */
 export function QuizMcqActivity({ activity, onSubmit }: QuizMcqActivityProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // True per-attempt randomization, SSR/hydration-safe (docs/DESIGN.md
+  // §52.2) — the module player already remounts this component per attempt
+  // (a `key` on retry/advance), so each mount gets a fresh shuffled order.
+  const options = useShuffledOnMount(activity.options);
 
   function toggle(optionId: string) {
     setSelected((prev) => {
@@ -43,7 +48,7 @@ export function QuizMcqActivity({ activity, onSubmit }: QuizMcqActivityProps) {
         aria-label={activity.prompt}
         className="flex flex-col gap-2"
       >
-        {activity.options.map((option) => {
+        {options.map((option) => {
           const isSelected = selected.has(option.id);
           return (
             <button

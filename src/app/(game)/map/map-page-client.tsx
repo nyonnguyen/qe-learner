@@ -2,7 +2,7 @@
 
 import type { Planet } from "@/schemas/content";
 import { computePlanetMapNodes } from "@/lib/game";
-import { useProgressState } from "@/lib/api/progress-state";
+import { useProgressState, type ProgressStateResponse } from "@/lib/api/progress-state";
 import { PlanetMap } from "@/components/game/planet-map";
 
 export interface MapPageClientProps {
@@ -10,10 +10,18 @@ export interface MapPageClientProps {
    * `node:fs` (docs/DESIGN.md §17) and must never be called from a "use
    * client" component (breaks the client bundle). */
   planets: Planet[];
+  /** Computed server-side (`page.tsx`, via `getProgressStateForUser`, in
+   * parallel with `getContentGraph()`) and seeded into `useProgressState`'s
+   * TanStack Query cache (docs/DESIGN.md §55.3) — skips the client-side
+   * fetch-after-hydrate waterfall on first load. `null`/`undefined` (no
+   * session found server-side, shouldn't normally happen since middleware
+   * already guards this route) falls back to today's behavior: a normal
+   * client-side fetch on mount. */
+  initialProgressState?: ProgressStateResponse | null;
 }
 
-export function MapPageClient({ planets }: MapPageClientProps) {
-  const { data, isLoading, isError, error } = useProgressState();
+export function MapPageClient({ planets, initialProgressState }: MapPageClientProps) {
+  const { data, isLoading, isError, error } = useProgressState(initialProgressState ?? undefined);
 
   if (isLoading) {
     return (
@@ -34,7 +42,7 @@ export function MapPageClient({ planets }: MapPageClientProps) {
     );
   }
 
-  const nodes = computePlanetMapNodes(planets, data.moduleStatus);
+  const nodes = computePlanetMapNodes(planets, data.moduleStatus, data.moduleScore);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">

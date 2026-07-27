@@ -1,0 +1,6 @@
+{
+  "id": "dlc4-l2",
+  "order": 2,
+  "title": "NMS/EMS — Giám sát & điều phối mạng viễn thông",
+  "objective": "Hiểu kiến trúc NMS tập trung kiểu 5620 SAM (fault management qua SNMP trap/JMS, northbound interface như một hợp đồng, redundancy, alarm correlation) đủ để phân biệt đúng thiếu sót thật với thực hành đúng trong một tình huống giám sát mạng viễn thông."
+}

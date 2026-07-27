@@ -30,10 +30,16 @@ describe("QuizMcqActivity", () => {
     const user = userEvent.setup();
     render(<QuizMcqActivity activity={singleChoice} onSubmit={onSubmit} />);
 
-    await user.tab(); // first option
+    // Options are shuffled per-mount (docs/DESIGN.md §52.2) — focus by
+    // accessible name (not tab-position) so this test doesn't depend on
+    // option order.
+    screen.getByRole("radio", { name: /Correct answer/ }).focus();
     await user.keyboard("{Enter}");
-    await user.tab(); // second option
-    await user.tab(); // submit button
+
+    const submitButton = screen.getByRole("button", { name: "Nộp bài" });
+    while (document.activeElement !== submitButton) {
+      await user.tab();
+    }
     await user.keyboard("{Enter}");
 
     expect(onSubmit).toHaveBeenCalledWith({ selectedOptionIds: ["correct"] });
@@ -49,6 +55,12 @@ describe("QuizMcqActivity", () => {
     await user.click(screen.getByRole("button", { name: "Nộp bài" }));
 
     expect(onSubmit).toHaveBeenCalledWith({ selectedOptionIds: ["wrong"] });
+  });
+
+  it("still renders every option after the post-mount shuffle (docs/DESIGN.md §52.2)", () => {
+    render(<QuizMcqActivity activity={singleChoice} onSubmit={vi.fn()} />);
+    expect(screen.getByRole("radio", { name: /Correct answer/ })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Wrong answer/ })).toBeInTheDocument();
   });
 
   it("multi-select: allows toggling more than one option", async () => {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { auth } from "@/lib/auth";
-import { findModuleById, getContentGraph } from "@/lib/content";
+import { findModuleById, getContentGraph, getDlcGraph } from "@/lib/content";
 import { gradeWithRubricAi } from "@/lib/grading/rubric-ai";
 import { gradeTestcaseWriter } from "@/lib/grading/testcase-writer";
 import { gradeBugReport } from "@/lib/grading/bug-report";
@@ -45,7 +45,12 @@ export async function POST(request: Request) {
   }
 
   const { moduleId, activityId, values } = parsed.data;
-  const location = findModuleById(getContentGraph(), moduleId);
+  // A rubric-ai `testcase-writer`/`bug-report`/`prompt-writer` activity can
+  // be authored in either the 6 main planets OR a DLC pack (§46 DESIGN.md —
+  // DLC reuses the same content schema/activity types) — this route is the
+  // one server-side grading path both Module Players call (§46.5), so it
+  // must check both graphs, not just the main one.
+  const location = findModuleById(getContentGraph(), moduleId) ?? findModuleById(getDlcGraph(), moduleId);
   if (!location) {
     return NextResponse.json({ error: "Module not found", moduleId }, { status: 404 });
   }

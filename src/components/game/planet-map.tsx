@@ -8,6 +8,7 @@ import type { PlanetMapNode } from "@/lib/game";
 import { getPlanetAccentVar } from "./planet-theme";
 import { STATUS_LABEL_VI } from "./status-labels";
 import { Starfield } from "./starfield";
+import { ScoreBadge } from "./score-badge";
 
 // Fixed constellation layout for exactly 6 nodes (top%, left%), loosely
 // zig-zagging left-to-right/bottom-to-top so an SVG path drawn through them
@@ -38,17 +39,28 @@ export function PlanetMap({ nodes }: PlanetMapProps) {
     .join(" ");
 
   return (
+    // Below `sm` there's no room for 6 absolutely-positioned circles + labels
+    // spread across a 16:10 box — on a ~390px phone the labels collided and
+    // spilled past the box edge. Same 6 nodes, same DOM (no duplication —
+    // that would double up accessible names for AT users and for
+    // `getByRole`/`getByTestId` in tests, since jsdom doesn't apply real CSS
+    // breakpoints), just responsive classes: a plain stacked list of rows in
+    // normal flow on phones, the original absolute constellation from `sm:`
+    // up where there's actually enough width for it.
     <div
-      className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-border"
+      className="relative flex w-full flex-col gap-2 overflow-hidden rounded-3xl border border-border p-3 sm:aspect-[16/10] sm:flex-none sm:gap-0 sm:p-0"
       role="group"
       aria-label="Bản đồ 6 hành tinh"
     >
       <Starfield />
 
-      {/* Orbital connecting path — purely decorative. */}
+      {/* Orbital connecting path — purely decorative, drawn for the 16:10
+          constellation layout only; stretching it over the mobile list's
+          auto height would distort it into a diagonal mess through the
+          rows. */}
       <svg
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 hidden h-full w-full sm:block"
         viewBox="0 0 100 62.5"
         preserveAspectRatio="none"
       >
@@ -74,26 +86,38 @@ export function PlanetMap({ nodes }: PlanetMapProps) {
             transition={shouldReduceMotion ? { duration: 0 } : { delay: index * 0.08, duration: 0.4, ease: "easeOut" }}
             whileHover={node.clickable && !shouldReduceMotion ? { scale: 1.1 } : undefined}
             whileTap={node.clickable && !shouldReduceMotion ? { scale: 0.97 } : undefined}
-            className="flex flex-col items-center gap-1.5"
+            className="relative z-10 flex flex-row items-center gap-3 rounded-xl border border-border bg-card/80 p-2.5 sm:flex-col sm:gap-1.5 sm:border-0 sm:bg-transparent sm:p-0"
           >
-            <span
-              className="flex size-14 items-center justify-center rounded-full text-sm font-semibold text-white sm:size-16"
-              style={
-                {
-                  background: isDimmed ? "var(--planet-coming-soon)" : accent,
-                  boxShadow: isDimmed ? "none" : `0 0 24px 4px color-mix(in oklch, ${accent} 55%, transparent)`,
-                  opacity: isDimmed ? 0.45 : 1,
-                } as CSSProperties
-              }
-            >
-              {node.order}
+            <span className="relative shrink-0">
+              <span
+                className="flex size-12 items-center justify-center rounded-full text-sm font-semibold text-white sm:size-14 md:size-16"
+                style={
+                  {
+                    background: isDimmed ? "var(--planet-coming-soon)" : accent,
+                    boxShadow: isDimmed ? "none" : `0 0 24px 4px color-mix(in oklch, ${accent} 55%, transparent)`,
+                    opacity: isDimmed ? 0.45 : 1,
+                  } as CSSProperties
+                }
+              >
+                {node.order}
+              </span>
+              {node.score !== undefined ? (
+                <ScoreBadge
+                  percent={node.score}
+                  className="absolute -right-1 -bottom-1 gap-0 rounded-full px-1 py-0 text-[0.6rem] leading-4 ring-2 ring-background [&_svg]:size-2.5"
+                />
+              ) : null}
             </span>
-            <span className={`max-w-24 text-center text-xs font-medium ${isDimmed ? "text-muted-foreground" : "text-foreground"}`}>
-              {node.title}
-            </span>
-            <span className="rounded-full bg-background/80 px-2 py-0.5 text-[0.65rem] font-medium text-muted-foreground ring-1 ring-border">
-              {STATUS_LABEL_VI[node.status]}
-            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-none sm:items-center sm:gap-1.5">
+              <span
+                className={`text-sm font-medium sm:max-w-24 sm:text-center sm:text-xs ${isDimmed ? "text-muted-foreground" : "text-foreground"}`}
+              >
+                {node.title}
+              </span>
+              <span className="w-fit rounded-full bg-background/80 px-2 py-0.5 text-[0.65rem] font-medium text-muted-foreground ring-1 ring-border">
+                {STATUS_LABEL_VI[node.status]}
+              </span>
+            </div>
           </motion.div>
         );
 
@@ -104,13 +128,13 @@ export function PlanetMap({ nodes }: PlanetMapProps) {
             data-order={node.order}
             data-status={node.status}
             data-slug={node.slug ?? ""}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
+            className="w-full sm:absolute sm:w-auto sm:-translate-x-1/2 sm:-translate-y-1/2"
             style={{ top: `${pos.top}%`, left: `${pos.left}%` }}
           >
             {node.clickable && node.slug ? (
               <Link
                 href={`/planet/${node.slug}`}
-                className="rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:rounded-full"
                 aria-label={`Hành tinh ${node.order}: ${node.title} — ${STATUS_LABEL_VI[node.status]}`}
               >
                 {inner}

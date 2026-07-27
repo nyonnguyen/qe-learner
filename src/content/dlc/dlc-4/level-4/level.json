@@ -1,0 +1,6 @@
+{
+  "id": "dlc4-l4",
+  "order": 4,
+  "title": "Change Management & Sự cố thực tế trong mạng viễn thông",
+  "objective": "Hiểu vị trí của QA trong quy trình ITIL change management mà TM Forum eTOM dùng làm khung cho vận hành mạng viễn thông, và nhận diện được lỗ hổng quy trình/kiểm thử qua 2 lớp lỗi thật kinh điển: DNS cache poisoning kiểu Kaminsky và DHCP starvation/rogue server."
+}

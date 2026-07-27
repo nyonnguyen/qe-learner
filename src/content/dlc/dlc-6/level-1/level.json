@@ -1,0 +1,6 @@
+{
+  "id": "dlc6-l1",
+  "order": 1,
+  "title": "Đặc thù kiểm thử Blockchain/Smart Contract",
+  "objective": "Nhận diện đúng những đặc thù kiểm thử smart contract khác hẳn web/backend thường (immutability, determinism, gas, mainnet-fork, bộ công cụ phân tích) qua một kế hoạch test giả định lấy cảm hứng từ vụ The DAO 2016."
+}

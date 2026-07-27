@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getCheckpointQuiz } from "@/lib/content";
 import { gradeCheckpointQuiz } from "@/lib/game";
+import { notifySystemEvent } from "@/lib/notifications";
 
 // POST /api/checkpoint/[checkpointId] — submit answers for a checkpoint quiz
 // (docs/DESIGN.md §19, "Foundation Alert" killer feature). Grades server-side
@@ -42,6 +43,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ che
     create: { userId, checkpointId, passed: result.passed, score: result.score },
     update: { passed: result.passed, score: result.score },
   });
+
+  // System notification (docs/DESIGN.md §59.4) — a FAILED checkpoint is the
+  // signal a learner most needs to come back to, and it's exactly what blocks
+  // their next module (Foundation Alert, §19). Written AFTER the result is
+  // persisted and via `notifySystemEvent`, which swallows its own errors: a
+  // notification must never turn a graded submission into a 500.
+  if (!result.passed) {
+    await notifySystemEvent({
+      userIds: [userId],
+      title: `Chưa vượt checkpoint "${quiz.title}"`,
+      body: `Bạn đạt ${result.score} điểm (${result.correctCount}/${result.totalCount} câu đúng). Ôn lại rồi làm lại — không giới hạn số lần thử.`,
+      linkHref: `/checkpoint/${checkpointId}`,
+    });
+  }
 
   return NextResponse.json({
     checkpointId,

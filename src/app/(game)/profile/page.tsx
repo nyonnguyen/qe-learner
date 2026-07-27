@@ -51,7 +51,7 @@ export default async function ProfilePage() {
         <XpBar xp={user.xp} />
       </section>
 
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
         <h2 className="font-heading text-lg font-semibold">
           Huy hiệu ({earnedCount}/{badgeCollection.length})
         </h2>

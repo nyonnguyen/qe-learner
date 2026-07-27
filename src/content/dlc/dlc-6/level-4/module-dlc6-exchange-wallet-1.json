@@ -1,0 +1,83 @@
+{
+  "id": "dlc6-exchange-wallet-1",
+  "order": 1,
+  "title": "QA cho Sàn Giao dịch & Ví Crypto",
+  "track": "both",
+  "objective": [
+    "Giải thích được vì sao matching engine cần deterministic replay testing (ghi lại và phát lại đúng chuỗi lệnh thật để xác nhận trạng thái sổ lệnh luôn nhất quán), và đánh giá đúng một chính sách ngưỡng ví nóng/lạnh + kiểm thử hai chiều cho multisig M-trên-N (đủ ngưỡng chạy được, thiếu 1 chữ ký tuyệt đối không chạy được).",
+    "Nhận diện được rủi ro race condition khi kiểm tra số dư và trừ tiền không phải một thao tác atomic, giải thích được vì sao ngưỡng xác nhận (confirmation) phải theo đúng rủi ro reorg của từng chain, và đánh giá đúng một kế hoạch load test/graceful degradation cho tình huống biến động giá đột biến."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## QA cho sàn giao dịch & ví crypto: rủi ro vận hành đặc thù\n\nSàn giao dịch (exchange) và ví crypto xử lý TIỀN THẬT ở quy mô lớn, dưới áp lực thời gian thực và biến động thị trường cực đoan — khiến một số rủi ro kiểm thử ở đây gần như không tồn tại trong ứng dụng thông thường.\n\n## Matching engine: deterministic replay testing\n\nMatching engine — bộ phận khớp lệnh mua/bán — phải đảm bảo TÍNH XÁC ĐỊNH: với ĐÚNG một chuỗi lệnh đầu vào (theo đúng thứ tự), kết quả khớp lệnh VÀ trạng thái cuối cùng của sổ lệnh phải LUÔN GIỐNG NHAU, dù chạy lại bao nhiêu lần, trên phiên bản engine nào. Kỹ thuật kiểm thử chuẩn: ghi lại (record) một chuỗi lệnh THẬT đã xảy ra trong một giai đoạn giao dịch (đặc biệt là giai đoạn cao điểm), rồi \"replay\" lại đúng chuỗi đó trên phiên bản engine mới/đã sửa đổi để xác nhận kết quả khớp lệnh khớp 100% với bản gốc — một unit test cô lập, chạy với dữ liệu giả định, không đủ để phát hiện các sai khác tinh vi chỉ lộ ra dưới áp lực chuỗi lệnh thật, quy mô lớn.\n\n## Ví nóng/ví lạnh: ngưỡng, auto-sweep, và multisig M-trên-N\n\nVí nóng (hot wallet — kết nối internet, phục vụ rút tiền tức thời) luôn cần một CHÍNH SÁCH NGƯỠNG rõ ràng: chỉ giữ tối đa một lượng tiền nhất định trong ví nóng; phần vượt ngưỡng phải được tự động chuyển (auto-sweep) sang ví lạnh (cold storage — không kết nối internet). Test cần xác nhận cơ chế auto-sweep này kích hoạt ĐÚNG khi số dư vượt ngưỡng — không phó thác cho quy trình thủ công. Với ví lạnh multisig M-trên-N (cần M trong N chữ ký để thực thi), kiểm thử cần đi theo CẢ HAI HƯỚNG: (1) xác nhận đủ M chữ ký thì thực hiện được, và (2) — thường bị bỏ sót — xác nhận CHỈ có M-1 chữ ký thì TUYỆT ĐỐI KHÔNG thể thực thi được giao dịch. Quan trọng không kém: rà soát xem có tồn tại một đường \"quyền thay thế\" nào (vd một quyền ký khẩn cấp/tạm thời được cấp trong quá khứ) từng bị QUÊN không thu hồi — đây chính xác là bài học rút ra từ sự cố Ronin Bridge (2022, xem module Bài học từ các vụ hack tỷ đô).\n\n## Backup ví: chưa từng thử khôi phục không phải là backup\n\nMột lịch backup tự động chạy đều đặn KHÔNG đảm bảo backup đó thực sự DÙNG ĐƯỢC. Nguyên tắc bắt buộc: định kỳ thực hiện một lần khôi phục THẬT từ một bản backup cụ thể, xác nhận ví/dữ liệu khôi phục lại đúng và đầy đủ. Một bản backup chưa từng được thử khôi phục thực chất chỉ là một FILE — không phải một backup đáng tin cậy.\n\n## Ngưỡng xác nhận (confirmation) và rủi ro reorg\n\nMỗi blockchain có xác suất \"reorg\" (tổ chức lại chuỗi — một số block gần nhất bị thay thế bởi một nhánh khác) khác nhau, tuỳ vào cơ chế đồng thuận và mức độ phân tán của mạng. Số lượng block xác nhận (confirmation) tối thiểu trước khi ghi nhận một khoản deposit là hoàn tất PHẢI được thiết lập tương ứng với rủi ro reorg riêng của TỪNG chain — không thể dùng chung MỘT con số cho mọi loại coin. Cần có test case tiêm (inject) một kịch bản reorg giả lập: một khoản deposit đã được ghi nhận đủ số block xác nhận, sau đó block xác nhận đó bị ĐẢO NGƯỢC (do reorg) — hệ thống PHẢI phát hiện được điều này và đảo ngược lại đúng phần credit đã cộng cho khách hàng, không được để lại một khoản \"số dư ảo\" nào.\n\n## Race condition: check-rồi-act không atomic\n\nMột lỗi kinh điển: hệ thống kiểm tra số dư ĐỦ hay không rồi mới thực hiện trừ tiền — nếu 2 THAO TÁC này không được gộp thành MỘT hành động không thể chia cắt (atomic), 2 lệnh rút tiền gửi lên gần như ĐỒNG THỜI có thể CÙNG vượt qua bước kiểm tra số dư (vì tại thời điểm kiểm tra, số dư vẫn còn đủ cho cả 2), rồi cả 2 đều được thực hiện trừ tiền — dẫn tới rút vượt quá số dư thực có. Test cho lớp lỗi này đòi hỏi gửi nhiều request đồng thời thực sự (không phải test tuần tự từng cái một).\n\n## Load test theo đợt biến động giá, không phải ramp đều\n\nThị trường crypto có thể biến động 10-50 lần lượng lệnh chỉ trong vài phút khi giá biến động mạnh — khác hẳn kiểu tăng trưởng người dùng đều đặn mà load test truyền thống (ramp tải tăng dần đều) mô phỏng. Load test cho sàn giao dịch cần MÔ PHỎNG ĐÚNG kiểu đột biến này, và quan trọng hơn cả việc \"chịu được tải\" là test khả năng GIẢM TẢI CÓ KIỂM SOÁT (graceful degradation): khi quá tải, hệ thống có thể tạm thời rate-limit việc ĐẶT LỆNH MỚI, nhưng chức năng xem số dư và RÚT TIỀN vẫn phải hoạt động bình thường — không được để toàn bộ nền tảng sập cùng lúc."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc6-exchange-wallet-1-a1",
+      "type": "reading",
+      "title": "Hai lệnh rút cùng lúc, một số dư — ai đúng ai sai?",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ đánh giá một kế hoạch QA đầy đủ hơn cho một sàn giao dịch giả định ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Hai lệnh rút cùng lúc, một số dư — ai đúng ai sai?\n\n### ❌ Yếu (Weak) — kiểm tra số dư rồi mới trừ tiền, tách thành 2 bước không atomic\n\nSàn giao dịch \"CoinFlow\" xử lý một lệnh rút tiền theo 2 bước riêng biệt: bước 1 — đọc số dư hiện tại từ database, kiểm tra xem có đủ để rút hay không; bước 2 — nếu đủ, thực hiện lệnh trừ tiền và chuyển đi. Với LƯU LƯỢNG THÔNG THƯỜNG, cách này chạy đúng suốt nhiều tháng — vì hiếm khi có 2 request rút tiền của CÙNG một tài khoản đến gần như cùng lúc. Nhưng một ngày, một khách hàng (hoặc kẻ tấn công cố tình) gửi 2 lệnh rút toàn bộ số dư gần như ĐỒNG THỜI. Cả 2 request đều đọc số dư TRƯỚC KHI bất kỳ request nào kịp trừ tiền — nên cả 2 đều thấy số dư \"đủ\" và đều được duyệt bước kiểm tra. Kết quả: cả 2 lệnh rút đều được thực hiện, khách hàng rút ra được gấp đôi số tiền thực có, và sàn phát hiện ra khoản âm số dư chỉ sau khi đối soát cuối ngày.\n\n### ✅ Mạnh (Strong) — gộp kiểm tra và trừ tiền thành MỘT thao tác không thể chia cắt\n\nMột sàn khác, \"CoinSure\", thiết kế thao tác rút tiền như MỘT giao dịch database duy nhất (atomic transaction), sử dụng khoá ở mức dòng dữ liệu (row-level lock) hoặc kiểm tra phiên bản (optimistic concurrency check): việc \"kiểm tra số dư đủ\" và \"trừ tiền\" xảy ra trong CÙNG một thao tác không thể bị chen ngang bởi bất kỳ request nào khác đang xử lý cùng tài khoản. Đội QA của CoinSure chủ động viết test gửi 2 lệnh rút toàn bộ số dư gần như ĐỒNG THỜI (test concurrency thực sự, không phải test tuần tự) và xác nhận: đúng 1 lệnh được thực hiện thành công, lệnh còn lại bị TỪ CHỐI ngay lập tức vì số dư đã bị trừ bởi lệnh đầu.\n\n## Bài học\n\nMột lỗi race condition không bao giờ lộ diện khi test TỪNG lệnh một, tuần tự — nó CHỈ xuất hiện khi có 2 (hoặc nhiều) request thực sự chạm vào cùng một dữ liệu gần như đồng thời. Với hệ thống xử lý tiền thật, đây không phải rủi ro lý thuyết mà là lớp lỗi cần có test case CHUYÊN BIỆT. Ở bài tập tiếp theo, bạn sẽ đánh giá một kế hoạch QA đầy đủ hơn cho một sàn giao dịch giả định, qua nhiều khía cạnh vận hành khác cũng quan trọng không kém."
+      }
+    },
+    {
+      "id": "dlc6-exchange-wallet-1-a2",
+      "type": "case-study",
+      "title": "Case study: Kế hoạch QA sàn giao dịch crypto CryptoX",
+      "xp": 60,
+      "prompt": "Đọc kỹ 8 hạng mục trong kế hoạch kiểm thử của sàn giao dịch CryptoX (giả định) dưới đây. Với mỗi hạng mục, hãy đánh dấu đó là một THỰC HÀNH ĐÚNG hay THIẾU SÓT RỦI RO THẬT.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "scenario": {
+        "source": "inline",
+        "value": "## Kế hoạch QA sàn giao dịch crypto \"CryptoX\" (giả định)\n\nĐội QA của sàn giao dịch CryptoX đang chuẩn bị ra mắt phiên bản nền tảng mới, và đã lập kế hoạch kiểm thử gồm 8 hạng mục sau. Với mỗi hạng mục, hãy đánh giá đó là THỰC HÀNH ĐÚNG hay THIẾU SÓT RỦI RO THẬT.\n\n1. Matching engine: đội ghi lại (record) toàn bộ chuỗi lệnh THẬT đã xảy ra trong 24 giờ giao dịch cao điểm gần nhất, sau đó \"replay\" lại đúng chuỗi lệnh này trên phiên bản matching engine mới để xác nhận trạng thái sổ lệnh cuối cùng khớp 100% với bản cũ.\n2. Ví nóng: đội đặt một ngưỡng giá trị tối đa cho ví nóng và xây cơ chế auto-sweep tự động chuyển phần tiền vượt ngưỡng sang ví lạnh, có test riêng xác nhận auto-sweep kích hoạt đúng khi số dư vượt ngưỡng.\n3. Ví lạnh multisig 3-trên-5: đội chỉ test rằng đủ 3 chữ ký thì giao dịch thực hiện được, KHÔNG viết test riêng xác nhận chỉ có 2 chữ ký (thiếu 1) thì chắc chắn KHÔNG thể thực thi, và không rà soát xem có tồn tại quyền ký khẩn cấp/tạm thời nào từng được cấp trong quá khứ mà quên thu hồi.\n4. Backup ví: đội có lịch backup tự động chạy hàng đêm, nhưng CHƯA TỪNG thử khôi phục thật từ một bản backup cụ thể để xác nhận file backup có thực sự dùng được hay không.\n5. Ngưỡng xác nhận theo reorg: với đồng coin có nguy cơ reorg cao hơn, đội có test case tiêm một kịch bản reorg giả lập (một khoản deposit đã ghi nhận đủ số block xác nhận bị đảo ngược 1 block ngay sau đó) và xác nhận hệ thống phát hiện được, đồng thời đảo ngược đúng phần credit đã cộng cho khách hàng.\n6. Load test: đội chỉ kiểm thử tăng tải theo kiểu ramp đều (tăng dần đều số lượng request mỗi phút) để mô phỏng người dùng tăng trưởng tự nhiên, KHÔNG có kịch bản test một đợt biến động giá đột biến (10-50 lần lượng lệnh chỉ trong vài phút) — tình huống đã từng gây sập nhiều sàn giao dịch trong quá khứ.\n7. Ngưỡng xác nhận (số block tối thiểu) được đội đặt CỨNG một giá trị DUY NHẤT áp dụng chung cho MỌI loại coin niêm yết, không phân biệt mức rủi ro reorg khác nhau giữa các blockchain.\n8. Trong kế hoạch xử lý tải đột biến, khi hệ thống quá tải, đội ưu tiên tạm thời rate-limit việc ĐẶT LỆNH MỚI để bảo vệ hệ thống, trong khi vẫn đảm bảo chức năng xem số dư và RÚT TIỀN hoạt động bình thường, không rate-limit đồng loạt mọi API."
+      },
+      "issues": [
+        {
+          "id": "issue-1",
+          "text": "Hạng mục 1 (ghi lại chuỗi lệnh thật ở giờ cao điểm rồi replay trên engine mới, xác nhận khớp 100% trạng thái sổ lệnh) là một THỰC HÀNH ĐÚNG — đúng kỹ thuật deterministic replay testing, xác minh bằng dữ liệu thực tế thay vì chỉ tin vào unit test cô lập với dữ liệu giả định.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-2",
+          "text": "Hạng mục 2 (đặt ngưỡng ví nóng + auto-sweep tự động, có test riêng xác nhận kích hoạt đúng) là một THỰC HÀNH ĐÚNG — không phó thác việc chuyển tiền vượt ngưỡng cho quy trình thủ công, mà kiểm chứng cơ chế tự động này hoạt động đúng.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-3",
+          "text": "Hạng mục 3 (chỉ test đủ 3/5 chữ ký thực thi được, không test riêng trường hợp 2/5 KHÔNG thể thực thi, và không rà soát quyền ký khẩn cấp cũ chưa thu hồi) là một RỦI RO THẬT — kiểm thử multisig phải đi theo CẢ HAI HƯỚNG (đủ ngưỡng thì chạy được, thiếu 1 thì tuyệt đối không chạy được), và việc bỏ sót rà soát quyền thay thế bị lãng quên chính là nguyên nhân gốc rễ của sự cố Ronin Bridge (2022).",
+          "isConflict": true
+        },
+        {
+          "id": "issue-4",
+          "text": "Hạng mục 4 (có lịch backup tự động nhưng chưa từng thử khôi phục thật) là một RỦI RO THẬT — một bản backup chưa từng được thử khôi phục thực chất chỉ là một file, không phải một backup đáng tin cậy; sự cố chỉ lộ ra đúng lúc cần dùng đến, khi đã quá muộn.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-5",
+          "text": "Hạng mục 5 (test case tiêm kịch bản reorg giả lập, xác nhận hệ thống phát hiện và đảo ngược đúng credit) là một THỰC HÀNH ĐÚNG — chủ động kiểm chứng hệ thống xử lý đúng tình huống reorg thay vì giả định nó hiếm khi xảy ra nên không cần test.",
+          "isConflict": false
+        },
+        {
+          "id": "issue-6",
+          "text": "Hạng mục 6 (chỉ load test theo ramp đều, không có kịch bản biến động giá đột biến 10-50 lần) là một RỦI RO THẬT — biến động giá đột biến là tình huống tải THỰC TẾ và thường xuyên của thị trường crypto, khác hẳn tăng trưởng người dùng đều đặn mà load test kiểu ramp mô phỏng; bỏ qua kịch bản này để lại một lỗ hổng chưa từng được kiểm chứng đúng vào lúc hệ thống dễ sập nhất.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-7",
+          "text": "Hạng mục 7 (đặt cứng MỘT ngưỡng xác nhận chung cho mọi coin, không phân biệt rủi ro reorg khác nhau giữa các chain) là một RỦI RO THẬT — mỗi blockchain có xác suất reorg khác nhau; dùng chung một ngưỡng có thể khiến coin rủi ro cao hơn được ghi nhận deposit quá sớm (dễ bị đảo ngược sau đó) hoặc coin rủi ro thấp hơn bị giữ chờ xác nhận lâu hơn mức cần thiết.",
+          "isConflict": true
+        },
+        {
+          "id": "issue-8",
+          "text": "Hạng mục 8 (rate-limit đặt lệnh mới khi quá tải nhưng vẫn đảm bảo xem số dư/rút tiền hoạt động bình thường) là một THỰC HÀNH ĐÚNG — đúng nguyên tắc graceful degradation: ưu tiên giữ các chức năng quan trọng nhất (an toàn tiền của khách hàng) hoạt động, thay vì để toàn bộ nền tảng sập đồng loạt khi quá tải.",
+          "isConflict": false
+        }
+      ]
+    }
+  ]
+}

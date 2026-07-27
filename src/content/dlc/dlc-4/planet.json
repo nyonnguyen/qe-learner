@@ -1,0 +1,8 @@
+{
+  "id": "dlc-4",
+  "slug": "dlc-4",
+  "order": 4,
+  "title": "DLC 4: Hạ tầng Mạng & Viễn thông",
+  "subtitle": "Bước vào NOC của một nhà mạng: DNS/DHCP/IP tập trung kiểu VitalQIP, giám sát mạng kiểu 5620 SAM, thiết bị đa vendor và quy trình change management giữ mạng chạy ổn định 99.999% thời gian. Nội dung tự do, không bắt buộc.",
+  "theme": "dlc-telecom"
+}

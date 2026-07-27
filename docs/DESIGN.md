@@ -1219,4 +1219,296 @@ Theo yêu cầu người dùng, mở rộng dịch thêm `starterCode` (client-f
 `src/lib/content/loader.ts`: mọi hàm `load*` nhận thêm `locale: Locale = "vi"`; khi `"en"`, đọc thêm file `.en.json` sidecar (thiếu file → coi như overlay rỗng, không lỗi) rồi merge trước khi validate. `src/lib/content/index.ts`: `getContentGraph(locale)`/`getDlcGraph(locale)`/`getBadgeDefinitions(locale)`/`getCheckpointQuiz(id, locale)` truyền `locale` xuống loader. Thêm helper server-only `getRequestLocale()` (đọc cookie `qe-locale` qua `cookies()`, fallback `"vi"` nếu thiếu/giá trị lạ) dùng chung ở mọi page.tsx cần render content học.
 
 ### 51.5 Rollout nội dung — theo từng Hành Tinh/DLC, không phải 1 lần
+
 Dịch nội dung (qua agent `qe-content`) triển khai theo đợt, bắt đầu bằng Hành Tinh 1 làm pilot để xác nhận chất lượng thuật ngữ QE (chuẩn ISTQB tiếng Anh) + luồng UI trước khi tiếp tục 5 Hành Tinh + 3 DLC còn lại. Tiến độ dịch theo dõi ở `docs/PLAN.md` (không tính là "xong" tới khi đủ 100% file có overlay `.en.json`).
+
+## 52. UX quiz: xem lại context, badge điểm màu, random đáp án, thẻ tô màu theo trạng thái (thiết kế, 2026-07-18)
+
+Yêu cầu người dùng, đã chốt phạm vi qua AskUserQuestion (xem PLAN.md nhật ký 2026-07-18). 4 phần độc lập, chia 2 batch qe-dev để tránh đụng file:
+
+### 52.1 Badge điểm số màu theo ngưỡng — `src/lib/score-tier.ts` + `src/components/game/score-badge.tsx`
+4 mức (2 mốc người dùng cho: 100%=xanh, <80%=vàng; 2 mốc còn lại tự chọn hợp lý):
+- 100 → **perfect**, emerald, icon `CheckCircle2` (tích xanh)
+- 80–99 → **great**, sky/teal
+- 50–79 → **pass**, amber (đúng như yêu cầu "vàng cho dưới 80%")
+- 0–49 → **needs-work**, rose/red
+
+Dùng ở: `SummaryScreen` (module-player-client.tsx, điểm = TRUNG BÌNH `records[activityId].lastResult.score` trên toàn bộ `module.activities` — hợp lệ vì player không bao giờ auto-skip activity đã pass, nên tới `summary` là đã có record cho mọi activity), kết quả Checkpoint (`checkpoint-client.tsx`, thay text điểm hiện tại), badge điểm trên Planet Map (§52.4).
+
+### 52.2 Random đáp án thật, không dùng hash cố định — `src/hooks/use-shuffled-on-mount.ts`
+Quyết định người dùng: chỉ random **thứ tự đáp án/lựa chọn** (không random thứ tự câu hỏi), và random lại **mỗi lần làm lại** (không cố định theo seed).
+
+Rủi ro đã biết (comment cũ trong `quiz-match.tsx`): `Math.random()` chạy trong lúc render gây lệch hydration SSR/CSR vì server render 1 giá trị, client hydrate render giá trị khác. Giải pháp chuẩn: hook trả về thứ tự GỐC (khớp SSR) ở lần render đầu, rồi `useEffect` (chỉ chạy client, sau mount) mới xáo trộn bằng Fisher–Yates và `setState` — 1 lần re-render ngay sau mount, không lệch hydration.
+
+Áp dụng: `quiz-mcq.tsx` (options), `checkpoint-client.tsx` (options của từng câu, xáo độc lập từng câu), `case-study.tsx` (2 lựa chọn `CLASSIFICATION_OPTIONS`, xáo độc lập từng issue), `quiz-match.tsx` (thay hẳn `hashString`/hash cố định bằng hook này cho `rightOptions`). Việc này XOÁ bỏ quyết định cũ "không dùng Math.random" của quiz-match — chấp nhận vì người dùng đã yêu cầu random thật, và pattern shuffle-on-mount vẫn giữ an toàn hydration.
+
+Task cho qe-dev: rà lại test hiện có của 4 component trên — test nào assert theo VỊ TRÍ/thứ tự option (không phải theo text/id) sẽ vỡ, cần sửa.
+
+### 52.3 Thẻ tô màu theo trạng thái đúng/sai hoặc đã đọc/chưa
+- **Flashcard**: thẻ đã lật-xem tô nền/viền khác thẻ chưa xem (đang có dấu tick nhỏ — tăng cường thêm màu).
+- **Case-study**: hiện tại `onSubmit` gọi thẳng ra ngoài, activity bị unmount ngay, không có chỗ hiện màu đúng/sai. **Đổi flow**: nhấn "Nộp bài" trước tiên chuyển sang state review NỘI BỘ (đọc-only, tô xanh/đỏ từng issue theo `classifications[id] === issue.correct`) + nút "Tiếp tục" mới thực sự gọi `onSubmit()` để bàn giao cho `ModulePlayerClient` như cũ.
+- **Checkpoint result**: tô từng `<fieldset>` xanh/đỏ theo `option.correct` khớp lựa chọn đã chọn — dữ liệu `correct` đã có sẵn ở client (quiz object truyền thẳng từ server component, không strip), không cần đổi API.
+
+### 52.4 Xem lại thông tin đã cung cấp trước đó ("context") + Planet Map badge điểm
+Quyết định người dùng: áp dụng cho Checkpoint, Case-study, và Module Player nói chung (quiz-match/flashcard không thực sự thiếu context — không cần sửa riêng).
+
+- **Module Player**: thêm `src/components/game/activity-review-drawer.tsx` — drawer liệt kê các activity ĐÃ ĐI QUA (`index < current`) trong module hiện tại, mỗi mục hiện `title` + trích đoạn prompt/scenario (không tương tác). Nút mở đặt cạnh progress bar trong `module-player-client.tsx`, ẩn khi `index === 0`.
+- **Case-study**: scenario chuyển thành collapsible (nút "Ẩn/Xem lại kịch bản"), mặc định mở, có thể đóng/mở lại bất cứ lúc nào khi đang phân loại issues.
+- **Checkpoint**: thêm dải chip số câu (Câu 1..N) dính ở đầu trang, bấm để cuộn tới câu đó; màu chip: chưa trả lời (trung tính) / đã trả lời (primary) trước khi nộp; đúng/sai (xanh/đỏ, tái dùng logic §52.3) sau khi nộp.
+- **Planet Map badge điểm** (mở app thấy điểm ngay, theo yêu cầu tuỳ chọn của người dùng): `ActivityRun` lưu MỌI lần thử (`@@unique([...,activityId, attempt])`, không phải 1 dòng/activity) → điểm module = TRUNG BÌNH của **điểm cao nhất mỗi activity** (best-of-attempts), tính bằng 2 bước Prisma `groupBy` (không dùng `Math.random`/không liên quan hydration, đây là server-side). Thêm vào response `GET /api/progress/state` (`src/lib/api/progress-state.ts`) field `moduleScore: Record<moduleId, number>`; `computePlanetMapNodes()` (`src/lib/game/planet-map.ts`) nhận thêm map này, tính điểm trung bình các module COMPLETED của mỗi hành tinh, gắn vào `PlanetMapNode.score?`; `planet-map.tsx` hiện badge màu (§52.1) ở góc node có `score`.
+
+### 52.5 Thứ tự triển khai (2 batch, tránh đụng file cùng lúc)
+Batch A (`qe-dev`): §52.1 (score-tier + badge) + §52.3 (tô màu trạng thái) + §52.2 (random on mount) — thuần client, không đổi API/DB.
+Batch B (`qe-dev`, sau khi A xong): §52.4 (review drawer + collapsible + chip checkpoint + Planet Map score, có đổi API `progress/state` + query DB) — tái dùng `ScoreBadge`/`getScoreTier` từ batch A.
+
+## 53. Module Player: hiển thị `theory` trước activity đầu tiên (sửa bug, 2026-07-18)
+
+Phát hiện qua test thật của người dùng (module `1.2.4`, ví dụ ATM trong `theory` được activity `1.2.4-a1` tham chiếu "ở phần lý thuyết" nhưng người dùng chưa từng thấy nội dung đó). Nguyên nhân: `ModuleSchema.theory` (`MdxRefSchema`, field bắt buộc, mọi module đều có) được truyền tới `ClientSafeContentModule` (qua `toClientSafeModule()`) nhưng **chưa từng được render ở bất kỳ đâu** — `ModulePlayerClient` chỉ render `module.activities[]`, không có UI nào hiển thị `module.theory` trước đó. Đặc biệt dễ bị bỏ sót ở module chỉ có 1 activity (như `1.2.4`) vì `ActivityReviewDrawer` (§52.4) lúc đó cũng ẩn hoàn toàn khi `index === 0`.
+
+Sửa 2 phần:
+- `ModulePlayerClient`: thêm phase `"theory"` (đứng trước `"answering"`, là phase khởi tạo) — màn hình `TheoryScreen` hiện `module.title` + `module.objective[]` + nội dung `theory`, nút "Bắt đầu" mới chuyển sang activity đầu tiên.
+- `ActivityReviewDrawer` (§52.4): luôn liệt kê `theory` là mục ĐẦU TIÊN, không phụ thuộc `index` (khác với các activity trước đó — theory là context nền cho CẢ module, không phải "đã đi qua"), và không còn `return null` khi chưa có activity nào đã làm — nút "Xem lại" giờ luôn hiển thị.
+
+Áp dụng tự động cho cả module player chính lẫn DLC player (dùng chung `ModulePlayerClient`).
+
+## 54. Render Markdown thật cho nội dung `MdxRef` thay vì plaintext (sửa bug, 2026-07-18)
+
+Phát hiện qua câu hỏi người dùng: nội dung tác giả soạn trong `MdxRef` (`theory`/`scenario`/`body`...) dùng cú pháp Markdown thật (heading `##`/`###`, in đậm `**...**`, list gạch đầu dòng/số thứ tự, code block, và **bảng** — xác nhận qua grep: ~408 dòng bảng `|...|` rải rác trong nội dung DLC) nhưng KHÔNG có bất kỳ thư viện render Markdown nào trong dự án — mọi nơi hiển thị chỉ dùng `whitespace-pre-wrap` trên chuỗi thô, nên `##`/`**`/`|` hiện ra thành ký tự literal thay vì định dạng.
+
+Sửa: thêm `react-markdown` + `remark-gfm` (bảng cần GFM, không có trong CommonMark thuần) + `@tailwindcss/typography` (class `prose`/`dark:prose-invert`, Tailwind v4 dùng `@plugin` trong `globals.css`). Thêm 1 component dùng chung duy nhất `src/components/ui/markdown-content.tsx` (`<MarkdownContent text />`) — nơi DUY NHẤT import `react-markdown` trong toàn bộ codebase; KHÔNG dùng `rehype-raw` (không cần render raw HTML, giữ bề mặt tấn công đóng dù nội dung do tác giả tin cậy soạn). Thay `whitespace-pre-wrap` bằng `<MarkdownContent>` ở: `reading.tsx`, `case-study.tsx` (scenario), `TheoryScreen` (§53), `ActivityReviewDrawer` (§52.4, cả 2 loại preview), và `code-sandbox.tsx` (chỉ `subjectDescription` — KHÔNG áp dụng cho `implResult.output`, đó là output chương trình thô, không phải Markdown).
+
+## 55. Giảm độ trễ điều hướng — loading.tsx, cache content loader, bỏ waterfall progress-state (sửa hiệu năng, 2026-07-18)
+
+Phát hiện qua phản hồi người dùng ("click vào item/link không thấy phản hồi liền, 1 lúc mới load"). Điều tra thực tế (agent Explore) xác định 3 nguyên nhân cộng dồn, không phải 1 bug đơn:
+
+1. **Không có `loading.tsx` nào trong toàn app** (`map/`, `planet/[slug]/`, `module/[id]/`, `checkpoint/[checkpointId]/` đều thiếu) — 4 page này là Server Component `async`; khi click `next/link`, Next.js chờ RSC payload trang đích render xong ở server rồi mới cập nhật UI, không có gì hiện ra ngay nên cảm giác "click không phản hồi".
+2. `getContentGraph()`/`getBadgeDefinitions()`/`getCheckpointQuiz()` (`src/lib/content/index.ts` → `loader.ts`) đọc file đồng bộ (`readFileSync`/`readdirSync`) KHÔNG cache — chạy lại trên MỌI request, vì mọi `page.tsx` gọi `getRequestLocale()` → `cookies()` nên tắt Next.js Full Route Cache (route luôn dynamic).
+3. `map`/`planet` page: Server Component chỉ truyền `planets`; `MapPageClient`/`PlanetPageClient` (`"use client"`) mới gọi `useProgressState()` fetch `GET /api/progress/state` SAU KHI hydrate — waterfall 2 tầng (chờ RSC render xong → chờ thêm 1 network round-trip) ở lần vào đầu session.
+
+Sửa (không đổi hành vi nghiệp vụ, chỉ đổi thời điểm/cách tải):
+
+### 55.1 `loading.tsx` cho 4 route
+Thêm `src/app/(game)/{map,planet/[slug],module/[id],checkpoint/[checkpointId]}/loading.tsx` — skeleton tối giản (khung xám `animate-pulse`, tái dùng `bg-muted`/`rounded-xl` sẵn có trong theme), không gọi API/DB. Next.js tự hiện skeleton này ngay khi click Link, trong lúc chờ RSC render trang đích.
+
+### 55.2 Cache content loader trong memory (module scope)
+`src/lib/content/index.ts`: cache kết quả `loadContentGraphFromDir`/`loadBadgeDefinitionsFromFile`/`loadCheckpointQuizFromFile` bằng `Map` ở module scope, key theo tham số (locale, và thêm checkpointId cho quiz) — nội dung chỉ đổi khi redeploy (không có cơ chế sửa nội dung lúc runtime), nên cache vô thời hạn an toàn. Nhánh test (`CONTENT_SOURCE=fixture`) không đụng cache — vẫn trả trực tiếp fixture như cũ, không thay đổi hành vi test hiện có.
+
+### 55.3 Bỏ waterfall progress-state ở lần tải đầu mỗi trang
+Extract phần tính state hiện có trong `GET /api/progress/state` (`src/app/api/progress/state/route.ts`) thành hàm dùng lại `getProgressStateForUser(userId)` (file mới `src/lib/api/progress-state-server.ts`, server-only — không đổi response shape/API route, route vẫn gọi hàm này). `map/page.tsx` và `planet/[slug]/page.tsx` gọi hàm này (song song với `getContentGraph`, cùng 1 `Promise.all`) rồi truyền kết quả xuống làm `initialData` cho `useProgressState()` (TanStack Query v5, option `initialData`) — `MapPageClient`/`PlanetPageClient` nhận thêm prop `initialProgressState`. Bỏ được lượt "Đang tải…" ở lần vào đầu; cơ chế invalidate/refetch sau khi làm activity (`checkpoint-client.tsx`, `module-player-client.tsx` đang `invalidateQueries(["progress-state"])`) giữ nguyên không đổi.
+
+## 56. DLC 6 "Blockchain, Crypto & Fintech" — nội dung 4 chủ đề (thiết kế, 2026-07-23)
+
+Yêu cầu người dùng (2026-07-23): bổ sung DLC về blockchain/crypto/fintech, lồng ghép kinh nghiệm thực tế (sự cố có thật) để học viên tự tin ứng dụng ra ngoài đời. Đã research thực tế (nguồn: Ethereum.org, Chainlink, Trail of Bits/Slither, Parity postmortem, Chainalysis, Richmond Fed, PRMIA case study Knight Capital, Stripe idempotency docs...) trước khi thiết kế nội dung — xem chi tiết nguồn ở từng module bên dưới.
+
+### 56.1 Số hiệu DLC — DLC 6, KHÔNG phải DLC 4/5
+Đã xác nhận với người dùng: **DLC 4** (Network & Telecom) đang được soạn ở 1 session khác song song, **DLC 5** để trống tránh đụng chạm — pack này dùng **`dlc-6`** (order 6). Namespacing module tiền tố `dlc6-<chủ-đề>-1`, đúng quy tắc bắt buộc §46.2 (không trùng format `X.Y.Z` của 6 Hành Tinh chính, không trùng tiền tố `dlc1-`/`dlc2-`/`dlc3-` đã dùng). Cấu trúc file mirror DLC1-3 (§47.1/§48.1/§49.1): `src/content/dlc/dlc-6/planet.json` (id `dlc-6`, order 6) + 4 Level (`level-1`..`level-4`, mỗi Level 1 module).
+
+### 56.2 Vì sao tách DLC riêng thay vì thêm ngành thứ 6 vào DLC1
+DLC1 "Ngành đặc thù" (Banking/Healthcare/E-commerce/Games/Automotive) coi mỗi chủ đề là MỘT NGÀNH ứng dụng domain knowledge cụ thể. Blockchain/crypto/fintech không chỉ là một ngành mà là một **bộ kỹ thuật kiểm thử khác hẳn** (immutability không rollback được, determinism giữa các node, gas, smart contract testing tools, sự cố thật làm bài học điều tra root-cause) — đủ chiều sâu cho 4 module riêng, không gọn vào 1-2 module như các ngành khác trong DLC1.
+
+### 56.3 Phân biệt với nội dung đã có
+- Khác `dlc1-banking-1` (rounding/reconciliation/audit trail cho banking truyền thống, KHÔNG phải blockchain) — DLC6 dạy kỹ thuật kiểm thử ĐẶC THÙ của hệ thống blockchain/crypto, và fintech ở góc độ hoàn toàn khác (idempotency/chargeback/KYC-AML, không lặp rounding/audit trail).
+- Khác `3.1.2` (OWASP/lỗ hổng kỹ thuật ứng dụng web) — rủi ro blockchain ở đây không phải "bị khai thác lỗ hổng web thường" mà là các lớp lỗi riêng của smart contract/consensus/vận hành ví-sàn.
+- Khác `dlc2-privacy-engineering-1`/`dlc2-test-analytics-1` — không trùng chủ đề.
+
+### 56.4 4 module — nội dung, nguồn thực tế, ánh xạ activity type
+
+**`dlc6-smart-contract-1` — Đặc thù kiểm thử Blockchain/Smart Contract**
+Góc độ: vì sao QA blockchain khác web/backend thường — immutability (không rollback được, mọi deploy mainnet là "một chiều", chỉ có checklist/staged canary/kill-switch làm lưới an toàn), determinism bắt buộc giữa mọi node (không dùng random/thời gian thực/số thực trong logic on-chain), gas là một chiều đo cần test riêng (gas regression/gas griefing), testnet vs mainnet-fork (kỹ thuật chuẩn ngành: fork mainnet tại đúng block trước 1 exploit đã biết để tái hiện + verify bản vá, không chỉ tin tưởng suông), bộ công cụ Slither (static analysis)/Echidna (property-based fuzzing với invariant)/Mythril (symbolic execution bytecode)/Certora (formal verification) — kết hợp đa công cụ nâng tỷ lệ phát hiện lỗi từ ~40-60% (1 công cụ) lên ~75-90%. Nhấn mạnh: audit chuyên nghiệp (CertiK/Trail of Bits/OpenZeppelin) là Ý KIẾN THỨ HAI áp dụng 1 lần, muộn, đắt đỏ — không thay thế được test suite của chính team.
+Case study lồng ví dụ thật: The DAO hack 2016 (reentrancy — gọi lại hàm `withdraw` trước khi số dư nội bộ được trừ, nguồn gốc của toàn bộ pattern checks-effects-interactions và detector reentrancy trong Slither ngày nay).
+Activity: `reading` + `case-study` (đánh giá 1 kế hoạch test smart contract giả định qua các khía cạnh trên — mỗi bước là THỰC HÀNH ĐÚNG hay THIẾU SÓT RỦI RO THẬT).
+
+**`dlc6-incident-lessons-1` — Bài học từ các vụ hack tỷ đô có thật**
+Góc độ: rèn tư duy điều tra root-cause — với MỖI sự cố thật, xác định ĐÚNG loại lỗi kiểm thử/quy trình lẽ ra đã bắt được nó, KHÔNG học thuộc chi tiết kỹ thuật sâu. 4 sự cố dùng (đã kiểm chứng nguồn, xem §56 mở đầu):
+  - **Parity multisig freeze 2017** — hợp đồng thư viện dùng chung bị bỏ ngỏ (chưa từng "khoá" quyền sở hữu sau deploy), một người dùng vô tình trở thành owner rồi gọi `selfdestruct`, đóng băng vĩnh viễn ~513.774 ETH của 587 ví. Bài học: test access-control cho "hàm chỉ được gọi 1 lần lúc deploy" (init-idempotency) + static rule cờ `selfdestruct` reachable từ code không có quyền.
+  - **Poly Network 2021** — lỗi phân quyền cho phép attacker tự đặt lại địa chỉ "keeper" (địa chỉ được phép thực thi lệnh cross-chain) thành chính mình — không phải lộ khoá riêng tư. Bài học: test RBAC cho câu hỏi "ai được phép gọi hàm đổi người được phép gọi hàm khác".
+  - **Ronin Bridge/Axie Infinity 2022** — không phải lỗi smart contract mà là lỗi VẬN HÀNH: 1 quyền ký tạm thời cấp lúc xử lý tải cao (11/2021) không bao giờ bị thu hồi, attacker khai thác lại quyền đó sau khi lừa đảo lấy được 4/9 khoá validator còn lại. Bài học: mọi cấp quyền tạm thời phải có hạn dùng + rà soát định kỳ tự động ("access review" như một test/audit, không phải code bug).
+  - **Mt. Gox 2011-2014** — không phải 1 vụ hack mà là rò rỉ dần qua nhiều năm do ví nóng thiếu multisig/cold storage, và QUAN TRỌNG NHẤT: thiếu đối soát liên tục số dư on-chain thật với sổ cái nội bộ — nếu có, việc rò rỉ đã bị phát hiện trong vài ngày thay vì vài năm.
+Activity: `reading` (kể 4 sự cố + bài học kiểm thử tương ứng) + `quiz-match` (ghép sự cố ↔ đúng loại lỗi gốc/bài học kiểm thử — activity type mới cho DLC, phù hợp bản chất "ghép cặp" của bài học).
+
+**`dlc6-fintech-payments-1` — Kiểm thử Thanh toán & Tuân thủ Fintech**
+Góc độ (khác hẳn `dlc1-banking-1` — không lặp rounding/audit trail): **idempotency key** chống double-charge khi client retry (verify 2 request cùng key → đúng 1 lần charge + cùng 1 response; request cùng key nhưng khác payload → phải bị từ chối, không âm thầm dùng cache sai payload); **reconciliation** giữa nhiều hệ thống — kiểm thử chính job đối soát bằng cách chèn 1 sai lệch giả có chủ đích và xác nhận job THẬT SỰ bắt được nó (tư duy "test cái test", không chỉ tin "job chạy xong là ổn"); **chargeback/dispute flow** (khác refund thường — do ngân hàng thẻ khởi xướng, đảo ngược giao dịch ĐÃ settle, có state machine + deadline riêng); **KYC/AML** — traceability matrix map từng yêu cầu quy định ↔ test case ↔ bằng chứng đã chạy (kiểm toán cần BẰNG CHỨNG đã test, không chỉ "test đã pass"); **PCI-DSS scope creep** — 1 tính năng mới âm thầm chạm dữ liệu thẻ mà không ai re-scope lại. Case study thật: Knight Capital 2012 (mất $460M/45 phút vì 1 trong 8 server chạy code cũ chưa được xoá, không có bước verify checksum đồng nhất giữa các server sau deploy, rồi cố "rollback" khẩn cấp lại đẩy code lỗi ra CẢ 8 server).
+Activity: `reading` + `testcase-writer` (viết test case cho API thanh toán chống double-charge khi client retry với cùng idempotency key).
+
+**`dlc6-exchange-wallet-1` — QA cho Sàn Giao dịch & Ví Crypto**
+Góc độ: matching engine cần deterministic replay testing (cùng chuỗi lệnh đầu vào → luôn ra cùng chuỗi khớp lệnh + cùng trạng thái sổ lệnh, test bằng record-and-replay traffic thật, không chỉ unit test cô lập); ví nóng/lạnh — test chính sách ngưỡng giá trị ví nóng + auto-sweep tự động khi vượt ngưỡng (không tin vào quy trình thủ công), multisig M-of-N (test rằng M-1 chữ ký KHÔNG thể thực thi, và không tồn tại đường "quyền thay thế" nào bị quên — liên hệ trực tiếp bài học Ronin), test khôi phục ví từ backup định kỳ (backup chưa từng thử khôi phục không phải là backup); ngưỡng xác nhận (confirmation) theo rủi ro reorg từng chain — cần test case tiêm reorg giả lập (1 khoản deposit đã ghi nhận bị đảo ngược 1 block sau — hệ thống phải phát hiện + đảo ngược credit, không để lại số dư ảo); race condition khi nhiều request đồng thời tác động cùng 1 số dư (check-rồi-act không atomic → 2 lệnh rút cùng lúc đều pass check trước khi trừ tiền); load test theo ĐỢT BIẾN ĐỘNG GIÁ (10-50x đột biến trong vài phút khi thị trường biến động mạnh) thay vì ramp đều — ưu tiên test graceful degradation (vẫn xem/rút được tiền dù đặt lệnh mới bị rate-limit, không sập toàn bộ nền tảng).
+Activity: `reading` + `case-study` (đánh giá kế hoạch QA sàn giao dịch giả định qua 4 khía cạnh trên — mỗi khía cạnh là THỰC HÀNH ĐÚNG hay THIẾU SÓT RỦI RO THẬT).
+
+### 56.5 Không đổi
+Không checkpoint/badge/gate (đúng reward model §46.3, mọi module luôn `AVAILABLE`/`COMPLETED`). Không sửa code hạ tầng DLC (loader/API/UI đã tổng quát đủ dùng cho `dlc-6` như DLC1-3) — chỉ thêm nội dung `src/content/dlc/dlc-6/`. `quiz-match` là activity type ĐÃ CÓ trong schema/engine (dùng ở 6 Hành Tinh chính, xem `1.1.3`) — DLC6 chỉ là lần đầu áp dụng type này trong phạm vi DLC, không cần đổi schema/component nào.
+
+## 57. DLC 4 "Hạ tầng Mạng & Viễn thông" — nội dung 4 chủ đề (thiết kế, 2026-07-23)
+
+Yêu cầu người dùng (2026-07-23): bổ sung DLC về network management/DHCP/DNS/IPAM và các hệ thống dạng OSS/NMS của nhà mạng viễn thông, dựa trên kinh nghiệm thật của người dùng từng QA cho **Alcatel-Lucent VitalQIP** (DDI: DNS/DHCP/IPAM) và **5620 SAM/AMS** (Service Aware Manager — quản lý mạng IP/MPLS), cùng thiết bị **Nortel** — để học viên vững vàng hơn nếu sau này QA cho nhà mạng lớn. Đã research thực tế trước khi thiết kế (nguồn: tài liệu Nokia/Alcatel-Lucent VitalQIP &amp; 5620 SAM, RFC 2131/3046/3074/5936/1996/4033-4035, ISC/Microsoft DHCP failover docs, CVE-2008-1447 Kaminsky, TM Forum Frameworx/eTOM, tài liệu GNS3/SNMP simulator — chi tiết theo từng module bên dưới).
+
+### 57.1 Số hiệu DLC — DLC 4, order 4
+Dùng **`dlc-4`** (order 4), đặt trước DLC 6 trên trang `/dlc` (DLC 5 để trống — xác nhận song song với session soạn DLC 6, xem §56.1/PLAN.md). Namespacing module tiền tố `dlc4-<chủ-đề>-1`, đúng quy tắc bắt buộc §46.2. Cấu trúc file mirror DLC1-3/DLC6: `src/content/dlc/dlc-4/planet.json` (id `dlc-4`, order 4) + 4 Level (`level-1`..`level-4`, mỗi Level 1 module, đúng độ sâu "1-2 module/chủ đề" đã chọn cho mọi DLC).
+
+### 57.2 Phân biệt với nội dung đã có
+Đã grep toàn bộ `src/content/planets/` (6 Hành Tinh chính) + DLC 1/2/3 hiện có: **không có bất kỳ nội dung nào** về DHCP/DNS/IPAM/SNMP/network management — DLC 4 là mảng kiến thức hoàn toàn mới, không trùng lặp với module nào. 4 chủ đề chọn để phủ đúng 2 lớp hệ thống kinh điển của một NOC viễn thông (DDI/IPAM kiểu VitalQIP, NMS/EMS kiểu 5620 SAM) + 2 góc quy trình/thực chiến (đa vendor &amp; môi trường lab, change management) — không chỉ dạy giao thức suông mà dạy vì sao QA viễn thông vận hành khác hẳn QA web/app thông thường (kiểm thử "five nines"/failover, maintenance window nghiêm ngặt, quy mô hàng nghìn thiết bị).
+
+- **DDI (chủ đề 1) khác NMS (chủ đề 2)**: DDI quản lý DỮ LIỆU ĐỊNH DANH (địa chỉ IP/tên miền) qua giao thức cấp phát (DHCP)/phân giải (DNS); NMS quản lý TRẠNG THÁI VẬN HÀNH của thiết bị mạng (fault/performance/provisioning qua SNMP) — hai lớp hệ thống tách biệt trong kiến trúc VitalQIP (DDI) vs 5620 SAM (NMS) người dùng từng làm việc, không chồng lấn.
+- **Interop &amp; lab (chủ đề 3) khác 2 chủ đề trên**: không dạy sâu thêm giao thức mà dạy TƯ DUY THIẾT KẾ MÔI TRƯỜNG TEST khi không có mạng carrier thật (GNS3/SNMP simulator) + rủi ro riêng khi thiết bị đa vendor (Nortel/Alcatel/Cisco) phải tương tác với nhau.
+- **Change management (chủ đề 4) khác 3 chủ đề trên**: không dạy kỹ thuật/hệ thống mà dạy QUY TRÌNH TỔ CHỨC (ITIL change management, TM Forum eTOM) quyết định KHI NÀO và AI được phép đưa 1 thay đổi lên production — lồng 2 case dựa trên lớp lỗi thật đã research để minh hoạ hậu quả khi quy trình/test bỏ sót một bước.
+- Khác `4.1.1` (observability hạ tầng ứng dụng nói chung: log/metrics/traces) — DLC4 là quản lý/kiểm thử THIẾT BỊ MẠNG VẬT LÝ và giao thức mạng lõi, không phải observability tầng ứng dụng.
+- Khác `3.1.2` (OWASP/lỗ hổng web) — rủi ro ở đây là lớp lỗi riêng của giao thức mạng/hệ thống quản lý mạng (DHCP starvation, DNS cache poisoning, alarm storm), không phải lỗ hổng ứng dụng web.
+
+### 57.3 Cách lồng "trải nghiệm thật" — quyết định đã xác nhận với người dùng
+Người dùng xác nhận không nhớ chi tiết cụ thể để kể lại (đã lâu), nên case study viết theo giọng **kể chuyện nghề nghiệp ngôi thứ nhất** ("một kỹ sư QA từng làm việc với hệ thống VitalQIP/5620 SAM/thiết bị Nortel kể lại...") dựa trên các LỚP LỖI THẬT đã research có nguồn/CVE cụ thể (không bịa chi tiết đời tư/khách hàng), KHÔNG khẳng định đây là chuyện cá nhân đã xảy ra đúng như vậy — tương tự cách DLC6 (§56.4) dùng The DAO/Parity/Ronin/Mt. Gox/Knight Capital làm case study thật mà không cần là chuyện tự thân tác giả.
+
+### 57.4 4 module — nội dung, nguồn thực tế, ánh xạ activity type
+
+**`dlc4-ddi-1` — DDI: Quản lý DNS/DHCP/IP tập trung**
+Góc độ: kiến trúc DDI kiểu VitalQIP — Enterprise Server trung tâm (nguồn sự thật IPAM) sinh config → **verify trước khi push** ra các DNS/DHCP server vùng/từ xa (nếu bỏ bước verify này, 1 lỗi cú pháp nhỏ ở trung tâm có thể phá hỏng DNS/DHCP của cả một vùng cùng lúc); DORA (Discover-Offer-Request-Ack); lease renewal T1 (50% lease, unicast renew) / T2 (87.5%, broadcast rebind khi server gốc mất liên lạc); **DHCP failover** — split-scope vs load-balance (RFC 3074, hash 50/50), **MCLT (Maximum Client Lead Time)** là tham số quyết định server B được phép tự gia hạn lease của server A tối đa bao lâu khi mất liên lạc — nếu MCLT đặt sai hoặc test thiếu kịch bản "mất liên lạc đúng giữa MCLT", có thể sinh double-allocation hoặc client bị từ chối gia hạn nhầm; relay agent + **Option 82** (RFC 3046 — sub-option Circuit ID/Remote ID định danh vị trí thuê bao, quan trọng với ISP/BNG); DNS **serial number/NOTIFY/AXFR-IXFR** (RFC 1996/5936/1995) quyết định khi nào secondary DNS đồng bộ zone — quên tăng serial sau khi sửa zone là lỗi kinh điển khiến thay đổi "không bao giờ lan ra" dù trung tâm đã đúng.
+Case study (giọng kể chuyện nghề nghiệp, xem §57.3): 1 thay đổi DNS zone tại Enterprise Server không lan ra được 1 remote server cụ thể sau maintenance window — điều tra dẫn tới serial number không tăng đúng cách + NOTIFY bị chặn bởi ACL vùng đó, không phải lỗi zone data.
+Activity: `reading` + `testcase-writer` (viết test case cho kịch bản DHCP failover: 2 server mất liên lạc đúng giữa cửa sổ MCLT, xác nhận không double-allocation và không client nào bị từ chối gia hạn oan).
+XP: `reading` 20 + `testcase-writer` 60 = 80 (đúng khung DLC1-3/6).
+
+**`dlc4-nms-1` — NMS/EMS: Giám sát &amp; điều phối mạng viễn thông**
+Góc độ: kiến trúc NMS kiểu 5620 SAM — NE discovery/topology tự động; fault management: NE gửi **SNMP trap**, SAM chuyển thành alarm rồi forward qua **JMS** cho OSS client theo topic đã subscribe; **northbound interface (NBI)** — XML/JMS là một HỢP ĐỒNG mà OSS client phụ thuộc, đổi schema NBI mà không kiểm thử contract sẽ làm gãy toàn bộ OSS phía sau; provisioning workflow (kích hoạt dịch vụ IP/MPLS/Ethernet) cần test cả đường rollback khi provisioning thất bại giữa chừng; server redundancy — cluster chính có redundant pair (**phần cứng 2 bên phải khớp nhau**, auxiliary collector không được đặt chung server với main), test failover phải xác nhận không mất alarm/event đang xử lý giữa lúc chuyển đổi; **alarm storm** — một sự cố vật lý (đứt cáp, mất nguồn) sinh ra hàng loạt trap gần như đồng thời từ nhiều NE liên quan, hệ thống fault management tốt phải CORRELATE về đúng 1 root-cause alarm thay vì hiện hàng trăm alarm rời rạc làm ngập màn hình NOC.
+Case study (giọng kể chuyện nghề nghiệp): một sự cố mất nguồn tại 1 node mạng sinh ra alarm storm hàng trăm cảnh báo từ các NE phụ thuộc — bài tập yêu cầu học viên phân biệt đâu là root-cause alarm thật cần xử lý ngay, đâu là alarm thứ cấp hợp lý (không phải bug hệ thống), qua đó hiểu vì sao thiết kế correlation logic là một hạng mục QA quan trọng chứ không phải "hiển thị càng nhiều cảnh báo càng an toàn".
+Activity: `reading` + `case-study` (đánh giá 8 hạng mục trong 1 tình huống alarm storm/fault-management giả định — mỗi hạng mục là THIẾU SÓT THẬT hay ĐÃ ĐỦ, đúng format case-study đã dùng ở DLC1).
+XP: `reading` 20 + `case-study` 60 = 80.
+
+**`dlc4-interop-1` — Đa nhà cung cấp &amp; Môi trường lab viễn thông**
+Góc độ: vì sao QA viễn thông khác web/app QA — yêu cầu **"five nines" (99.999%)** khiến failover/HA phải được TEST THẬT chứ không chỉ tin cấu hình đúng trên giấy (Relianoid — "failover chưa từng test không phải là failover"); **maintenance window** nghiêm ngặt (thay đổi chỉ được thực hiện trong khung giờ đã duyệt, không "chữa cháy" tuỳ hứng — nối vào chủ đề 4); test tương tác thiết bị **đa vendor** (Nortel/Alcatel-Lucent/Cisco cùng một mạng) — mỗi hãng có thể lệch chuẩn MIB/firmware dù cùng tuân RFC, sinh lỗi interop không xuất hiện khi test đơn-vendor; công cụ lab thực tế thay cho mạng carrier thật: **GNS3** (giả lập topology đa vendor) và **SNMP simulator** (giả lập trap/MIB behavior) — cho phép test kịch bản fault mà không cần hàng nghìn thiết bị vật lý; test nâng cấp/patch ở quy mô hàng nghìn thiết bị (rolling upgrade, không được để cả mạng cùng gặp lỗi như bug đang test).
+Case study (giọng kể chuyện nghề nghiệp): đánh giá 1 kế hoạch rollout nâng cấp firmware cho một mạng có cả thiết bị Nortel lẫn Alcatel-Lucent — phân biệt bước RỦI RO THẬT bị thiếu (vd không test rollback, không có lô pilot nhỏ trước khi rollout toàn mạng, bỏ qua chênh lệch MIB giữa 2 hãng) với bước ĐÃ ĐỦ.
+Activity: `reading` + `case-study` (đánh giá kế hoạch rollout đa vendor giả định qua các khía cạnh trên).
+XP: `reading` 20 + `case-study` 60 = 80.
+
+**`dlc4-changemgmt-1` — Change Management &amp; Sự cố thực tế trong mạng viễn thông**
+Góc độ: quy trình ITIL change management (recorded → evaluated → authorized → prioritized → planned → **tested** → implemented → documented → reviewed) mà TM Forum eTOM dùng làm khung cho vận hành mạng viễn thông — QA không đứng ngoài quy trình này mà là MỘT BƯỚC BẮT BUỘC trong đó, không phải "ship khi nào xanh"; 2 lớp lỗi thật minh hoạ hậu quả khi bước test/quy trình bị bỏ sót: **DNS cache poisoning kiểu Kaminsky (CVE-2008-1447, 2008)** — Query ID 16-bit + response dự đoán được cho phép kẻ tấn công giả mạo hàng loạt response cho sub-domain ngẫu nhiên chưa tồn tại, mỗi lần là 1 cơ hội đầu độc cache; vá bằng random hoá source port nhưng KHÔNG triệt để vì một số thiết bị NAT chuẩn hoá lại port — bài học: QA cần test cả entropy nguồn ngẫu nhiên LẪN hành vi của thiết bị trung gian (NAT/firewall) trên đường đi, không chỉ test server DNS đơn lẻ; **DHCP starvation/rogue server** (công cụ như Gobbler dùng MAC giả tràn hết scope DHCP rồi chèn rogue server) — mitigation chuẩn là DHCP snooping (port trusted/untrusted) + rate-limit request/port + giới hạn lease/MAC — bài học: QA cần có test case cho kịch bản "một client bất thường xin quá nhiều lease trong thời gian ngắn", không chỉ test luồng DORA hợp lệ.
+Case study (giọng kể chuyện nghề nghiệp): review 1 change request thêm rule tường lửa mới trước khi lên production theo đúng quy trình change management — xác định bước nào trong quy trình đáng lẽ bắt được rủi ro kiểu Kaminsky/DHCP-starvation nếu team bỏ qua (thiếu test entropy/NAT, thiếu rate-limit test) và bước nào đã đủ.
+Activity: `reading` + `case-study` (đánh giá 1 change request giả định qua lăng kính quy trình + 2 lớp lỗi thật ở trên).
+XP: `reading` 20 + `case-study` 60 = 80.
+
+Tổng DLC 4: 4 module × 80 XP = 320 XP.
+
+### 57.5 Không đổi
+Không checkpoint/badge/gate (đúng reward model §46.3, mọi module luôn `AVAILABLE`/`COMPLETED`). Không sửa code hạ tầng DLC (loader/API/UI đã tổng quát đủ dùng cho `dlc-4` như DLC1-3/6) — chỉ thêm nội dung `src/content/dlc/dlc-4/`. Chỉ dùng activity type đã có (`reading`/`case-study`/`testcase-writer`), không cần đổi schema/component nào.
+
+## 58. DLC 7 "AI Creative QA" — nội dung 4 chủ đề (thiết kế, 2026-07-24)
+
+Yêu cầu người dùng (2026-07-24): bổ sung DLC về QA cho mảng **AI graphic design** và **AI content** — kiểm thử OUTPUT của hệ thống AI sinh ảnh/nội dung (không phải "dùng AI để làm QA", đã có ở Hành Tinh 5/checkpoint `2.1.1`). Brainstorm ban đầu đưa 4 nhóm ý tưởng, người dùng xác nhận giữ cả 4 và gộp thành 1 DLC duy nhất (không tách DLC riêng cho graphic vs content).
+
+### 58.1 Số hiệu DLC — DLC 7, order 7
+DLC 4 (Network & Telecom) và DLC 6 (Blockchain/Crypto/Fintech) đang được soạn ở 2 session khác song song, DLC 5 để trống làm khoảng đệm (xem §56.1/§57.1) — pack này dùng **`dlc-7`** (order 7), số tiếp theo chưa dùng. Namespacing module tiền tố `dlc7-<chủ-đề>-1`, đúng quy tắc bắt buộc §46.2. Cấu trúc file mirror DLC1-4/6: `src/content/dlc/dlc-7/planet.json` (id `dlc-7`, order 7) + 4 Level (`level-1`..`level-4`, mỗi Level 1 module, đúng độ sâu "1-2 module/chủ đề" đã chọn cho mọi DLC).
+
+### 58.2 Phân biệt với nội dung đã có
+Đã grep toàn bộ `src/content/` cho các từ khoá liên quan (`bias`, `hallucination`, `golden set`, `brand voice`, `watermark`, `deepfake`, `content moderation`) — các module trùng từ khoá đều thuộc chủ đề khác hẳn:
+- `5.1.1`/`5.1.2`/`5.1.4`/`3.2.4` (chiến lược/quản trị rủi ro/playbook khi DÙNG AI làm công cụ QE) — khác hoàn toàn: DLC7 kiểm thử CHẤT LƯỢNG OUTPUT của hệ thống AI sinh ảnh/nội dung như một SẢN PHẨM cần QA, không phải rủi ro khi áp dụng AI vào quy trình QE nội bộ.
+- `5.3.1` ("Test Coverage AI-generated") — chỉ số coverage cho phần TEST CODE do AI sinh, không liên quan ảnh/nội dung sáng tạo.
+- `2.1.2` (sinh test case từ requirement bằng AI) — dùng AI như công cụ hỗ trợ viết test, khác hẳn phạm vi DLC7.
+- Khác `dlc2-ai-observability-1` — DLC2 theo dõi model drift/chất lượng dự đoán CỦA MỘT MODEL theo thời gian (giám sát vận hành); DLC7 là GATE chất lượng từng asset/nội dung cụ thể trước khi publish (kiểm thử acceptance, không phải giám sát dài hạn).
+- Checkpoint `2.1.1` (cấu trúc prompt) dạy viết prompt tốt; DLC7 dạy kiểm thử OUTPUT sau khi đã có prompt, một bước khác trong pipeline.
+
+### 58.3 4 module — nội dung, nguồn thực tế, ánh xạ activity type
+
+**`dlc7-prompt-to-output-1` — Kiểm thử Output AI Graphic Design khớp Brief**
+Góc độ: output của mô hình sinh ảnh không xác định (non-deterministic) — QA phải định nghĩa "Definition of Done" cho MỘT BATCH ảnh AI sinh trước khi duyệt: bố cục/tỷ lệ khung hình đúng brief, đúng số lượng đối tượng, không lỗi giải phẫu điển hình (ngón tay thừa/thiếu, chữ trong ảnh bị méo — lỗi kinh điển của mô hình diffusion), độ phân giải/định dạng đúng kênh xuất bản; kiểm bằng checklist thủ công KẾT HỢP rule tự động (vd OCR kiểm tra chữ trong ảnh có đọc được không) thay vì chỉ "nhìn qua thấy đẹp là duyệt".
+Case study thật: "Willy's Chocolate Experience" tại Glasgow (2/2024) — vé bán dựa trên ảnh quảng cáo AI-generated hoành tráng, nhưng sự kiện thực tế chỉ là một nhà kho trống với vài món trang trí sơ sài, gây phẫn nộ và phải hoàn tiền hàng loạt — bài học: không có bước acceptance test nào đối chiếu asset quảng cáo với khả năng thực thi thật trước khi publish.
+Activity: `reading` + `testcase-writer` (viết test case duyệt 1 batch ảnh AI sinh cho chiến dịch marketing giả định, dựa trên Definition of Done ở trên).
+XP: `reading` 20 + `testcase-writer` 60 = 80.
+
+**`dlc7-bias-brand-provenance-1` — Bias, Đồng nhất Thương hiệu & Truy xuất Nguồn gốc cho Ảnh AI**
+Góc độ: bias trong ảnh AI sinh là RỦI RO HAI CHIỀU — vừa thiếu đa dạng đại diện, vừa có thể SAI khi công cụ giảm-thiên-lệch áp đặt đa dạng vào bối cảnh lịch sử/thực tế không phù hợp (cần test cả 2 hướng, không chỉ 1 checklist "có đủ đa dạng chưa"); đồng nhất thương hiệu ở QUY MÔ BATCH (palette/style/nhân vật phải nhất quán qua hàng chục asset, không chỉ đẹp từng ảnh riêng lẻ); truy xuất nguồn gốc qua chuẩn **C2PA (Content Credentials)** — liên minh Adobe/Microsoft/OpenAI/Google gắn manifest xác thực nguồn gốc vào metadata ảnh, nhưng credentials này DỄ MẤT qua các bước xử lý ảnh thông thường (resize/crop/re-export/chụp màn hình) nên cần test riêng việc bảo toàn credentials xuyên suốt pipeline xuất bản.
+Case study thật: Google Gemini image generator (2/2024) bị tạm ngưng tính năng sinh ảnh người sau khi tạo ra hình ảnh lịch sử sai lệch bối cảnh (vd nhân vật lịch sử bị đổi sắc tộc không phù hợp) do cơ chế giảm thiên lệch áp dụng cứng nhắc mọi ngữ cảnh.
+Activity: `reading` + `case-study` (đánh giá 1 kế hoạch QA cho bộ ảnh AI sinh chiến dịch quảng cáo qua 3 khía cạnh: bias hai chiều/đồng nhất thương hiệu/bảo toàn content credentials — mỗi khía cạnh là THỰC HÀNH ĐÚNG hay THIẾU SÓT RỦI RO THẬT).
+XP: `reading` 20 + `case-study` 60 = 80.
+
+**`dlc7-hallucination-goldenset-1` — Hallucination & Golden-Set Evaluation cho Nội dung AI**
+Góc độ: mọi nội dung AI sinh liên quan CHÍNH SÁCH/CAM KẾT với khách hàng phải qua gate kiểm chứng fact trước khi publish — không thể biện hộ "AI tự chịu trách nhiệm"; xây **golden set** (tập câu hỏi/tình huống đã biết đáp án đúng, review định kỳ) để đo % LỆCH của hệ thống content generation so với chuẩn, thay vì đánh giá cảm tính "đọc thấy ổn"; **LLM-as-judge** kết hợp rubric làm lớp chấm điểm tự động ở quy mô lớn trước khi đưa cho người review lần cuối.
+Case study thật: Air Canada (2/2024) — chatbot AI hứa sai chính sách hoàn tiền bereavement fare, tòa án dân sự British Columbia (Civil Resolution Tribunal) phán quyết hãng vẫn phải chịu trách nhiệm dù lập luận "chatbot là một thực thể tách biệt". Case 2: Deloitte Australia (2025) — báo cáo tư vấn cho chính phủ liên bang bị phát hiện chứa trích dẫn học thuật giả do AI sinh (fabricated citations), phải sửa lại báo cáo và hoàn một phần phí.
+Activity: `reading` + `bug-report` (viết báo cáo lỗi cho 1 đoạn nội dung AI sinh chứa thông tin sai/trích dẫn giả, chỉ rõ evidence & mức độ nghiêm trọng theo đúng format `bug-report` đã dùng ở `1.3.4`/`2.3.2`/`3.3.2`).
+XP: `reading` 20 + `bug-report` 60 = 80.
+
+**`dlc7-brandvoice-localization-1` — Brand Voice & Localization QA cho Nội dung AI**
+Góc độ: giọng văn thương hiệu (formal/informal, mức hài hước, cụm từ cấm) cần rubric rõ ràng để chấm nội dung AI sinh, không phải cảm nhận chủ quan; **back-translation** (dịch xuôi rồi dịch ngược) là kỹ thuật phát hiện mất nghĩa/idiom khi QA nội dung đã dịch bởi AI; khung ngành **MQM (Multidimensional Quality Metrics — TAUS/QTLaunchPad)** đo lỗi dịch theo 2 chiều: LOẠI lỗi (accuracy/fluency/terminology/locale-convention) × MỨC ĐỘ (minor/major/critical) — dùng để ra quyết định accept/reject/human-review ở QUY MÔ LỚN thay vì đọc từng câu.
+Activity: `reading` + `decision-table` (xây bảng quyết định accept/reject/human-review cho nội dung đã dịch bởi AI, dựa trên loại lỗi × mức độ nghiêm trọng theo khung MQM — lần đầu áp dụng `decision-table` trong phạm vi DLC, type đã có sẵn trong schema/engine dùng ở Hành Tinh chính).
+XP: `reading` 20 + `decision-table` 60 = 80.
+
+Tổng DLC 7: 4 module × 80 XP = 320 XP.
+
+### 58.4 Không đổi
+Không checkpoint/badge/gate (đúng reward model §46.3, mọi module luôn `AVAILABLE`/`COMPLETED`). Không sửa code hạ tầng DLC (loader/API/UI đã tổng quát đủ dùng cho `dlc-7` như DLC1-4/6) — chỉ thêm nội dung `src/content/dlc/dlc-7/`. Chỉ dùng activity type đã có (`reading`/`testcase-writer`/`case-study`/`bug-report`/`decision-table`), không cần đổi schema/component nào.
+
+### 58.5 Nội dung DLC 4/6/7 hoàn tất + 1 bug hạ tầng có sẵn phát hiện lúc verify (2026-07-24)
+`qe-content` soạn xong cả 3 gói (`src/content/dlc/dlc-4/`, `dlc-6/`, `dlc-7/`, mỗi gói 4 level/module + overlay `.en.json`) đúng thiết kế §56-58 — không sửa hạ tầng loader/API/UI.
+
+Verify thật qua browser thật (Playwright, không chỉ gọi API) + Claude thật phát hiện 1 bug hạ tầng CÓ SẴN, không phải do 3 gói mới gây ra: `POST /api/grade/rubric-ai` (route chấm AI cho `testcase-writer`/`bug-report`/`prompt-writer`, dùng chung bởi Module Player chính VÀ Module Player DLC — xem §46.5) chỉ tra cứu module qua `getContentGraph()` (6 Hành Tinh chính), chưa từng tra `getDlcGraph()`. Hậu quả: MỌI activity `rubric-ai` trong BẤT KỲ gói DLC nào — kể cả các activity đã có từ DLC1/2/3 (`dlc1-ecommerce-1`, `dlc1-automotive-1`, `dlc2-privacy-engineering-1`, `dlc3-istqb-advanced-1`) — luôn trả 404 "Module not found", không bao giờ chấm được, không bao giờ cộng XP. Bug này tồn tại từ khi DLC1 lần đầu dùng `rubric-ai` (2026-07-12/13) nhưng không ai phát hiện vì không có test/verify nào từng thực sự CHẤM (không chỉ render) một activity `rubric-ai` trong ngữ cảnh DLC — `validate-content.mjs`/`npm run check` không thể bắt loại lỗi này (thuần runtime, cross-route).
+
+Fix (`src/app/api/grade/rubric-ai/route.ts`): `findModuleById(getContentGraph(), moduleId) ?? findModuleById(getDlcGraph(), moduleId)` — main planets trước (đường phổ biến hơn), fallback DLC graph nếu không tìm thấy. Thêm 1 test hồi quy (`route.test.ts`) xác nhận fallback gọi đúng `getDlcGraph()` khi `getContentGraph()` miss.
+
+Verify thật đầy đủ qua server+Postgres+Claude thật (dev-login `admin@qe-learner.local`): chơi hết end-to-end 7 module đại diện đủ 5 loại activity-2 mới (`testcase-writer`/`bug-report` rubric-ai thật, `case-study`, `quiz-match`, `decision-table`) — tất cả PASS 100/100, XP/moduleStatus đúng. Locale `en` verify qua cookie `qe-locale=en` thật. Dọn sạch dữ liệu test (XP + ActivityRun/ModuleProgress) khỏi tài khoản `admin@qe-learner.local` sau khi xong (tài khoản có tiến độ thật từ trước, không phải throwaway).
+
+## 59. Lớp xã hội & quản trị: Admin dashboard + Notification + Nhóm thảo luận (thiết kế, 2026-07-25)
+
+Yêu cầu người dùng (2026-07-25): (1) trang admin theo dõi học viên nào **online**, tiến độ ra sao, **push recommend** và **gửi thông báo** cho toàn bộ hoặc một vài học viên; (2) menu **Thông báo** cho học viên — bấm vào recommend đi **thẳng tới phần học** đó; (3) **Nhóm thảo luận** — admin tạo room + add user, thành viên chat với nhau, hỗ trợ link web/link video/emoji, **blink** ở menu khi có tin mới.
+
+Đây là **lớp hạ tầng xã hội đầu tiên** của dự án — đúng thứ §32 (Capstone) đã ghi là "chưa có gì trong app hiện tại" khi hoãn peer review. Không phải nội dung học ⇒ không đi qua content-schema/`qe-content`.
+
+### 59.1 Quyết định phạm vi đã xác nhận với người dùng (2026-07-25)
+| Câu hỏi | Chốt |
+|---|---|
+| Cơ chế realtime | **Polling qua react-query** — không SSE, không WebSocket. Lý do: Next.js standalone + Docker, không cần custom server, hoạt động đúng khi scale >1 container mà không cần Postgres LISTEN/NOTIFY, dễ test. Trade-off nhận rõ: trễ tối đa vài giây. |
+| Nguồn notification | **Cả 4**: admin gửi thủ công (broadcast/chọn user), admin recommend có deep link, **sự kiện hệ thống tự động**, tin nhắn nhóm chưa đọc. |
+| Phạm vi chat | Auto-link URL + **nhúng video YouTube/Vimeo**, **emoji picker cơ bản**, **markdown cơ bản**. **KHÔNG** xoá tin nhắn (người dùng chủ động bỏ chọn) — không soft-delete, không moderation UI đợt này. |
+| Admin dashboard | **Cả 4**: online/last-seen, tiến độ tổng quan (XP/badge/%), **trang chi tiết từng học viên**, **module đang học lúc này**. |
+
+### 59.2 Mô hình dữ liệu (migration `social_layer`)
+Thêm vào `prisma/schema.prisma` — 3 bảng mới + 1 enum + 2 field trên `User`:
+- `User.lastSeenAt DateTime?` + `User.lastSeenModuleId String?` — presence (§59.3). Đặt trên `User` thay vì bảng `Presence` riêng: đúng 1 hàng/user, ghi đè liên tục, không cần history (admin chỉ cần "đang ở đâu **lúc này**").
+- `Notification` — `userId`, `type` (enum), `title`, `body`, `linkHref String?`, `readAt DateTime?`, `createdByUserId String?`, `dedupeKey String?`, `createdAt`. Index `[userId, createdAt]` + `[userId, readAt]`; **`@@unique([userId, dedupeKey])`** phục vụ coalescing (§59.4).
+- `NotificationType` enum: `ADMIN_MESSAGE` | `RECOMMENDATION` | `SYSTEM` | `ROOM_MESSAGE`.
+- `DiscussionRoom` — `name`, `description?`, `createdByUserId`, `archivedAt?`.
+- `RoomMember` — `roomId`, `userId`, `role` (`OWNER`|`MEMBER`), `lastReadAt?`, `@@unique([roomId, userId])`. `lastReadAt` là **nguồn sự thật duy nhất** của "chưa đọc" (đếm `RoomMessage.createdAt > lastReadAt`) — không có bảng read-receipt riêng.
+- `RoomMessage` — `roomId`, `userId`, `body @db.Text`, `createdAt`, index `[roomId, createdAt]`. Body lưu **markdown thô** đúng như user gõ; mọi render/parse là việc của client (§59.5) ⇒ không mất thông tin, không cần migration khi đổi cách render.
+
+`Notification`/`RoomMember`/`RoomMessage` đều `onDelete: Cascade` theo `userId` — xoá user là xoá sạch, khớp cách `ModuleProgress`/`ActivityRun` đã làm. `createdByUserId` để plain string (không FK), đúng tiền lệ `AiExtensionCode` §26.5.
+
+### 59.3 Presence + badge "chưa đọc" = **một** endpoint heartbeat
+`POST /api/presence/heartbeat` body `{ path: string }` → cập nhật `lastSeenAt = now()` + `lastSeenModuleId` (suy ra từ `path`, **parse ở server** — không tin client gửi moduleId tuỳ ý), trả về `{ unreadNotifications, rooms: [{ id, name, unread }] }`.
+
+Gộp 1 request thay vì 3 (presence + đếm notification + đếm room) là quyết định có chủ đích: hook chạy trên **mọi trang** `(game)` mỗi 25s, tách ra thành 3 request sẽ nhân ba tải DB cho đúng một nhịp poll. Dùng `POST` (không phải `GET`) vì có side effect ghi DB.
+- `PRESENCE_WINDOW_MS = 3 * 60_000` — `isOnline(lastSeenAt, now)` là hàm **pure** trong `src/lib/presence/index.ts`, unit test được, dùng chung cho cả admin dashboard (server) và badge UI.
+- `moduleIdFromPath()` pure: `/module/2.1.3` → `2.1.3`, `/dlc/module/dlc7-x-1` → `dlc7-x-1`, còn lại → `null` (trang map/profile/settings không phải "đang học module nào").
+- Hook `useHeartbeat()` sống trong `GameNav` (component duy nhất có mặt trên mọi trang `(game)`) — `refetchInterval: 25_000`, và **không** poll khi tab ẩn (mặc định `refetchIntervalInBackground: false` của react-query) ⇒ tab để quên không tự làm user "online" mãi.
+
+### 59.4 Notification — coalescing + an toàn deep link
+`src/lib/notifications/index.ts` (server-only):
+- `createNotifications({ userIds, type, title, body, linkHref, createdByUserId, dedupeKey })` — `createMany` 1 lượt cho N user (broadcast tới toàn bộ học viên là 1 query, không N query).
+- `notifyRoomMessage({ roomId, roomName, senderName, recipientUserIds, preview })` — **coalesce**: `dedupeKey = "room:<roomId>"`, dùng `upsert` theo `@@unique([userId, dedupeKey])` → mỗi (user, room) chỉ tồn tại **đúng 1** hàng notification, tin mới ghi đè `body`/`createdAt` và **reset `readAt = null`**. Không có coalescing thì 1 room sôi nổi sẽ đẩy hàng trăm hàng vào danh sách thông báo của mọi thành viên (rủi ro spam mà chính người dùng đã nêu khi chọn tuỳ chọn này).
+- Sự kiện hệ thống (`SYSTEM`) hook vào **đúng 2 chỗ đã có sẵn**, sau khi transaction commit (không nằm trong `$transaction` — thất bại khi tạo notification tuyệt đối không được rollback tiến độ học đã ghi):
+  1. `POST /api/progress/activity-run` — mỗi badge mới trong `newlyEarnedBadgeIds` → "Bạn vừa nhận huy hiệu …", link `/profile`.
+  2. `POST /api/checkpoint/[checkpointId]` — checkpoint **trượt** → "Chưa vượt checkpoint …", link về chính trang checkpoint để làm lại.
+- **An toàn deep link** (`src/lib/notifications/link.ts`, pure + unit test): `isSafeInternalHref()` chỉ chấp nhận đường dẫn **nội bộ tương đối** khớp allowlist prefix (`/map`, `/planet/`, `/module/`, `/dlc`, `/checkpoint/`, `/profile`, `/rooms`, `/notifications`) — chặn `javascript:`, `//evil.com` (protocol-relative), `http(s)://`, `\` và mọi thứ có `..`. Admin là người gõ link, nhưng notification hiển thị trên UI của **học viên khác** ⇒ vẫn phải coi là untrusted input (open-redirect/XSS qua `href`). Validate **cả** ở API (`POST /api/admin/notifications`, 400 nếu sai) **và** khi render (link không an toàn → render text thường, không phải `<a>`).
+
+### 59.5 Nhóm thảo luận — authz, poll, render tin nhắn
+- **Authz là bất biến cốt lõi**: mọi route `/api/rooms/[roomId]/*` yêu cầu **có hàng `RoomMember`** cho `(roomId, session.user.id)` → không có ⇒ **404** (không phải 403: không tiết lộ room tồn tại). Admin **không** được đọc room mình không thuộc — muốn xem thì tự add mình vào (hành động có dấu vết trong `RoomMember`), tránh backdoor đọc chat ngầm.
+- Poll: `GET /api/rooms/[roomId]/messages?after=<messageId>` — `refetchInterval: 4_000` khi đang mở room; con trỏ theo **id tin cuối** (không phải timestamp) để tránh mất tin khi 2 tin cùng millisecond. Lần đầu (không `after`) trả 100 tin mới nhất theo thứ tự thời gian tăng.
+- `POST /api/rooms/[roomId]/messages` body `{ body }` (1..4000 ký tự, trim, chặn rỗng) → tạo `RoomMessage`, cập nhật `lastReadAt` của **người gửi** (gửi = đã đọc), rồi `notifyRoomMessage` cho các thành viên **khác**.
+- `POST /api/rooms/[roomId]/read` → `lastReadAt = now()` + đánh dấu đã đọc hàng `ROOM_MESSAGE` tương ứng. Client gọi khi mở room và khi có tin mới trong lúc đang xem.
+- Render (`src/components/rooms/message-body.tsx`): dùng lại `MarkdownContent` (đã có, §54) cho markdown cơ bản + auto-link. Nhúng video: `parseVideoEmbed(url)` **pure** trong `src/lib/chat/video-embed.ts` — nhận `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`, `vimeo.com/<id>` → `{ provider, id, embedSrc }`; chỉ **1 link video đầu tiên** của tin nhắn được nhúng thành `<iframe>` (giới hạn có chủ đích: 10 link video trong 1 tin = 10 iframe = trang chết). Không nhúng gì khác (không unfurl trang web tuỳ ý — cần fetch server-side tới domain lạ, là bề mặt SSRF, ngoài phạm vi).
+- Emoji: `src/components/rooms/emoji-picker.tsx` — mảng tĩnh ~48 emoji unicode thường dùng, chèn vào textarea tại con trỏ. Không thư viện emoji, không shortcode `:smile:` (gõ emoji trực tiếp vẫn hiện đúng vì DB/`@db.Text` là UTF-8).
+- **Blink**: `GameNav` link "Nhóm thảo luận" thêm class animate (`animate-pulse` + dấu chấm màu) khi `unread > 0` từ heartbeat. Tôn trọng `prefers-reduced-motion` (CSS media query tắt animation, chấm đếm số vẫn hiện) — nhấp nháy là tín hiệu duy nhất thì người tắt motion sẽ không thấy gì.
+
+### 59.6 Admin dashboard `/admin`
+- `/admin` (server component, gate `isAdminEmail` y hệt `/admin/ai-codes` §26.7) — 4 thẻ tổng quan (tổng học viên / đang online / hoàn thành ≥1 module / tổng XP) + bảng học viên: tên/email, badge online, "đang ở" (`lastSeenModuleId` → tên module tra từ content graph), XP, số module hoàn thành + `%` toàn chương trình, số badge, last-seen. Tìm kiếm + sort ở **client** (số học viên của một hệ đào tạo nội bộ là hàng trăm, không phải hàng triệu ⇒ không cần phân trang server).
+- Form gửi thông báo ngay trên dashboard: chọn "toàn bộ học viên" hoặc tick từng user + tiêu đề/nội dung + (tuỳ chọn) deep link. Loại `ADMIN_MESSAGE`, hoặc `RECOMMENDATION` khi có link — chọn link qua **combobox module thật** (danh sách phẳng từ `getContentGraph()` + `getDlcGraph()` render sẵn vào page, không cần API riêng) ⇒ admin không phải gõ tay `/module/2.1.3`.
+- `/admin/learners/[userId]` — chi tiết 1 học viên: XP/badge/track, tiến độ theo từng hành tinh/level, module đang IN_PROGRESS, điểm từng activity (`ActivityRun` best score), kết quả checkpoint (đặc biệt là **trượt** — đó chính là tín hiệu để recommend), + form recommend prefill sẵn userId.
+- `/admin/rooms` — tạo room, xem danh sách room + số thành viên/tin nhắn, add/remove thành viên.
+- API admin: `GET /api/admin/learners`, `GET /api/admin/learners/[userId]`, `POST /api/admin/notifications`, `GET|POST /api/admin/rooms`, `POST /api/admin/rooms/[roomId]/members` (`{ action: "add"|"remove", userIds }`). Tất cả gate 401 (chưa đăng nhập) → 403 (không phải admin) theo đúng thứ tự và pattern §26.5.
+
+### 59.7 Nav, route, i18n
+- `GameNav` thêm 2 link cho **mọi** user — 🔔 `/notifications` (badge số chưa đọc) và 💬 `/rooms` (blink khi có tin mới) — và 1 link 🛡 `/admin` **chỉ khi** admin. `GameNav` là client component nên nhận `isAdmin` qua prop từ `(game)/layout.tsx` (server, đã có `session`) — không gọi API để biết mình có phải admin.
+- `middleware.ts` matcher thêm `/notifications/:path*` + `/rooms/:path*` (`/admin/:path*` đã có).
+- i18n: dịch **nav labels + chrome của `/notifications` và `/rooms`** (2 trang học viên nhìn thấy). Trang `/admin/*` **chỉ tiếng Việt** — đúng tiền lệ `/admin/ai-codes` (§26.7 không dịch): công cụ nội bộ cho 1-3 người admin, dịch là chi phí không tương xứng. Ghi rõ để không bị coi là bỏ sót.
+
+### 59.8 Không làm đợt này (ghi rõ, không giấu)
+Xoá/sửa tin nhắn (người dùng bỏ chọn), typing indicator, đọc-bởi-ai (read receipt chi tiết), upload file/ảnh, DM 1-1 (chỉ có room nhiều người), user tự tạo room, unfurl preview trang web tuỳ ý, push notification trình duyệt/email, phân trang server cho danh sách học viên, i18n cho `/admin/*`.
+
+### 59.9 Kiểm thử
+- Pure unit: `isSafeInternalHref` (gồm đủ các vector `javascript:`/`//`/`..`), `parseVideoEmbed` (4 dạng URL + URL không phải video), `isOnline`/`moduleIdFromPath`.
+- Route test (mock `auth` + `prisma`, mirror §26.5 test): 401/403 cho toàn bộ route admin; **non-member nhận 404** khi đọc/gửi tin trong room (bất biến §59.5); `POST /api/admin/notifications` **400** khi `linkHref` không an toàn.
+- Component test: danh sách notification (đã đọc/chưa đọc, link an toàn vs không), 1 tin nhắn có markdown + link video.
+- Verify thật (không chỉ mock, theo đúng quy tắc CLAUDE.md cho vùng authz/ghi dữ liệu): server + Postgres thật, 2 tài khoản (1 admin, 1 học viên) — admin gửi recommend → học viên thấy badge → bấm vào tới đúng module; admin tạo room + add 2 user → chat 2 chiều thấy nhau + blink; thử đọc room bằng tài khoản không phải thành viên → 404.

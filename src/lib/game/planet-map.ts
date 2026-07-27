@@ -38,6 +38,22 @@ export interface PlanetMapNode {
   /** Derived nav affordance — COMING_SOON and (defensively) fully-LOCKED
    * planets are shown but not clickable, per the confirmed Phase 1 UX rule. */
   clickable: boolean;
+  /** Average of `moduleScore[moduleId]` (§52.4) across this planet's modules
+   * THAT HAVE a score — `undefined` (not 0) when none of the planet's
+   * modules have been attempted yet, so the UI can skip the badge instead of
+   * inventing a score. */
+  score?: number;
+}
+
+/** Plain average of `moduleScore[moduleId]` across the planet's modules that
+ * have a score — skips modules with no entry (unattempted) rather than
+ * treating them as 0. `undefined` if none of the planet's modules have any
+ * score data yet. */
+function averagePlanetScore(planet: Planet, moduleScore: Record<string, number>): number | undefined {
+  const allModuleIds = planet.levels.flatMap((level) => level.modules.map((m) => m.id));
+  const scores = allModuleIds.map((id) => moduleScore[id]).filter((s): s is number => s !== undefined);
+  if (scores.length === 0) return undefined;
+  return scores.reduce((sum, s) => sum + s, 0) / scores.length;
 }
 
 function aggregatePlanetStatus(planet: Planet, statusByModuleId: Map<string, ModuleNavStatus>): PlanetMapNodeStatus {
@@ -59,7 +75,8 @@ function aggregatePlanetStatus(planet: Planet, statusByModuleId: Map<string, Mod
  */
 export function computePlanetMapNodes(
   planets: Planet[],
-  moduleStatus: Map<string, ModuleNavStatus> | Record<string, ModuleNavStatus>
+  moduleStatus: Map<string, ModuleNavStatus> | Record<string, ModuleNavStatus>,
+  moduleScore: Record<string, number> = {}
 ): PlanetMapNode[] {
   const statusByModuleId = moduleStatus instanceof Map ? moduleStatus : new Map(Object.entries(moduleStatus));
 
@@ -97,6 +114,7 @@ export function computePlanetMapNodes(
       theme: planet.theme,
       status,
       clickable: status !== "COMING_SOON" && status !== "LOCKED",
+      score: averagePlanetScore(planet, moduleScore),
     });
   }
 

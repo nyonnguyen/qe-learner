@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import type { Planet } from "@/schemas/content";
-import { useProgressState } from "@/lib/api/progress-state";
+import { useProgressState, type ProgressStateResponse } from "@/lib/api/progress-state";
 import { ModuleListItem } from "@/components/game/module-list-item";
 import { getPlanetAccentVar } from "@/components/game/planet-theme";
 
@@ -14,10 +14,15 @@ export interface PlanetPageClientProps {
    * `node:fs` (docs/DESIGN.md §17) and must never be called from a "use
    * client" component (breaks the client bundle). */
   planet: Planet | null;
+  /** Computed server-side (`page.tsx`, via `getProgressStateForUser`, in
+   * parallel with `getContentGraph()`) and seeded into `useProgressState`'s
+   * TanStack Query cache (docs/DESIGN.md §55.3) — see `MapPageClient`'s prop
+   * of the same name for the full rationale. */
+  initialProgressState?: ProgressStateResponse | null;
 }
 
-export function PlanetPageClient({ slug, planet }: PlanetPageClientProps) {
-  const { data, isLoading, isError, error } = useProgressState();
+export function PlanetPageClient({ slug, planet, initialProgressState }: PlanetPageClientProps) {
+  const { data, isLoading, isError, error } = useProgressState(initialProgressState ?? undefined);
 
   if (!planet) {
     return (

@@ -1,0 +1,59 @@
+{
+  "id": "dlc6-incident-lessons-1",
+  "order": 1,
+  "title": "Bài học từ các vụ hack tỷ đô có thật",
+  "track": "both",
+  "objective": [
+    "Xác định đúng loại lỗi kiểm thử/quy trình lẽ ra đã bắt được 4 sự cố hack tỷ đô có thật trong lịch sử blockchain (Parity 2017, Poly Network 2021, Ronin Bridge 2022, Mt. Gox 2011-2014) — không cần ghi nhớ chi tiết kỹ thuật tấn công sâu.",
+    "Phân biệt được sự khác nhau giữa lỗi truy cập/phân quyền trong code (Parity/Poly Network), lỗi quy trình vận hành khi cấp quyền tạm thời (Ronin Bridge), và lỗi thiếu đối soát liên tục (Mt. Gox) — để áp dụng đúng loại kiểm thử phù hợp cho từng lớp rủi ro."
+  ],
+  "theory": {
+    "source": "inline",
+    "value": "## Vì sao học lịch sử hack blockchain lại là một bài học kiểm thử\n\nMỗi vụ hack tỷ đô trong lịch sử blockchain đều để lại một dấu vết cụ thể: KHÔNG PHẢI \"công nghệ blockchain không an toàn\", mà là MỘT loại kiểm thử/quy trình cụ thể lẽ ra đã bắt được lỗi trước khi nó bị khai thác. Rèn được tư duy \"với mỗi sự cố, hỏi đúng câu: loại test nào lẽ ra đã bắt được nó\" quan trọng hơn nhiều so với việc học thuộc chi tiết kỹ thuật sâu của từng cuộc tấn công.\n\n## Parity Multisig Freeze (2017) — quên \"khoá\" quyền sở hữu sau deploy\n\nVí đa chữ ký (multisig wallet) của Parity dùng chung một hợp đồng THƯ VIỆN (library contract) để tiết kiệm chi phí triển khai cho hàng trăm ví khác nhau. Vấn đề: hợp đồng thư viện này có một hàm khởi tạo (init) chưa từng bị \"khoá\" quyền sở hữu sau khi deploy lần đầu — nghĩa là bất kỳ ai cũng có thể gọi lại hàm này để tự đặt mình làm OWNER của hợp đồng thư viện. Tháng 11/2017, một người dùng (không cố ý ban đầu) đã vô tình trở thành owner theo cách đó, rồi gọi `selfdestruct` — hàm huỷ hợp đồng của Ethereum — trên chính hợp đồng thư viện dùng chung đó. Vì hàng trăm ví multisig khác đều PHỤ THUỘC vào hợp đồng thư viện này để hoạt động, việc nó bị huỷ khiến toàn bộ các ví đó bị đóng băng VĨNH VIỄN — tổng cộng khoảng 513.774 ETH của 587 ví không thể truy cập lại được nữa.\n\n**Bài học kiểm thử:** cần test access-control cho đúng câu hỏi \"hàm khởi tạo này có thực sự CHỈ được gọi được đúng 1 lần lúc deploy hay không\" (init-idempotency — gọi lại lần 2 phải luôn thất bại), và cần một rule rà soát tĩnh (static analysis) cờ lên bất kỳ hàm `selfdestruct` nào có thể được gọi tới từ một đường code không yêu cầu quyền hạn phù hợp.\n\n## Poly Network (2021) — lỗi phân quyền, không phải lộ khoá riêng tư\n\nPoly Network là một giao thức cầu nối (cross-chain bridge) cho phép chuyển tài sản giữa nhiều blockchain khác nhau. Tháng 8/2021, kẻ tấn công khai thác một lỗ hổng trong logic phân quyền cho phép TỰ ĐẶT LẠI địa chỉ \"keeper\" — địa chỉ duy nhất được phép uỷ quyền thực thi các lệnh cross-chain quan trọng — thành CHÍNH ĐỊA CHỈ CỦA MÌNH. Từ đó, kẻ tấn công có toàn quyền ra lệnh rút tài sản như thể mình là keeper hợp lệ. Điểm quan trọng cần phân biệt: đây KHÔNG phải một vụ lộ khoá riêng tư (private key) — khoá của đội vận hành không hề bị lộ; vấn đề nằm hoàn toàn ở LOGIC PHÂN QUYỀN của hợp đồng.\n\n**Bài học kiểm thử:** cần test kiểm soát truy cập theo vai trò (RBAC) không chỉ cho các hàm nghiệp vụ thông thường, mà đặc biệt cho câu hỏi \"ai được phép gọi hàm dùng để THAY ĐỔI người được phép gọi các hàm khác\" — một lớp quyền hạn dễ bị bỏ sót vì nó không phải là chức năng nghiệp vụ \"nhìn thấy\" thường ngày.\n\n## Ronin Bridge / Axie Infinity (2022) — lỗi vận hành, không phải lỗi code\n\nRonin Bridge là cầu nối giữa mạng Ronin (dùng cho game Axie Infinity) và Ethereum, được bảo vệ bởi cơ chế multisig 5-trên-9 (cần 5 trong 9 chữ ký validator để phê duyệt một giao dịch). Gốc rễ sự cố tháng 3/2022 KHÔNG nằm ở lỗi smart contract: vào tháng 11/2021, khi mạng phải xử lý tải giao dịch cao bất thường, đội vận hành đã cấp MỘT quyền ký tạm thời (cho phép một validator của Sky Mavis ký thay cho một tổ chức đối tác) để giảm tải — nhưng quyền tạm thời đó KHÔNG BAO GIỜ bị thu hồi sau khi tình huống tải cao qua đi. Nhiều tháng sau, kẻ tấn công lừa được đội ngũ Sky Mavis cấp thêm quyền ký ở 4/9 validator còn lại (qua kỹ thuật lừa đảo xã hội), cộng với quyền tạm thời bị bỏ quên từ trước, đủ 5/9 chữ ký để rút trái phép ước tính khoảng 625 triệu USD tài sản.\n\n**Bài học kiểm thử:** mọi quyền truy cập cấp TẠM THỜI — kể cả khi cấp trong tình huống khẩn cấp/tải cao — PHẢI có hạn dùng rõ ràng ngay từ lúc cấp, và phải được RÀ SOÁT/THU HỒI ĐỊNH KỲ TỰ ĐỘNG như một hạng mục kiểm thử/audit vận hành (\"access review\"), chứ không phải một lỗi nằm trong code smart contract.\n\n## Mt. Gox (2011-2014) — rò rỉ âm thầm nhiều năm, không phải một cú hack\n\nKhác với 3 sự cố trên (đều là MỘT sự kiện tấn công cụ thể xảy ra trong vài phút/giờ), Mt. Gox — từng là sàn giao dịch Bitcoin lớn nhất thế giới — mất khoảng 850.000 BTC do RÒ RỈ DẦN qua NHIỀU NĂM (ước tính từ 2011 đến khi sàn sụp đổ năm 2014), chủ yếu do ví nóng thiếu cơ chế multisig/lưu trữ lạnh (cold storage) đúng chuẩn. Nhưng lỗi quan trọng NHẤT không phải là \"ví nóng không an toàn\" — mà là việc sàn KHÔNG HỀ có cơ chế đối soát (reconciliation) LIÊN TỤC giữa số dư ví on-chain THẬT SỰ và sổ cái nội bộ ghi nhận số dư khách hàng. Nếu có, một khoản rò rỉ dù nhỏ cũng sẽ tạo ra chênh lệch có thể bị phát hiện trong vài ngày — thay vì kéo dài âm thầm suốt nhiều năm cho tới khi số tiền mất đã lên tới quy mô sụp đổ cả sàn giao dịch.\n\n**Bài học kiểm thử:** đối soát (reconciliation) giữa số dư on-chain thực tế và sổ cái nội bộ phải diễn ra LIÊN TỤC và TỰ ĐỘNG, không phải một hoạt động thỉnh thoảng mới làm — đây chính là \"phao cứu sinh\" phát hiện sớm cho MỌI hình thức rò rỉ dần, dù nguyên nhân gốc là gì.\n\n## Điểm chung\n\nCả 4 sự cố đều KHÔNG cần một lỗ hổng \"cao siêu\" để xảy ra — mỗi vụ chỉ cần MỘT loại kiểm thử/quy trình cụ thể bị bỏ sót. Rèn tư duy đặt đúng câu hỏi \"loại test nào lẽ ra đã bắt được nó\" là kỹ năng quan trọng nhất rút ra được từ lịch sử này."
+  },
+  "xp": 80,
+  "activities": [
+    {
+      "id": "dlc6-incident-lessons-1-a1",
+      "type": "reading",
+      "title": "Một dòng code \"quên khoá\" đóng băng nửa tỷ đô",
+      "xp": 20,
+      "prompt": "Đọc kỹ câu chuyện dưới đây rồi bấm Tiếp tục — bạn sẽ ghép 4 sự cố hack tỷ đô nổi tiếng khác với đúng loại lỗi kiểm thử/quy trình lẽ ra đã bắt được từng vụ, ở bài tập tiếp theo.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "body": {
+        "source": "inline",
+        "value": "## Một dòng code \"quên khoá\" đóng băng nửa tỷ đô\n\n### ❌ Yếu (Weak) — hàm khởi tạo không hề bị khoá sau khi deploy\n\nĐội phát triển ví đa chữ ký \"MultiVault\" xây một hợp đồng thư viện dùng chung để hàng trăm ví khách hàng cùng tham chiếu tới, giúp tiết kiệm chi phí triển khai. Hợp đồng thư viện này có một hàm khởi tạo dùng để thiết lập owner ban đầu lúc deploy — nhưng đội KHÔNG viết thêm điều kiện chặn hàm này được gọi LẦN THỨ HAI. Không ai trong đội coi đây là vấn đề, vì \"hàm khởi tạo chỉ nên được gọi một lần lúc deploy, sao phải test thêm trường hợp gọi lại?\". Nhiều tháng sau khi ra mắt, một người dùng bình thường vô tình gọi lại đúng hàm đó, và vì không hề có điều kiện chặn, họ trở thành OWNER MỚI của hợp đồng thư viện — quyền hạn mà đáng lẽ chỉ đội phát triển mới có ngay từ lúc deploy. Người này sau đó gọi hàm huỷ hợp đồng (`selfdestruct`). Vì hàng trăm ví khách hàng khác đều phụ thuộc vào đúng hợp đồng thư viện này để hoạt động, tất cả các ví đó lập tức bị đóng băng vĩnh viễn — không ai, kể cả đội phát triển, có thể lấy lại được số tiền đã khoá bên trong.\n\n### ✅ Mạnh (Strong) — test access-control cho đúng câu hỏi \"gọi lại lần 2 thì sao?\"\n\nMột đội khác, khi xây một hợp đồng thư viện dùng chung tương tự, đặt ra ĐÚNG câu hỏi kiểm thử: \"nếu ai đó cố gọi lại hàm khởi tạo sau khi đã deploy, điều gì sẽ xảy ra?\" — và viết test case xác nhận: lần gọi thứ hai TRỞ ĐI luôn PHẢI thất bại (init-idempotency), bất kể ai gọi. Ngoài ra, đội chạy một rule rà soát tĩnh (static analysis) tự động cờ lên MỌI hàm `selfdestruct` có thể được gọi tới từ một đường code không đòi hỏi quyền hạn rõ ràng, buộc phải review thủ công trước khi merge. Nhờ hai lớp kiểm thử này, một lỗ hổng tương tự được phát hiện ngay trong giai đoạn code review — trước khi có bất kỳ ai từng gọi được hàm khởi tạo lần thứ hai trên mainnet.\n\n## Bài học\n\nMột sự cố đóng băng hàng trăm triệu đô-la không cần một kỹ thuật tấn công phức tạp — chỉ cần MỘT câu hỏi kiểm thử đơn giản bị bỏ sót: \"hàm này có thực sự chỉ gọi được đúng một lần không?\". Ở bài tập tiếp theo, bạn sẽ ghép 4 sự cố hack tỷ đô nổi tiếng khác với đúng loại lỗi kiểm thử/quy trình lẽ ra đã bắt được từng vụ."
+      }
+    },
+    {
+      "id": "dlc6-incident-lessons-1-a2",
+      "type": "quiz-match",
+      "title": "Ghép sự cố hack tỷ đô với đúng bài học kiểm thử",
+      "xp": 60,
+      "prompt": "Ghép mỗi sự cố blockchain nổi tiếng với đúng loại lỗi kiểm thử/quy trình lẽ ra đã bắt được nó.",
+      "grading": { "mode": "rule", "passingScore": 70 },
+      "pairs": [
+        {
+          "id": "pair-1",
+          "left": "Parity Multisig Freeze (2017)",
+          "right": "Cần test access-control cho hàm chỉ được phép gọi đúng 1 lần lúc khởi tạo hợp đồng (init-idempotency), và rà soát tĩnh (static analysis) xem hàm huỷ hợp đồng (selfdestruct) có thể bị gọi bởi tài khoản không có quyền hay không."
+        },
+        {
+          "id": "pair-2",
+          "left": "Poly Network (2021)",
+          "right": "Cần test kiểm soát truy cập theo vai trò (RBAC) cho chính câu hỏi 'ai được phép gọi hàm dùng để đổi người được phép gọi các hàm khác' — không chỉ test quyền gọi hàm nghiệp vụ thông thường."
+        },
+        {
+          "id": "pair-3",
+          "left": "Ronin Bridge / Axie Infinity (2022)",
+          "right": "Cần chính sách bắt buộc: mọi quyền truy cập cấp TẠM THỜI (kể cả lúc xử lý sự cố khẩn cấp) phải có hạn dùng rõ ràng và được rà soát/thu hồi tự động định kỳ ('access review' như một hạng mục kiểm thử/audit vận hành, không phải một lỗi trong code)."
+        },
+        {
+          "id": "pair-4",
+          "left": "Mt. Gox (2011-2014)",
+          "right": "Cần đối soát (reconciliation) LIÊN TỤC, tự động giữa số dư ví on-chain thực tế và sổ cái nội bộ — không chỉ đối soát định kỳ thưa thớt — để phát hiện rò rỉ trong vài ngày thay vì để kéo dài âm thầm suốt nhiều năm."
+        }
+      ]
+    }
+  ]
+}

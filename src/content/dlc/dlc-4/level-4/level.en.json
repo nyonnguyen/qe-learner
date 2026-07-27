@@ -1,0 +1,4 @@
+{
+  "title": "Change Management & Real-World Telecom Network Incidents",
+  "objective": "Understand QA's place in the ITIL change management process that TM Forum eTOM uses as its framework for telecom network operations, and identify process/testing gaps through two classic real bug classes: Kaminsky-style DNS cache poisoning and DHCP starvation/rogue-server attacks."
+}

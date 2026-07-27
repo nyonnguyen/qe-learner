@@ -1,0 +1,4 @@
+{
+  "title": "NMS/EMS — Telecom Network Monitoring & Orchestration",
+  "objective": "Understand 5620 SAM-style centralized NMS architecture (fault management via SNMP trap/JMS, the northbound interface as a contract, redundancy, alarm correlation) well enough to correctly tell real gaps apart from sound practice in a telecom network monitoring scenario."
+}

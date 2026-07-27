@@ -5,6 +5,7 @@ import type { z } from "zod";
 
 import type { ReadingActivitySchema } from "@/schemas/content";
 import { Button } from "@/components/ui/button";
+import { MarkdownContent } from "@/components/ui/markdown-content";
 
 export type ReadingActivityData = z.infer<typeof ReadingActivitySchema>;
 
@@ -29,8 +30,8 @@ export function ReadingActivity({ activity, onSubmit }: ReadingActivityProps) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground">{activity.prompt}</p>
-      <div className="whitespace-pre-wrap rounded-xl border border-border bg-card p-4 text-sm leading-relaxed">
-        {bodyText}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <MarkdownContent text={bodyText} />
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input

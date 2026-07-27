@@ -79,6 +79,33 @@ describe("CheckpointClient", () => {
         body: JSON.stringify({ selectedOptionIds: { q1: "q1-correct", q2: "q2-correct" } }),
       })
     );
+
+    // Score badge (docs/DESIGN.md §52.1) shows the numeric score.
+    expect(screen.getByText("100/100")).toBeInTheDocument();
+  });
+
+  it("result view colors each question's fieldset green (correct) or red (incorrect)", async () => {
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ checkpointId: "cp-1", score: 50, passed: false, correctCount: 1, totalCount: 2 }),
+    } as Response);
+
+    const user = userEvent.setup();
+    renderWithQueryClient(<CheckpointClient checkpointId="cp-1" quiz={quiz} />);
+
+    await user.click(within(screen.getByRole("group", { name: /Câu 1/ })).getByLabelText("Đúng"));
+    await user.click(within(screen.getByRole("group", { name: /Câu 2/ })).getByLabelText("Sai"));
+    await user.click(screen.getByRole("button", { name: "Nộp bài" }));
+
+    await waitFor(() => expect(screen.getByTestId("checkpoint-result")).toBeInTheDocument());
+
+    const groups = screen.getAllByRole("group");
+    const q1Group = groups.find((g) => g.textContent?.includes("Câu 1"));
+    const q2Group = groups.find((g) => g.textContent?.includes("Câu 2"));
+
+    expect(q1Group?.className).toMatch(/emerald/);
+    expect(q2Group?.className).toMatch(/rose/);
   });
 
   it("shows a FAIL result with a 'Làm lại' (retry) button, no lockout", async () => {
@@ -101,6 +128,54 @@ describe("CheckpointClient", () => {
     await user.click(screen.getByRole("button", { name: "Làm lại" }));
     expect(screen.queryByTestId("checkpoint-result")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Nộp bài" })).toBeDisabled();
+  });
+
+  it("quick-nav chip strip shows one chip per question, neutral when unanswered and primary once answered (docs/DESIGN.md §52.4)", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<CheckpointClient checkpointId="cp-1" quiz={quiz} />);
+
+    const chip1 = screen.getByRole("button", { name: "Đi tới câu 1" });
+    const chip2 = screen.getByRole("button", { name: "Đi tới câu 2" });
+    expect(chip1.className).toMatch(/bg-muted/);
+    expect(chip2.className).toMatch(/bg-muted/);
+
+    await user.click(within(screen.getByRole("group", { name: /Câu 1/ })).getByLabelText("Đúng"));
+    expect(chip1.className).toMatch(/bg-primary/);
+    expect(chip2.className).toMatch(/bg-muted/);
+  });
+
+  it("clicking a chip scrolls its question's fieldset into view", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<CheckpointClient checkpointId="cp-1" quiz={quiz} />);
+
+    const group2 = screen.getByRole("group", { name: /Câu 2/ });
+    const scrollIntoViewMock = vi.fn();
+    group2.scrollIntoView = scrollIntoViewMock;
+
+    await user.click(screen.getByRole("button", { name: "Đi tới câu 2" }));
+    expect(scrollIntoViewMock).toHaveBeenCalled();
+  });
+
+  it("chip strip turns green/red matching the result fieldsets after submitting", async () => {
+    const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ checkpointId: "cp-1", score: 50, passed: false, correctCount: 1, totalCount: 2 }),
+    } as Response);
+
+    const user = userEvent.setup();
+    renderWithQueryClient(<CheckpointClient checkpointId="cp-1" quiz={quiz} />);
+
+    await user.click(within(screen.getByRole("group", { name: /Câu 1/ })).getByLabelText("Đúng"));
+    await user.click(within(screen.getByRole("group", { name: /Câu 2/ })).getByLabelText("Sai"));
+    await user.click(screen.getByRole("button", { name: "Nộp bài" }));
+
+    await waitFor(() => expect(screen.getByTestId("checkpoint-result")).toBeInTheDocument());
+
+    const chip1 = screen.getByRole("button", { name: "Đi tới câu 1" });
+    const chip2 = screen.getByRole("button", { name: "Đi tới câu 2" });
+    expect(chip1.className).toMatch(/emerald/);
+    expect(chip2.className).toMatch(/rose/);
   });
 
   it("shows an error message and stays on the form when the request fails", async () => {

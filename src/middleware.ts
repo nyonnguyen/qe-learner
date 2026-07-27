@@ -3,9 +3,10 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 
 // Bảo vệ nhóm route (game): map, planet/[slug], module/[id], settings,
-// profile, checkpoint/[checkpointId], admin/ai-codes, dlc/*, help — cùng với
-// onboarding (top-level route, xem src/app/onboarding/page.tsx). Xem
-// docs/DESIGN.md §8, §15, §19, §26.7, §46.5 (DLC), §50.2 (help). Middleware
+// profile, checkpoint/[checkpointId], admin/*, dlc/*, help, notifications,
+// rooms — cùng với onboarding (top-level route, xem src/app/onboarding/page.tsx).
+// Xem docs/DESIGN.md §8, §15, §19, §26.7, §46.5 (DLC), §50.2 (help),
+// §59.7 (notifications/rooms/admin dashboard). Middleware
 // chỉ đảm bảo ĐÃ ĐĂNG NHẬP — kiểm tra quyền admin (ADMIN_EMAILS) diễn ra
 // trong chính page component (`isAdminEmail`), mirror cách các trang khác
 // trong group này tự kiểm tra session.
@@ -29,5 +30,7 @@ export const config = {
     "/admin/:path*",
     "/dlc/:path*",
     "/help/:path*",
+    "/notifications/:path*",
+    "/rooms/:path*",
   ],
 };

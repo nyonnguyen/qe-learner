@@ -1,0 +1,8 @@
+{
+  "id": "dlc-6",
+  "slug": "dlc-6",
+  "order": 6,
+  "title": "DLC 6: Blockchain, Crypto & Fintech",
+  "subtitle": "Kiểm thử blockchain, crypto và fintech đòi hỏi một bộ tư duy khác hẳn web/backend thông thường — từ tính bất biến không thể rollback, những vụ hack tỷ đô có thật, đến tuân thủ thanh toán và QA cho sàn giao dịch. Nội dung tự do, không bắt buộc.",
+  "theme": "dlc-blockchain"
+}

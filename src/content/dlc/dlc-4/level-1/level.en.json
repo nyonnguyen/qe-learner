@@ -1,0 +1,4 @@
+{
+  "title": "DDI — Centralized DNS/DHCP/IP Management",
+  "objective": "Understand VitalQIP-style centralized DDI architecture (an Enterprise Server that generates and verifies configuration before pushing it to regional servers), the DORA/lease-renewal lifecycle, DHCP failover (MCLT), and the DNS zone-sync mechanism (serial/NOTIFY/AXFR-IXFR) well enough to correctly spot the risks when these mechanisms are misconfigured or under-tested."
+}
