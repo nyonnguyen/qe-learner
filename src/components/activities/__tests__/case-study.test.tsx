@@ -98,8 +98,9 @@ describe("CaseStudyActivity", () => {
 
     await user.click(screen.getByRole("button", { name: "Nộp bài" }));
 
-    expect(group1.className).toMatch(/emerald/);
-    expect(group2.className).toMatch(/rose/);
+    // Board-palette semantics (docs/DESIGN.md §60): `ok` = correct, `fault` = wrong.
+    expect(group1.className).toMatch(/-ok/);
+    expect(group2.className).toMatch(/-fault/);
     expect(within(group1).getByLabelText("Mâu thuẫn")).toBeDisabled();
   });
 });

@@ -61,7 +61,7 @@ export function ModuleListItem({ id, order, title, status, checkpointGated, chec
           <p
             role="alert"
             data-testid="foundation-alert"
-            className="flex items-start gap-1.5 text-sm text-amber-600 dark:text-amber-400"
+            className="flex items-start gap-1.5 text-sm text-power"
           >
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             Cần vượt qua Checkpoint nền tảng trước khi mở module này.
@@ -69,7 +69,7 @@ export function ModuleListItem({ id, order, title, status, checkpointGated, chec
               <Link
                 href={`/checkpoint/${checkpointId}`}
                 onClick={(e) => e.stopPropagation()}
-                className="ml-1 underline underline-offset-4 hover:text-amber-700 dark:hover:text-amber-300"
+                className="ml-1 underline underline-offset-4 hover:text-power/80"
               >
                 Làm checkpoint ngay
               </Link>

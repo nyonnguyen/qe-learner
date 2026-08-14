@@ -382,8 +382,8 @@ function FeedbackPanel({
         className={cn(
           "flex items-center gap-2 rounded-xl p-3 text-sm font-medium",
           result.passed
-            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-            : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+            ? "bg-ok/15 text-ok"
+            : "bg-power/15 text-power"
         )}
       >
         {result.passed ? <CheckCircle2 className="size-4 shrink-0" aria-hidden /> : null}

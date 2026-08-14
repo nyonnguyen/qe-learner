@@ -172,7 +172,7 @@ export function AdminDashboardClient({
                     <span className="block text-xs text-muted-foreground">{learner.email ?? learner.id}</span>
                   </td>
                   <td className="p-2">
-                    <span className={cn("flex items-center gap-1.5", learner.online ? "text-emerald-500" : "text-muted-foreground")}>
+                    <span className={cn("flex items-center gap-1.5", learner.online ? "text-ok" : "text-muted-foreground")}>
                       <CircleDot className="size-3.5" aria-hidden />
                       {learner.online ? "Online" : formatLastSeen(learner.lastSeenAt)}
                     </span>
@@ -190,7 +190,7 @@ export function AdminDashboardClient({
                     ) : null}
                   </td>
                   <td className="p-2 tabular-nums">{learner.badgeCount}</td>
-                  <td className={cn("p-2 tabular-nums", learner.failedCheckpoints > 0 && "text-amber-500")}>
+                  <td className={cn("p-2 tabular-nums", learner.failedCheckpoints > 0 && "text-power")}>
                     {learner.failedCheckpoints}
                   </td>
                   <td className="p-2">
@@ -350,7 +350,7 @@ export function NotifyForm({
         </Button>
         {send.isError ? <span className="text-sm text-destructive">{(send.error as Error).message}</span> : null}
         {send.isSuccess ? (
-          <span className="text-sm text-emerald-500">
+          <span className="text-sm text-ok">
             Đã gửi tới {send.data.created} học viên ({send.data.type === "RECOMMENDATION" ? "gợi ý bài học" : "thông báo"}).
           </span>
         ) : null}

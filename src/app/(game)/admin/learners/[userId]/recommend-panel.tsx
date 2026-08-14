@@ -102,7 +102,7 @@ export function RecommendPanel({
           {send.isPending ? "Đang gửi…" : "Gửi gợi ý"}
         </Button>
         {send.isError ? <span className="text-sm text-destructive">{(send.error as Error).message}</span> : null}
-        {send.isSuccess ? <span className="text-sm text-emerald-500">Đã gửi.</span> : null}
+        {send.isSuccess ? <span className="text-sm text-ok">Đã gửi.</span> : null}
       </div>
     </section>
   );

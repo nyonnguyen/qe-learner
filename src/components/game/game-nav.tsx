@@ -22,7 +22,6 @@ import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "./language-toggle";
-import { ThemeToggle } from "./theme-toggle";
 import { XpBar } from "./xp-bar";
 
 // Labels go through `useT()` (docs/DESIGN.md §50.3) — nav is in-scope for the
@@ -55,9 +54,13 @@ export function GameNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const unreadRooms = heartbeat?.rooms.reduce((sum, room) => sum + room.unread, 0) ?? 0;
 
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/80 px-4 py-3 backdrop-blur sm:px-8">
-      <Link href="/map" className="font-heading text-lg font-semibold">
-        QE-Learner
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-board/85 px-4 py-3 backdrop-blur sm:px-8">
+      {/* Machine-facing chrome is mono on this board (docs/DESIGN.md §60), and the
+          wordmark is the most machine-facing label there is. The signal dot is a
+          power LED for the app itself. */}
+      <Link href="/map" className="flex items-center gap-2 font-mono text-base font-semibold text-ink">
+        <span className="size-2 rounded-full bg-signal shadow-[0_0_10px_2px_rgba(34,211,238,0.6)]" aria-hidden />
+        qe-learner
       </Link>
       {data ? <XpBar xp={data.xp} compact className="order-3 basis-full sm:order-none sm:basis-auto" /> : null}
       {/* `flex-wrap` + icon-only labels below `sm`: 5 links + 2 toggles +
@@ -144,7 +147,6 @@ export function GameNav({ isAdmin = false }: { isAdmin?: boolean }) {
         ) : null}
 
         <LanguageToggle />
-        <ThemeToggle />
         <Button
           variant="ghost"
           size="sm"

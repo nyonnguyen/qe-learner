@@ -117,7 +117,7 @@ export function TrackPicker({ initialTrack = null, mode = "onboarding" }: TrackP
         </p>
       ) : null}
       {saved ? (
-        <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">
+        <p role="status" className="text-sm text-ok">
           Đã lưu lựa chọn track.
         </p>
       ) : null}

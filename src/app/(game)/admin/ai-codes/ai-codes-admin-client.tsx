@@ -109,7 +109,7 @@ export function AiCodesAdminClient({ initialCodes }: AiCodesAdminClientProps) {
           <div
             role="status"
             data-testid="generated-code"
-            className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4"
+            className="rounded-lg border border-ok/40 bg-ok/10 p-4"
           >
             <p className="text-sm font-medium">Mã mới (chỉ hiển thị 1 lần duy nhất — hãy copy ngay):</p>
             <code className="mt-1 block text-lg font-semibold tracking-wide">{generatedCode}</code>

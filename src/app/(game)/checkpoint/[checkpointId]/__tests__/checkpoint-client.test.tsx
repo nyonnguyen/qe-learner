@@ -104,8 +104,9 @@ describe("CheckpointClient", () => {
     const q1Group = groups.find((g) => g.textContent?.includes("Câu 1"));
     const q2Group = groups.find((g) => g.textContent?.includes("Câu 2"));
 
-    expect(q1Group?.className).toMatch(/emerald/);
-    expect(q2Group?.className).toMatch(/rose/);
+    // Board-palette semantics (docs/DESIGN.md §60): `ok` = correct, `fault` = wrong.
+    expect(q1Group?.className).toMatch(/-ok/);
+    expect(q2Group?.className).toMatch(/-fault/);
   });
 
   it("shows a FAIL result with a 'Làm lại' (retry) button, no lockout", async () => {
@@ -174,8 +175,8 @@ describe("CheckpointClient", () => {
 
     const chip1 = screen.getByRole("button", { name: "Đi tới câu 1" });
     const chip2 = screen.getByRole("button", { name: "Đi tới câu 2" });
-    expect(chip1.className).toMatch(/emerald/);
-    expect(chip2.className).toMatch(/rose/);
+    expect(chip1.className).toMatch(/-ok/);
+    expect(chip2.className).toMatch(/-fault/);
   });
 
   it("shows an error message and stays on the form when the request fails", async () => {

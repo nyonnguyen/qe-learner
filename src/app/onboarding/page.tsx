@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { Starfield } from "@/components/game/starfield";
 import { TrackPicker } from "@/components/game/track-picker";
 
 // Onboarding — chọn Track A/B lần đầu (docs/DESIGN.md §8 "Onboarding lần đầu").
@@ -30,12 +29,14 @@ export default async function OnboardingPage() {
   }
 
   return (
+    // The board substrate comes from `body` (globals.css, §60) — no per-page
+    // backdrop element needed.
     <div className="relative min-h-screen overflow-hidden">
-      <Starfield />
       <div className="relative z-10 mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-8 p-8">
         <header className="flex flex-col items-center gap-2 text-center">
-          <h1 className="font-heading text-3xl font-semibold sm:text-4xl">Chọn lộ trình học của bạn</h1>
-          <p className="max-w-xl text-muted-foreground">
+          <p className="silkscreen">Khởi tạo lộ trình</p>
+          <h1 className="font-heading text-3xl font-semibold text-ink sm:text-4xl">Chọn lộ trình học của bạn</h1>
+          <p className="max-w-xl text-ink-dim">
             Track A hay B chỉ là gợi ý thứ tự hiển thị lộ trình — bạn có thể đổi lại bất kỳ lúc nào trong Cài đặt,
             không ảnh hưởng tới nội dung đã mở khoá.
           </p>

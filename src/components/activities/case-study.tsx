@@ -135,8 +135,8 @@ function IssueFieldset({
         "flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between",
         reviewing
           ? isCorrect
-            ? "border-emerald-500/40 bg-emerald-500/10"
-            : "border-rose-500/40 bg-rose-500/10"
+            ? "border-ok/40 bg-ok/10"
+            : "border-fault/40 bg-fault/10"
           : "border-border bg-card"
       )}
     >

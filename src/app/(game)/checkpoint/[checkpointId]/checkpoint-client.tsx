@@ -95,7 +95,7 @@ export function CheckpointClient({ checkpointId, quiz }: CheckpointClientProps) 
           isCorrect={(question) => question.options.some((o) => o.id === selections[question.id] && o.correct)}
         />
         <header className="flex flex-col gap-2">
-          <span className="flex items-center gap-1.5 text-sm text-amber-600 dark:text-amber-400">
+          <span className="flex items-center gap-1.5 text-sm text-power">
             <ShieldAlert className="size-4" aria-hidden />
             Checkpoint nền tảng
           </span>
@@ -140,7 +140,7 @@ export function CheckpointClient({ checkpointId, quiz }: CheckpointClientProps) 
                 id={fieldsetId(quiz.id, question.id)}
                 className={cn(
                   "flex scroll-mt-4 flex-col gap-2 rounded-xl border p-4",
-                  isCorrect ? "border-emerald-500/40 bg-emerald-500/10" : "border-rose-500/40 bg-rose-500/10"
+                  isCorrect ? "border-ok/40 bg-ok/10" : "border-fault/40 bg-fault/10"
                 )}
               >
                 <legend className="font-medium">
@@ -166,7 +166,7 @@ export function CheckpointClient({ checkpointId, quiz }: CheckpointClientProps) 
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <QuestionChipStrip quiz={quiz} selections={selections} onJump={scrollToQuestion} />
       <header className="flex flex-col gap-2">
-        <span className="flex items-center gap-1.5 text-sm text-amber-600 dark:text-amber-400">
+        <span className="flex items-center gap-1.5 text-sm text-power">
           <ShieldAlert className="size-4" aria-hidden />
           Checkpoint nền tảng
         </span>
@@ -288,8 +288,8 @@ function QuestionChipStrip({
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground"
                 : graded
-                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                  : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                  ? "bg-ok/15 text-ok"
+                  : "bg-fault/15 text-fault"
             )}
           >
             {index + 1}

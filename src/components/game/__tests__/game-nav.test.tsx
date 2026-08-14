@@ -40,14 +40,24 @@ describe("GameNav", () => {
     useHeartbeatMock.mockReturnValue({ data: { unreadNotifications: 0, rooms: [] } });
   });
 
-  it("keeps the existing nav links (Bản đồ, Cài đặt), ThemeToggle, and Đăng xuất — no regression from adding the XP bar/profile link", () => {
+  it("keeps the existing nav links (Bản đồ, Cài đặt) and Đăng xuất — no regression from adding the XP bar/profile link", () => {
     useProgressStateMock.mockReturnValue({ data: undefined });
     renderNav();
 
     expect(screen.getByRole("link", { name: /Bản đồ/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Cài đặt/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Đăng xuất/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Chuyển sang giao diện/ })).toBeInTheDocument();
+  });
+
+  // The app is dark-only since the board re-theme (docs/DESIGN.md §60): there is
+  // no light mode left to switch to, so the toggle this test used to assert on is
+  // gone on purpose. Asserted as an absence so re-adding a theme control has to
+  // be a deliberate decision rather than an accident.
+  it("renders no theme toggle (dark-only app, §60)", () => {
+    useProgressStateMock.mockReturnValue({ data: undefined });
+    renderNav();
+
+    expect(screen.queryByRole("button", { name: /Chuyển sang giao diện/ })).not.toBeInTheDocument();
   });
 
   it("adds a 'Hồ sơ' link to /profile (§15.4 DESIGN.md)", () => {

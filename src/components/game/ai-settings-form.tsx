@@ -131,7 +131,7 @@ export function AiSettingsForm({ initialConfigured, initialProvider, initialUsag
           Đã dùng <strong>{initialUsage.usedCount}</strong>/<strong>{initialUsage.quota}</strong> lượt AI chung.
         </p>
       ) : (
-        <p className="text-sm text-emerald-600 dark:text-emerald-400">
+        <p className="text-sm text-ok">
           Bạn đang dùng API key riêng — không giới hạn lượt.
         </p>
       )}
@@ -140,7 +140,7 @@ export function AiSettingsForm({ initialConfigured, initialProvider, initialUsag
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium">Trạng thái:</span>
           {initialConfigured ? (
-            <span className="text-sm text-emerald-600 dark:text-emerald-400" data-testid="ai-key-status">
+            <span className="text-sm text-ok" data-testid="ai-key-status">
               Đã cấu hình ({initialProvider ? PROVIDER_LABELS[initialProvider] : "?"})
             </span>
           ) : (
@@ -191,7 +191,7 @@ export function AiSettingsForm({ initialConfigured, initialProvider, initialUsag
           </p>
         ) : null}
         {saveMessage ? (
-          <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">
+          <p role="status" className="text-sm text-ok">
             {saveMessage}
           </p>
         ) : null}
@@ -218,7 +218,7 @@ export function AiSettingsForm({ initialConfigured, initialProvider, initialUsag
           </p>
         ) : null}
         {redeemMessage ? (
-          <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">
+          <p role="status" className="text-sm text-ok">
             {redeemMessage}
           </p>
         ) : null}

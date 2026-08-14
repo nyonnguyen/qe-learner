@@ -129,7 +129,7 @@ export function RoomsAdminClient({ learners }: { learners: LearnerOption[] }) {
                   checked={seedMembers.has(learner.id)}
                   onChange={() => toggleSeed(learner.id)}
                 />
-                {learner.online ? <CircleDot className="size-3 text-emerald-500" aria-hidden /> : null}
+                {learner.online ? <CircleDot className="size-3 text-ok" aria-hidden /> : null}
                 {learner.label}
               </label>
             ))}
@@ -144,7 +144,7 @@ export function RoomsAdminClient({ learners }: { learners: LearnerOption[] }) {
           {createRoom.isError ? (
             <span className="text-sm text-destructive">{(createRoom.error as Error).message}</span>
           ) : null}
-          {createRoom.isSuccess ? <span className="text-sm text-emerald-500">Đã tạo nhóm.</span> : null}
+          {createRoom.isSuccess ? <span className="text-sm text-ok">Đã tạo nhóm.</span> : null}
         </div>
       </section>
 

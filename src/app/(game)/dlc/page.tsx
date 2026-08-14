@@ -81,7 +81,7 @@ export default async function DlcPage() {
                             <span
                               className={
                                 status === "COMPLETED"
-                                  ? "shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                                  ? "shrink-0 rounded-full bg-ok/15 px-2 py-0.5 text-xs font-medium text-ok"
                                   : "shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
                               }
                             >

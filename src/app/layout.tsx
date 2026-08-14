@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-import { themeInitScript } from "@/components/game/theme-script";
 import { displayInitScript } from "@/components/game/display-script";
 import { LanguageProvider } from "@/lib/i18n/context";
 
@@ -34,13 +33,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // `class="dark"` below is static, not toggled: the app is dark-only
+  // (docs/DESIGN.md §60 — the board theme IS the theme). It stays on <html>
+  // purely so the `dark:` utilities still present in a few components keep
+  // resolving; there is no theme-init script and no flash-of-wrong-theme left to
+  // avoid.
   return (
-    <html lang="vi" suppressHydrationWarning>
+    <html lang="vi" className="dark" suppressHydrationWarning>
       <head>
-        {/* Sets `.dark` on <html> before first paint (default: dark, per
-            docs/DESIGN.md §9) so toggling light mode never flashes the wrong
-            theme on reload. See src/components/game/theme-toggle.tsx. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
         {/* Sets `data-font-scale`/`data-font-family` on <html> before first
             paint (default: "md"/"default", per docs/DESIGN.md §50.4) so
             picking a non-default size/font never flashes on reload. See

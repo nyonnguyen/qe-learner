@@ -48,7 +48,7 @@ export default async function RoomPage({ params }: { params: Promise<{ roomId: s
           {members.map((m) => m.user.name ?? m.user.email ?? "Ẩn danh").join(", ")}
         </p>
         {access.room.archivedAt ? (
-          <p className="mt-2 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+          <p className="mt-2 rounded border border-power/40 bg-power/10 px-3 py-2 text-sm">
             Nhóm này đã được lưu trữ — bạn vẫn đọc được lịch sử, nhưng không gửi thêm tin nhắn.
           </p>
         ) : null}

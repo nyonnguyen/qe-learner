@@ -119,7 +119,7 @@ export function CodeSandboxActivity({ activity, moduleId, onSubmit }: CodeSandbo
         <div role="status" className="flex flex-col gap-2 rounded-xl border border-border p-3 text-sm">
           <ImplResultRow label="Chạy với implementation ĐÚNG (phải PASS)" implResult={result.correctImplResult} expectPass />
           <ImplResultRow label="Chạy với implementation CÓ BUG (phải FAIL — bắt được bug)" implResult={result.buggyImplResult} expectPass={false} />
-          <p className={result.passed ? "font-medium text-emerald-600 dark:text-emerald-400" : "font-medium text-amber-600 dark:text-amber-400"}>
+          <p className={result.passed ? "font-medium text-ok" : "font-medium text-power"}>
             {result.passed ? "Test của bạn hợp lệ — đã chứng minh được test có thể FAIL đúng lúc." : "Test chưa đạt — xem chi tiết ở trên."}
           </p>
         </div>
@@ -140,7 +140,7 @@ function ImplResultRow({
   const good = implResult.passed === expectPass;
   return (
     <div className="flex flex-col gap-0.5">
-      <p className={good ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}>
+      <p className={good ? "text-ok" : "text-destructive"}>
         {good ? "✓" : "✗"} {label} — {implResult.passed ? "PASS" : "FAIL"}
       </p>
       {!good && implResult.output ? (

@@ -48,7 +48,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
         <div>
           <h1 className="font-heading text-2xl font-semibold">{learner.name ?? "(chưa có tên)"}</h1>
           <p className="text-muted-foreground">{learner.email ?? learner.id}</p>
-          <p className={cn("mt-1 flex items-center gap-1.5 text-sm", learner.online ? "text-emerald-500" : "text-muted-foreground")}>
+          <p className={cn("mt-1 flex items-center gap-1.5 text-sm", learner.online ? "text-ok" : "text-muted-foreground")}>
             <CircleDot className="size-3.5" aria-hidden />
             {learner.online
               ? learner.currentModuleId
@@ -72,7 +72,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
       />
 
       {failedCheckpoints.length > 0 ? (
-        <section className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+        <section className="rounded-xl border border-power/40 bg-power/5 p-4">
           <h2 className="font-heading text-lg font-semibold">Checkpoint chưa vượt ({failedCheckpoints.length})</h2>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {failedCheckpoints.map((c) => (
@@ -126,8 +126,8 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
                           key={module.id}
                           className={cn(
                             "rounded border px-2 py-1",
-                            module.status === "COMPLETED" && "border-emerald-500/40 bg-emerald-500/10",
-                            module.status === "IN_PROGRESS" && "border-amber-500/40 bg-amber-500/10",
+                            module.status === "COMPLETED" && "border-ok/40 bg-ok/10",
+                            module.status === "IN_PROGRESS" && "border-power/40 bg-power/10",
                             module.status === "NOT_STARTED" && "border-border text-muted-foreground",
                             module.status === "LOCKED" && "border-border text-muted-foreground",
                             module.status === "AVAILABLE" && "border-border"
@@ -165,7 +165,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
                   <tr key={`${run.moduleId}-${run.activityId}-${run.attempt}-${index}`} className="border-t border-border">
                     <td className="p-2">{run.moduleId}</td>
                     <td className="p-2 text-muted-foreground">{run.activityId}</td>
-                    <td className={cn("p-2 tabular-nums", run.passed ? "text-emerald-500" : "text-destructive")}>
+                    <td className={cn("p-2 tabular-nums", run.passed ? "text-ok" : "text-destructive")}>
                       {run.score}
                     </td>
                     <td className="p-2 tabular-nums">{run.attempt}</td>

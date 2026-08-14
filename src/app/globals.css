@@ -3,7 +3,46 @@
 @import "shadcn/tailwind.css";
 @plugin "@tailwindcss/typography";
 
+/* `dark:` utilities are still used by a handful of components that were written
+   against the old light/dark pair. The app is now dark-only (see :root below),
+   and <html> carries a static `class="dark"` in src/app/layout.tsx, so those
+   utilities keep resolving instead of silently dropping out. */
 @custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   QE-Learner design system (docs/DESIGN.md §9 / §60).
+
+   Adopted wholesale from sde-learner: a dark "lab at night" substrate — near
+   black board, graphite panels with 1px hairlines, copper traces, and status
+   colours that each mean exactly one thing (cyan = signal/primary, amber =
+   power/in-progress, green = healthy/pass, red = fault/fail, violet =
+   automation/AI). Nothing here is decorative-only.
+
+   What did NOT come across: the PCB/chip *layout*. The map is still the 6-planet
+   constellation (`PlanetMap`), and the 6 planet accents below keep their role as
+   per-planet identity — they are just re-pointed at this palette's accent hexes
+   so a planet node reads as part of the same board.
+--------------------------------------------------------------------------- */
+
+@theme {
+  --color-board: #05080f;
+  --color-board-raised: #0a1120;
+  --color-panel: #0d1626;
+  --color-panel-hi: #142238;
+  --color-hairline: #1e2f4a;
+  --color-copper: #b87333;
+  --color-copper-dim: #6b4420;
+
+  --color-ink: #e6edf7;
+  --color-ink-dim: #93a4bd;
+  --color-ink-faint: #5b6b85;
+
+  --color-signal: #22d3ee;
+  --color-power: #f59e0b;
+  --color-ok: #22c55e;
+  --color-fault: #ef4444;
+  --color-auto: #a78bfa;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -49,110 +88,119 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* The shadcn/base-ui token names stay — every component in the app is written
+   against them — but they are now aliases onto the board palette above. That is
+   what re-themes ~60 files at once: `bg-card` becomes a graphite panel,
+   `text-muted-foreground` becomes dimmed ink, `bg-primary` becomes signal cyan.
+   Dark-only: there is no light block and no `.dark` override any more. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: dark;
 
-  /* Cosmic theme (docs/DESIGN.md §9) — planet accents + background gradient.
-     Defined once in :root (mode-independent identity: a given planet keeps
-     the same accent hue in light or dark mode); only the background
-     gradient/star tone differ per mode (overridden in .dark below). Contrast
-     note: lightness deliberately kept around 0.5 in all 6 so white text
-     rendered on top of these (see PlanetMap's node circles) clears WCAG AA
-     4.5:1 regardless of hue — oklch's L is perceptually uniform across hues,
-     so a single L doesn't need per-hue tuning like HSL would. */
-  --planet-accent-1: oklch(0.52 0.16 250); /* blue */
-  --planet-accent-2: oklch(0.52 0.14 165); /* teal/green */
-  --planet-accent-3: oklch(0.55 0.17 55); /* orange */
-  --planet-accent-4: oklch(0.5 0.19 322); /* magenta */
-  --planet-accent-5: oklch(0.5 0.14 105); /* yellow-green */
-  --planet-accent-6: oklch(0.5 0.13 205); /* cyan */
-  --planet-coming-soon: oklch(0.5 0.01 260);
+  --background: var(--color-board);
+  --foreground: var(--color-ink);
+  --card: var(--color-panel);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-panel-hi);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-signal);
+  --primary-foreground: var(--color-board);
+  --secondary: var(--color-panel-hi);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-board-raised);
+  --muted-foreground: var(--color-ink-dim);
+  --accent: var(--color-panel-hi);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-fault);
+  --border: var(--color-hairline);
+  --input: var(--color-hairline);
+  --ring: var(--color-signal);
+  --chart-1: var(--color-signal);
+  --chart-2: var(--color-ok);
+  --chart-3: var(--color-power);
+  --chart-4: var(--color-auto);
+  --chart-5: var(--color-copper);
+  --radius: 0.75rem;
+  --sidebar: var(--color-panel);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-signal);
+  --sidebar-primary-foreground: var(--color-board);
+  --sidebar-accent: var(--color-panel-hi);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: var(--color-hairline);
+  --sidebar-ring: var(--color-signal);
 
-  /* Light-mode cosmic background: soft gradient, no full "deep space" — see
-     .dark override below for the actual space gradient. */
-  --cosmic-bg-1: oklch(0.94 0.02 260);
-  --cosmic-bg-2: oklch(0.98 0.01 240);
-  --cosmic-star: oklch(0.35 0.02 260);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-
-  /* Cosmic theme dark-mode override: deep-space gradient + bright stars.
-     Planet accent hues (--planet-accent-1..6, --planet-coming-soon) are
-     mode-independent — defined once in :root above, not overridden here. */
-  --cosmic-bg-1: oklch(0.16 0.05 280);
-  --cosmic-bg-2: oklch(0.09 0.03 260);
-  --cosmic-star: oklch(0.98 0 0);
+  /* Per-planet accents (docs/DESIGN.md §9 "mỗi hành tinh 1 tông màu"). Same
+     contract as before — `planet-theme.ts` still resolves
+     `var(--planet-accent-N)` by planet order — but the values are now the board
+     palette's accent hexes instead of standalone oklch hues, so a planet node
+     belongs to the same visual system as the rest of the app. Node labels are
+     rendered in `text-board` (near-black) on top of these, not white: every one
+     of the six is a bright accent, so dark-on-accent is the contrast-safe
+     direction here. */
+  --planet-accent-1: #22d3ee; /* signal cyan */
+  --planet-accent-2: #22c55e; /* healthy green */
+  --planet-accent-3: #f59e0b; /* power amber */
+  --planet-accent-4: #a78bfa; /* automation violet */
+  --planet-accent-5: #38bdf8; /* sky */
+  --planet-accent-6: #f472b6; /* pink */
+  --planet-coming-soon: var(--color-ink-faint);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  /* LESSON (docs/lessons/LESSONS-LEARNED.md, inherited from sde-learner):
+     next/font attaches its CSS variable to <body>, so `font-sans` must be
+     applied here. Applying it to <html> reads an undefined custom property and
+     silently falls back to Times. */
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-board text-ink font-sans antialiased;
+    /* The board itself: a faint cyan glow bleeding in from the top edge, over a
+       44px etched grid. `fixed` so it reads as one continuous surface the
+       content scrolls across rather than a texture that scrolls with it. */
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.09), transparent),
+      linear-gradient(rgba(30, 47, 74, 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 47, 74, 0.35) 1px, transparent 1px);
+    background-size: 100% 100%, 44px 44px, 44px 44px;
+    background-attachment: fixed;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-signal ring-offset-2 ring-offset-board;
+  }
+
+  ::selection {
+    background: rgba(34, 211, 238, 0.3);
+  }
+}
+
+@layer components {
+  /* A panel is the base surface: dark, hairlined, faintly lit from above. */
+  .panel {
+    @apply rounded-xl border border-hairline bg-panel/80 backdrop-blur-sm;
+    box-shadow:
+      inset 0 1px 0 0 rgba(230, 237, 247, 0.04),
+      0 12px 32px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  .panel-hi {
+    @apply border-signal/40 bg-panel-hi/80;
+    box-shadow:
+      inset 0 1px 0 0 rgba(34, 211, 238, 0.12),
+      0 0 28px -10px rgba(34, 211, 238, 0.4);
+  }
+
+  /* Small-caps label, the way silkscreen text reads on a real board. */
+  .silkscreen {
+    @apply font-mono text-[0.68rem] uppercase tracking-[0.18em] text-ink-faint;
+  }
+
+  .terminal {
+    @apply font-mono text-sm leading-relaxed;
+    font-variant-ligatures: none;
   }
 }
 
@@ -177,47 +225,97 @@ html[data-font-family="accessible"] body {
   font-family: var(--font-accessible), sans-serif;
 }
 
-@layer utilities {
-  .cosmic-surface {
-    background-image:
-      radial-gradient(ellipse 80% 60% at 20% 0%, color-mix(in oklch, var(--planet-accent-1) 12%, transparent), transparent),
-      radial-gradient(ellipse 60% 50% at 100% 20%, color-mix(in oklch, var(--planet-accent-4) 10%, transparent), transparent),
-      linear-gradient(180deg, var(--cosmic-bg-1), var(--cosmic-bg-2));
-  }
+/* --- motion ---------------------------------------------------------------
+   Everything below is honoured by the reduced-motion block at the bottom: the
+   information stays, the movement stops. */
 
-  .star {
-    position: absolute;
-    border-radius: 9999px;
-    background: var(--cosmic-star);
-    opacity: var(--star-opacity, 0.6);
+@keyframes led-breathe {
+  0%,
+  100% {
+    opacity: 1;
   }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .star {
-      animation: star-twinkle var(--star-duration, 4s) ease-in-out infinite;
-      animation-delay: var(--star-delay, 0s);
-    }
+  50% {
+    opacity: 0.45;
   }
 }
 
-@keyframes star-twinkle {
+@keyframes trace-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes caret-blink {
   0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
   100% {
-    opacity: var(--star-opacity, 0.6);
+    opacity: 0;
   }
-  50% {
-    opacity: calc(var(--star-opacity, 0.6) * 0.25);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse-ok {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(34, 197, 94, 0);
+  }
+}
+
+@keyframes pulse-fault {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(239, 68, 68, 0);
+  }
+}
+
+@utility led-breathe {
+  animation: led-breathe 2.4s ease-in-out infinite;
+}
+
+@utility trace-flow {
+  stroke-dasharray: 6 6;
+  animation: trace-flow 1.2s linear infinite;
+}
+
+@utility caret-blink {
+  animation: caret-blink 1.1s step-end infinite;
+}
+
+@utility rise-in {
+  animation: rise-in 0.4s ease-out both;
+}
+
+@utility pulse-ok {
+  animation: pulse-ok 0.7s ease-out;
+}
+
+@utility pulse-fault {
+  animation: pulse-fault 0.7s ease-out;
 }
 
 /* Blink cho menu "Nhóm thảo luận" khi có tin nhắn chưa đọc (docs/DESIGN.md
-   §59.5 — người dùng yêu cầu trực tiếp). Chỉ chạy khi user KHÔNG bật
-   prefers-reduced-motion, đúng pattern `.star` ở trên; badge số đếm vẫn hiện
-   trong cả 2 trường hợp nên tín hiệu không phụ thuộc riêng vào animation. */
-@media (prefers-reduced-motion: no-preference) {
-  .qe-blink {
-    animation: qe-blink 1.4s ease-in-out infinite;
-  }
+   §59.5 — người dùng yêu cầu trực tiếp). Badge số đếm vẫn hiện khi user bật
+   prefers-reduced-motion (block cuối file chỉ tắt chuyển động), nên tín hiệu
+   không phụ thuộc riêng vào animation. */
+.qe-blink {
+  animation: qe-blink 1.4s ease-in-out infinite;
 }
 
 @keyframes qe-blink {
@@ -227,5 +325,16 @@ html[data-font-family="accessible"] body {
   }
   50% {
     opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -82,7 +82,7 @@ export default async function ModulePage({
           <p
             role="alert"
             data-testid="foundation-alert"
-            className="flex items-start gap-2 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-600 dark:text-amber-400"
+            className="flex items-start gap-2 rounded-xl bg-power/10 p-4 text-sm text-power"
           >
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             Cần vượt qua Checkpoint nền tảng trước khi mở module này.

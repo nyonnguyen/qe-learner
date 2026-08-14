@@ -29,7 +29,10 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
+        // A power rail, not a hairline: h-1 was too thin to read as a filling
+        // gauge on a dark board. Recessed (board-raised inside a hairline ring)
+        // so the indicator looks like it sits *in* the track.
+        "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-board-raised ring-1 ring-hairline",
         className
       )}
       data-slot="progress-track"
@@ -45,7 +48,12 @@ function ProgressIndicator({
   return (
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
-      className={cn("h-full bg-primary transition-all", className)}
+      className={cn(
+        // 700ms so XP gains visibly *travel* along the rail after a submit
+        // instead of teleporting.
+        "h-full rounded-full bg-gradient-to-r from-signal/70 to-signal transition-all duration-700",
+        className
+      )}
       {...props}
     />
   )
