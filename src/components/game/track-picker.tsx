@@ -92,7 +92,7 @@ export function TrackPicker({ initialTrack = null, mode = "onboarding" }: TrackP
               whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
               className={cn(
-                "flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
                 isSelected ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-muted/40",
                 pending !== null && "opacity-70"
               )}

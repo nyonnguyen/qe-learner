@@ -71,7 +71,7 @@ export function OrderDndActivity({ activity, onSubmit }: OrderDndActivityProps) 
               onDragStart={(e) => handleDragStart(e, index)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => handleDrop(e, index)}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"
+              className="flex items-center gap-3 panel p-3"
             >
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
                 {index + 1}
@@ -83,7 +83,7 @@ export function OrderDndActivity({ activity, onSubmit }: OrderDndActivityProps) 
                   onClick={() => move(index, -1)}
                   disabled={index === 0}
                   aria-label={`Di chuyển "${item.label}" lên trên`}
-                  className="flex size-7 items-center justify-center rounded-lg border border-border disabled:opacity-40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex size-7 items-center justify-center rounded-lg border border-border disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   <ArrowUp className="size-4" aria-hidden />
                 </button>
@@ -92,7 +92,7 @@ export function OrderDndActivity({ activity, onSubmit }: OrderDndActivityProps) 
                   onClick={() => move(index, 1)}
                   disabled={index === order.length - 1}
                   aria-label={`Di chuyển "${item.label}" xuống dưới`}
-                  className="flex size-7 items-center justify-center rounded-lg border border-border disabled:opacity-40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex size-7 items-center justify-center rounded-lg border border-border disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
                   <ArrowDown className="size-4" aria-hidden />
                 </button>

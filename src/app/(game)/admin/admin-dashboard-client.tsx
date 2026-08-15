@@ -119,7 +119,7 @@ export function AdminDashboardClient({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Tìm theo tên / email / module"
-                className="w-56 rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-56 rounded-md border border-hairline bg-board-raised px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-signal"
               />
             </label>
             <label className="text-sm">
@@ -127,7 +127,7 @@ export function AdminDashboardClient({
               <select
                 value={sortKey}
                 onChange={(event) => setSortKey(event.target.value as SortKey)}
-                className="rounded-md border border-input bg-background px-2 py-1.5 text-sm"
+                className="rounded-md border border-hairline bg-board-raised px-2 py-1.5 text-sm"
               >
                 <option value="lastSeen">Hoạt động gần nhất</option>
                 <option value="name">Tên</option>
@@ -284,7 +284,7 @@ export function NotifyForm({
   const canSend = title.trim().length > 0 && body.trim().length > 0 && (toAll || selectedUserIds.length > 0);
 
   return (
-    <section className="rounded-xl border border-border bg-card/40 p-4">
+    <section className="panel/40 p-4">
       <h2 className="font-heading text-lg font-semibold">Gửi thông báo / gợi ý bài học</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Có link bài học → học viên nhận “Gợi ý” bấm vào là tới thẳng phần học đó. Không có link → thông báo thường.
@@ -297,7 +297,7 @@ export function NotifyForm({
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={200}
-            className="rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-md border border-hairline bg-board-raised px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-signal"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -305,7 +305,7 @@ export function NotifyForm({
           <select
             value={linkHref}
             onChange={(event) => setLinkHref(event.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="rounded-md border border-hairline bg-board-raised px-3 py-2"
           >
             <option value="">— Không có link —</option>
             {groupTargets(targets).map(([group, items]) => (
@@ -326,7 +326,7 @@ export function NotifyForm({
             onChange={(event) => setBody(event.target.value)}
             rows={3}
             maxLength={4000}
-            className="resize-y rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="resize-y rounded-md border border-hairline bg-board-raised px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-signal"
           />
         </label>
       </div>

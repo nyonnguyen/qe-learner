@@ -7,7 +7,7 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 
 const INPUT_CLASSNAME =
-  "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "w-full rounded-md border border-hairline bg-board-raised px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal";
 
 export function SignInClient({ devLoginEnabled }: { devLoginEnabled: boolean }) {
   const router = useRouter();
@@ -28,15 +28,15 @@ export function SignInClient({ devLoginEnabled }: { devLoginEnabled: boolean }) 
   }
 
   return (
-    <div className="flex w-full max-w-xs flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <Button onClick={() => signIn("google", { callbackUrl: "/map" })}>
         Đăng nhập với Google
       </Button>
-      <Button onClick={() => signIn("github", { callbackUrl: "/map" })}>
+      <Button variant="outline" onClick={() => signIn("github", { callbackUrl: "/map" })}>
         Đăng nhập với GitHub
       </Button>
       {devLoginEnabled ? (
-        <div className="flex flex-col gap-2 rounded-md border border-dashed p-3">
+        <div className="flex flex-col gap-2 rounded-md border border-dashed border-copper-dim p-3">
           <input
             type="email"
             placeholder="Email dev/admin"

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASSNAME =
-  "w-full max-w-40 rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "w-full max-w-40 rounded-md border border-hairline bg-board-raised px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal";
 
 export interface AiExtensionCodeRow {
   code: string;
@@ -71,7 +71,7 @@ export function AiCodesAdminClient({ initialCodes }: AiCodesAdminClientProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+      <section className="flex flex-col gap-3 panel rounded-2xl p-5">
         <h2 className="font-heading text-lg font-semibold">Tạo mã mới</h2>
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-sm">

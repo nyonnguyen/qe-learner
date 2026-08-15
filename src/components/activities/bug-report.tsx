@@ -46,7 +46,7 @@ export function BugReportActivity({ activity, onSubmit }: BugReportActivityProps
               value={values[index]}
               onChange={(e) => setValue(index, e.target.value)}
               rows={3}
-              className="rounded-lg border border-border bg-background p-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="rounded-lg border border-hairline bg-board-raised p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             />
           </label>
         ))}

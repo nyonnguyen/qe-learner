@@ -45,8 +45,11 @@ export default async function DlcPage() {
         ← Bản đồ hành tinh
       </Link>
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">DLC — Nội dung mở rộng</h1>
-        <p className="text-muted-foreground">
+        <p className="silkscreen">Gói bổ sung</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          DLC — Nội dung mở rộng
+        </h1>
+        <p className="text-ink-dim">
           Nội dung tự do, không bắt buộc — chơi theo thứ tự bất kỳ, không có huy hiệu hay khoá.
         </p>
       </header>
@@ -75,7 +78,7 @@ export default async function DlcPage() {
                             href={`/dlc/module/${mod.id}`}
                             data-testid="dlc-module-item"
                             data-status={status}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/40"
+                            className="flex items-center justify-between gap-3 panel p-4 transition-colors hover:bg-muted/40"
                           >
                             <span className="font-medium">{mod.title}</span>
                             <span

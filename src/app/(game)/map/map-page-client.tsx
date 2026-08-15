@@ -47,10 +47,11 @@ export function MapPageClient({ planets, initialProgressState }: MapPageClientPr
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">Bản đồ hành tinh</h1>
-        <p className="text-muted-foreground">
-          Track {data.track ?? "chưa chọn"} — chọn 1 hành tinh để bắt đầu học. XP hiển thị ở thanh điều hướng phía
-          trên.
+        <p className="silkscreen">Tổng quan lộ trình</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Bản đồ hành tinh</h1>
+        <p className="text-ink-dim">
+          Track {data.track ?? "chưa chọn"} — chọn 1 hành tinh để bắt đầu học. Hoàn thành 1 hành tinh thì đường quỹ
+          đạo tới hành tinh kế tiếp sẽ có dòng điện chạy.
         </p>
       </header>
       <PlanetMap nodes={nodes} />

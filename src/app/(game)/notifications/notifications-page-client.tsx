@@ -10,8 +10,9 @@ export function NotificationsPageClient() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header>
-        <h1 className="font-heading text-2xl font-semibold">{t("notifications.title")}</h1>
-        <p className="text-muted-foreground">{t("notifications.subtitle")}</p>
+        <p className="silkscreen">Hộp thư</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink">{t("notifications.title")}</h1>
+        <p className="text-ink-dim">{t("notifications.subtitle")}</p>
       </header>
       <NotificationList />
     </div>

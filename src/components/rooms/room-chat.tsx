@@ -62,7 +62,7 @@ export function RoomChat({ roomId, roomName }: { roomId: string; roomName: strin
   }
 
   return (
-    <section className="flex min-h-[60vh] flex-col rounded-xl border border-border bg-card/60" aria-label={roomName}>
+    <section className="flex min-h-[60vh] flex-col panel/60" aria-label={roomName}>
       <div className="flex-1 space-y-4 overflow-y-auto p-4" role="log" aria-live="polite" aria-relevant="additions">
         {isLoading ? <p className="text-sm text-muted-foreground">{t("rooms.loading")}</p> : null}
         {isError ? <p className="text-sm text-destructive">{t("rooms.loadError")}</p> : null}
@@ -115,7 +115,7 @@ export function RoomChat({ roomId, roomName }: { roomId: string; roomName: strin
             rows={2}
             maxLength={MAX_LENGTH}
             placeholder={t("rooms.placeholder")}
-            className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full resize-y rounded-md border border-hairline bg-board-raised px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-signal"
           />
         </label>
         <Button type="submit" size="sm" disabled={draft.trim().length === 0 || send.isPending} className="gap-1.5">

@@ -42,7 +42,7 @@ export function RecommendPanel({
   });
 
   return (
-    <section className="rounded-xl border border-border bg-card/40 p-4">
+    <section className="panel/40 p-4">
       <h2 className="font-heading text-lg font-semibold">Gửi gợi ý riêng cho {learnerLabel}</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
@@ -52,7 +52,7 @@ export function RecommendPanel({
             onChange={(event) => setTitle(event.target.value)}
             maxLength={200}
             placeholder="vd: Ôn lại EP trước khi làm tiếp"
-            className="rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-md border border-hairline bg-board-raised px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-signal"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -61,7 +61,7 @@ export function RecommendPanel({
             value={linkHref}
             onChange={(event) => setLinkHref(event.target.value)}
             placeholder="/module/1.2.1"
-            className="rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-md border border-hairline bg-board-raised px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-signal"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
@@ -71,7 +71,7 @@ export function RecommendPanel({
             onChange={(event) => setBody(event.target.value)}
             rows={3}
             maxLength={4000}
-            className="resize-y rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="resize-y rounded-md border border-hairline bg-board-raised px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-signal"
           />
         </label>
       </div>

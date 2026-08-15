@@ -52,8 +52,9 @@ export default async function AdminDashboardPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-semibold">Bảng điều khiển Admin</h1>
-          <p className="text-muted-foreground">
+          <p className="silkscreen">Trạm điều khiển</p>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink">Bảng điều khiển Admin</h1>
+          <p className="text-ink-dim">
             Theo dõi học viên đang online, tiến độ học, và gửi thông báo/gợi ý bài học.
           </p>
         </div>

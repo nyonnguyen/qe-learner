@@ -43,7 +43,7 @@ export function EpPartitionActivity({ activity, onSubmit }: EpPartitionActivityP
         {activity.values.map((value) => (
           <div
             key={value.id}
-            className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:gap-3"
+            className="flex flex-col gap-1 panel p-3 sm:flex-row sm:items-center sm:gap-3"
           >
             <span className="min-w-0 flex-1 font-medium">{value.value}</span>
             <label className="flex flex-1 flex-col gap-1 text-sm">
@@ -52,7 +52,7 @@ export function EpPartitionActivity({ activity, onSubmit }: EpPartitionActivityP
                 value={assignments[value.id] ?? ""}
                 onChange={(e) => assign(value.id, e.target.value)}
                 aria-label={`Phân vùng cho giá trị ${value.value}`}
-                className="rounded-lg border border-border bg-background p-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="rounded-lg border border-hairline bg-board-raised p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 <option value="">-- Chọn phân vùng --</option>
                 {activity.partitions.map((partition) => (

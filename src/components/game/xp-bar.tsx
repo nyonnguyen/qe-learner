@@ -29,11 +29,13 @@ export function XpBar({ xp, compact = false, className }: XpBarProps) {
       data-testid="xp-bar"
     >
       <div className={cn("flex items-center gap-2 text-sm", compact ? "" : "justify-between")}>
-        <span className="flex items-center gap-1 font-medium">
-          <Sparkles className="size-3.5 text-primary" aria-hidden />
+        <span className="flex items-center gap-1 font-medium text-ink">
+          <Sparkles className="size-3.5 text-signal" aria-hidden />
           Cấp {level}
         </span>
-        <span className="text-muted-foreground">{xp} XP</span>
+        {/* Machine-facing number → mono + tabular, so it doesn't jitter as XP
+            ticks up (docs/DESIGN.md §60). */}
+        <span className="font-mono text-xs tabular-nums text-signal">{xp} XP</span>
       </div>
       <Progress
         value={Math.round(progressRatio * 100)}
@@ -41,7 +43,7 @@ export function XpBar({ xp, compact = false, className }: XpBarProps) {
         className={compact ? "min-w-[8rem] flex-1" : "w-full"}
       />
       {!compact ? (
-        <span className="text-xs text-muted-foreground">
+        <span className="font-mono text-xs tabular-nums text-ink-dim">
           {currentLevelXp}/1000 XP — còn {xpToNextLevel} XP để lên Cấp {level + 1}
         </span>
       ) : null}

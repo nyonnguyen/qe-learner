@@ -66,7 +66,7 @@ export function RoleplayAiActivity({ activity, moduleId, onSubmit }: RoleplayAiA
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground">{activity.prompt}</p>
-      <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3 text-sm">
+      <div className="flex flex-col gap-1 panel p-3 text-sm">
         <p>
           <span className="font-medium">Nhân vật:</span> {activity.persona}
         </p>
@@ -108,7 +108,7 @@ export function RoleplayAiActivity({ activity, moduleId, onSubmit }: RoleplayAiA
               if (e.key === "Enter") send();
             }}
             disabled={sending}
-            className="w-full rounded-lg border border-border bg-background p-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="w-full rounded-lg border border-hairline bg-board-raised p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             placeholder="Nhập tin nhắn..."
           />
         </label>

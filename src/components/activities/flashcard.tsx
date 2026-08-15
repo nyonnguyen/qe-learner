@@ -73,7 +73,7 @@ export function FlashcardActivity({ activity, onSubmit }: FlashcardActivityProps
                 onClick={() => toggleCard(card.id)}
                 aria-pressed={isFlipped}
                 aria-label={`Thẻ: ${isFlipped ? card.back : card.front}. Bấm để lật thẻ.`}
-                className="group block w-full rounded-2xl text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group block w-full rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 <div
                   className={cn(

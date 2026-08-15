@@ -39,20 +39,20 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl font-semibold">Hồ sơ</h1>
-        <p className="text-lg font-medium">{user.name ?? user.email}</p>
-        <p className="text-sm text-muted-foreground">
+        <p className="silkscreen">Hồ sơ học viên</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink">{user.name ?? user.email}</h1>
+        <p className="font-mono text-sm text-ink-dim">
           {user.email} · Track {user.track ?? "chưa chọn"}
         </p>
       </header>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="font-heading text-lg font-semibold">Kinh nghiệm (XP)</h2>
+      <section className="flex flex-col gap-3 panel rounded-2xl p-5">
+        <h2 className="font-heading text-lg font-semibold text-ink">Kinh nghiệm (XP)</h2>
         <XpBar xp={user.xp} />
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
-        <h2 className="font-heading text-lg font-semibold">
+      <section className="flex flex-col gap-3 panel rounded-2xl p-5">
+        <h2 className="font-heading text-lg font-semibold text-ink">
           Huy hiệu ({earnedCount}/{badgeCollection.length})
         </h2>
         <BadgeGrid badges={badgeCollection} />

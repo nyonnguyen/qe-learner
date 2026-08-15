@@ -92,7 +92,7 @@ export function QuizMatchActivity({ activity, onSubmit }: QuizMatchActivityProps
                     onChange={(e) => selectRight(pair.id, e.target.value)}
                     aria-label={`Ghép định nghĩa cho ${pair.left}`}
                     className={cn(
-                      "w-full appearance-none rounded-xl border-2 bg-background p-2 pr-8 transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                      "w-full appearance-none rounded-xl border-2 bg-background p-2 pr-8 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
                       isMatched ? "border-primary/40" : "border-border"
                     )}
                   >

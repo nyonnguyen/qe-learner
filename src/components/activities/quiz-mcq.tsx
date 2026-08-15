@@ -58,7 +58,7 @@ export function QuizMcqActivity({ activity, onSubmit }: QuizMcqActivityProps) {
               aria-checked={isSelected}
               onClick={() => toggle(option.id)}
               className={cn(
-                "flex items-center gap-2 rounded-xl border p-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "flex items-center gap-2 rounded-xl border p-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
                 isSelected ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-muted/40"
               )}
             >

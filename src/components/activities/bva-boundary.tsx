@@ -51,7 +51,7 @@ export function BvaBoundaryActivity({ activity, onSubmit }: BvaBoundaryActivityP
         {activity.boundaryPoints.map((point) => (
           <fieldset
             key={point.id}
-            className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-2 panel p-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <legend className="font-medium">
               {point.label} ({point.value})
@@ -64,7 +64,7 @@ export function BvaBoundaryActivity({ activity, onSubmit }: BvaBoundaryActivityP
                     name={`bva-${activity.id}-${point.id}`}
                     checked={classifications[point.id] === opt.value}
                     onChange={() => classify(point.id, opt.value)}
-                    className="size-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="size-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   />
                   {opt.label}
                 </label>

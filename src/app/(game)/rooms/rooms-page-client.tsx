@@ -17,8 +17,9 @@ export function RoomsPageClient({ isAdmin }: { isAdmin: boolean }) {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-semibold">{t("rooms.title")}</h1>
-          <p className="text-muted-foreground">{t("rooms.subtitle")}</p>
+          <p className="silkscreen">Kênh thảo luận</p>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink">{t("rooms.title")}</h1>
+          <p className="text-ink-dim">{t("rooms.subtitle")}</p>
         </div>
         {isAdmin ? (
           <Link href="/admin/rooms" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}>

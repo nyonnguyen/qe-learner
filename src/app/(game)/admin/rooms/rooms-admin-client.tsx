@@ -88,7 +88,7 @@ export function RoomsAdminClient({ learners }: { learners: LearnerOption[] }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="rounded-xl border border-border bg-card/40 p-4">
+      <section className="panel/40 p-4">
         <h2 className="font-heading text-lg font-semibold">Tạo nhóm mới</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
@@ -98,7 +98,7 @@ export function RoomsAdminClient({ learners }: { learners: LearnerOption[] }) {
               onChange={(event) => setName(event.target.value)}
               maxLength={120}
               placeholder="vd: Nhóm ôn Hành Tinh 2"
-              className="rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md border border-hairline bg-board-raised px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-signal"
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -107,7 +107,7 @@ export function RoomsAdminClient({ learners }: { learners: LearnerOption[] }) {
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               maxLength={500}
-              className="rounded-md border border-input bg-background px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md border border-hairline bg-board-raised px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-signal"
             />
           </label>
         </div>
@@ -231,7 +231,7 @@ function RoomCard({
             <select
               value={toAdd}
               onChange={(event) => setToAdd(event.target.value)}
-              className="rounded-md border border-input bg-background px-2 py-1.5 text-sm"
+              className="rounded-md border border-hairline bg-board-raised px-2 py-1.5 text-sm"
             >
               <option value="">— Chọn học viên —</option>
               {candidates.map((candidate) => (

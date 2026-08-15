@@ -84,7 +84,7 @@ export function CodeSandboxActivity({ activity, moduleId, onSubmit }: CodeSandbo
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground">{activity.prompt}</p>
 
-      <div className="rounded-xl border border-border bg-card p-3">
+      <div className="panel p-3">
         <p className="text-sm font-medium">Mô tả hàm cần test:</p>
         <MarkdownContent text={activity.subjectDescription} className="mt-1 text-muted-foreground" />
       </div>
@@ -96,7 +96,7 @@ export function CodeSandboxActivity({ activity, moduleId, onSubmit }: CodeSandbo
           onChange={(e) => setCode(e.target.value)}
           rows={10}
           spellCheck={false}
-          className="rounded-lg border border-border bg-background p-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="rounded-lg border border-hairline bg-board-raised p-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
         />
       </label>
 

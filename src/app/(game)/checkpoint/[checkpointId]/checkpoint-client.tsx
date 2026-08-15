@@ -105,7 +105,7 @@ export function CheckpointClient({ checkpointId, quiz }: CheckpointClientProps) 
           role="status"
           data-testid="checkpoint-result"
           data-passed={result.passed}
-          className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5"
+          className="flex flex-col gap-2 panel rounded-2xl p-5"
         >
           <p className="flex flex-wrap items-center gap-2 text-lg font-medium">
             <span>{result.passed ? "Đạt! 🎉" : "Chưa đạt."}</span>
@@ -223,7 +223,7 @@ function QuestionFieldset({
   return (
     <fieldset
       id={fieldsetId(quizId, question.id)}
-      className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 scroll-mt-4"
+      className="flex flex-col gap-2 panel p-4 scroll-mt-4"
     >
       <legend className="font-medium">
         Câu {index + 1}. {question.text}
@@ -236,7 +236,7 @@ function QuestionFieldset({
               name={`checkpoint-${quizId}-${question.id}`}
               checked={selectedOptionId === option.id}
               onChange={() => onSelect(option.id)}
-              className="size-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="size-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             />
             {option.text}
           </label>
@@ -270,7 +270,7 @@ function QuestionChipStrip({
     <div
       role="navigation"
       aria-label="Điều hướng nhanh tới từng câu"
-      className="sticky top-0 z-10 -mx-4 flex flex-wrap gap-2 bg-background/95 px-4 py-2 backdrop-blur-sm sm:mx-0 sm:rounded-xl sm:border sm:border-border sm:px-3"
+      className="sticky top-0 z-10 -mx-4 flex flex-wrap gap-2 bg-board/95 px-4 py-2 backdrop-blur-sm sm:mx-0 sm:rounded-xl sm:border sm:border-border sm:px-3"
     >
       {quiz.questions.map((question, index) => {
         const answered = Boolean(selections[question.id]);
@@ -282,7 +282,7 @@ function QuestionChipStrip({
             onClick={() => onJump(question.id)}
             aria-label={`Đi tới câu ${index + 1}`}
             className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
               graded === undefined
                 ? answered
                   ? "bg-primary text-primary-foreground"

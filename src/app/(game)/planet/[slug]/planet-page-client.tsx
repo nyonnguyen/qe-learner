@@ -73,13 +73,24 @@ export function PlanetPageClient({ slug, planet, initialProgressState }: PlanetP
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <Link href="/map" className="w-fit text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/map" className="w-fit text-sm text-ink-dim transition-colors hover:text-signal">
         ← Bản đồ hành tinh
       </Link>
       <header className="flex flex-col gap-2">
-        <span className="h-1.5 w-16 rounded-full" style={{ background: accent } as CSSProperties} />
-        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">{planet.title}</h1>
-        <p className="text-muted-foreground">{planet.subtitle}</p>
+        {/* The planet's own accent, as a lit bar — the same colour its node
+            carries on the map, so arriving here confirms where you are. */}
+        <span
+          className="h-1.5 w-16 rounded-full"
+          style={
+            {
+              background: accent,
+              boxShadow: `0 0 18px 2px color-mix(in oklch, ${accent} 45%, transparent)`,
+            } as CSSProperties
+          }
+        />
+        <p className="silkscreen">Hành tinh {planet.order}</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{planet.title}</h1>
+        <p className="text-ink-dim">{planet.subtitle}</p>
       </header>
 
       {[...planet.levels]
@@ -87,8 +98,9 @@ export function PlanetPageClient({ slug, planet, initialProgressState }: PlanetP
         .map((level) => (
           <section key={level.id} className="flex flex-col gap-3">
             <div>
-              <h2 className="font-heading text-lg font-semibold">{level.title}</h2>
-              <p className="text-sm text-muted-foreground">{level.objective}</p>
+              <p className="silkscreen">Level {level.order}</p>
+              <h2 className="font-heading text-lg font-semibold text-ink">{level.title}</h2>
+              <p className="text-sm text-ink-dim">{level.objective}</p>
             </div>
             <div className="flex flex-col gap-2">
               {[...level.modules]

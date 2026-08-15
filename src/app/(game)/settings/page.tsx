@@ -34,11 +34,12 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
       <header>
-        <h1 className="font-heading text-2xl font-semibold">Cài đặt</h1>
-        <p className="text-muted-foreground">{user.name ?? user.email}</p>
+        <p className="silkscreen">Cấu hình</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink">Cài đặt</h1>
+        <p className="font-mono text-sm text-ink-dim">{user.name ?? user.email}</p>
       </header>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+      <section className="flex flex-col gap-3 panel rounded-2xl p-5">
         <div>
           <h2 className="font-heading text-lg font-semibold">Track học tập</h2>
           <p className="text-sm text-muted-foreground">

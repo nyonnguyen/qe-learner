@@ -48,8 +48,9 @@ export default function HelpPage() {
       </Link>
 
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold sm:text-3xl">{t("help.title")}</h1>
-        <p className="text-muted-foreground">{t("help.subtitle")}</p>
+        <p className="silkscreen">Tài liệu hướng dẫn</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{t("help.title")}</h1>
+        <p className="text-ink-dim">{t("help.subtitle")}</p>
       </header>
 
       <section className="flex flex-col gap-3">
@@ -57,12 +58,12 @@ export default function HelpPage() {
         <p className="text-sm text-muted-foreground">{t("help.howItWorks.intro")}</p>
         <ul className="flex flex-col gap-3">
           {STATUS_ITEMS.map((item) => (
-            <li key={item.titleKey} className="rounded-xl border border-border bg-card p-4">
+            <li key={item.titleKey} className="panel p-4">
               <p className="font-medium">{t(item.titleKey)}</p>
               <p className="text-sm text-muted-foreground">{t(item.descKey)}</p>
             </li>
           ))}
-          <li className="rounded-xl border border-border bg-card p-4">
+          <li className="panel p-4">
             <p className="font-medium">{t("help.howItWorks.checkpointTitle")}</p>
             <p className="text-sm text-muted-foreground">{t("help.howItWorks.checkpointDesc")}</p>
           </li>
@@ -75,7 +76,7 @@ export default function HelpPage() {
         <p className="text-sm text-muted-foreground">{t("help.overview.intro")}</p>
         <ul className="flex flex-col gap-2 text-sm">
           {OVERVIEW_PLANETS.map((key) => (
-            <li key={key} className="rounded-lg border border-border bg-card p-3">
+            <li key={key} className="panel rounded-lg p-3">
               {t(key)}
             </li>
           ))}
@@ -83,7 +84,7 @@ export default function HelpPage() {
         <p className="text-sm text-muted-foreground">{t("help.overview.dlcIntro")}</p>
         <ul className="flex flex-col gap-2 text-sm">
           {OVERVIEW_DLC.map((key) => (
-            <li key={key} className="rounded-lg border border-border bg-card p-3">
+            <li key={key} className="panel rounded-lg p-3">
               {t(key)}
             </li>
           ))}
@@ -94,7 +95,7 @@ export default function HelpPage() {
         <h2 className="font-heading text-lg font-semibold">{t("help.faq.title")}</h2>
         <ul className="flex flex-col gap-3">
           {FAQ_ITEMS.map((item) => (
-            <li key={item.qKey} className="rounded-xl border border-border bg-card p-4">
+            <li key={item.qKey} className="panel p-4">
               <p className="font-medium">{t(item.qKey)}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t(item.aKey)}</p>
             </li>

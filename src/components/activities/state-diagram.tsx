@@ -51,7 +51,7 @@ export function StateDiagramActivity({ activity, onSubmit }: StateDiagramActivit
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground">{activity.prompt}</p>
-      <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-card p-3 text-sm">
+      <div className="flex flex-wrap gap-2 panel p-3 text-sm">
         {activity.states.map((state) => (
           <span key={state.id} className="rounded-full border border-border px-2.5 py-1">
             {state.label}
@@ -66,7 +66,7 @@ export function StateDiagramActivity({ activity, onSubmit }: StateDiagramActivit
             value={fromId}
             onChange={(e) => setFromId(e.target.value)}
             aria-label="Từ trạng thái"
-            className="rounded-lg border border-border bg-background p-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-lg border border-hairline bg-board-raised p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             <option value="">-- Chọn --</option>
             {activity.states.map((s) => (
@@ -82,7 +82,7 @@ export function StateDiagramActivity({ activity, onSubmit }: StateDiagramActivit
             value={toId}
             onChange={(e) => setToId(e.target.value)}
             aria-label="Đến trạng thái"
-            className="rounded-lg border border-border bg-background p-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-lg border border-hairline bg-board-raised p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             <option value="">-- Chọn --</option>
             {activity.states.map((s) => (
@@ -101,7 +101,7 @@ export function StateDiagramActivity({ activity, onSubmit }: StateDiagramActivit
         {transitions.map((t, i) => (
           <li
             key={`${t.from}-${t.to}-${i}`}
-            className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card p-2 text-sm"
+            className="flex items-center justify-between gap-2 panel rounded-lg p-2 text-sm"
           >
             <span>
               {labelFor(t.from)} → {labelFor(t.to)}

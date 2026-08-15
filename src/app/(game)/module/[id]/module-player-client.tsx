@@ -248,18 +248,18 @@ export function ModulePlayerClient({
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <Link
         href={backHref}
-        className="w-fit text-sm text-muted-foreground hover:text-foreground"
+        className="w-fit text-sm text-ink-dim transition-colors hover:text-signal"
       >
         ← {backLabel}
       </Link>
 
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
+        <div className="flex items-center justify-between text-sm text-ink-dim">
+          <span className="silkscreen">
             Hoạt động {index + 1}/{activities.length}
           </span>
           <div className="flex items-center gap-3">
-            <span>
+            <span className="font-mono text-xs tabular-nums text-ink-dim">
               {attemptedCount}/{activities.length} đã nộp
             </span>
             <ActivityReviewDrawer
@@ -276,20 +276,29 @@ export function ModulePlayerClient({
           aria-valuemin={0}
           aria-valuemax={activities.length}
           aria-label="Tiến độ module"
-          className="h-2 w-full overflow-hidden rounded-full bg-muted"
+          className="h-2 w-full overflow-hidden rounded-full bg-board-raised ring-1 ring-hairline"
         >
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-gradient-to-r from-signal/70 to-signal transition-all duration-700"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
 
+      {/* Feedback is physical (docs/DESIGN.md §60): the panel itself pulses green
+          when the answer lands and red when it doesn't, and keeps a tinted border
+          while the result is on screen. Both pulses are animations, so
+          prefers-reduced-motion drops them — the border tint and the worded
+          result in `FeedbackPanel` carry the same information without motion. */}
       <div
         key={`${currentActivity.id}-${attemptCounters[currentActivity.id] ?? 0}`}
-        className="rounded-2xl border border-border bg-card p-5"
+        className={cn(
+          "panel rounded-2xl p-5 transition-colors",
+          phase === "feedback" && currentResult?.passed && "pulse-ok border-ok/40",
+          phase === "feedback" && currentResult && !currentResult.passed && "pulse-warn border-power/40"
+        )}
       >
-        <h2 className="mb-3 font-heading text-lg font-semibold">{currentActivity.title}</h2>
+        <h2 className="mb-3 font-heading text-lg font-semibold text-ink">{currentActivity.title}</h2>
         {phase === "answering" ? (
           <ActivityRenderer activity={currentActivity} moduleId={module.id} onSubmit={handleSubmit} />
         ) : (
@@ -341,18 +350,19 @@ function TheoryScreen({
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <Link href={backHref} className="w-fit text-sm text-muted-foreground hover:text-foreground">
+      <Link href={backHref} className="w-fit text-sm text-ink-dim transition-colors hover:text-signal">
         ← {backLabel}
       </Link>
       <div className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold">{module.title}</h1>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        <p className="silkscreen">Lý thuyết</p>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink">{module.title}</h1>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-ink-dim">
           {module.objective.map((line, i) => (
             <li key={i}>{line}</li>
           ))}
         </ul>
       </div>
-      <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="panel rounded-2xl p-5">
         <MarkdownContent text={theoryText} />
       </div>
       <Button type="button" onClick={onStart} className="self-start">
@@ -380,10 +390,8 @@ function FeedbackPanel({
       <p
         role="status"
         className={cn(
-          "flex items-center gap-2 rounded-xl p-3 text-sm font-medium",
-          result.passed
-            ? "bg-ok/15 text-ok"
-            : "bg-power/15 text-power"
+          "flex items-center gap-2 rounded-xl p-3 text-sm font-medium ring-1",
+          result.passed ? "bg-ok/15 text-ok ring-ok/30" : "bg-power/15 text-power ring-power/30"
         )}
       >
         {result.passed ? <CheckCircle2 className="size-4 shrink-0" aria-hidden /> : null}
@@ -431,19 +439,20 @@ function SummaryScreen({
       className="mx-auto flex max-w-xl flex-col items-center gap-6 py-8 text-center"
     >
       {showConfetti ? <Confetti /> : null}
-      <PartyPopper className="size-12 text-primary" aria-hidden />
-      <h1 className="font-heading text-2xl font-semibold">
+      <PartyPopper className="size-12 text-signal" aria-hidden />
+      <p className="silkscreen">Tổng kết phiên</p>
+      <h1 className="font-heading text-2xl font-semibold tracking-tight text-ink">
         {moduleCompleted ? "Hoàn thành module!" : "Đã nộp xong toàn bộ hoạt động"}
       </h1>
       <ScoreBadge percent={averageScore} />
-      <p className="text-lg">
-        <span className="font-semibold text-primary">+{sessionXp} XP</span> trong phiên này.
+      <p className="text-lg text-ink-dim">
+        <span className="font-mono font-semibold tabular-nums text-signal">+{sessionXp} XP</span> trong phiên này.
       </p>
       {sessionBadges.length > 0 ? (
-        <p className="text-sm text-muted-foreground">Huy hiệu mới: {sessionBadges.join(", ")}</p>
+        <p className="text-sm text-ink-dim">Huy hiệu mới: {sessionBadges.join(", ")}</p>
       ) : null}
       {moduleCompleted && shouldReduceMotion ? (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm text-ink-dim">
           🎉 Chúc mừng bạn đã hoàn thành module này!
         </p>
       ) : null}

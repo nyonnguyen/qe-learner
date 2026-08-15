@@ -32,6 +32,15 @@ function positionFor(order: number) {
   return NODE_POSITIONS[(order - 1) % NODE_POSITIONS.length];
 }
 
+/** Height of the route svg's viewBox: the box is `aspect-[16/10]`, so 100 wide
+ * maps to 62.5 tall. Node coordinates are container percentages (0-100 on both
+ * axes) and have to be scaled onto this before they line up. */
+const VIEWBOX_HEIGHT = 62.5;
+
+/** How far (in viewBox units) each trace stops short of the planet it connects,
+ * so the copper never runs under a node disc or its label. */
+const NODE_GAP = 5.5;
+
 interface PlanetMapProps {
   nodes: PlanetMapNode[];
 }
@@ -41,12 +50,26 @@ export function PlanetMap({ nodes }: PlanetMapProps) {
 
   // One path per hop instead of a single polyline, so a hop can be energised on
   // its own: finishing a planet makes the trace to the next one carry current.
+  //
+  // `top`/`left` are percentages of the container, but the svg viewBox is
+  // 100 × 62.5 (the 16:10 box) — so y has to be scaled by 0.625 to land on the
+  // node centres. Without it, a node at `top: 78` is drawn at y=78 in a 62.5-tall
+  // box, i.e. off the bottom, which is why the route used to wander instead of
+  // connecting the planets.
   const segments = nodes.slice(0, -1).map((node, index) => {
     const from = positionFor(node.order);
     const to = positionFor(nodes[index + 1].order);
+    const y = (top: number) => top * (VIEWBOX_HEIGHT / 100);
+    const [x1, y1, x2, y2] = [from.left, y(from.top), to.left, y(to.top)];
+    // Stop the trace short of each planet disc instead of running under it —
+    // otherwise the copper line crosses the node's number and its label. The
+    // viewBox is stretched uniformly (100 → width, 62.5 → 0.625×width for a 16:10
+    // box), so a fixed offset here is a fixed visual gap.
+    const length = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const [ux, uy] = [((x2 - x1) / length) * NODE_GAP, ((y2 - y1) / length) * NODE_GAP];
     return {
       key: `${node.id}-${nodes[index + 1].id}`,
-      d: `M ${from.left} ${from.top} L ${to.left} ${to.top}`,
+      d: `M ${x1 + ux} ${y1 + uy} L ${x2 - ux} ${y2 - uy}`,
       energised: node.status === "COMPLETED",
     };
   });
@@ -148,12 +171,6 @@ export function PlanetMap({ nodes }: PlanetMapProps) {
               >
                 {node.order}
               </span>
-              {node.score !== undefined ? (
-                <ScoreBadge
-                  percent={node.score}
-                  className="absolute -right-1 -bottom-1 gap-0 rounded-full px-1 py-0 text-[0.6rem] leading-4 ring-2 ring-board [&_svg]:size-2.5"
-                />
-              ) : null}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-none sm:items-center sm:gap-1.5">
               <span className="flex items-center gap-1.5 sm:justify-center">
@@ -169,10 +186,20 @@ export function PlanetMap({ nodes }: PlanetMapProps) {
               >
                 {node.title}
               </span>
-              <span
-                className={`w-fit rounded-full px-2 py-0.5 text-[0.65rem] font-medium ${STATUS_BADGE_CLASS[node.status]}`}
-              >
-                {STATUS_LABEL_VI[node.status]}
+              <span className="flex flex-wrap items-center gap-1 sm:justify-center">
+                <span
+                  className={`w-fit rounded-full px-2 py-0.5 text-[0.65rem] font-medium ${STATUS_BADGE_CLASS[node.status]}`}
+                >
+                  {STATUS_LABEL_VI[node.status]}
+                </span>
+                {/* Below the planet rather than pinned to it: overlaying the disc
+                    covered the planet number and clipped its own text. */}
+                {node.score !== undefined ? (
+                  <ScoreBadge
+                    percent={node.score}
+                    className="gap-0.5 px-1.5 py-0 font-mono text-[0.6rem] leading-4 tabular-nums [&_svg]:size-2.5"
+                  />
+                ) : null}
               </span>
             </div>
           </motion.div>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const INPUT_CLASSNAME =
-  "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "w-full rounded-md border border-hairline bg-board-raised px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal";
 
 export type AiKeyProviderChoice = "claude" | "gemini" | "openai";
 
@@ -117,7 +117,7 @@ export function AiSettingsForm({ initialConfigured, initialProvider, initialUsag
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+    <section className="flex flex-col gap-4 panel rounded-2xl p-5">
       <div>
         <h2 className="font-heading text-lg font-semibold">AI của bạn</h2>
         <p className="text-sm text-muted-foreground">
@@ -155,7 +155,7 @@ export function AiSettingsForm({ initialConfigured, initialProvider, initialUsag
           <select
             value={provider}
             onChange={(e) => setProvider(e.target.value as AiKeyProviderChoice)}
-            className="w-full max-w-xs rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="w-full max-w-xs rounded-md border border-hairline bg-board-raised px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             {Object.entries(PROVIDER_LABELS).map(([value, label]) => (
               <option key={value} value={value}>

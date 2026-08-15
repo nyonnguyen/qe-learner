@@ -29,9 +29,12 @@ export function BadgeGrid({ badges }: BadgeGridProps) {
           title={badge.description || undefined}
           className={cn(
             "flex flex-col items-center gap-1 rounded-xl border p-4 text-center transition-colors",
+            // Earned badges are lit (signal border + a soft outward glow);
+            // unearned ones are unpowered but still visible — the collection is
+            // the motivation (§15.4).
             badge.earned
-              ? "border-primary/40 bg-primary/5"
-              : "border-border bg-muted/30 opacity-50 grayscale"
+              ? "border-signal/40 bg-signal/5 shadow-[0_0_24px_-12px_rgba(34,211,238,0.9)]"
+              : "border-hairline bg-board-raised/40 opacity-50 grayscale"
           )}
         >
           <span className="text-3xl" aria-hidden>

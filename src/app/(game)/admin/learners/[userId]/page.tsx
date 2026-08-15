@@ -93,7 +93,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
           <h2 className="font-heading text-lg font-semibold">Huy hiệu</h2>
           <ul className="mt-2 flex flex-wrap gap-2 text-sm">
             {learner.badges.map((b) => (
-              <li key={b.id} className="rounded-full border border-border bg-card/40 px-3 py-1">
+              <li key={b.id} className="panel rounded-full/40 px-3 py-1">
                 {b.title}
               </li>
             ))}
@@ -183,7 +183,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-border bg-card/40 p-2">
+    <div className="panel rounded-lg/40 p-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="font-medium tabular-nums">{value}</dd>
     </div>

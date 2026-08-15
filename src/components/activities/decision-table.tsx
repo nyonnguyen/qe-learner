@@ -84,7 +84,7 @@ export function DecisionTableActivity({ activity, onSubmit }: DecisionTableActiv
                         checked={values[rule.id]?.[actionIndex] ?? false}
                         onChange={() => toggle(rule.id, actionIndex)}
                         aria-label={`${action} cho ${rule.id}`}
-                        className="size-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="size-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                       />
                     </label>
                   </td>

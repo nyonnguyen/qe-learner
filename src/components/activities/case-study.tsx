@@ -81,7 +81,7 @@ export function CaseStudyActivity({ activity, onSubmit }: CaseStudyActivityProps
           {scenarioOpen ? "Ẩn kịch bản" : "Xem lại kịch bản"}
         </Button>
         {scenarioOpen ? (
-          <div className="rounded-xl border border-border bg-card p-4">
+          <div className="panel p-4">
             <MarkdownContent text={scenarioText} />
           </div>
         ) : null}
@@ -150,7 +150,7 @@ function IssueFieldset({
               checked={selected === opt.value}
               disabled={reviewing}
               onChange={() => onSelect(opt.value)}
-              className="size-4 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="size-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             />
             {opt.label}
           </label>

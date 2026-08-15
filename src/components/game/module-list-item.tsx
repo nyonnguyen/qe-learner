@@ -43,8 +43,8 @@ export function ModuleListItem({ id, order, title, status, checkpointGated, chec
   const hasInteractiveContent = isNavigable || (showFoundationAlert && Boolean(checkpointId));
 
   const content = (
-    <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors">
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+    <div className="flex items-start gap-3 panel p-4 transition-colors">
+      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-board-raised font-mono text-sm text-ink-dim ring-1 ring-hairline">
         {order}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -88,7 +88,9 @@ export function ModuleListItem({ id, order, title, status, checkpointGated, chec
         href={`/module/${id}`}
         data-testid="module-list-item"
         data-status={status}
-        className="block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 hover:bg-muted/40"
+        // Lift on hover instead of a background wash: on a dark board a
+        // brightness change barely registers, but movement does.
+        className="block rounded-xl transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-board hover:[&>div]:border-signal/40"
       >
         {content}
       </Link>

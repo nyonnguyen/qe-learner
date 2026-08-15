@@ -30,7 +30,7 @@ export function ReadingActivity({ activity, onSubmit }: ReadingActivityProps) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground">{activity.prompt}</p>
-      <div className="rounded-xl border border-border bg-card p-4">
+      <div className="panel p-4">
         <MarkdownContent text={bodyText} />
       </div>
       <label className="flex items-center gap-2 text-sm">
@@ -38,7 +38,7 @@ export function ReadingActivity({ activity, onSubmit }: ReadingActivityProps) {
           type="checkbox"
           checked={acknowledged}
           onChange={(e) => setAcknowledged(e.target.checked)}
-          className="size-4 rounded border-border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="size-4 rounded border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
         />
         Tôi đã đọc xong nội dung này.
       </label>

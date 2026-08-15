@@ -87,7 +87,7 @@ export function NotificationList() {
                 {href ? (
                   <Link
                     href={href}
-                    className="block rounded outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="block rounded outline-none focus-visible:ring-2 focus-visible:ring-signal"
                     // Opening a recommendation IS reading it — no separate
                     // "mark read" click needed for the common case.
                     onClick={() => {

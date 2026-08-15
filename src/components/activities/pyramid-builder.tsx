@@ -57,7 +57,7 @@ export function PyramidBuilderActivity({ activity, onSubmit }: PyramidBuilderAct
         {activity.items.map((item) => (
           <div
             key={item.id}
-            className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:gap-3"
+            className="flex flex-col gap-1 panel p-3 sm:flex-row sm:items-center sm:gap-3"
           >
             <span className="min-w-0 flex-1 font-medium">{item.label}</span>
             <label className="flex flex-1 flex-col gap-1 text-sm">
@@ -66,7 +66,7 @@ export function PyramidBuilderActivity({ activity, onSubmit }: PyramidBuilderAct
                 value={assignments[item.id] ?? ""}
                 onChange={(e) => assign(item.id, e.target.value)}
                 aria-label={`Tầng cho ${item.label}`}
-                className="rounded-lg border border-border bg-background p-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="rounded-lg border border-hairline bg-board-raised p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 <option value="">-- Chọn tầng --</option>
                 {activity.tiers.map((tier) => (

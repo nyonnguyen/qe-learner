@@ -68,12 +68,12 @@ export function ActivityReviewDrawer({ activities, index, theory, moduleTitle }:
           <DialogTitle>Đã đi qua trong module này</DialogTitle>
         </DialogHeader>
         <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto">
-          <div className="rounded-xl border border-border bg-card p-3">
+          <div className="panel p-3">
             <p className="font-medium">Lý thuyết: {moduleTitle}</p>
             <MarkdownContent text={theoryPreviewText(theory)} className="mt-1 text-muted-foreground" />
           </div>
           {priorActivities.map((activity, i) => (
-            <div key={activity.id} className="rounded-xl border border-border bg-card p-3">
+            <div key={activity.id} className="panel p-3">
               <p className="font-medium">
                 {i + 1}. {activity.title}
               </p>
