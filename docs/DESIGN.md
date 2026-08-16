@@ -267,6 +267,11 @@ Vì session dùng chiến lược **JWT** (không phải "database" — xem lý 
 ---
 
 ## 9. Design system & UX (định hướng "bắt mắt, cuốn hút")
+
+> ⚠️ **ĐÃ THAY THẾ bởi §60 (2026-08-15)** — theo yêu cầu người dùng, theme đổi sang
+> hệ "board" của sde-learner (dark-only, không còn nền sao/light mode). Mục này giữ
+> lại để hiểu bối cảnh các quyết định cũ; **layout** bản đồ 6 hành tinh mô tả ở đây
+> vẫn còn hiệu lực nguyên vẹn.
 - **Chủ đề vũ trụ/hành tinh**: nền gradient tối + sao, mỗi hành tinh 1 tông màu (accent theme). Bản đồ = các node hành tinh nối bằng đường quỹ đạo; hover/enter có hiệu ứng Framer Motion (parallax, glow).
 - **Phản hồi tức thì & tưởng thưởng**: animation cộng XP, confetti khi hoàn thành, badge "bay vào" bộ sưu tập, thanh XP + streak.
 - **Accessibility là tiêu chí** (đây là app dạy QE): keyboard nav đầy đủ, focus ring, `prefers-reduced-motion` tôn trọng, contrast AA, semantic HTML. QA sẽ chấm a11y.
@@ -1512,3 +1517,92 @@ Xoá/sửa tin nhắn (người dùng bỏ chọn), typing indicator, đọc-b�
 - Route test (mock `auth` + `prisma`, mirror §26.5 test): 401/403 cho toàn bộ route admin; **non-member nhận 404** khi đọc/gửi tin trong room (bất biến §59.5); `POST /api/admin/notifications` **400** khi `linkHref` không an toàn.
 - Component test: danh sách notification (đã đọc/chưa đọc, link an toàn vs không), 1 tin nhắn có markdown + link video.
 - Verify thật (không chỉ mock, theo đúng quy tắc CLAUDE.md cho vùng authz/ghi dữ liệu): server + Postgres thật, 2 tài khoản (1 admin, 1 học viên) — admin gửi recommend → học viên thấy badge → bấm vào tới đúng module; admin tạo room + add 2 user → chat 2 chiều thấy nhau + blink; thử đọc room bằng tài khoản không phải thành viên → 404.
+
+---
+
+## 60. Design system "board" (thay §9, 2026-08-15)
+
+Yêu cầu trực tiếp của người dùng: **"theme y hệt sde-learner nhưng phải giữ layout
+của các hành tinh"**. §9 (chủ đề vũ trụ, nền gradient + sao) được thay bằng bảng
+màu/bề mặt/chuyển động của `~/projects/sysdev-learner`; **bố cục** thì giữ nguyên.
+
+### 60.1 Bảng màu (nguồn sự thật: `src/app/globals.css`)
+| Token | Hex | Nghĩa — chỉ 1 nghĩa duy nhất |
+|---|---|---|
+| `board` / `board-raised` | `#05080f` / `#0a1120` | nền bo mạch / rãnh chìm (track, ô nhập, code block) |
+| `panel` / `panel-hi` | `#0d1626` / `#142238` | mặt panel / panel được nhấn mạnh |
+| `hairline` | `#1e2f4a` | đường viền 1px |
+| `copper` / `copper-dim` | `#b87333` / `#6b4420` | đường mạch đồng (đường quỹ đạo trên bản đồ) |
+| `ink` / `ink-dim` / `ink-faint` | `#e6edf7` / `#93a4bd` / `#5b6b85` | chữ chính / phụ / mờ |
+| `signal` | `#22d3ee` | dữ liệu, primary, "đang sẵn sàng" |
+| `power` | `#f59e0b` | đang chạy / "chưa đạt" |
+| `ok` | `#22c55e` | đạt / khoẻ |
+| `fault` | `#ef4444` | lỗi thật (không dùng cho "làm sai bài") |
+| `auto` | `#a78bfa` | tự động hoá / AI |
+
+**Dark-only** (chốt với người dùng): không còn light token, không còn `.dark`
+override, không còn `ThemeToggle`/`theme-script`. `<html class="dark">` để tĩnh
+chỉ để các utility `dark:` còn sót trong vài component vẫn resolve.
+
+**Cầu nối quan trọng**: token shadcn (`--background`, `--card`, `--primary`, …)
+**giữ nguyên tên** nhưng trở thành alias trỏ vào bảng trên. Đó là lý do ~60 file
+đổi da cùng lúc mà không phải sửa từng class — `bg-card` thành panel graphite,
+`text-muted-foreground` thành `ink-dim`, `bg-primary` thành signal cyan.
+
+`--planet-accent-1..6` vẫn tồn tại và vẫn là "mỗi hành tinh 1 tông màu", chỉ đổi
+giá trị sang 6 accent của bảng màu này (cyan/green/amber/violet/sky/pink). Chữ
+trên đĩa hành tinh dùng `text-board` (gần đen), không phải trắng — cả 6 accent
+đều sáng nên đen-trên-accent mới là chiều tương phản đúng.
+
+### 60.2 Bề mặt & nhãn
+- `.panel` — viền hairline + nền panel trong mờ + **inset highlight 1px ở cạnh
+  trên** + đổ bóng sâu. Chính đường inset đó làm card "được chiếu sáng từ trên"
+  thay vì là hình chữ nhật phẳng. `Card` dùng luôn class này.
+- `.panel-hi` — bản được cấp nguồn: viền signal + quầng sáng. Dùng cho dialog.
+- `.silkscreen` — nhãn mono, in hoa, letter-spacing rộng, `ink-faint` (eyebrow
+  trên mọi h1 của trang).
+- `.terminal` — mono, tắt ligature (log, output).
+- Nền app: vẽ trên `body` — bloom cyan từ mép trên + lưới khắc 44px,
+  `background-attachment: fixed` ⇒ mọi trang chung một mặt nền, không cần
+  component nền riêng (`Starfield` đã xoá).
+
+### 60.3 Chuyển động chữ ký
+`led-breathe` · `trace-flow` · `caret-blink` · `rise-in` · `pulse-ok` ·
+`pulse-fault` · `pulse-warn`. Tất cả nằm dưới block
+`@media (prefers-reduced-motion: reduce)` cuối `globals.css` — tắt chuyển động,
+**giữ nguyên thông tin**.
+
+Nơi dùng có chủ đích:
+- **Landing** (`TestRunLog`): log một lượt chạy test tự gõ ra, kết thúc bằng con
+  trỏ nhấp nháy. Đây là bản QE của boot log sde-learner: BVA tìm ra bug thật →
+  mentor giải thích vì sao. Đó chính là sản phẩm thu nhỏ.
+- **Bản đồ**: đường quỹ đạo giữa 2 hành tinh vẽ bằng đồng; hành tinh trước
+  `COMPLETED` thì có **dòng điện chạy** (`trace-flow`) sang hành tinh sau.
+  Animation là chỉ báo trạng thái, không phải trang trí.
+- **Module player**: panel **pulse xanh** khi đúng, **pulse hổ phách** khi chưa
+  đạt (`pulse-warn` chứ không phải `pulse-fault` — sai một bài trong lộ trình
+  học là "chưa đạt, làm lại", không phải sự cố), kèm viền giữ màu trong lúc hiện
+  kết quả để người bật reduced-motion vẫn nhận được đúng tín hiệu.
+- **Led** (`src/components/ui/led.tsx`): đèn trạng thái, luôn đi kèm chữ; màu
+  không bao giờ là kênh thông tin duy nhất.
+
+### 60.4 Cái KHÔNG mang sang (chủ đích)
+Bố cục PCB của sde-learner (chip + chân IC + lưới bo mạch làm layout bản đồ).
+Bản đồ vẫn là **chòm sao 6 hành tinh** đúng §6.5, `PlanetMap` giữ nguyên vị trí
+node, hợp đồng DOM (`data-testid`/`data-status`/`data-slug`) và toàn bộ test cũ.
+
+Sửa kèm 1 **bug hình học có sẵn** phát hiện khi đổi da: toạ độ node là % của
+container (0-100 cả 2 trục) nhưng viewBox của svg đường quỹ đạo là 100×62.5 ⇒
+`y` phải nhân `0.625`. Trước đây đường nối vẽ lệch hẳn khỏi các node (không ai
+để ý vì nó mờ và đứt nét); nay mỗi đoạn còn được cắt hụt `NODE_GAP = 5.5` đơn vị
+mỗi đầu để không chạy đè lên đĩa hành tinh và nhãn.
+
+### 60.5 Kiểm thử đã chạy
+`typecheck` / `lint` / `test` **880/880 PASS**. Tự chạy app thật (Docker dev
+container + Postgres thật, dev-login tài khoản admin) và chụp lại **15 màn**:
+landing, signin, onboarding, map, planet, module (lý thuyết + activity + màn
+feedback đúng), profile, settings, help, dlc, rooms, notifications, admin.
+
+Assertion về màu trong test được cập nhật theo **nghĩa** chứ không theo hue
+(`toMatch(/-ok/)` thay cho `/emerald/`) — đổi palette sau này không làm vỡ test,
+nhưng nối sai *nghĩa* (điểm tuyệt đối hiển thị như lỗi) thì vẫn vỡ.
